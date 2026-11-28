@@ -35,3 +35,46 @@
 .atom-editor-upload:hover{border-color:#e6b95a;color:var(--aw-text,#eee)}
 .atom-editor-upload{flex-direction:column;gap:4px;text-align:center;padding:14px}.atom-editor-upload>small{font-size:11px;opacity:.75}
 .atom-editor-upload svg{color:#e6b95a}
+.atom-editor-list.is-files li{grid-template-columns:52px minmax(0,1fr) auto auto auto auto}
+.atom-editor-preview{display:grid;gap:8px;padding:10px;border:1px solid var(--aw-line,#ffffff1f);border-radius:10px;background:#0004}
+.atom-editor-preview>header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.atom-editor-preview>header>button{width:28px;height:28px;padding:0}
+.atom-editor-preview img{width:100%;max-height:48dvh;object-fit:contain;border-radius:8px;background:#000}
+.atom-editor-preview object{width:100%;height:48dvh;border:0;border-radius:8px;background:#fff}
+.atom-editor-preview object a{color:#e6b95a}
+.atom-editor-list.is-files li{grid-template-columns:64px minmax(0,1fr) auto auto auto auto}
+.atom-editor-thumb{position:relative;width:64px;height:84px;color:inherit;text-decoration:none;cursor:pointer}
+.atom-editor-thumb::after{content:"";position:absolute;inset:0;border-radius:8px;border:1px solid transparent}
+.atom-editor-thumb:hover::after,.atom-editor-thumb:focus-visible::after{border-color:#e6b95a}
+.atom-editor-thumb>object{width:100%;height:100%;border:0;background:#fff;pointer-events:none}
+.atom-editor-list.is-files li>button.atom-editor-preview-btn{grid-column:1;grid-row:3;width:100%;height:30px;gap:5px;font-size:12px}
+.atom-editor-list.is-files li>button.atom-editor-preview-btn[aria-pressed=true]{border-color:#e6b95a;color:#e6b95a}
+.atom-editor-thumb{grid-row:1/3}
+.atom-editor-list.is-files li>button.atom-editor-preview-btn{grid-column:1;grid-row:1/3;justify-self:center;align-self:center;z-index:2;width:auto;height:26px;padding:0 9px;border:1px solid #ffffff55;border-radius:999px;background:#000b;color:#fff;font-size:11px;backdrop-filter:blur(2px)}
+.atom-editor-list.is-files li>button.atom-editor-preview-btn:hover{border-color:#e6b95a}
+/* Preview is a centered overlay above the popup, not an inline panel. */
+.atom-editor-preview{position:fixed;inset:0;z-index:10;margin:auto;width:min(860px,94vw);height:min(86dvh,900px);max-height:none;grid-template-rows:auto minmax(0,1fr);padding:12px;border:1px solid var(--aw-line,#ffffff33);border-radius:14px;background:var(--aw-raised,#1a1a1f);box-shadow:0 0 0 100vmax #000b,0 30px 80px #000}
+.atom-editor-preview>header{padding:0 4px}
+.atom-editor-preview img,.atom-editor-preview object{width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
+
+/* ===== Event documents / photos: clean card layout (overrides earlier attempts) ===== */
+html body .atom-editor .atom-editor-list.is-files{gap:10px;max-height:46dvh;overflow:auto}
+html body .atom-editor .atom-editor-list.is-files>li{display:grid;grid-template-columns:72px minmax(0,1fr) auto 34px 34px 34px;grid-template-rows:auto auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--aw-line,#ffffff1f);border-radius:10px;background:color-mix(in srgb,var(--aw-text,#eee) 4%,transparent)}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{grid-column:1;grid-row:1/3;align-self:stretch;width:72px;height:auto;min-height:88px;border:1px solid var(--aw-line,#ffffff1f);border-radius:8px;overflow:hidden;background:#fff1;display:grid;place-items:center}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>:is(object,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html body .atom-editor .atom-editor-list.is-files>li>input:nth-of-type(1){grid-column:2/-1;grid-row:1;font-weight:600}
+html body .atom-editor .atom-editor-list.is-files>li>input:nth-of-type(2){grid-column:2;grid-row:2;font-size:13px}
+html body .atom-editor .atom-editor-list.is-files>li>button{grid-row:2;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:8px;position:static}
+html body .atom-editor .atom-editor-list.is-files>li>button.atom-editor-preview-btn{grid-column:3;width:auto;height:34px;padding:0 12px;border:1px solid var(--aw-line,#ffffff40);background:none;color:inherit;font-size:12px;backdrop-filter:none}
+html body .atom-editor .atom-editor-list.is-files>li>button.atom-editor-preview-btn:hover{border-color:#e6b95a;color:#e6b95a}
+html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(3){grid-column:4}
+html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(2){grid-column:5}
+html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(1){grid-column:6}
+
+/* The thumbnail: a little paper page with the first page inside and a file-type tag. Not clickable. */
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{position:relative;cursor:default;pointer-events:none;border:0;border-radius:6px;background:#fff;box-shadow:0 1px 0 #0003,0 6px 14px #0006;overflow:hidden;color:#555}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb::after{content:"";position:absolute;inset-block-start:0;inset-inline-end:0;width:14px;height:14px;border:0;border-radius:0;background:linear-gradient(225deg,var(--aw-raised,#1a1a1f) 50%,#d9d9d9 50%)}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>object{pointer-events:none}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>em{position:absolute;inset-inline:0;inset-block-end:0;z-index:1;padding:2px 0;background:#e6b95a;color:#171717;font:700 9px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;font-style:normal}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{width:72px;min-height:92px;display:grid;place-items:center}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{color:#9a9aa3}
