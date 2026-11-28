@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom';
 import {Pencil,Search,Trash2,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import {adminToast} from './adminToast';
+import {policyToPriceForm as fromPolicy,priceFormToPolicyBody as toBody,pricingPolicyBreakdown,pricingPolicyTotal} from '../lib/pricingPolicyForm';
 
 // Names come from the data: the Mode list in Pricing settings, and each priced data atom's own category. Nothing here is a fixed catalogue.
 const humanize=key=>key.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
@@ -11,18 +12,10 @@ const groupOf=atom=>atom.category||atom.type;
 const groupLabels=atoms=>new Map(atoms.filter(atom=>atom.type==='service').map(atom=>[groupOf(atom),atom.name]));
 const groupNames=atoms=>[...new Set(atoms.map(groupOf))].sort((a,b)=>(atoms.some(x=>groupOf(x)===b&&x.type==='service')-atoms.some(x=>groupOf(x)===a&&x.type==='service'))||a.localeCompare(b));
 const money=cents=>`$${(cents/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
-const toCents=text=>Math.round(Number(text||0)*100);
 const blankUnit=mode=>({type:'',amount:'',modeId:mode?.id||'',currency:'CAD',includedQuantity:'',factors:[]});
 const blank=(offeringId)=>({offeringId,units:[],conditions:[]});
 const blankOffer=()=>({offeringId:'',units:[],conditions:[],offer:{id:null,name:'',components:[]}});
-const fromPolicy=(p)=>({offeringId:p.offeringId,units:(p.pricingUnits||[]).map(unit=>({type:unit.type,amount:unit.amountCents?String(unit.amountCents/100):'0',modeId:unit.modeId||p.modeId||'',currency:unit.currency||p?.currency||'CAD',includedQuantity:unit.includedQuantity??p.includedQuantity??'',factors:unit.factors||[]})),conditions:p.conditions||[]});
-// Each priced data atom has one record: a base amount plus any number of fee categories, each holding its own price. The record is stored as an always-active policy named after the atom.
-const toBody=(f,atomName)=>{
-  const units=f.units.filter(unit=>unit.type),first=units[0];
-  return {offeringId:f.offeringId,name:atomName,pricingMode:'fixed',...(first?.modeId?{modeId:first.modeId}:{}),currency:first?.currency||'CAD',baseAmountCents:0,
-    effectiveFrom:'',effectiveUntil:'',priority:0,status:'active',tiers:[],
-    pricingUnits:units.map(unit=>({type:unit.type,amountCents:toCents(unit.amount),...(unit.modeId?{modeId:unit.modeId}:{}),currency:unit.currency||'CAD',...(unit.includedQuantity!==''?{includedQuantity:Number(unit.includedQuantity)}:{}),factors:unit.factors||[]})),conditions:f.conditions};
-};
+
 
 function Editor({form,setForm,offerings,modes,fees,busy,editing,fromTable,onSave,onCancel,onAtom}){
   const set=(key,value)=>setForm(old=>({...old,[key]:value}));
@@ -136,8 +129,8 @@ export default function PricingPolicies({token,headSlot,view='prices'}){
         {group.atoms.map(({atom,price:p})=><tr key={atom.id}>
           <th scope="row" className="pp-atom">{atom.name}{atom.isActive===false&&<small> · inactive</small>}{atom.offer&&<small className="pp-offer-atoms">{(atom.components||[]).map(c=>`${data.offerings.find(o=>o.id===c.offeringId)?.name||c.offeringId}${c.quantity>1?` × ${c.quantity}`:''}`).join(' · ')}</small>}</th>
           <td>{atom.offer?'Offer':humanize(atom.type)}</td>
-          <td className="pp-fee-cell">{p?.pricingUnits?.length?p.pricingUnits.map(unit=><div className="pp-fee-sub" key={unit.type} title={`${modeName(unit)} · ${unit.currency||p?.currency||'CAD'}${unit.includedQuantity?` · qty ${unit.includedQuantity}`:''}`}><span>{unit.type}<small>{modeName(unit)}{unit.includedQuantity?` · qty ${unit.includedQuantity}`:''}{(unit.currency||p?.currency)&&(unit.currency||p?.currency)!=='CAD'?` · ${unit.currency||p?.currency}`:''}</small></span><b>{money(unit.amountCents||0)}</b></div>):'—'}</td>
-          <td className="pp-total">{p?money((p.baseAmountCents||0)+(p.pricingUnits||[]).reduce((sum,unit)=>sum+(unit.amountCents||0),0)):'—'}</td>
+          <td className="pp-fee-cell">{pricingPolicyBreakdown(p).length?pricingPolicyBreakdown(p).map(unit=><div className="pp-fee-sub" key={unit.type} title={`${modeName(unit)} · ${unit.currency||p?.currency||'CAD'}${unit.includedQuantity?` · qty ${unit.includedQuantity}`:''}`}><span>{unit.type}<small>{modeName(unit)}{unit.includedQuantity?` · qty ${unit.includedQuantity}`:''}{(unit.currency||p?.currency)&&(unit.currency||p?.currency)!=='CAD'?` · ${unit.currency||p?.currency}`:''}</small></span><b>{money(unit.amountCents||0)}</b></div>):'—'}</td>
+          <td className="pp-total">{p?money(pricingPolicyTotal(p)):'—'}</td>
           <td className="pp-row-actions"><button type="button" className="pp-icon" aria-label={`Edit ${atom.offer?'the offer':'the price of'} ${atom.name}`} title="Edit" onClick={()=>{if(atom.offer)openOffer(atom,p);else{open(p);setFromTable(true);setDialogOpen(true);}}} disabled={busy}><Pencil size={14} aria-hidden="true"/></button><button type="button" className="pp-icon" aria-label={`Delete ${atom.offer?'the offer':'the price of'} ${atom.name}`} title="Delete" onClick={()=>atom.offer?removeOffer(atom):remove(p)} disabled={busy}><Trash2 size={14} aria-hidden="true"/></button></td>
         </tr>)}
       </Fragment>)}</tbody></table>
