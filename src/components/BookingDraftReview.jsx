@@ -1,4 +1,4 @@
-import {useId,useState} from 'react';
+import {Fragment,useId,useState} from 'react';
 import AtomEditor from './AtomEditor';
 import {BOOKING_GOALS} from '../lib/bookingGoals';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
@@ -14,7 +14,7 @@ import './clientBookingSections.css';
 // edit={{onSave(path,value,acknowledgeReset)}} turns every atom's pencil into an in-place editor (edit, add, delete, reorder).
 export default function BookingDraftReview({order,snapshot=false,ar=false,edit=null,stepped=false}){
  const [editing,setEditing]=useState(null);
- const [activeStep,setActiveStep]=useState(0);
+ const [activeStep,setActiveStep]=useState(0),[subTab,setSubTab]=useState('dj');
  const stepId=useId();
  const tr=(en,arabic)=>ar?arabic:en,{catalog,equipment,loading}=useTree(),rentals=numberedRentalCatalog(catalog,equipment);
  // Dashboard wording comes from the Booking Tree: the step titles and the two service atom names.
@@ -31,9 +31,12 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
    {stepped&&<div className="bdr-steps" role="tablist" aria-label={tr('Booking detail steps','خطوات تفاصيل الحجز')} onKeyDown={moveStep}>{BOOKING_GOALS.map((goal,index)=><button key={goal.id} type="button" role="tab" id={`${stepId}-${goal.id}-tab`} aria-controls={`${stepId}-${goal.id}-panel`} aria-selected={activeStep===index} tabIndex={activeStep===index?0:-1} onClick={()=>setActiveStep(index)}><span className="bdr-step-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><span>{goalTitle(goal)}</span></button>)}</div>}
    {BOOKING_GOALS.map((goal,index)=>{
    const {progress,lines}=sections[index];
-   return <section className="bdr-section" data-goal={goal.id} key={goal.id} aria-label={stepped?undefined:goalTitle(goal)} role={stepped?'tabpanel':undefined} id={stepped?`${stepId}-${goal.id}-panel`:undefined} aria-labelledby={stepped?`${stepId}-${goal.id}-tab`:undefined} tabIndex={stepped?0:undefined} hidden={stepped&&activeStep!==index}>
-    <div className="bdr-atoms"><AtomGroups lines={lines} progress={progress} tr={tr} table review={edit?{onEdit:setEditing}:undefined}/></div>
-   </section>;})}
-   {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
+   const serviceOf=line=>/^music\.mc/.test(line.key)?'mc':/^music\./.test(line.key)?'dj':'rental',tabs=goal.id==='music'?[['dj',tr('DJ service','خدمة الدي جي')],['mc',tr('MC hosting','تقديم الحفل')],['rental',tr('Equipment rental','تأجير المعدات')]].filter(([id])=>lines.some(line=>serviceOf(line)===id)):[],current=tabs.some(([id])=>id===subTab)?subTab:tabs[0]?.[0],shown=tabs.length?lines.filter(line=>serviceOf(line)===current):lines;
+   return <Fragment key={goal.id}>
+   {tabs.length>1&&(!stepped||activeStep===index)&&<div className="bdr-subtabs" role="tablist" aria-label={tr('Services','الخدمات')}>{tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={current===id} onClick={()=>setSubTab(id)}>{label}</button>)}</div>}
+   <section className="bdr-section" data-goal={goal.id} aria-label={stepped?undefined:goalTitle(goal)} role={stepped?'tabpanel':undefined} id={stepped?`${stepId}-${goal.id}-panel`:undefined} aria-labelledby={stepped?`${stepId}-${goal.id}-tab`:undefined} tabIndex={stepped?0:undefined} hidden={stepped&&activeStep!==index}>
+    <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table review={edit?{onEdit:setEditing}:undefined}/></div>
+   </section></Fragment>;})}
+   {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
  );
 }

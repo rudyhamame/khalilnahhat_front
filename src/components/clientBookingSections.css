@@ -76,3 +76,134 @@ html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additio
 html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-data-row>b{grid-area:name}
 html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-data-row>.ea-data-value{grid-area:value}
 html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-data-row>.ea-atom-controls{grid-area:edit}
+html body :is(.client-workspace,.admin-workspace) .bdr-section,html body :is(.client-workspace,.admin-workspace) .admin-booking-detail-body .bdr-section,html body .client-workspace .booking-draft .bdr-section{padding-top:0!important}
+
+/* Echo Services: each group is a stack of cards. Service questions on top, every equipment category a card with a tidy table. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-group{display:grid;gap:12px;margin:0 0 22px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-group>em{margin:6px 0 0;padding-bottom:8px;border-bottom:1px solid var(--aw-line,#2a2a30);font-size:10.5px;letter-spacing:.12em}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category]){padding:12px 14px;border:1px solid var(--aw-line,#2a2a30);border-inline-start:3px solid #e6b95a;border-radius:10px;background:color-mix(in srgb,var(--aw-text,#eee) 4%,transparent)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row[data-category]{display:flex!important;align-items:center;gap:10px;min-height:0;margin:8px 0 -4px;padding:0;color:var(--aw-text,#eee);font-size:13.5px;font-weight:650;letter-spacing:.02em}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row[data-category]>b{color:inherit;font-weight:inherit}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row[data-category]::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#e6b95a}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table{width:100%;table-layout:fixed;border-collapse:separate!important;border-spacing:0;overflow:hidden;border:1px solid var(--aw-line,#2a2a30)!important;border-radius:10px!important;font-size:13px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table th{padding:8px 14px;background:color-mix(in srgb,var(--aw-text,#eee) 6%,transparent);color:var(--aw-muted,#9a9aa3);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-align:start;border-bottom:1px solid var(--aw-line,#2a2a30)!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table td{padding:9px 14px;border-bottom:1px solid color-mix(in srgb,var(--aw-line,#2a2a30) 70%,transparent)!important;overflow-wrap:anywhere;vertical-align:middle}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table tr:last-child>td{border-bottom:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table :is(th,td):nth-child(n+2){width:84px;text-align:end;font-variant-numeric:tabular-nums}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table tr[data-empty]>td{color:var(--aw-muted,#9a9aa3)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table .ea-atom-code{margin-inline-end:10px;color:#e6b95a;font:500 10.5px/1 ui-monospace,Menlo,Consolas,monospace}
+
+/* Nothing in a step may be wider than the step: no horizontal scroll. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section{box-sizing:border-box;max-width:100%;min-width:0;overflow-x:hidden}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.bdr-atoms,.ea-group,.ea-data-row,.ea-data-value,.music-value-list){box-sizing:border-box;min-width:0;max-width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-data-value{overflow-wrap:anywhere}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.ea-data-value:has(>.mini-table),.mini-table){overflow-x:visible;table-layout:fixed;width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .music-value-list{display:flex;flex-wrap:wrap}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.ea-equipment-table,.mini-table) :is(td,th){overflow-wrap:anywhere;word-break:break-word}
+
+/* Tables size to their content and fit the step: never clipped. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.ea-equipment-table,.mini-table){table-layout:auto!important;overflow:visible!important;width:100%;max-width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-equipment-table :is(th,td):nth-child(n+2){width:1%!important;white-space:nowrap;padding-inline:12px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-equipment-table :is(th,td):first-child{width:auto;min-width:0;white-space:normal}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-equipment-table tr:first-child>th:first-child{border-top-left-radius:9px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-equipment-table tr:first-child>th:last-child{border-top-right-radius:9px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-data-value:has(>.mini-table){overflow:visible!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.ea-equipment-table,.mini-table){box-sizing:border-box!important;margin:0!important;width:100%!important;border-collapse:separate!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .ea-equipment-table :is(th,td):last-child{padding-inline-end:14px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section{padding-inline-end:2px!important}
+
+/* Sub-tabs for each rental service inside Echo Services. */
+html body :is(.client-workspace,.admin-workspace) .bdr-subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+html body :is(.client-workspace,.admin-workspace) .bdr-subtabs [role=tab]{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:4px 12px;border:1px solid var(--aw-line,#2a2a30);border-radius:999px;background:none;color:var(--aw-muted,#9a9aa3);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+html body :is(.client-workspace,.admin-workspace) .bdr-subtabs [role=tab][data-on]::before{content:"";width:6px;height:6px;border-radius:50%;background:#e6b95a}
+html body :is(.client-workspace,.admin-workspace) .bdr-subtabs [role=tab][aria-selected=true]{border-color:#e6b95a;background:color-mix(in srgb,#e6b95a 12%,transparent);color:var(--aw-text,#eee)}
+html body :is(.client-workspace,.admin-workspace) .bdr-subtabs [role=tab]:focus-visible{outline:2px solid #e6b95a;outline-offset:2px}
+
+/* Centered tabs and tighter vertical spacing inside the steps. */
+html body :is(.client-workspace,.admin-workspace) .bdr-subtabs{justify-content:center;margin:0 0 8px}
+html body .client-workspace .bdr-steps{justify-content:center;padding:8px 0 10px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section>header{margin-bottom:4px}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-group+.ea-group{margin-top:8px}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-group>em{margin:6px 0 0}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-data-row{min-height:34px;padding-block:4px}
+html body .client-workspace .bdr-section:is([data-goal=contact],[data-goal=event]) .bdr-atoms .ea-group{gap:6px}
+html body .client-workspace .bdr-section:is([data-goal=contact],[data-goal=event]) .bdr-atoms .ea-data-row{padding:8px 12px}
+html body .client-workspace .bdr-section[data-goal=additional] .bdr-atoms .ea-data-row{padding-block:8px;row-gap:3px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-group{gap:6px;margin:0 0 10px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category]){padding:8px 12px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row[data-category]{margin:4px 0 -2px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table td{padding-block:6px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-equipment-table th{padding-block:6px}
+
+/* One line per data atom, in every step: code | name | value | edit. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]){display:grid!important;grid-template-areas:none!important;grid-template-columns:5.6em minmax(0,.9fr) minmax(0,1.6fr) 28px!important;grid-auto-flow:row;align-items:center!important;column-gap:14px!important;row-gap:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]){grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr) 28px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>:is(i.ea-atom-code,b,.ea-data-value,.ea-atom-controls){grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;justify-self:start}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls{justify-self:end}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>b{font-size:13px;letter-spacing:0;text-transform:none}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-data-value{font-size:14px}
+html body .client-workspace .bdr-section:is([data-goal=contact],[data-goal=event]) .bdr-atoms .ea-group{grid-template-columns:minmax(0,1fr)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>i.ea-atom-code{padding:0;border:0}
+@media(max-width:700px){html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]){grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) 28px!important}html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>i.ea-atom-code{display:none}}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row{border-inline-start-width:1px!important;border-inline-start-color:var(--aw-line,#2a2a30)!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms :is(.ea-data-row>i.ea-atom-code,.ea-equipment-table .ea-atom-code){color:#e6b95a!important}
+
+/* Lists of entries (languages and dialects, songs...) read like the equipment tables: a title row, then a full-width table. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table){grid-template-columns:auto minmax(0,1fr) 28px!important;grid-template-areas:"code name edit" "value value value"!important;row-gap:8px!important;padding:10px 12px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>i.ea-atom-code{grid-area:code!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>b{grid-area:name!important;color:var(--aw-text,#eee);font-size:13.5px;font-weight:650}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-data-value{grid-area:value!important;width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-atom-controls{grid-area:edit!important;justify-self:end}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .mini-table{border:1px solid var(--aw-line,#2a2a30)!important;border-radius:10px;font-size:13px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .mini-table th{padding:6px 14px;background:color-mix(in srgb,var(--aw-text,#eee) 6%,transparent);color:var(--aw-muted,#9a9aa3);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--aw-line,#2a2a30)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .mini-table td{padding:6px 14px;border-bottom:1px solid color-mix(in srgb,var(--aw-line,#2a2a30) 70%,transparent)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .mini-table tr:last-child>td{border-bottom:0}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .mini-table .mini-num{width:1%;color:#e6b95a}
+
+/* Inspiration photos and Event documents: a wheel of cards you spin through (scroll, swipe or the arrows). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:has(.ref-wheel){grid-template-columns:auto minmax(0,1fr) 28px!important;grid-template-areas:"code name edit" "value value value"!important;row-gap:8px!important;padding:10px 12px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:has(.ref-wheel)>i.ea-atom-code{grid-area:code!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:has(.ref-wheel)>b{grid-area:name!important;color:var(--aw-text,#eee);font-size:13.5px;font-weight:650}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:has(.ref-wheel)>.ea-data-value{grid-area:value!important;width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:has(.ref-wheel)>.ea-atom-controls{grid-area:edit!important;justify-self:end}
+.ref-wheel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}
+.ref-wheel-track{display:flex;gap:10px;margin:0;padding:2px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-width:0}
+.ref-wheel-track::-webkit-scrollbar{display:none}
+.ref-wheel-track>li{flex:0 0 132px;scroll-snap-align:center}
+.ref-wheel-track a,.ref-wheel-track li>div{display:grid;gap:6px;color:inherit;text-decoration:none}
+.ref-wheel-track img,.ref-wheel-doc{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:1px solid var(--aw-line,#2a2a30);border-radius:10px;background:color-mix(in srgb,var(--aw-text,#eee) 6%,transparent);color:var(--aw-muted,#9a9aa3);object-fit:cover}
+.ref-wheel-cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 6px;font-size:12px;line-height:1.35}
+.ref-wheel-cap>b{color:#e6b95a;font:600 11px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.ref-wheel-cap>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref-wheel-cap>small{grid-column:2;color:var(--aw-muted,#9a9aa3)}
+html body .ref-wheel .ref-wheel-nav{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--aw-line,#2a2a30);border-radius:50%;background:none;color:var(--aw-text,#eee);cursor:pointer}
+
+/* Additional info uses the Echo Services item style. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-group{display:grid;gap:6px;margin:0 0 10px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-group>em{margin:6px 0 0;padding-bottom:8px;border-bottom:1px solid var(--aw-line,#2a2a30);font-size:10.5px;letter-spacing:.12em}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-data-row:not([data-category]){padding:8px 12px;border:1px solid var(--aw-line,#2a2a30);border-radius:10px;background:color-mix(in srgb,var(--aw-text,#eee) 4%,transparent)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=additional] .bdr-atoms .ea-data-row:not([data-category])>.ea-data-value{line-height:1.5;white-space:pre-wrap}
+/* Entry-list rows (tables, wheels) keep the same title weight as every other atom row. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):is(:has(.mini-table),:has(.ref-wheel))>b{color:var(--aw-muted,#b4b4bd);font-size:13px;font-weight:500}
+
+/* Every atom title starts at the same x: a fixed code column, with or without a code. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]){grid-template-columns:5.6em minmax(0,.9fr) minmax(0,1.6fr) 28px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded])>b{grid-column:2!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded])>.ea-data-value{grid-column:3!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded])>.ea-atom-controls{grid-column:4!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):is(:has(.mini-table),:has(.ref-wheel)){grid-template-columns:5.6em minmax(0,1fr) 28px!important;column-gap:14px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]):is(:has(.mini-table),:has(.ref-wheel))>b{grid-column:2!important}
+@media(max-width:700px){html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]){grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) 28px!important}html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded])>:is(b,.ea-data-value,.ea-atom-controls){grid-column:auto!important}}
+
+/* Table headers scroll with their table; they never stick over the content below. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section table>thead>tr>th,html body :is(.client-workspace,.admin-workspace) .bdr-section table th{position:static!important;top:auto!important;z-index:auto!important}
+
+/* Rounded tables: the corner cells follow the table's own radius, so no layer pokes out square. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.mini-table,.ea-equipment-table){border-collapse:separate!important;border-spacing:0!important;border-radius:10px!important;overflow:hidden!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.mini-table,.ea-equipment-table) thead tr:first-child>th:first-child{border-top-left-radius:9px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.mini-table,.ea-equipment-table) thead tr:first-child>th:last-child{border-top-right-radius:9px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.mini-table,.ea-equipment-table) tbody tr:last-child>td:first-child{border-bottom-left-radius:9px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.mini-table,.ea-equipment-table) tbody tr:last-child>td:last-child{border-bottom-right-radius:9px}
+
+/* No yellow outline around the step panel. */
+html body :is(.client-workspace,.admin-workspace) :is(.bdr-section,.bdr-stepped [role=tabpanel],.admin-service-request-card):focus,html body :is(.client-workspace,.admin-workspace) :is(.bdr-section,.bdr-stepped [role=tabpanel],.admin-service-request-card):focus-visible{outline:none!important}

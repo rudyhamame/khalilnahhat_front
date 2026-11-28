@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {Fragment,useEffect,useRef,useState} from 'react';
 import {Check,CheckCheck,MessageCircle,Pencil,Send} from 'lucide-react';
 import {meetingMessageStatus} from '../lib/meetingChat';
 
@@ -25,13 +25,14 @@ export default function MeetingChat({messages,role,ready,text,onTextChange,onSen
  };
  return <section className="meeting-room-chat" aria-label={tr('Chat','الدردشة')}>
   <h3><MessageCircle size={15}/>{tr('Chat','الدردشة')}</h3>
-  <ol ref={log} aria-live="polite">{messages.length?messages.map(item=>{
+  <ol ref={log} aria-live="polite">{messages.length?messages.map((item,index)=>{
+   const day=value=>new Date(value).toLocaleDateString(ar?'ar-CA':'en-CA',{timeZone:'America/Toronto'}),newDay=item.at&&(index===0||day(messages[index-1].at)!==day(item.at)),dayLabel=newDay?new Date(item.at).toLocaleDateString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeZone:'America/Toronto'}):'',clock=item.at?new Date(item.at).toLocaleTimeString(ar?'ar-CA':'en-CA',{timeStyle:'short',timeZone:'America/Toronto'}):'';
    const mine=item.from===role,status=meetingMessageStatus(item),statusLabel=({sent:tr('Sent','أُرسلت'),delivered:tr('Delivered','تم التسليم'),seen:tr('Seen','شوهدت')})[status];
-   return <li key={item.seq} className={mine?'is-mine':''} data-message={item.seq} data-unseen={!mine&&!item.seenAt?'':undefined}>
+   return <Fragment key={item.seq}>{newDay&&<li className="meeting-chat-day" aria-hidden="false"><span>{dayLabel}</span></li>}<li className={mine?'is-mine':''} data-message={item.seq} data-unseen={!mine&&!item.seenAt?'':undefined}>
     <small>{mine?tr('You','أنت'):item.name}</small>
     {editing===item.seq?<form className="meeting-chat-edit" onSubmit={save}><textarea autoFocus rows={2} maxLength={1000} value={draft} disabled={saving} aria-label={tr('Edit message','تعديل الرسالة')} onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Escape'&&!saving){event.preventDefault();setEditing(null);}}}/><div><button type="submit" disabled={saving||!draft.trim()}>{saving?tr('Saving…','جارٍ الحفظ…'):tr('Save','حفظ')}</button><button type="button" disabled={saving} onClick={()=>setEditing(null)}>{tr('Cancel','إلغاء')}</button></div>{error&&<p role="alert">{error}</p>}</form>:<p>{item.text}</p>}
-    <div className="meeting-chat-meta">{item.editedAt&&<small>{tr('Edited','معدّلة')}</small>}{item.canEdit&&editing!==item.seq&&<button type="button" className="meeting-chat-edit-toggle" title={tr('Edit message','تعديل الرسالة')} aria-label={tr('Edit message','تعديل الرسالة')} disabled={saving} onClick={()=>{setEditing(item.seq);setDraft(item.text);setError('');}}><Pencil size={12} aria-hidden="true"/></button>}{mine&&<span className={`meeting-chat-receipt is-${status}`} role="img" aria-label={statusLabel} title={statusLabel}>{status==='sent'?<Check size={15} aria-hidden="true"/>:<CheckCheck size={15} aria-hidden="true"/>}</span>}</div>
-   </li>;
+    <div className="meeting-chat-meta">{clock&&<time className="meeting-chat-time" dateTime={item.at}>{clock}</time>}{item.editedAt&&<small>{tr('Edited','معدّلة')}</small>}{item.canEdit&&editing!==item.seq&&<button type="button" className="meeting-chat-edit-toggle" title={tr('Edit message','تعديل الرسالة')} aria-label={tr('Edit message','تعديل الرسالة')} disabled={saving} onClick={()=>{setEditing(item.seq);setDraft(item.text);setError('');}}><Pencil size={12} aria-hidden="true"/></button>}{mine&&<span className={`meeting-chat-receipt is-${status}`} role="img" aria-label={statusLabel} title={statusLabel}>{status==='sent'?<Check size={15} aria-hidden="true"/>:<CheckCheck size={15} aria-hidden="true"/>}</span>}</div>
+   </li></Fragment>;
   }):<li className="is-empty">{tr('No messages yet.','لا توجد رسائل بعد.')}</li>}</ol>
   <form className="meeting-chat-compose" onSubmit={onSend}><input value={text} maxLength={1000} placeholder={tr('Write a message…','اكتب رسالة…')} onChange={event=>onTextChange(event.target.value)} aria-label={tr('Message','الرسالة')}/><button type="submit" disabled={!ready||sending||!text.trim()} aria-label={tr('Send','إرسال')}><Send size={16}/></button></form>
  </section>;

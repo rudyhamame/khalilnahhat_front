@@ -53,3 +53,12 @@ html body .client-workspace .admin-booking-detail-body .booking-brief-heading.bo
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>[role=tabpanel]{grid-column:2;grid-row:1}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>.client-booking-contact-aside{grid-column:3;grid-row:1}
 @media(max-width:1100px),(orientation:portrait){.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:minmax(0,1fr)!important}.client-workspace .admin-booking-detail-body[data-view]>.admin-booking-summary-aside,.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>:is([role=tabpanel],.client-booking-contact-aside){grid-column:1;grid-row:auto}}
+/* Desktop: the page stays put; only the open step (bdr-section) scrolls. */
+@media(min-width:1101px) and (orientation:landscape){
+ .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-rows:minmax(0,1fr);height:100%;min-height:0;overflow:hidden}
+ .client-workspace .admin-booking-detail-body[data-view]>.admin-service-request-card{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+ .client-workspace .admin-service-request-card>.booking-detail-sections{display:flex;flex-direction:column;flex:1;min-height:0}
+ .client-workspace .booking-detail-sections>.bdr-stepped{display:flex;flex-direction:column;flex:1;min-height:0}
+ .client-workspace .bdr-stepped>.bdr-steps{flex:none}
+ html body .client-workspace .bdr-stepped>.bdr-section:not([hidden]){flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+}
