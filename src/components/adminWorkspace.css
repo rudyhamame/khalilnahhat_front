@@ -741,3 +741,6 @@ html.aw-no-page-scroll,html.aw-no-page-scroll body{overflow:hidden!important;ove
 .admin-workspace[data-area="live-stream"] #admin-live-stream :is(.admin-live-preview,.admin-live-single,.admin-live-left-column,.admin-live-settings,.obs-controls){min-width:0;max-width:100%}
 
 .admin-workspace .aw-content>*{min-width:0;max-width:100%}
+
+/* Prevent horizontal browser overscroll across every dashboard scroll surface. */
+html.aw-no-page-scroll,html.aw-no-page-scroll body,html.aw-no-page-scroll #root,html.aw-no-page-scroll :is(.admin-workspace,.client-workspace),html.aw-no-page-scroll :is(.admin-workspace,.client-workspace) *{overscroll-behavior-x:none!important}

@@ -4,13 +4,15 @@ import './equipmentRentalPicker.css';
 
 // Both booking workspaces use the same catalog, saved selection and save action.
 export default function EquipmentRentalPicker({line,equipment,order,edit,saving=false,ar=false}){
- const rail=useRef(null),cards=useRef(new Map()),lock=useRef(false);
+ const rail=useRef(null),cards=useRef(new Map()),lock=useRef(false),scrollTarget=useRef(null);
  const [active,setActive]=useState(line.items[0]?.equipmentId),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const drag=useRef(null),suppressClick=useRef(false);
  useEffect(()=>{
   const track=rail.current;
   const wheel=event=>{
    if(event.ctrlKey||track.scrollWidth<=track.clientWidth)return;
+   scrollTarget.current=null;
+   if(event.defaultPrevented)return;
    const delta=(Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY)*(event.deltaMode===1?20:event.deltaMode===2?track.clientWidth:1);
    const before=track.scrollLeft;track.scrollLeft+=delta;
    if(track.scrollLeft!==before)event.preventDefault();
@@ -21,15 +23,17 @@ export default function EquipmentRentalPicker({line,equipment,order,edit,saving=
  const moveDrag=event=>{
   const state=drag.current;if(!state)return;
   const delta=event.clientX-state.x;
-  if(!state.moved&&Math.abs(delta)>5){state.moved=true;suppressClick.current=true;event.currentTarget.setPointerCapture(event.pointerId);event.currentTarget.style.scrollSnapType='none';event.currentTarget.dataset.dragging='true';}
+  if(!state.moved&&Math.abs(delta)>5){state.moved=true;scrollTarget.current=null;suppressClick.current=true;event.currentTarget.setPointerCapture(event.pointerId);event.currentTarget.style.scrollSnapType='none';event.currentTarget.dataset.dragging='true';}
   if(state.moved){event.preventDefault();event.currentTarget.scrollLeft=state.left-delta;}
  };
  const endDrag=event=>{drag.current=null;event.currentTarget.style.scrollSnapType='';delete event.currentTarget.dataset.dragging;if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);};
  const tr=(en,arabic)=>ar?arabic:en;
  const select=id=>{
+  if(scrollTarget.current===id)return;
+  scrollTarget.current=id;
   setActive(id);
   const node=cards.current.get(id),track=rail.current;
-  if(node&&track){const a=node.getBoundingClientRect(),b=track.getBoundingClientRect();track.scrollBy({left:a.left-b.left-(b.width-a.width)/2,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+  if(node&&track){const a=node.getBoundingClientRect(),b=track.getBoundingClientRect();track.scrollTo({left:Math.max(0,Math.min(track.scrollWidth-track.clientWidth,track.scrollLeft+a.left-b.left-(b.width-a.width)/2)),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
  };
  const step=direction=>{const index=line.items.findIndex(item=>item.equipmentId===active);select(line.items[Math.max(0,Math.min(line.items.length-1,index+direction))].equipmentId);};
  const save=async(item,quantity)=>{
@@ -44,7 +48,7 @@ export default function EquipmentRentalPicker({line,equipment,order,edit,saving=
  const activeIndex=line.items.findIndex(item=>item.equipmentId===active);
  return <div className="rental-picker" aria-label={line.label} aria-busy={busy||saving}>
   <div className="rental-picker-heading"><strong>{line.label}</strong><span><button type="button" aria-label={tr('Previous equipment','المعدة السابقة')} disabled={activeIndex<=0} onClick={()=>step(-1)}><ChevronLeft size={16}/></button><button type="button" aria-label={tr('Next equipment','المعدة التالية')} disabled={activeIndex>=line.items.length-1} onClick={()=>step(1)}><ChevronRight size={16}/></button></span></div>
-  <div className="rental-picker-rail" ref={rail} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClickCapture={event=>{if(suppressClick.current){event.preventDefault();event.stopPropagation();suppressClick.current=false;}}} onDragStart={event=>event.preventDefault()} role="region" aria-label={tr('Browse equipment','تصفح المعدات')} tabIndex={0}>
+  <div className="rental-picker-rail" data-horizontal-wheel="" ref={rail} onTouchMove={()=>{scrollTarget.current=null;}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClickCapture={event=>{if(suppressClick.current){event.preventDefault();event.stopPropagation();suppressClick.current=false;}}} onDragStart={event=>event.preventDefault()} role="region" aria-label={tr('Browse equipment','تصفح المعدات')} tabIndex={0}>
    {line.items.map(row=>{
     const item=equipment.find(item=>item.id===row.equipmentId),id=row.equipmentId;
     const quantity=order.equipment?.find(item=>item.id===id)?.quantity||0,min=item?.minQuantity||1;
