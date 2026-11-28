@@ -7492,8 +7492,8 @@ html.services-route {
 *:focus,*:focus-visible{outline:none!important}
 
 
-/* Public pages render at true 100% (no shrink). Only the dense admin workspace keeps its 90% scale. */
-html[data-echo-route^="/admin"]:not(.echo-studio-window){zoom:.9}
+/* Both dashboards share the same 90% scale; public pages remain at 100%. */
+html:is([data-echo-route^="/admin"],[data-echo-route="/dashboard"],[data-echo-route^="/dashboard/"]):not(.echo-studio-window){zoom:.9}
 
 /* Arabic: every placeholder reads right to left and sits at the right edge, even in fields that type left to right (email, phone, links). Typed text keeps its own direction. */
 html[dir=rtl] body :is(input,textarea):placeholder-shown:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden],[type=submit],[type=button]){direction:rtl!important;text-align:right!important}

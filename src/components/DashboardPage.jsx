@@ -1,3 +1,7 @@
+import BookingNextAction from './BookingNextAction';
+import {bookingNextAction} from '../lib/bookingNextAction';
+import useBookingModifications from './useBookingModifications';
+import BookingModificationActions from './BookingModificationActions';
 import MeetingPage from '../echo/MeetingPage';
 import CallChatPanel from '../echo/CallChatPanel';
 import BookingContactPage from './BookingContactPage';
@@ -15,7 +19,7 @@ import {ClientAvailabilityNotice} from './BookingAvailability';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import BookingNegotiation from './BookingNegotiation';
 import {clientBookingJourney} from '../lib/clientBookingJourney';
-import { EllipsisVertical, FileDown, PackageCheck, Undo2 } from 'lucide-react';
+import { EllipsisVertical, FileDown, PackageCheck } from 'lucide-react';
 import { openBookingConfirmation } from '../lib/bookingConfirmation';
 import { useEffect, useRef, useState } from 'react';
 import { PaymentsBlock, PlanningForm } from '../echo/ClientExtras';
@@ -83,35 +87,36 @@ function StatusSteps({ journey, request, ar=false, onUndo, onClientStep }) {
   return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
-// "Cancel booking" in the booking page header: withdraws the request (or declines the quote).
-function BookingMenu({ request, onQuoteAction, ar=false }) {
-  const tr=text=>bookingText(text,ar);
-  const [busy, setBusy] = useState(false);
-  if (!request.journey.clientCancellable) return null; // the client can cancel at any step before the booking is closed
-  const withdraw = async () => {
-    if (!window.confirm(request.journey.awaitingClient ? tr("Decline this quote?") : tr("Cancel this booking?"))) return;
-    setBusy(true);
-    try { await onQuoteAction(request.id, 'decline'); } catch (e) { window.alert(e.message || tr("Action failed.")); } finally { setBusy(false); }
-  };
-  return <button type="button" className="booking-page-cancel" disabled={busy} onClick={withdraw}><Undo2 size={14} aria-hidden="true" />{tr("Cancel this booking")}</button>;
-}
-
 function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
  const tr=text=>bookingText(text,ar);
  const [selectedId,setSelectedId]=useState(()=>typeof window==='undefined'?'':new URLSearchParams(window.location.search).get('booking')||'');
- const request=requests.find(request=>request.id===selectedId)||requests[0];
+ const savedRequest=requests.find(request=>request.id===selectedId)||requests[0];
+ const modifications=useBookingModifications(savedRequest,onQuoteAction,{token:authToken,ar});
+ const request=savedRequest?{...savedRequest,order:modifications.order}:undefined;
  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(orientation: portrait)').matches);
  useEffect(()=>{const query=window.matchMedia('(orientation: portrait)'),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
  const [bookingTab,setBookingTab]=useState('details');
  const activeTab=bookingTab==='files'&&request?'files':bookingTab==='quote'&&request?.journey.showsPrices?'quote':'details';
  const draft=request?{items:request.items||[],prices:Object.fromEntries((request.items||[]).map(item=>[item.serviceId,item.unitPrice??0])),discountType:request.discountType||'amount',discountValue:request.discountValue||0,taxPercent:request.taxPercent??0,depositAmount:request.deposit||0,depositType:'amount',validDays:request.validDays||7,adminNote:request.adminNote||'',paymentInstructions:request.paymentInstructions||'',paymentOptions:request.paymentOptions||[],etransferEmail:request.etransferEmail||''}:null;
  const totals=request?{subtotal:request.subtotal||0,discount:request.discount||0,tax:request.tax||0,total:request.total||0,deposit:request.deposit||0,balance:request.balance??Math.max(0,(request.total||0)-(request.deposit||0))}:null;
- return <section className="client-booking-requests" aria-label={tr('Requests and quotes')}><BookingPageHeader ar={ar} idPrefix="client-booking" value={activeTab} onChange={setBookingTab} onExport={request?()=>exportBooking(request,{token:authToken,ar}):undefined} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)}>{request&&<><QuoteActions pill ar={ar} request={request} onQuoteAction={onQuoteAction}/><BookingMenu ar={ar} request={request} onQuoteAction={onQuoteAction}/></>}</BookingPageHeader>{portrait&&request&&<div className="client-booking-contact-launch"><a className="primary-button" href={`/dashboard/bookings/contact?booking=${encodeURIComponent(request.id)}`}>{ar?'الدردشة والمكالمات':'Chat & calls'}</a></div>}<div className="admin-booking-layout">
+ const nextPlan=bookingNextAction(request,{pending:modifications.count,tab:activeTab,ar});
+ const revealNext=(tab,selector,expand=false)=>{setBookingTab(tab);requestAnimationFrame(()=>{const target=document.querySelector(selector);if(expand&&target?.getAttribute('aria-expanded')==='false')target.click();target?.scrollIntoView({behavior:'smooth',block:'center'});(target?.matches('textarea,input')?target:target?.querySelector('input,textarea,select'))?.focus({preventScroll:true});});};
+ const performNext=action=>{
+  if(action==='quote'){setBookingTab('quote');return;}
+  if(action==='negotiate'){revealNext('quote','.booking-quote-panel .booking-negotiation>button',true);return;}
+  if(action==='deposit'){revealNext('quote','.booking-quote-panel .dashboard-quote-actions');return;}
+  if(action==='reschedule'){revealNext('details','.booking-availability-options>button:nth-child(2)',true);return;}
+  if(action==='meeting'){revealNext('details','.booking-availability-options>button:first-child',true);return;}
+  if(action==='planning'){revealNext('details','#client-booking-planning');return;}
+  if(action==='contact'){if(portrait)window.location.assign(`/dashboard/bookings/contact?booking=${encodeURIComponent(request.id)}`);else revealNext(activeTab,'.meeting-room-chat textarea,.meeting-room-chat input');}
+ };
+ return <section className="client-booking-requests" aria-label={tr('Requests and quotes')}><BookingPageHeader ar={ar} idPrefix="client-booking" value={activeTab} onChange={setBookingTab} onExport={request?()=>exportBooking(request,{token:authToken,ar}):undefined} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)}><BookingModificationActions modifications={modifications} ar={ar}/></BookingPageHeader>{portrait&&request&&<div className="client-booking-contact-launch"><a className="primary-button" href={`/dashboard/bookings/contact?booking=${encodeURIComponent(request.id)}`}>{ar?'الدردشة والمكالمات':'Chat & calls'}</a></div>}<div className="admin-booking-layout">
   <BookingRequestList requests={requests} selectedId={request?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');}} ar={ar} detailId="client-booking-detail"/>
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
      <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr('Booking summary')}>
       <StatusSteps request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
+      <BookingNextAction key={request.id} plan={nextPlan} onAction={performNext} busy={modifications.busy} ar={ar} renderAction={action=>action.id==='acceptQuote'?<QuoteActions key="acceptQuote" pill ar={ar} request={request} onQuoteAction={onQuoteAction}/>:null}/>
       <div className="booking-summary-main">
      <div className="client-booking-identity"><div className="booking-summary-who"><h3>{request.customerName||tr('Your event')}</h3>{request.customerEmail&&<a href={`mailto:${request.customerEmail}`}>{request.customerEmail}</a>}</div><div className="booking-summary-foot"><div><span>{tr('Booking code')}</span><code>{request.requestNumber||request.id}</code></div></div></div>
        <ClientAvailabilityNotice request={request} onQuoteAction={onQuoteAction} token={authToken} ar={ar}/>
@@ -120,11 +125,11 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
      </aside>
     <article className="admin-service-request-card" role="tabpanel" id="client-booking-details-panel" aria-labelledby="client-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'}>
      <header className="booking-column-heading"><h3>{tr('Booking details')}</h3></header>
-     <div className="booking-detail-sections">{request.order?<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName||request.customerName}),email:request.order.customer?.email||request.customerEmail}}} snapshot ar={ar} edit={request.journey.step!==null?{token:authToken,onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}:null}/>:<section className="booking-detail-section is-wide"><h4>{tr('Booking details')}</h4><BookingCardFallback request={request} ar={ar}/></section>}</div>
+     <div className="booking-detail-sections">{request.order?<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName||request.customerName}),email:request.order.customer?.email||request.customerEmail}}} snapshot ar={ar} edit={request.journey.step!==null?modifications.edit:null}/>:<section className="booking-detail-section is-wide"><h4>{tr('Booking details')}</h4><BookingCardFallback request={request} ar={ar}/></section>}</div>
      {!request.journey.showsPrices&&(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}
-     {request.journey.isBooked&&<><PaymentsBlock ar={ar} request={request} token={authToken}/><PlanningForm ar={ar} request={request} onQuoteAction={onQuoteAction}/></>}
+     {request.journey.isBooked&&<><PaymentsBlock ar={ar} request={request} token={authToken}/><div id="client-booking-planning"><PlanningForm ar={ar} request={request} onQuoteAction={onQuoteAction}/></div></>}
     </article>
-    <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null?{token:authToken,onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}:null}/>}</section>
+    <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null?modifications.edit:null}/>}</section>
     {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><div className="booking-quote-panel"><BookingQuoteEditor request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.canRecordDeposit&&<DepositInstructions request={request} ar={ar}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</div></aside>}
     {!portrait&&<aside className="client-booking-contact-aside" dir={ar?'rtl':'ltr'} aria-label={ar?'التواصل مع خليل':'Chat and calls with Khalil'}><CallChatPanel key={request.id} bookingId={request.id} request={request} token={authToken} ar={ar}/></aside>}
    </div>:<div className="admin-services-empty client-booking-empty"><span className="client-booking-empty-mark"><PackageCheck size={30} aria-hidden="true"/></span><h3>{tr('No service requests yet')}</h3><p>{tr('Build an event package, then submit it for a personalized quote.')}</p><a className="primary-button" href="/booking">{tr('EXPLORE SERVICES')}</a></div>}
@@ -137,7 +142,8 @@ function BookingCardFallback({request,ar}){
 
 
 export default function DashboardPage({ user, serviceRequests = [], onQuoteAction, authToken, activeView = 'bookings', bookingId='', onLogout, onProfileSaved, lang }) {
-  const ar=lang?.lang==='ar',tr=text=>bookingText(text,ar);
+  const ar=false,// the dashboard is English only
+  tr=text=>bookingText(text,ar);
   if(activeView==='overview'||activeView==='draft')activeView='bookings';
   if(activeView==='services')activeView='bookings';
   serviceRequests=serviceRequests.map(request=>({...request,journey:clientBookingJourney(request,ar)}));

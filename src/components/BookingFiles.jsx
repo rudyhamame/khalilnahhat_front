@@ -31,6 +31,6 @@ export default function BookingFiles({requestId,token,admin=false,ar=false,order
   {items===null?<p>{tr('Loading…','جارٍ التحميل…')}</p>:!items.length?<p className="booking-files-empty">{tr('No files shared with this booking yet.','لا توجد ملفات مشاركة مع هذا الحجز بعد.')}</p>
    :<ul>{items.map(file=><li key={file.id}><button type="button" className="booking-files-open" onClick={()=>open(file)}><strong>{file.name}</strong><small>{size(file.bytes)} · {new Date(file.createdAt).toLocaleDateString(ar?'ar':'en-CA')}</small></button>{admin&&<button type="button" className="booking-files-remove" onClick={()=>remove(file)} aria-label={tr('Remove','إزالة')}><Trash2 size={14}/></button>}</li>)}</ul>}
   {error&&<p role="alert">{error}</p>}
-  {editing&&order&&edit&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}
+  {editing&&order&&edit&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} staged={edit.staged} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}
  </section>;
 }

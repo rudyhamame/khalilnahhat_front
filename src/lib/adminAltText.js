@@ -67,7 +67,7 @@ export const BADGES=[
 ];
 
 const OWN='altOwn';
-const setOwn=(el,attr,value)=>{if(!value)return;if(el.hasAttribute(attr)&&el.dataset[OWN+attr]!=='1')return;el.setAttribute(attr,value);el.dataset[OWN+attr]='1';};
+const setOwn=(el,attr,value)=>{if(!value)return;const key=OWN+attr.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());if(el.hasAttribute(attr)&&el.dataset[key]!=='1')return;el.setAttribute(attr,value);el.dataset[key]='1';};
 
 /** Fill missing tooltips, screen-reader names and image alts under `root`. Safe to run again after every DOM change. */
 export function decorate(root,ar=false){

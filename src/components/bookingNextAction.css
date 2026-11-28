@@ -1,0 +1,22 @@
+html body :is(.admin-workspace,.client-workspace) .booking-next-action{position:relative;display:flex;align-items:stretch;min-height:38px;min-width:0;border-inline-end:1px solid var(--aw-line,#ffffff26)}
+html body :is(.admin-workspace,.client-workspace) .booking-next-action-label{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 12px;text-align:start;max-width:220px}
+html body :is(.admin-workspace,.client-workspace) .booking-next-action-label small{font-size:9px;line-height:1.2;color:var(--aw-muted,#aaa);text-transform:uppercase;letter-spacing:.08em}
+html body :is(.admin-workspace,.client-workspace) .booking-next-action-label strong{font-size:11px;line-height:1.3;font-weight:500;color:var(--aw-text,#eee)}
+html body :is(.admin-workspace,.client-workspace) .booking-page-actions .booking-next-primary{background:#789ad8;color:#101828;white-space:nowrap}
+html body :is(.admin-workspace,.client-workspace) .booking-page-actions .booking-next-primary:hover:not(:disabled){background:#91afe4}
+html body :is(.admin-workspace,.client-workspace) .booking-next-action-error{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;width:300px;max-width:85vw;padding:10px 12px;border:1px solid #bd777744;border-radius:8px;background:var(--aw-sidebar,#17181a);color:#e5aaaa;font-size:12px}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action{flex:none;width:100%;align-self:stretch;flex-direction:column;gap:8px;margin:0;padding:0 0 14px;border-inline-end:0;border-bottom:1px solid var(--aw-line,#ffffff20)}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action-label{align-items:center;padding:0 0 4px;max-width:none;text-align:center}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid var(--aw-line,#ffffff26);border-radius:7px;background:transparent;color:var(--aw-text,#eee);font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;text-align:center;cursor:pointer}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action>button.booking-next-primary{border-color:#789ad8;background:#789ad8;color:#101828}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action>button:disabled{opacity:.5;cursor:default}
+html body :is(.admin-workspace,.client-workspace) .booking-page-actions{gap:14px}
+
+/* The line under "Next action": a soft fading rule with a small gold mark in the middle, instead of a hard border. */
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action{position:relative;border-bottom:0!important;padding-bottom:22px;margin-bottom:6px}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--aw-line,#ffffff40) 18%,var(--aw-line,#ffffff40) 82%,transparent)}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action::before{content:"";position:absolute;inset-inline-start:50%;bottom:-3px;width:7px;height:7px;margin-inline-start:-3px;border-radius:50%;background:#789ad8;box-shadow:0 0 0 3px var(--aw-sidebar,#121216);z-index:1}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action::after{height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--aw-text,#eee) 38%,transparent) 15%,color-mix(in srgb,var(--aw-text,#eee) 38%,transparent) 85%,transparent)!important}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action{overflow:visible!important}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action::before{background:#789ad8!important;box-shadow:0 0 0 3px var(--aw-main,#17171c)}
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-next-action::after{height:2px!important;bottom:-1px!important;background:linear-gradient(90deg,transparent,#789ad8cc 20%,#789ad8cc 80%,transparent)!important;opacity:1!important}

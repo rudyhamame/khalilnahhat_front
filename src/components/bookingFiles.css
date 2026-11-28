@@ -20,16 +20,16 @@
 .booking-files-refs h4{display:flex;align-items:baseline;gap:10px;margin:0;font-size:15px}
 .booking-files-refs h4>small{color:var(--aw-muted,#9a9aa3);font-size:11px;font-weight:500}
 .booking-files-refs>header>button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 12px;border:1px solid var(--aw-line,#ffffff33);border-radius:999px;background:none;font-size:12px}
-.booking-files-refs>header>button:hover{border-color:#e6b95a;color:#e6b95a}
+.booking-files-refs>header>button:hover{border-color:#789ad8;color:#789ad8}
 .booking-files-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .booking-files-cards>li{display:block;border:0}
 .booking-files-cards a{display:grid;gap:8px;color:inherit;text-decoration:none}
-.booking-files-cards img,.booking-files-doc{display:grid;place-items:center;align-content:center;gap:6px;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--aw-line,#2a2a30);border-radius:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--aw-text,#eee) 12%,transparent),color-mix(in srgb,var(--aw-text,#eee) 4%,transparent));color:#e6b95a}
+.booking-files-cards img,.booking-files-doc{display:grid;place-items:center;align-content:center;gap:6px;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--aw-line,#2a2a30);border-radius:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--aw-text,#eee) 12%,transparent),color-mix(in srgb,var(--aw-text,#eee) 4%,transparent));color:#789ad8}
 .booking-files-doc>em{font:700 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;font-style:normal}
 .booking-files-cap{display:grid;gap:2px;min-width:0}
 .booking-files-cap>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .booking-files-cap>small{color:var(--aw-muted,#9a9aa3);font-size:11.5px}
-.booking-files-cards a:hover img,.booking-files-cards a:hover .booking-files-doc{border-color:#e6b95a}
+.booking-files-cards a:hover img,.booking-files-cards a:hover .booking-files-doc{border-color:#789ad8}
 
 /* ---- Shared files: refined ---- */
 .booking-files-panel{padding:22px 24px}
@@ -38,15 +38,15 @@
 .booking-files-refs>header{padding:0 0 12px}
 .booking-files-refs h4{font-size:16px;font-weight:650;letter-spacing:.01em}
 .booking-files-refs h4>small{padding:2px 9px;border:1px solid var(--aw-line,#ffffff33);border-radius:999px;font-size:11px;font-variant-numeric:tabular-nums}
-.booking-files-refs>header>button{min-height:32px;padding:5px 14px;border-color:#e6b95a88;color:#e6b95a;font-weight:600;transition:background .15s}
-.booking-files-refs>header>button:hover{background:#e6b95a1f;border-color:#e6b95a}
+.booking-files-refs>header>button{min-height:32px;padding:5px 14px;border-color:#789ad888;color:#789ad8;font-weight:600;transition:background .15s}
+.booking-files-refs>header>button:hover{background:#789ad81f;border-color:#789ad8}
 .booking-files-refs>.booking-files-empty{display:grid;place-items:center;min-height:96px;border:1px dashed var(--aw-line,#ffffff33);border-radius:10px}
 .booking-files-cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
 .booking-files-cards a{gap:9px;padding:8px;border:1px solid transparent;border-radius:12px;transition:background .15s,border-color .15s}
 .booking-files-cards a:hover{background:color-mix(in srgb,var(--aw-text,#eee) 6%,transparent);border-color:var(--aw-line,#ffffff33)}
 .booking-files-cards img,.booking-files-doc{border-radius:8px;aspect-ratio:4/3;box-shadow:0 4px 14px #0004}
 .booking-files-doc>svg{width:34px;height:34px}
-.booking-files-doc>em{padding:2px 8px;border-radius:4px;background:#e6b95a;color:#171717}
+.booking-files-doc>em{padding:2px 8px;border-radius:4px;background:#789ad8;color:#171717}
 .booking-files-cap>strong{font-size:13.5px;font-weight:600}
 .booking-files-cap>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .booking-files>section.booking-files-refs~*{margin:0}
@@ -54,5 +54,5 @@
 .booking-files>header>button{border-radius:999px;border-color:var(--aw-line,#ffffff40);padding:6px 16px}
 .booking-files-export{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border:1px dashed var(--aw-line,#ffffff33);border-radius:12px}
 .booking-files-export>p{margin:0;color:var(--aw-muted,#9a9aa3);font-size:12.5px;line-height:1.5}
-.booking-files-export>button{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:34px;padding:6px 16px;border:0;border-radius:999px;background:#e6b95a;color:#171717;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.booking-files-export>button{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:34px;padding:6px 16px;border:0;border-radius:999px;background:#789ad8;color:#171717;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .booking-files-export>button:disabled{opacity:.5;cursor:default}

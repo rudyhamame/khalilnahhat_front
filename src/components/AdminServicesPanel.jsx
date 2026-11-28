@@ -1,10 +1,13 @@
+import BookingNextAction from './BookingNextAction';
+import {bookingNextAction} from '../lib/bookingNextAction';
+import useBookingModifications from './useBookingModifications';
+import BookingModificationActions from './BookingModificationActions';
 import BookingPageHeader from './BookingPageHeader';
 import {exportBooking} from '../lib/exportBooking';
 import CallChatPanel from '../echo/CallChatPanel';
 import './adminBookingContact.css';
 import StatusPipeline from './BookingStatusPipeline';
 import BookingRequestList from './BookingRequestList';
-import journeyContract from '../lib/bookingJourneyContract.json' with {type:'json'};
 import BookingCardSummary from './BookingCardSummary';
 import {UnavailableReasonDialog} from './BookingAvailability';
 import BookingQuoteEditor from './BookingQuoteEditor';
@@ -27,7 +30,7 @@ import './adminBookingRequests.css';
 import '../echo/eaAtomCode.css';
 import AdminSelect from './AdminSelect';
 import BookingDraftConversation from './BookingDraftConversation';
-import { Send, MapPin, MoreHorizontal, Ban, Trash2 } from 'lucide-react';
+import { MapPin, MoreHorizontal, Trash2 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { useEffect, useMemo, useState } from 'react';
 import {createMailApi} from '../echo/mail/mailApi';
@@ -121,7 +124,9 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const composer=useMailboxDraft({owner:'admin-booking-requests',api:mailApi,onSent:()=>{}});
   const composeTo=address=>{if(!composer.draft){composer.compose();composer.edit('to',address);}else composer.compose();};
   const [selectedId,setSelectedId]=useState(null);
-  const selectedRequest=requests.find(request=>request.id===selectedId)||requests[0];
+  const savedRequest=requests.find(request=>request.id===selectedId)||requests[0];
+  const modifications=useBookingModifications(savedRequest,onQuoteAction,{admin:true,token,ar});
+  const selectedRequest=savedRequest?{...savedRequest,order:modifications.order}:undefined;
   const [bookingTab,setBookingTab]=useState('details');
   const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','deposit_paid','booked'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
   const activeTab=bookingTab==='files'&&selectedRequest?'files':bookingTab==='quote'&&hasQuote?'quote':'details';
@@ -131,13 +136,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const isAvailable=request=>request.availability?.status==='available'||(!request.availability&&Boolean(request.availabilityAcceptedAt));
   const informAvailability=async(request,decision,reason)=>{
     setAvailabilityBusy(request.id);setStatuses(current=>({...current,[request.id]:''}));
-    try{const result=await onQuoteAction(request.id,'admin-review',{decision,quoteRevision:request.quoteRevision||0,...(reason?{reason}:{})});setStatuses(current=>({...current,[request.id]:result.notificationSent?tr('Availability saved and emailed to the customer.'):tr('Availability saved on the customer dashboard, but the email could not be sent.')}));return result;}catch(error){setStatuses(current=>({...current,[request.id]:error.message}));throw error;}finally{setAvailabilityBusy('');}
-  };
-  // Step a booking back one stage (the server refuses once a payment is recorded).
-  const stepBackTarget=request=>request.journey?.clientStatus==='quote_ready'?['available',tr('Back to availability')]:['available','unavailable'].includes(request.journey?.clientStatus)?['requested',tr('Back to requested')]:null;
-  const stepBack=async(request,to)=>{
-    setAvailabilityBusy(request.id);setStatuses(current=>({...current,[request.id]:''}));
-    try{await onQuoteAction(request.id,'step-back',{to,quoteRevision:request.quoteRevision||0});setStatuses(current=>({...current,[request.id]:tr('Booking moved back.')}));}catch(error){setStatuses(current=>({...current,[request.id]:error.message}));}finally{setAvailabilityBusy('');}
+    try{const result=await onQuoteAction(request.id,'admin-review',{decision,quoteRevision:request.quoteRevision||0,...(reason?{reason}:{})});setStatuses(current=>({...current,[request.id]:result.notificationSent?'':tr('Availability saved on the customer dashboard, but the email could not be sent.')}));return result;}catch(error){setStatuses(current=>({...current,[request.id]:error.message}));throw error;}finally{setAvailabilityBusy('');}
   };
   const [statuses, setStatuses] = useState({});
   const [rateFeedback,setRateFeedback]=useState({});
@@ -211,6 +210,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     setDrafts((current) => ({ ...current, [id]: { ...current[id], [field]: value } }));
 
   const publishQuote = async (request) => {
+    if(modifications.count){setStatuses(current=>({...current,[request.id]:ar?'حدّث الحجز أولاً لحفظ التعديلات المعلّقة.':'Update the booking first to save your pending changes.'}));return;}
     if(!isAvailable(request)){setStatuses(current=>({...current,[request.id]:tr('Inform availability before publishing the quote.')}));return;}
     const draft = drafts[request.id] || buildDraft(request, undefined, termsDefaults);
     if(!Number.isInteger(Number(draft.validDays))||Number(draft.validDays)<1||Number(draft.validDays)>60||!Number.isFinite(Number(draft.taxPercent))||Number(draft.taxPercent)<0||Number(draft.taxPercent)>30||!Number.isFinite(Number(draft.depositAmount))||Number(draft.depositAmount)<0||(draft.depositType==='percent'&&!(Number(draft.depositPercent)>=0&&Number(draft.depositPercent)<=100))){
@@ -270,18 +270,31 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     }
   };
 
+  const nextPlan=bookingNextAction(selectedRequest,{admin:true,pending:modifications.count,tab:activeTab,ar});
+  const revealNext=(tab,selector)=>{setBookingTab(tab);requestAnimationFrame(()=>{const target=document.querySelector(selector);target?.scrollIntoView({behavior:'smooth',block:'center'});(target?.matches('textarea,input')?target:target?.querySelector('input,textarea,select'))?.focus({preventScroll:true});});};
+  const performNext=async action=>{
+    const request=selectedRequest;if(!request)return;
+    if(action==='confirmDate')return informAvailability(request,'accept');
+    if(action==='unavailable'){setUnavailableRequest(request);return;}
+    if(action==='quote'){setBookingTab('quote');return;}
+    if(action==='sendQuote')return publishQuote(request);
+    if(action==='deposit'){revealNext('quote','#booking-payment-form');return;}
+    if(action==='reactivate')return runAction(request,'extend',{days:Number(drafts[request.id]?.validDays)||7});
+    if(action==='planning'){revealNext('details','#admin-booking-planning');return;}
+    if(action==='contact')revealNext(activeTab,'.meeting-room-chat textarea,.meeting-room-chat input');
+  };
+
   return (
     <>
       <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>
+        <BookingModificationActions modifications={modifications} ar={ar}/>
         {selectedRequest&&(()=>{
             // Header actions follow the booking's stage and the open tab: Booking info -> availability decisions, Quote -> publishing.
-            const r=selectedRequest,stage=r.journey?.clientStatus,repr=r.journey.repriceable,busy=Boolean(publishingId||availabilityBusy);
-            const informAvailable=repr&&['requested','modified','unavailable'].includes(stage);
-            const closeMenu=event=>event.currentTarget.closest('details')?.removeAttribute('open');
+            const r=selectedRequest,stage=r.journey?.clientStatus;
             // One primary action for the stage, secondary corrections beside it, and the destructive ones tucked in "More".
             return <div className="booking-publish-action" data-stage={stage}>
-              {informAvailable&&<button type="button" className="primary-button" disabled={busy} onClick={()=>{void informAvailability(r,'accept').catch(()=>{});}}>{availabilityBusy===r.id?tr('Informing…'):tr('Confirm date')}</button>}
-              {r.journey.cancellable?<button type="button" className="booking-page-cancel" onClick={()=>{if(window.confirm(tr("Cancel this request?")))runAction(r,'cancel');}}><Ban size={14} aria-hidden="true"/>{tr("Cancel this booking")}</button>:null}<button type="button" className="booking-page-cancel is-danger" onClick={async()=>{if(!window.confirm(tr("Delete this booking permanently? It is removed from the database and from the client's dashboard, and cannot be undone.")))return;await runAction(r,'delete',{confirmation:'DELETE'});setSelectedId(null);}}><Trash2 size={14} aria-hidden="true"/>{tr("Delete booking")}</button>
+
+              <button type="button" className="booking-page-cancel is-danger" onClick={async()=>{if(!window.confirm(tr("Delete this booking permanently? It is removed from the database and from the client's dashboard, and cannot be undone.")))return;await runAction(r,'delete',{confirmation:'DELETE'});setSelectedId(null);}}><Trash2 size={14} aria-hidden="true"/>{tr("Delete booking")}</button>
             </div>;
           })()}
       </BookingPageHeader>
@@ -298,10 +311,8 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             return (
               <div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={showQuote?'on':'off'}>
                 <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr("Booking summary")}>
-                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(stage,index,current)=>index===current&&stage!=='available'?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null} onNext={(()=>{const idle=request.journey.repriceable&&!publishingId&&!availabilityBusy,stage=request.bookingStatus||request.journey?.clientStatus;
-                    if(['requested','modified','unavailable'].includes(stage)&&idle)return {label:tr('Confirm availability'),run:()=>{void informAvailability(request,'accept').catch(()=>{});}};
-                    if(stage==='quote_ready'&&request.journey.canRecordDeposit)return {label:tr('Record deposit'),run:()=>{setBookingTab('quote');requestAnimationFrame(()=>{const form=document.getElementById('booking-payment-form');form?.scrollIntoView({behavior:'smooth',block:'center'});form?.querySelector('input')?.focus();});}};
-                    return null;})()} onBack={(()=>{const back=stepBackTarget(request);return back&&request.journey.repriceable&&!(request.depositPaidCents>0)&&!publishingId&&!availabilityBusy?()=>{const target=journeyContract.clientStages[back[0]];if(window.confirm(`${tr('Move this booking back to')} “${ar?target.labelAr||target.label:target.label}”?`))void stepBack(request,back[0]);}:null;})()}/>
+                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(stage,index,current)=>index===current&&stage!=='available'&&request.status!=='pending'?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null}/>
+                  <BookingNextAction key={request.id} plan={nextPlan} onAction={performNext} busy={Boolean(publishingId||availabilityBusy||modifications.busy)} ar={ar}/>
                   <div className="booking-summary-main">
                   <div className="booking-summary-who">
                     <h3>{request.customerName}</h3>
@@ -319,8 +330,8 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
               
                 <div id="booking-tab-panel">
                 <div className="booking-detail-sections">
-                  {request.order&&<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...(n=>({firstName:request.order.customer?.firstName||n.firstName,lastName:request.order.customer?.lastName||n.lastName}))(customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName??request.customerName}))}}} snapshot ar={ar} edit={{token,onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'admin-order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}}/>}
-                  {bookingSections(request,ar).map(section=>request.order&&section.title==="References & notes"?{...section,rows:section.rows.filter(([label])=>label==="Requested changes")}:section).filter(section=>!request.order||section.title==="Event planning").map((section,index)=><section key={section.title} className={`booking-detail-section${section.wide?' is-wide':''}`} aria-label={tr(section.title)}>
+                  {request.order&&<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...(n=>({firstName:request.order.customer?.firstName||n.firstName,lastName:request.order.customer?.lastName||n.lastName}))(customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName??request.customerName}))}}} snapshot ar={ar} edit={modifications.edit}/>}
+                  {bookingSections(request,ar).map(section=>request.order&&section.title==="References & notes"?{...section,rows:section.rows.filter(([label])=>label==="Requested changes")}:section).filter(section=>!request.order||section.title==="Event planning").map((section,index)=><section key={section.title} id={section.title==="Event planning"?"admin-booking-planning":undefined} className={`booking-detail-section${section.wide?' is-wide':''}`} aria-label={tr(section.title)}>
                     <h4><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{tr(section.title)}</h4>
                     <dl>{section.rows.map(([label,value])=><div key={label}><dt>{tr(label)}</dt><dd>{detailText(value)}</dd></div>)}</dl>
                     {!section.rows.length&&<p className="booking-detail-empty">{tr("No details provided.")}</p>}
@@ -333,9 +344,8 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                   </p>
                 ) : null}
               </article>
-              <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={{token,onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'admin-order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}}/>}</section>
-              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{(()=>{const canPublish=request.journey.repriceable&&isAvailable(request)&&['available','quote_ready','deposit_paid'].includes(request.journey?.clientStatus),busy=Boolean(publishingId||availabilityBusy);
-                  return canPublish?<button type="button" className="primary-button booking-quote-publish" disabled={busy} onClick={()=>publishQuote(request)}><Send size={14}/>{publishingId===request.id?tr("Sending..."):request.journey.awaitingClient?tr("Update sent quote"):tr("Send quote")}</button>:null;})()}</header>
+              <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={modifications.edit}/>}</section>
+              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3></header>
                 <div className="booking-quote-panel">
                 {statuses[request.id]&&<p className="admin-service-request-feedback" role="status">{statuses[request.id]}</p>}
                 <OfferReview ar={ar} request={request} onAdopt={request.journey.repriceable ? offer=>setDrafts(current=>({...current,[request.id]:{...buildDraft(request,current[request.id],termsDefaults),proposalRevision:offer.revision,items:offer.items,prices:Object.fromEntries(offer.items.map(item=>[item.serviceId,item.unitPrice]))}})) : undefined}/>

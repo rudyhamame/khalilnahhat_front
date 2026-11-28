@@ -924,7 +924,7 @@ function AdminPage({
   );
 
   return (
-    <AdminWorkspace ar={lang?.lang==='ar'} token={token} activeKey={activePanel} username={username} onLogout={onLogout} noAssistant={studioWindow} secondary={activePanel === 'archive' ? archiveEditor : null}>
+    <AdminWorkspace ar={false} token={token} activeKey={activePanel} username={username} onLogout={onLogout} noAssistant={studioWindow} secondary={activePanel === 'archive' ? archiveEditor : null}>
         <div className="admin-grid">
           {activePanel === 'registered-clients' && <RegisteredClients token={token} />}
           {activePanel === 'dj-service-builder' && <DjServiceBuilder token={token} liveStream={liveStream} onReviewLiveRequest={onReviewLiveRequest} />}
@@ -1517,7 +1517,7 @@ function AdminPage({
           ) : null}
           {activePanel === 'services' ? (
             <AdminServicesPanel
-              ar={lang?.lang==='ar'}
+              ar={false}
               requests={serviceRequests}
               onPublishQuote={onPublishServiceQuote}
               onQuoteAction={onQuoteAction}
