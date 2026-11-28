@@ -1,0 +1,18 @@
+.book-meeting-dialog{position:fixed;inset:0;margin:auto;width:min(520px,92vw);max-height:90dvh;overflow:auto;padding:20px;border:1px solid var(--aw-line,#444);border-radius:12px;background:var(--aw-raised,#1a1a1f);color:var(--aw-text,#eee)}
+.book-meeting-dialog::backdrop{background:#000a}
+.book-meeting-close{position:absolute;inset-block-start:10px;inset-inline-end:10px;display:grid;place-items:center;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.meeting-room-book{color:#e6b95a;font:600 12.5px/1.3 inherit;letter-spacing:.02em;text-decoration:underline;text-decoration-color:color-mix(in srgb,#e6b95a 45%,transparent);text-underline-offset:3px;cursor:pointer;transition:text-decoration-color .15s}.meeting-room-book:hover{text-decoration-color:#e6b95a}
+.book-meeting-dialog .booking-meeting-form{padding:4px 0 0}
+.book-meeting-dialog .booking-meeting-form h4{margin:0 28px 6px 0;font-size:20px;font-weight:650;letter-spacing:.01em}
+.book-meeting-dialog .booking-meeting-form h4+form>p:first-child,.book-meeting-dialog .booking-meeting-form>p{margin:0;color:var(--aw-muted,#9a9aa3);font-size:13px;line-height:1.5}
+.book-meeting-dialog .booking-meeting-form form{gap:16px;margin-top:14px}
+.book-meeting-dialog .booking-meeting-form label{gap:6px;color:var(--aw-muted,#9a9aa3);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.book-meeting-dialog .booking-meeting-form :is(input,select){box-sizing:border-box;min-height:42px;padding:9px 12px;border:1px solid var(--aw-line,#ffffff2e);border-radius:10px;background:color-mix(in srgb,var(--aw-text,#eee) 5%,transparent);color:var(--aw-text,#eee);font:inherit;font-size:14px;letter-spacing:0;text-transform:none}
+.book-meeting-dialog .booking-meeting-form :is(input,select):focus-visible{outline:2px solid #e6b95a;outline-offset:1px;border-color:transparent}
+.book-meeting-dialog .booking-meeting-form select{color-scheme:dark;cursor:pointer}.book-meeting-dialog .booking-meeting-form select option{background:#1c2124;color:#f2f2f2}
+.book-meeting-dialog .booking-meeting-form .primary-button{width:100%;min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:#e6b95a;color:#171717;font-weight:700}
+.book-meeting-dialog .booking-meeting-form .primary-button:hover:not(:disabled){background:#e6b95a}
+.book-meeting-dialog .booking-meeting-form .primary-button:disabled{opacity:.45;cursor:default}
+.book-meeting-dialog .booking-meeting-alt{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--aw-line,#ffffff1f);font-size:12.5px}
+.book-meeting-dialog .booking-meeting-alt a{color:#e6b95a}
+.book-meeting-dialog .booking-meeting-form [role=alert]{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#e0746a22;color:#ffb3aa;font-size:13px}

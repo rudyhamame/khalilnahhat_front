@@ -2,11 +2,14 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Mic,MicOff,MessageCircle,Phone,PhoneOff,Send,Video,VideoOff,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import './meetingRoom.css';
-import MeetingDevicePopover from './MeetingDevicePopover';
+import BookMeetingDialog from './BookMeetingDialog';
+import MicMeter from './MicMeter';
 import {useMeetingDevices} from './useMeetingDevices';
 
 // Online meeting between the client and Khalil: chat, voice call and video call (WebRTC, signalled through the server).
-export default function CallChatPanel({meetingId,bookingId,token,ar=false,onClose,onEnded,embedded=true}){
+export default function CallChatPanel({meetingId,bookingId,request,token,ar=false,onClose,onEnded,embedded=true}){
+  const [booking,setBooking]=useState(false),[booked,setBooked]=useState(null);
+  useEffect(()=>{if(!bookingId||booking)return;let alive=true;apiRequest('/meetings/mine',{token}).then(result=>{if(alive)setBooked((result.items||[]).find(item=>item.bookingRequestId===bookingId&&new Date(item.start)>new Date())||null);}).catch(()=>{});return()=>{alive=false;};},[bookingId,token,booking]);
   const tr=(en,arabic)=>ar?arabic:en;
   const base=bookingId?`/bookings/${encodeURIComponent(bookingId)}/room`:`/meetings/${meetingId}/room`;
   const [info,setInfo]=useState(null),[error,setError]=useState(''),[peerOnline,setPeerOnline]=useState(false);
@@ -113,8 +116,9 @@ export default function CallChatPanel({meetingId,bookingId,token,ar=false,onClos
   const canEnd=!bookingId&&info?.role==='host'&&clientJoined;
   const who=info?(info.role==='host'?info.meeting.clientName||tr('Client','العميل'):'Khalil'):'';
   const content=<>
-      <header><div><strong>{bookingId?tr('Voice / video call','مكالمة صوتية / مرئية'):tr('Online meeting','اجتماع عبر الإنترنت')}</strong>{info&&<small>{tr('with','مع')} {who}{!bookingId&&<> · {new Date(info.meeting.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})}</>}</small>}</div>
-        <span className={`meeting-room-presence${peerOnline?' is-on':''}`}><i/>{peerOnline?tr('Here now','متصل الآن'):tr('Not here yet','لم ينضم بعد')}</span>
+      <header><div><strong>{bookingId?tr('Meet Echo','قابل إيكو'):tr('Online meeting','اجتماع عبر الإنترنت')}</strong>{bookingId&&request?<small><a href="/dashboard/meetings" className="meeting-room-book" onClick={event=>{event.preventDefault();setBooking(true);}}>{tr('Book a meeting','احجز اجتماعاً')}</a></small>:info&&<small>{tr('with','مع')} {who}{!bookingId&&<> · {new Date(info.meeting.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})}</>}</small>}</div>
+        <span className={`meeting-room-presence${peerOnline?' is-on':''}`}><i/>{peerOnline?tr(`${who} is online now`,`${who} متصل الآن`):booked?new Date(booked.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'}):bookingId?tr('No appointment booked','لا يوجد موعد محجوز'):tr('Not here yet','لم ينضم بعد')}</span>
+        {!calling&&<span className="meeting-room-start"><button type="button" aria-label={tr('Voice call','مكالمة صوتية')} title={tr('Voice call','مكالمة صوتية')} onClick={()=>deviceControls.togglePreview('voice')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Phone size={20} strokeWidth={1.8}/></button><button type="button" aria-label={tr('Video call','مكالمة مرئية')} title={tr('Video call','مكالمة مرئية')} onClick={()=>deviceControls.togglePreview('video')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Video size={20} strokeWidth={1.8}/></button></span>}
         {!embedded&&<button type="button" aria-label={tr('Leave the meeting room','مغادرة الغرفة')} title={tr('Leave','مغادرة')} onClick={()=>{hangUp();onClose();}}><X size={18}/></button>}</header>
       {error&&<p className="meeting-room-error" role="alert">{error}</p>}
       <div className="meeting-room-body">
@@ -123,19 +127,17 @@ export default function CallChatPanel({meetingId,bookingId,token,ar=false,onClos
             <video ref={remoteVideo} autoPlay playsInline className={showVideo?'':'is-audio'}/>
             {(showVideo||deviceControls.previewing&&deviceControls.previewKind==='video')&&<video ref={localVideo} autoPlay playsInline muted className={showVideo?'meeting-room-self':'meeting-room-preview'}/>}
             {deviceControls.previewing&&deviceControls.previewKind==='video'&&<span className="meeting-room-preview-label">{tr('Your preview · not shared','معاينتك · غير مشتركة')}</span>}
-            {!calling&&!incoming&&deviceControls.previewing&&deviceControls.previewKind==='voice'&&<div className="meeting-room-idle"><Mic size={30} strokeWidth={1.4}/><p>{tr('Microphone ready · not shared. Choose your microphone in device settings.','الميكروفون جاهز · غير مشترك. اختر الميكروفون في إعدادات الأجهزة.')}</p></div>}
-            {!calling&&!incoming&&!deviceControls.previewing&&<div className="meeting-room-idle"><Phone size={30} strokeWidth={1.4}/><p>{peerOnline?tr('Start a voice or video call, or just chat.','ابدأ مكالمة صوتية أو مرئية، أو تحدث كتابةً.'):tr('Waiting for the other person. You can chat now and call once they are here.','بانتظار الطرف الآخر. يمكنك الكتابة الآن والاتصال عند حضوره.')}</p></div>}
+            {!calling&&!incoming&&deviceControls.previewing&&deviceControls.previewKind==='voice'&&<div className="meeting-room-idle"><Mic size={30} strokeWidth={1.4}/><select className="meeting-room-mic-select" aria-label={tr('Microphone','الميكروفون')} value={deviceControls.selected.audio} disabled={deviceControls.busy} onChange={event=>deviceControls.change('audio',event.target.value)}><option value="">{tr('System default microphone','ميكروفون النظام الافتراضي')}</option>{deviceControls.devices.audio.map((device,index)=><option key={device.id} value={device.id}>{device.label||`${tr('Microphone','الميكروفون')} ${index+1}`}</option>)}</select><MicMeter stream={local.current} revision={deviceControls.revision} label={tr('Microphone level','مستوى الميكروفون')}/><p>{tr('Say something to test it · not shared yet','قل شيئاً لاختباره · غير مشترك بعد')}</p></div>}
+            {!calling&&!incoming&&!deviceControls.previewing&&<div className="meeting-room-idle"><Phone size={30} strokeWidth={1.4}/><p>{peerOnline?tr('Click the voice or video icon above, choose your devices in the preview, then request the call. Or just chat.','اضغط أيقونة الصوت أو الفيديو أعلاه، اختر أجهزتك في المعاينة، ثم اطلب المكالمة. أو تحدث كتابةً.'):tr('Waiting for the other person. You can chat now and call once they are here.','بانتظار الطرف الآخر. يمكنك الكتابة الآن والاتصال عند حضوره.')}</p></div>}
             {calling&&call.kind==='voice'&&<div className="meeting-room-idle"><Phone size={30} strokeWidth={1.4}/><p>{call.state==='active'?tr('Voice call connected','المكالمة الصوتية متصلة'):tr('Calling…','جارٍ الاتصال…')}</p></div>}
             {incoming&&<div className="meeting-room-incoming" role="alert"><p>{incoming.kind==='video'?tr('Incoming video call','مكالمة مرئية واردة'):tr('Incoming voice call','مكالمة صوتية واردة')}</p><div><button type="button" className="is-accept" disabled={deviceControls.busy} onClick={accept}><Phone size={16}/>{tr('Accept','قبول')}</button><button type="button" className="is-decline" onClick={decline}><PhoneOff size={16}/>{tr('Decline','رفض')}</button></div></div>}
-            <MeetingDevicePopover devices={deviceControls.devices} selected={deviceControls.selected} busy={deviceControls.busy} previewing={deviceControls.previewing} previewKind={deviceControls.previewKind} error={deviceControls.error} ready={Boolean(info)} calling={calling} ar={ar} onChange={deviceControls.change} onPreview={deviceControls.togglePreview}/>
+            {!calling&&!incoming&&deviceControls.previewing&&deviceControls.previewKind==='video'&&<div className="meeting-room-preview-devices"><select className="meeting-room-mic-select" aria-label={tr('Camera','الكاميرا')} value={deviceControls.selected.video} disabled={deviceControls.busy} onChange={event=>deviceControls.change('video',event.target.value)}><option value="">{tr('System default camera','كاميرا النظام الافتراضية')}</option>{deviceControls.devices.video.map((device,index)=><option key={device.id} value={device.id}>{device.label||`${tr('Camera','الكاميرا')} ${index+1}`}</option>)}</select><select className="meeting-room-mic-select" aria-label={tr('Microphone','الميكروفون')} value={deviceControls.selected.audio} disabled={deviceControls.busy} onChange={event=>deviceControls.change('audio',event.target.value)}><option value="">{tr('System default microphone','ميكروفون النظام الافتراضي')}</option>{deviceControls.devices.audio.map((device,index)=><option key={device.id} value={device.id}>{device.label||`${tr('Microphone','الميكروفون')} ${index+1}`}</option>)}</select></div>}
+            {!calling&&deviceControls.previewing&&<button type="button" className="is-accept meeting-room-start-call" disabled={!info||deviceControls.busy||Boolean(incoming)} onClick={()=>startCall(deviceControls.previewKind)}>{deviceControls.previewKind==='video'?<Video size={14}/>:<Phone size={14}/>}{deviceControls.previewKind==='video'?tr('Start video call','بدء مكالمة مرئية'):tr('Start voice call','بدء مكالمة صوتية')}</button>}
           </div>
           {notice&&<p className="meeting-room-notice" role="status">{notice}</p>}
 
           <div className="meeting-room-controls">
-            {!calling?<>
-              <button type="button" onClick={()=>startCall('voice')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Phone size={16}/>{tr('Voice call','مكالمة صوتية')}</button>
-              <button type="button" onClick={()=>startCall('video')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Video size={16}/>{tr('Video call','مكالمة مرئية')}</button>
-            </>:<>
+            {calling&&<>
               <button type="button" onClick={toggleMute} aria-pressed={muted} title={muted?tr('Unmute','إلغاء الكتم'):tr('Mute','كتم')}>{muted?<MicOff size={16}/>:<Mic size={16}/>}</button>
               {call.kind==='video'&&<button type="button" onClick={toggleCamera} aria-pressed={cameraOff} title={cameraOff?tr('Camera on','تشغيل الكاميرا'):tr('Camera off','إيقاف الكاميرا')}>{cameraOff?<VideoOff size={16}/>:<Video size={16}/>}</button>}
               <button type="button" className="is-decline" disabled={ending} onClick={canEnd?endMeeting:hangUp}><PhoneOff size={16}/>{ending?tr('Ending…','جارٍ الإنهاء…'):canEnd?tr('End meeting','إنهاء الاجتماع'):tr('End call','إنهاء المكالمة')}</button>
@@ -151,5 +153,5 @@ export default function CallChatPanel({meetingId,bookingId,token,ar=false,onClos
         </section>
       </div>
   </>;
-  return <section className={embedded?'meeting-room-embedded':'meeting-room-panel'} aria-label={tr('Chat and calls','الدردشة والمكالمات')} dir={ar?'rtl':'ltr'}>{content}</section>;
+  return <section className={embedded?'meeting-room-embedded':'meeting-room-panel'} aria-label={tr('Chat and calls','الدردشة والمكالمات')} dir={ar?'rtl':'ltr'}>{content}{booking&&<BookMeetingDialog request={request} token={token} ar={ar} onClose={()=>setBooking(false)}/>}</section>;
 }

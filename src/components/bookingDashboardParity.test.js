@@ -42,9 +42,6 @@ test('client booking details open at the first numbered step and keep other step
  assert.match(html,/aria-label="Booking detail steps"/);
  assert.equal((html.match(/class="bdr-step-number"/g)||[]).length,4);
  assert.equal((html.match(/class="bdr-section"[^>]*role="tabpanel"[^>]*hidden=""/g)||[]).length,3);
- assert.match(html,/Step 1 of 4/);
- assert.match(html,/<button type="button" disabled="">Back<\/button>/);
- assert.match(html,/<button type="button">Next<\/button>/);
  assert.match(html,/<aside class="client-booking-contact-aside"[^>]*><section class="meeting-room-embedded"/);
  assert.match(html,/class="meeting-room-call"/);
  assert.match(html,/class="meeting-room-chat"/);

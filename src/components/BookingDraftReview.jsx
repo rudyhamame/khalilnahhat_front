@@ -36,7 +36,6 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
     <header><h3><i className="bdr-no" aria-hidden="true">{String(index+1).padStart(2,'0')}</i>{goalTitle(goal)}</h3>{GOAL_HINT[goal.id]&&<p className="bdr-hint">{tr(...GOAL_HINT[goal.id])}</p>}<span>{snapshot?tr('Submitted details','المعلومات المرسلة'):progress.missing.length?tr(`${progress.missing.length} to complete`,`${progress.missing.length} متبقي`):tr('Ready to review','جاهز للمراجعة')}</span></header>
     <div className="bdr-atoms"><AtomGroups lines={lines} progress={progress} tr={tr} table review={edit?{onEdit:setEditing}:undefined}/></div>
    </section>;})}
-   {stepped&&<div className="bdr-step-navigation"><button type="button" disabled={activeStep===0} onClick={()=>{setActiveStep(activeStep-1);document.getElementById(`${stepId}-${BOOKING_GOALS[activeStep-1].id}-tab`)?.focus();}}>{tr('Back','السابق')}</button><span aria-live="polite">{tr(`Step ${activeStep+1} of ${BOOKING_GOALS.length}`,`الخطوة ${activeStep+1} من ${BOOKING_GOALS.length}`)}</span><button type="button" disabled={activeStep===BOOKING_GOALS.length-1} onClick={()=>{setActiveStep(activeStep+1);document.getElementById(`${stepId}-${BOOKING_GOALS[activeStep+1].id}-tab`)?.focus();}}>{tr('Next','التالي')}</button></div>}
    {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
  );
 }

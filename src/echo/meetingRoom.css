@@ -53,7 +53,7 @@
 /* The booking contact room stays inline beside every booking tab. */
 .meeting-room-embedded{position:relative;inset:auto;z-index:auto;display:block;box-sizing:border-box;width:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-width:0}
 .meeting-room-embedded{color:var(--aw-text,#e8efeb);font-family:inherit}
-.meeting-room-embedded>header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border-bottom:1px solid var(--aw-line,#ffffff1f)}
+.meeting-room-embedded>header{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;padding:12px;border-bottom:1px solid var(--aw-line,#ffffff1f)}
 .meeting-room-embedded>header small{display:block;margin-top:4px;color:var(--aw-muted,#9fb2a8);font-size:12px}
 .meeting-room-embedded>header>div{flex:1;min-width:0;font-size:14px}
 .meeting-room-embedded .meeting-room-body{display:flex;flex-direction:column;overflow:visible}
@@ -83,3 +83,38 @@ html body :is(.meeting-room,.meeting-room-embedded) button.meeting-room-device-t
 .meeting-room-device-overlay .meeting-room-device-help small{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
 .meeting-room-device-overlay .meeting-room-device-tests{gap:6px;min-width:0}
 :is(.meeting-room,.meeting-room-embedded) .meeting-room-device-overlay .meeting-room-device-tests button{min-width:0;min-height:28px;padding:4px 6px;font-size:10px}
+.meeting-room-start{display:inline-flex;gap:4px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-start button{min-height:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;width:auto}
+.meeting-room-embedded>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:2px}
+.meeting-room-embedded>header>div{display:contents}
+.meeting-room-embedded>header>div>strong{grid-column:1;grid-row:1}
+.meeting-room-embedded>header>div>small{grid-column:1;grid-row:2;margin:0}
+.meeting-room-embedded>header>.meeting-room-start{grid-column:2;grid-row:1;justify-self:end}
+.meeting-room-embedded>header>.meeting-room-presence{grid-column:2;grid-row:2;justify-self:end}
+.meeting-room-start{gap:6px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-start button{display:grid;place-items:center;width:32px;height:32px;min-height:32px;color:#e6b95a}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-start button:hover:not(:disabled){background:none;color:#e6b95a}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-start button:focus-visible{outline:2px solid #e6b95a;outline-offset:2px}
+.mic-meter{display:block;width:min(220px,70%);height:8px;border-radius:99px;background:#ffffff1f;overflow:hidden}.mic-meter>i{display:block;height:100%;width:calc(var(--level,0)*100%);background:#4fd18b;transition:width .08s linear}
+.meeting-room-mic-select{position:relative;z-index:1;width:min(280px,85%);min-height:34px;padding:6px 10px;border:1px solid #ffffff2e;border-radius:8px;background:#ffffff0a;color:inherit;font:inherit;font-size:13px}.meeting-room-mic-select option{color:#111}
+html body .meeting-room-idle .meeting-room-mic-select{width:min(210px,80%);min-height:28px;padding:3px 26px 3px 10px;border:1px solid #ffffff26;border-radius:999px;background-color:#ffffff0d;color:#e8efeb;font-size:11.5px;text-overflow:ellipsis;cursor:pointer}
+html body .meeting-room-idle .meeting-room-mic-select:focus-visible{outline:2px solid #e6b95a;outline-offset:2px}
+.meeting-room-idle .mic-meter{width:min(150px,60%);height:4px}
+.meeting-room-idle:has(.mic-meter) p{font-size:11.5px;max-width:none}
+.meeting-room-idle:has(.mic-meter){gap:8px;padding:12px}
+.meeting-room-idle:has(.mic-meter) p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body .meeting-room-idle .meeting-room-mic-select{width:auto;min-width:170px;max-width:min(260px,100%);min-height:30px;padding:4px 8px 4px 12px;border-color:#ffffff33;background-color:#ffffff12;white-space:nowrap;box-sizing:border-box}
+html body .meeting-room-idle .meeting-room-mic-select:hover:not(:disabled){border-color:#e6b95a99}
+html body .meeting-room-controls .meeting-room-cam-select{min-height:30px;padding:4px 10px;border:1px solid #ffffff33;border-radius:999px;background-color:#ffffff12;color:inherit;font:inherit;font-size:11.5px;max-width:200px;text-overflow:ellipsis}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-start-call{position:absolute;inset-inline:0;inset-block-end:10px;margin-inline:auto;width:max-content;min-height:28px;padding:4px 14px;gap:6px;border-radius:999px;font-size:12px;font-weight:600;z-index:2}
+.meeting-room-preview-devices{position:absolute;inset-inline:8px;inset-block-end:46px;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+html body .meeting-room-preview-devices .meeting-room-mic-select{width:auto;min-width:0;max-width:48%;min-height:26px;padding:3px 8px;border:1px solid #ffffff40;border-radius:999px;background-color:#000a;color:#fff;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.meeting-room-stage>video.meeting-room-preview{filter:brightness(.45)}
+/* Desktop: the Meet Echo column fits the viewport; only the chat log scrolls. */
+@media(min-width:761px){
+ .client-workspace .client-booking-contact-aside{display:flex;flex-direction:column;overflow:hidden}
+ .client-workspace .client-booking-contact-aside>.meeting-room-embedded{display:flex;flex-direction:column;flex:1;min-height:0}
+ .meeting-room-embedded .meeting-room-body{flex:1;min-height:0;overflow:hidden}
+ .meeting-room-embedded .meeting-room-chat{flex:1 1 0;height:auto;min-height:120px}
+ .meeting-room-embedded .meeting-room-call{flex:none;overflow:hidden}
+}
