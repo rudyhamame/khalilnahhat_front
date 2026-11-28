@@ -1,0 +1,90 @@
+/* Admin quote: a full-width financial overview, readable line items and a compact terms column. */
+#admin-booking-quote-panel{--quote-accent:#7f9edb;--quote-surface:color-mix(in srgb,var(--aw-main,#111214) 96%,var(--aw-text,#ececf0) 4%);container:admin-quote / inline-size;padding:20px 24px!important}
+#admin-booking-quote-panel .booking-column-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+#admin-booking-quote-panel .booking-quote-layout.has-overview{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px!important;align-items:start}
+#admin-booking-quote-panel .bqe-sidebar{display:block!important;min-width:0;padding:0!important}
+#admin-booking-quote-panel :is(.bqe-summary,.bqe-editor,.bqe-terms){box-sizing:border-box;border:1px solid var(--aw-line)!important;border-radius:10px!important;box-shadow:none!important;background:var(--quote-surface)!important}
+#admin-booking-quote-panel .has-overview>.bqe-summary{grid-column:1/-1;display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(150px,1fr) minmax(150px,1fr);column-gap:28px;row-gap:8px;margin:0;padding:20px 24px!important;border-top:1px solid var(--aw-line)!important}
+#admin-booking-quote-panel .bqe-summary>header{grid-column:1;grid-row:1;justify-content:flex-start;gap:10px}
+#admin-booking-quote-panel .bqe-summary>header h4{font-size:12px;color:var(--aw-muted)}
+#admin-booking-quote-panel .bqe-summary>header>span{padding:2px 5px;border:1px solid var(--aw-line);border-radius:4px;font-size:9px;letter-spacing:.06em}
+#admin-booking-quote-panel .bqe-total{grid-column:1;grid-row:2;margin:0!important;font-size:clamp(25px,2.2vw,34px)!important;font-weight:650;letter-spacing:-.04em;color:var(--aw-text);line-height:1.2}
+#admin-booking-quote-panel .bqe-breakdown{grid-column:2;grid-row:1/span 2;gap:8px!important;align-self:center}
+#admin-booking-quote-panel .bqe-balance{grid-column:3;grid-row:1/span 2;align-self:stretch;align-content:center;gap:12px!important;margin:0;padding:0;padding-inline-start:24px;border-top:0;border-inline-start:1px solid var(--aw-line)}
+#admin-booking-quote-panel :is(.bqe-breakdown,.bqe-balance)>div{gap:12px}
+#admin-booking-quote-panel .bqe-balance>div:last-child :is(dt,dd){color:var(--aw-text)}
+#admin-booking-quote-panel .bqe-editor{padding:20px!important;gap:18px!important}
+#admin-booking-quote-panel .bqe-editor>.bqe-fields{gap:16px!important}
+#admin-booking-quote-panel .bqe-heading{align-items:center;gap:16px}
+#admin-booking-quote-panel .bqe-heading h4{font-size:15px;font-weight:650}
+#admin-booking-quote-panel .bqe-heading p{display:block;margin:4px 0 0;color:var(--aw-muted);font-size:12px;line-height:1.5}
+#admin-booking-quote-panel .bqe-fill{min-height:34px;padding:6px 10px;border:1px solid var(--aw-line);background:transparent;color:var(--aw-text);border-radius:6px}
+#admin-booking-quote-panel .bqe-table-wrap{max-height:none!important;overflow:auto;border:1px solid var(--aw-line)!important;border-radius:8px;background:transparent}
+#admin-booking-quote-panel .bqe-table{table-layout:fixed;min-width:400px}
+#admin-booking-quote-panel .bqe-table :is(th,td){padding:12px 10px!important;font-size:12px;line-height:1.5;border-bottom:1px solid var(--aw-line)!important}
+#admin-booking-quote-panel .bqe-table thead th{position:static;background:var(--aw-main,#111216);padding:10px!important;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--aw-muted)}
+#admin-booking-quote-panel .bqe-table thead th:first-child{width:48%}
+#admin-booking-quote-panel .bqe-table .bqe-quantity{width:10%}
+#admin-booking-quote-panel .bqe-table .bqe-rate{width:21%}
+#admin-booking-quote-panel .bqe-table .bqe-line-total{width:21%;font-weight:650}
+#admin-booking-quote-panel .bqe-item{min-width:0!important;font-weight:500}
+#admin-booking-quote-panel .bqe-code{margin-bottom:3px;font-size:9px;letter-spacing:.05em;opacity:.75}
+#admin-booking-quote-panel .bqe-table tbody tr:hover{background:color-mix(in srgb,var(--aw-text) 3%,transparent)}
+#admin-booking-quote-panel .bqe-table tbody tr:last-child :is(th,td){border-bottom:0!important}
+#admin-booking-quote-panel .bqe-fields :is(input,textarea,select){min-height:38px!important;padding:8px 10px!important;border:1px solid var(--aw-line)!important;border-radius:6px;background:var(--aw-main,#111216)!important;font-size:12px;line-height:1.5;color:var(--aw-text)}
+#admin-booking-quote-panel .bqe-rate input{width:100%;min-width:0;min-height:34px!important;padding:6px 8px!important;border-color:color-mix(in srgb,var(--aw-text) 18%,transparent)!important}
+#admin-booking-quote-panel .bqe-fields :is(input,textarea,select):focus-visible{outline:2px solid var(--quote-accent);outline-offset:2px}
+#admin-booking-quote-panel .bqe-editor .bqe-currency{margin:0!important;font-size:10px;color:var(--aw-muted)}
+#admin-booking-quote-panel .bqe-editor .bqe-adjustments{padding:16px 0 0!important;border:0!important;border-top:1px solid var(--aw-line)!important;border-radius:0!important;background:transparent!important}
+#admin-booking-quote-panel .bqe-adjustments h5{margin:0 0 14px;font-size:12px}
+#admin-booking-quote-panel .bqe-adjustment-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#admin-booking-quote-panel .bqe-adjustment-fields>*{grid-column:auto}
+#admin-booking-quote-panel .bqe-adjustment-fields>.bqe-discount{grid-column:auto;gap:8px}
+#admin-booking-quote-panel .bqe-adjustment-fields>.bqe-deposit{grid-column:1/-1}
+#admin-booking-quote-panel .bqe-discount-head{flex-wrap:wrap;gap:6px}
+#admin-booking-quote-panel .bqe-mini-tabs{border:1px solid var(--aw-line);border-radius:5px;padding:2px;background:transparent}
+#admin-booking-quote-panel .bqe-mini-tabs button{min-height:22px;padding:2px 7px;border:0;border-radius:3px;background:none;font-size:10px;color:var(--aw-muted)}
+#admin-booking-quote-panel .bqe-mini-tabs button.is-active{background:color-mix(in srgb,var(--quote-accent) 18%,transparent);color:var(--aw-text)}
+#admin-booking-quote-panel .bqe-editor .bqe-note{flex:none;margin:0!important;padding-top:14px;border-top:1px solid var(--aw-line)}
+#admin-booking-quote-panel .bqe-note textarea{min-height:80px!important;resize:vertical}
+#admin-booking-quote-panel .bqe-sidebar>.bqe-terms{margin:0!important;padding:20px!important}
+#admin-booking-quote-panel .bqe-terms>legend{float:inline-start;width:100%;margin:0 0 16px!important;padding:0!important;font-size:13px;font-weight:650}
+#admin-booking-quote-panel .bqe-term-fields{grid-template-columns:minmax(0,1fr)}
+#admin-booking-quote-panel .bqe-term-fields input{max-width:100%}
+#admin-booking-quote-panel .bqe-payment-note{margin-top:16px}
+#admin-booking-quote-panel .bqe-payment-note textarea{min-height:92px!important}
+#admin-booking-quote-panel .bqe-payment-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin-top:16px!important}
+#admin-booking-quote-panel .bqe-payment-options>label:not(.bqe-etransfer-email){min-height:36px;padding:7px 8px!important;border:1px solid var(--aw-line)!important;border-radius:6px!important;font-size:11px!important;white-space:normal;background:transparent}
+#admin-booking-quote-panel .bqe-payment-options>label.is-on:not(.bqe-etransfer-email){border-color:var(--quote-accent)!important;background:color-mix(in srgb,var(--quote-accent) 9%,transparent)!important;color:var(--aw-text)}
+#admin-booking-quote-panel .bqe-payment-options input[type=checkbox]{min-height:0!important;padding:0!important}
+#admin-booking-quote-panel .bqe-default-terms{margin-top:18px!important;border:0!important;border-top:1px solid var(--aw-line)!important;padding:12px 0 0}
+#admin-booking-quote-panel .bqe-save-terms{gap:8px;margin-top:16px!important}
+#admin-booking-quote-panel .bqe-save-terms button{width:100%;min-height:36px;border:1px solid var(--aw-line);border-radius:6px;background:transparent;color:var(--aw-text)}
+#admin-booking-quote-panel .bqe-save-terms small{font-size:10px;line-height:1.6;color:var(--aw-muted)}
+@container admin-quote (max-width:780px){
+ #admin-booking-quote-panel .booking-quote-layout.has-overview{grid-template-columns:minmax(0,1fr)}
+ #admin-booking-quote-panel .has-overview>.bqe-summary{grid-template-columns:minmax(120px,1fr) minmax(130px,1fr);gap:16px}
+ #admin-booking-quote-panel .bqe-balance{grid-column:1/-1;grid-row:3;grid-template-columns:1fr 1fr;gap:18px!important;border-inline-start:0;border-top:1px solid var(--aw-line);padding:14px 0 0}
+}
+@container admin-quote (max-width:450px){
+ #admin-booking-quote-panel .has-overview>.bqe-summary{display:flex;flex-direction:column;align-items:stretch;padding:16px!important;gap:12px}
+ #admin-booking-quote-panel .bqe-summary>header{justify-content:space-between}
+ #admin-booking-quote-panel .bqe-breakdown{align-self:stretch}
+ #admin-booking-quote-panel .bqe-balance{display:grid;grid-template-columns:minmax(0,1fr);gap:8px!important}
+ #admin-booking-quote-panel .bqe-editor,#admin-booking-quote-panel .bqe-sidebar>.bqe-terms{padding:14px!important}
+ #admin-booking-quote-panel .bqe-adjustment-fields{grid-template-columns:minmax(0,1fr)!important}
+ #admin-booking-quote-panel .bqe-heading{flex-wrap:wrap}
+}
+@container admin-quote (max-width:540px){
+ #admin-booking-quote-panel .bqe-table-wrap{overflow:visible;border:0!important;background:none}
+ #admin-booking-quote-panel .bqe-table,#admin-booking-quote-panel .bqe-table tbody{display:block;min-width:0;width:100%}
+ #admin-booking-quote-panel .bqe-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #admin-booking-quote-panel .bqe-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--aw-line)}
+ #admin-booking-quote-panel .bqe-table tbody tr:last-child{border-bottom:0}
+ #admin-booking-quote-panel .bqe-table tbody :is(th,td){display:block;width:auto;min-width:0;padding:0!important;border:0!important;text-align:start;white-space:normal}
+ #admin-booking-quote-panel .bqe-table tbody :is(.bqe-quantity,.bqe-rate,.bqe-line-total){width:auto;max-width:none;min-width:0}
+ #admin-booking-quote-panel .bqe-table .bqe-item{grid-column:1/-1}
+ #admin-booking-quote-panel .bqe-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:6px;font-size:10px;font-weight:400;color:var(--aw-muted)}
+ #admin-booking-quote-panel .bqe-table .bqe-line-total{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:12px;padding-top:10px!important;border-top:1px solid var(--aw-line)!important}
+ #admin-booking-quote-panel .bqe-table .bqe-line-total::before{margin:0}
+}

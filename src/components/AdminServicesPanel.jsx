@@ -8,6 +8,7 @@ import journeyContract from '../lib/bookingJourneyContract.json' with {type:'jso
 import BookingCardSummary from './BookingCardSummary';
 import {UnavailableReasonDialog} from './BookingAvailability';
 import BookingQuoteEditor from './BookingQuoteEditor';
+import './adminQuote.css';
 import {adminStatusLabel} from '../lib/clientBookingJourney';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import BookingDraftReview from './BookingDraftReview';
@@ -15,6 +16,7 @@ import BookingFiles from './BookingFiles';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
 import {OfferReview} from './BookingNegotiation';
 import {quoteTotals} from '../lib/quoteTotals.mjs';
+import {quoteDiscountDefaults} from '../lib/bookingVoucher';
 import {useTree} from '../lib/tree';
 import {quoteLineName} from '../lib/quoteAtoms';
 import {mapsLink} from '../lib/mapsLink';
@@ -75,8 +77,7 @@ function buildDraft(request, currentDraft, defaults) {
     adminNote: currentDraft?.adminNote ?? request.adminNote ?? '',
     validDays: currentDraft?.validDays ?? terms.validDays ?? 7,
     taxPercent: currentDraft?.taxPercent ?? request.taxPercent ?? 13,
-    discountType: currentDraft?.discountType ?? request.discountType ?? 'amount',
-    discountValue: currentDraft?.discountValue ?? request.discountValue ?? 0,
+    ...quoteDiscountDefaults(request,currentDraft),
     depositAmount: currentDraft?.depositAmount ?? request.deposit ?? 0,
     depositType: currentDraft?.depositType ?? 'amount',
     depositPercent: currentDraft?.depositPercent ?? '',
@@ -339,7 +340,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                 {statuses[request.id]&&<p className="admin-service-request-feedback" role="status">{statuses[request.id]}</p>}
                 <OfferReview ar={ar} request={request} onAdopt={request.journey.repriceable ? offer=>setDrafts(current=>({...current,[request.id]:{...buildDraft(request,current[request.id],termsDefaults),proposalRevision:offer.revision,items:offer.items,prices:Object.fromEntries(offer.items.map(item=>[item.serviceId,item.unitPrice]))}})) : undefined}/>
                 {draft.proposalRevision&&<p role="status">Editing client offer {draft.proposalRevision}. Publishing sends a new quote for the client to accept or decline.</p>}
-                <BookingQuoteEditor termsExtra={request.journey.extendable && request.quotedAt ? <div className="bqe-extend"><button type="button" className="secondary-button" onClick={() => runAction(request, 'extend', { days: Number(draft.validDays) || 7 })}>{request.journey.adminNext === 'reactivate_or_close' ? tr("Reactivate") : tr("Extend")} {Number(draft.validDays) || 7} {ar?'أيام':'days'}</button></div> : null} termsDefaults={termsDefaults} onApplyTerms={()=>{for(const key of ['validDays','paymentInstructions','paymentOptions','etransferEmail'])setField(request.id,key,termsDefaults[key]??(key==='paymentOptions'?[]:''));}} onSaveTerms={()=>saveTerms(request)} request={request} draft={draft} totals={totals} catalog={treeCatalog} equipment={treeEquipment} ar={ar} editable={request.journey.repriceable&&!publishingId} rateFeedback={rateFeedback[request.id]}
+                <BookingQuoteEditor overview termsExtra={request.journey.extendable && request.quotedAt ? <div className="bqe-extend"><button type="button" className="secondary-button" onClick={() => runAction(request, 'extend', { days: Number(draft.validDays) || 7 })}>{request.journey.adminNext === 'reactivate_or_close' ? tr("Reactivate") : tr("Extend")} {Number(draft.validDays) || 7} {ar?'أيام':'days'}</button></div> : null} termsDefaults={termsDefaults} onApplyTerms={()=>{for(const key of ['validDays','paymentInstructions','paymentOptions','etransferEmail'])setField(request.id,key,termsDefaults[key]??(key==='paymentOptions'?[]:''));}} onSaveTerms={()=>saveTerms(request)} request={request} draft={draft} totals={totals} catalog={treeCatalog} equipment={treeEquipment} ar={ar} editable={request.journey.repriceable&&!publishingId} rateFeedback={rateFeedback[request.id]}
                   onPriceChange={(id,value)=>updatePrice(request.id,id,value)} onFieldChange={(key,value)=>setField(request.id,key,value)} onNoteChange={value=>updateNote(request.id,value)} onFillRates={()=>fillFromEngine(request,draft)}/>
                 {(request.journey.canRecordDeposit||request.journey.isBooked||(request.payments||[]).length>0)&&<h4 className="booking-section-title">{tr("Payments")}</h4>}
                 {request.journey.canRecordDeposit||request.journey.isBooked ? (

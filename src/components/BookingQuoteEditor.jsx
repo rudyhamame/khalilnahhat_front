@@ -4,10 +4,21 @@ import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import './bookingQuoteEditor.css';
 
-export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null}){
+export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false}){
  const id=useId(),tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const lines=sortQuoteLines(draft.items,catalog,equipment);
- return <div className={`booking-quote-layout${editable?'':' is-readonly'}`} dir={ar?'rtl':'ltr'}>
+ const summary=(<section className="bqe-summary" aria-labelledby={`${id}-total`}>
+    <header><h4 id={`${id}-total`}>{tr('Quote total')}</h4><span>CAD</span></header>
+    <output className="bqe-total" aria-live="polite" aria-atomic="true"><bdi>{money(totals.total)}</bdi></output>
+    <dl className="bqe-breakdown">
+     <div><dt>{tr('Subtotal')}</dt><dd><bdi>{money(totals.subtotal)}</bdi></dd></div>
+     <div><dt>{tr('Discount')}{draft.discountType==='percent'?` (${draft.discountValue||0}%)`:''}</dt><dd><bdi>−{money(totals.discount)}</bdi></dd></div>
+     <div><dt>{tr('Tax')} ({draft.taxPercent||0}%)</dt><dd><bdi>{money(totals.tax)}</bdi></dd></div>
+    </dl>
+    <dl className="bqe-balance"><div><dt>{tr('Deposit')}</dt><dd><bdi>{money(totals.deposit)}</bdi></dd></div><div><dt>{tr('Remaining balance')}</dt><dd><bdi>{money(totals.balance)}</bdi></dd></div></dl>
+   </section>);
+ return <div className={`booking-quote-layout${editable?'':' is-readonly'}${overview?' has-overview':''}`} dir={ar?'rtl':'ltr'}>
+  {overview&&summary}
   <section className="bqe-editor" aria-labelledby={`${id}-pricing`}>
    <header className="bqe-heading"><div><h4 id={`${id}-pricing`}>{tr('Services & pricing')}</h4><p>{editable?(ar?'راجع الكميات وحدّد سعر كل بند.':'Review quantities and set a rate for each item.'):(ar?'تفاصيل عرض السعر المرسل إليك.':'The details of your published quote.')}</p></div>
     {editable&&!!lines.length&&<button type="button" className="bqe-fill" disabled={!editable} onClick={onFillRates}><Sparkles size={15} aria-hidden="true"/>{ar?'تحميل الأسعار':'Load rates'}</button>}
@@ -34,7 +45,7 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
      <h5 id={`${id}-adjustments`}>{ar?'تعديلات السعر':'Price adjustments'}</h5>
      <div className="bqe-adjustment-fields">
       <div className="bqe-discount">
-       <div className="bqe-discount-head"><span>{ar?'خصم الحجز':'Booking discount'}</span>
+       <div className="bqe-discount-head"><span>{ar?'خصم الحجز':'Booking discount'}{request.voucher?.code&&<small className="bqe-voucher-code">{request.voucher.code}</small>}</span>
         <div className="bqe-mini-tabs" role="group" aria-label={ar?'نوع الخصم':'Discount type'}>
          {[['amount',tr('Amount')],['percent',ar?'نسبة':'Percent']].map(([kind,label])=><button key={kind} type="button" aria-pressed={draft.discountType===kind} className={draft.discountType===kind?'is-active':''} onClick={()=>onFieldChange('discountType',kind)}>{label}</button>)}
         </div>
@@ -60,16 +71,7 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
    </fieldset>
   </section>
   <aside className="bqe-sidebar" aria-label={ar?'ملخص العرض وشروطه':'Quote summary and terms'}>
-   <section className="bqe-summary" aria-labelledby={`${id}-total`}>
-    <header><h4 id={`${id}-total`}>{tr('Quote total')}</h4><span>CAD</span></header>
-    <output className="bqe-total" aria-live="polite" aria-atomic="true"><bdi>{money(totals.total)}</bdi></output>
-    <dl className="bqe-breakdown">
-     <div><dt>{tr('Subtotal')}</dt><dd><bdi>{money(totals.subtotal)}</bdi></dd></div>
-     <div><dt>{tr('Discount')}{draft.discountType==='percent'?` (${draft.discountValue||0}%)`:''}</dt><dd><bdi>−{money(totals.discount)}</bdi></dd></div>
-     <div><dt>{tr('Tax')} ({draft.taxPercent||0}%)</dt><dd><bdi>{money(totals.tax)}</bdi></dd></div>
-    </dl>
-    <dl className="bqe-balance"><div><dt>{tr('Deposit')}</dt><dd><bdi>{money(totals.deposit)}</bdi></dd></div><div><dt>{tr('Remaining balance')}</dt><dd><bdi>{money(totals.balance)}</bdi></dd></div></dl>
-   </section>
+   {!overview&&summary}
    <fieldset className="bqe-fields bqe-terms" disabled={!editable}>
     <legend>{tr('Quote terms')}</legend>
     {editable?(<>

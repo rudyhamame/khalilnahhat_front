@@ -12,6 +12,12 @@ const {default:Admin}=await server.ssrLoadModule('/src/components/AdminServicesP
 const order=createEventOrder();order.customer.firstName='Alex';order.customer.lastName='Morgan';order.event.type='wedding';order.additional.notes='Keep this saved booking note';
 const request={id:'one',requestNumber:'ECHO-ONE',status:'quoted',customerName:'Alex Morgan',customerEmail:'alex@example.test',createdAt:'2026-11-25T12:00:00Z',quotedAt:'2026-11-25T13:00:00Z',expiresAt:'2099-06-20T12:00:00Z',order,items:[{serviceId:'svc-dj',name:'Saved DJ service',quantity:1,unitPrice:100,lineTotal:100}],payments:[],subtotal:100,tax:13,taxPercent:13,total:113,deposit:30,balance:83};
 const client=r=>renderToStaticMarkup(createElement(Client,{user:{firstName:'Alex'},activeView:'bookings',serviceRequests:[r]}));
+test('admin quote prefills its discount from the validated booking voucher',()=>{
+ const booking={...request,quotedAt:null,status:'pending',bookingStatus:'available',discountType:'amount',discountValue:0,voucher:{code:'SAVE20',kind:'percent',percent:20}};
+ const html=renderToStaticMarkup(createElement(Admin,{requests:[{...booking,journey:clientBookingJourney(booking)}]}));
+ assert.match(html,/aria-label="Discount \(%\)" value="20"/);
+ assert.match(html,/class="bqe-voucher-code">SAVE20/);
+});
 test('admin booking workspace keeps the shared call and chat panel in its right aside',()=>{
  const html=renderToStaticMarkup(createElement(Admin,{requests:[{...request,journey:clientBookingJourney(request)}]}));
  const aside=html.slice(html.indexOf('<aside class="admin-booking-contact-aside"'));
