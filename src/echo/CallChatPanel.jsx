@@ -1,6 +1,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Mic,MicOff,MessageCircle,Phone,PhoneOff,Send,Video,VideoOff,X} from 'lucide-react';
+import {Mic,MicOff,Phone,PhoneOff,Video,VideoOff,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
+import {mergeMeetingMessages} from '../lib/meetingChat';
+import MeetingChat from './MeetingChat';
 import './meetingRoom.css';
 import BookMeetingDialog from './BookMeetingDialog';
 import MicMeter from './MicMeter';
@@ -13,11 +15,12 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   const tr=(en,arabic)=>ar?arabic:en;
   const base=bookingId?`/bookings/${encodeURIComponent(bookingId)}/room`:`/meetings/${meetingId}/room`;
   const [info,setInfo]=useState(null),[error,setError]=useState(''),[peerOnline,setPeerOnline]=useState(false);
-  const [messages,setMessages]=useState([]),[text,setText]=useState('');
+  const [messages,setMessages]=useState([]),[text,setText]=useState(''),[sending,setSending]=useState(false);
+  const seenPending=useRef(new Set());
   const [call,setCall]=useState({state:'idle',kind:'voice'}),[incoming,setIncoming]=useState(null),[notice,setNotice]=useState(''),[clientJoined,setClientJoined]=useState(false),[ending,setEnding]=useState(false);
   const [muted,setMuted]=useState(false),[cameraOff,setCameraOff]=useState(false);
   const pc=useRef(null),local=useRef(null),pendingCandidates=useRef([]),cursors=useRef({signal:0,message:0});
-  const remoteVideo=useRef(null),localVideo=useRef(null),log=useRef(null),infoRef=useRef(null),incomingRef=useRef(null),callRef=useRef(call);
+  const remoteVideo=useRef(null),localVideo=useRef(null),infoRef=useRef(null),incomingRef=useRef(null),callRef=useRef(call);
   callRef.current=call;incomingRef.current=incoming;infoRef.current=info;
   const deviceControls=useMeetingDevices({streamRef:local,peerRef:pc,ar});
   const resetDevices=deviceControls.reset;
@@ -92,7 +95,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
         const result=await apiRequest(`${base}/poll?signal=${cursors.current.signal}&message=${cursors.current.message}`,{token});
         if(stop)return;
         setPeerOnline(result.peerOnline);setClientJoined(Boolean(result.clientJoinedAt));
-        if(result.messages.length){cursors.current.message=result.messages.at(-1).seq;setMessages(current=>[...current,...result.messages.filter(item=>!current.some(row=>row.seq===item.seq))]);}
+        cursors.current.message=Math.max(cursors.current.message,result.messageCursor||0,...result.messages.map(item=>item.revision||item.seq));if(result.messages.length)setMessages(current=>mergeMeetingMessages(current,result.messages));
         for(const signal of result.signals){cursors.current.signal=signal.seq;await handleSignal(signal);}
       }catch(e){if(!stop){if([404,410].includes(e.status)){cleanup();setIncoming(null);setPeerOnline(false);setInfo(null);setError(tr('This meeting has ended or is no longer available.','انتهى هذا الاجتماع أو لم يعد متاحاً.'));}else if(/opens|closed/i.test(e.message))setError(e.message);}}
       finally{if(!stop)timer=setTimeout(poll,1000);}
@@ -103,14 +106,25 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[info,base,token]);
   useEffect(()=>()=>{pc.current?.close();local.current?.getTracks().forEach(track=>track.stop());},[]);
-  useEffect(()=>{log.current?.scrollTo({top:log.current.scrollHeight});},[messages.length]);
   // The local video element mounts after camera capture starts. Attach its stream after that render.
   useEffect(()=>{if(localVideo.current)localVideo.current.srcObject=local.current;},[call.kind,call.state,deviceControls.previewing,deviceControls.previewKind,deviceControls.revision]);
 
+  const editMessage=async(seq,value)=>{
+    const result=await apiRequest(`${base}/message/${seq}`,{method:'PATCH',token,body:{text:value}});
+    setMessages(current=>mergeMeetingMessages(current,[result.item]));
+  };
+  const markSeen=useCallback(async ids=>{
+    const fresh=ids.filter(id=>!seenPending.current.has(id));if(!fresh.length)return;
+    fresh.forEach(id=>seenPending.current.add(id));
+    try{const result=await apiRequest(`${base}/message/seen`,{method:'POST',token,body:{ids:fresh}});setMessages(current=>mergeMeetingMessages(current,result.items));}
+    catch{/* A later visible-message check retries the receipt. */}
+    finally{fresh.forEach(id=>seenPending.current.delete(id));}
+  },[base,token]);
   const submit=async event=>{
-    event.preventDefault();const value=text.trim();if(!value||!info)return;
-    try{const result=await apiRequest(`${base}/message`,{method:'POST',token,body:{text:value}});cursors.current.message=Math.max(cursors.current.message,result.item.seq);setMessages(current=>current.some(row=>row.seq===result.item.seq)?current:[...current,result.item]);setText(current=>current===value?'':current);}
+    event.preventDefault();const original=text,value=text.trim();if(!value||!info||sending)return;setSending(true);setError('');
+    try{const result=await apiRequest(`${base}/message`,{method:'POST',token,body:{text:value}});setMessages(current=>mergeMeetingMessages(current,[result.item]));setText(current=>current===original?'':current);}
     catch(e){setError(e.message);}
+    finally{setSending(false);}
   };
   const calling=call.state!=='idle',showVideo=calling&&call.kind==='video';
   const canEnd=!bookingId&&info?.role==='host'&&clientJoined;
@@ -146,11 +160,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
           {!calling&&canEnd&&<button type="button" className="is-decline meeting-room-end" disabled={ending} onClick={endMeeting}><PhoneOff size={16}/>{ending?tr('Ending…','جارٍ الإنهاء…'):tr('End meeting','إنهاء الاجتماع')}</button>}
           {canEnd&&<small className="meeting-room-end-hint">{tr('Ending the meeting removes this appointment from the calendar.','إنهاء الاجتماع يزيل هذا الموعد من التقويم.')}</small>}
         </section>
-        <section className="meeting-room-chat" aria-label={tr('Chat','الدردشة')}>
-          <h3><MessageCircle size={15}/>{tr('Chat','الدردشة')}</h3>
-          <ol ref={log} aria-live="polite">{messages.length?messages.map(item=><li key={item.seq} className={item.from===info?.role?'is-mine':''}><small>{item.from===info?.role?tr('You','أنت'):item.name}</small><p>{item.text}</p></li>):<li className="is-empty">{tr('No messages yet.','لا توجد رسائل بعد.')}</li>}</ol>
-          <form onSubmit={submit}><input value={text} maxLength={1000} placeholder={tr('Write a message…','اكتب رسالة…')} onChange={event=>setText(event.target.value)} aria-label={tr('Message','الرسالة')}/><button type="submit" disabled={!info||!text.trim()} aria-label={tr('Send','إرسال')}><Send size={16}/></button></form>
-        </section>
+        <MeetingChat messages={messages} role={info?.role} ready={Boolean(info)} text={text} onTextChange={setText} onSend={submit} onEdit={editMessage} onSeen={markSeen} sending={sending} ar={ar}/>
       </div>
   </>;
   return <section className={embedded?'meeting-room-embedded':'meeting-room-panel'} aria-label={tr('Chat and calls','الدردشة والمكالمات')} dir={ar?'rtl':'ltr'}>{content}{booking&&<BookMeetingDialog request={request} token={token} ar={ar} onClose={()=>setBooking(false)}/>}</section>;

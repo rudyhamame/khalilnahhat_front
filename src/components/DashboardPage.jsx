@@ -7,6 +7,7 @@ import {customerNameParts} from '../lib/eventOrderCore.mjs';
 import BookingRequestList from './BookingRequestList';
 import BookingStatusPipeline from './BookingStatusPipeline';
 import BookingQuoteEditor from './BookingQuoteEditor';
+import './adminBookingContact.css';
 import './adminBookingRequests.css';
 import './clientBookingRequests.css';
 import {ClientAvailabilityNotice} from './BookingAvailability';
@@ -78,7 +79,7 @@ function DepositInstructions({ request, ar=false }) {
 // When each status was reached, from the booking's own timestamps.
 function StatusSteps({ journey, request, ar=false, onUndo, onClientStep }) {
   if (journey.step === null && !journey.branches?.cancelled) return <p className={`dashboard-status-end is-${journey.status}`}>{journey.label}</p>;
-  return <BookingStatusPipeline request={request} ar={ar} audience="client" onUndo={onUndo} onClientStep={onClientStep}/>;
+  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
 // Three-dots menu in the booking header: withdraw the request, or save the booking as a PDF (the browser's print dialog opens on a clean confirmation page).
@@ -127,16 +128,16 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    <header className="admin-booking-detail-heading"><div className="booking-detail-title"><h2 id="client-booking-detail-title">{tr(activeTab==='quote'?'Quote':activeTab==='files'?'Shared files':'Booking details')}</h2>{request&&<span>{request.requestNumber||request.id}</span>}</div>{request&&<div className="booking-publish-action"><span className="booking-heading-pill"><span className={`booking-heading-status is-${request.status}`}>{request.journey.label}</span><QuoteActions pill ar={ar} request={request} onQuoteAction={onQuoteAction}/></span><BookingMenu ar={ar} request={request} onQuoteAction={onQuoteAction}/></div>}</header>
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
-    <article className="admin-service-request-card" role="tabpanel" id="client-booking-details-panel" aria-labelledby="client-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'}>
-     <div className="client-booking-identity"><div className="booking-summary-who"><h3>{request.customerName||tr('Your event')}</h3>{request.customerEmail&&<a href={`mailto:${request.customerEmail}`}>{request.customerEmail}</a>}</div><div className="booking-summary-foot"><div><span>{tr('Booking code')}</span><code>{request.requestNumber||request.id}</code></div></div></div>
-     <header className="booking-column-heading"><h3>{tr('Booking details')}</h3></header>
-     <header className="booking-brief-heading booking-summary" aria-label={tr('Booking summary')}>
+     <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr('Booking summary')}>
       <StatusSteps request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
       <div className="booking-summary-main">
+     <div className="client-booking-identity"><div className="booking-summary-who"><h3>{request.customerName||tr('Your event')}</h3>{request.customerEmail&&<a href={`mailto:${request.customerEmail}`}>{request.customerEmail}</a>}</div><div className="booking-summary-foot"><div><span>{tr('Booking code')}</span><code>{request.requestNumber||request.id}</code></div></div></div>
        <ClientAvailabilityNotice request={request} onQuoteAction={onQuoteAction} token={authToken} ar={ar}/>
        {!request.journey.showsPrices&&['wait_for_revised_quote','none'].includes(request.journey.clientNext)&&<p>{request.journey.clientNext==='wait_for_revised_quote'?(ar?'استلمنا طلب التعديل. سيصلك عرض سعر محدّث.':'We received your change request. An updated quote will follow.'):request.journey.clientNext==='none'?(request.declinedBy?tr('This request was declined. Thank you for considering Echo Event Entertainment.'):tr('This request was cancelled.')):null}</p>}
       </div>
-     </header>
+     </aside>
+    <article className="admin-service-request-card" role="tabpanel" id="client-booking-details-panel" aria-labelledby="client-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'}>
+     <header className="booking-column-heading"><h3>{tr('Booking details')}</h3></header>
      <div className="booking-detail-sections">{request.order?<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName||request.customerName}),email:request.order.customer?.email||request.customerEmail}}} snapshot ar={ar} edit={request.journey.step!==null?{onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}:null}/>:<section className="booking-detail-section is-wide"><h4>{tr('Booking details')}</h4><BookingCardFallback request={request} ar={ar}/></section>}</div>
      {!request.journey.showsPrices&&(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}
      {request.journey.isBooked&&<><PaymentsBlock ar={ar} request={request} token={authToken}/><PlanningForm ar={ar} request={request} onQuoteAction={onQuoteAction}/></>}

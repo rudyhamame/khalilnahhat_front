@@ -1,0 +1,38 @@
+import {useEffect,useRef,useState} from 'react';
+import {Check,CheckCheck,MessageCircle,Pencil,Send} from 'lucide-react';
+import {meetingMessageStatus} from '../lib/meetingChat';
+
+export default function MeetingChat({messages,role,ready,text,onTextChange,onSend,onEdit,onSeen,sending=false,ar=false}){
+ const tr=(en,arabic)=>ar?arabic:en,log=useRef(null);
+ const [editing,setEditing]=useState(null),[draft,setDraft]=useState(''),[saving,setSaving]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{log.current?.scrollTo({top:log.current.scrollHeight});},[messages.length]);
+ useEffect(()=>{
+  const list=log.current;if(!list||!ready)return;
+  const read=()=>{
+   if(document.visibilityState!=='visible'||!document.hasFocus()||!list.getClientRects().length)return;
+   const bounds=list.getBoundingClientRect();
+   const ids=[...list.querySelectorAll('[data-unseen]')].filter(node=>{const rect=node.getBoundingClientRect();return rect.bottom>Math.max(bounds.top,0)&&rect.top<Math.min(bounds.bottom,window.innerHeight);}).map(node=>Number(node.dataset.message));
+   if(ids.length)onSeen(ids);
+  };
+  const observer=new IntersectionObserver(read,{root:list,threshold:.5});
+  list.querySelectorAll('[data-unseen]').forEach(node=>observer.observe(node));
+  list.addEventListener('scroll',read);document.addEventListener('visibilitychange',read);window.addEventListener('focus',read);read();
+  return()=>{observer.disconnect();list.removeEventListener('scroll',read);document.removeEventListener('visibilitychange',read);window.removeEventListener('focus',read);};
+ },[messages,ready,onSeen]);
+ const save=async event=>{
+  event.preventDefault();if(!draft.trim()||saving)return;setSaving(true);setError('');
+  try{await onEdit(editing,draft.trim());setEditing(null);}catch(failure){setError(failure.message||tr('Message could not be edited.','تعذر تعديل الرسالة.'));}finally{setSaving(false);}
+ };
+ return <section className="meeting-room-chat" aria-label={tr('Chat','الدردشة')}>
+  <h3><MessageCircle size={15}/>{tr('Chat','الدردشة')}</h3>
+  <ol ref={log} aria-live="polite">{messages.length?messages.map(item=>{
+   const mine=item.from===role,status=meetingMessageStatus(item),statusLabel=({sent:tr('Sent','أُرسلت'),delivered:tr('Delivered','تم التسليم'),seen:tr('Seen','شوهدت')})[status];
+   return <li key={item.seq} className={mine?'is-mine':''} data-message={item.seq} data-unseen={!mine&&!item.seenAt?'':undefined}>
+    <small>{mine?tr('You','أنت'):item.name}</small>
+    {editing===item.seq?<form className="meeting-chat-edit" onSubmit={save}><textarea autoFocus rows={2} maxLength={1000} value={draft} disabled={saving} aria-label={tr('Edit message','تعديل الرسالة')} onChange={event=>setDraft(event.target.value)} onKeyDown={event=>{if(event.key==='Escape'&&!saving){event.preventDefault();setEditing(null);}}}/><div><button type="submit" disabled={saving||!draft.trim()}>{saving?tr('Saving…','جارٍ الحفظ…'):tr('Save','حفظ')}</button><button type="button" disabled={saving} onClick={()=>setEditing(null)}>{tr('Cancel','إلغاء')}</button></div>{error&&<p role="alert">{error}</p>}</form>:<p>{item.text}</p>}
+    <div className="meeting-chat-meta">{item.editedAt&&<small>{tr('Edited','معدّلة')}</small>}{item.canEdit&&editing!==item.seq&&<button type="button" className="meeting-chat-edit-toggle" title={tr('Edit message','تعديل الرسالة')} aria-label={tr('Edit message','تعديل الرسالة')} disabled={saving} onClick={()=>{setEditing(item.seq);setDraft(item.text);setError('');}}><Pencil size={12} aria-hidden="true"/></button>}{mine&&<span className={`meeting-chat-receipt is-${status}`} role="img" aria-label={statusLabel} title={statusLabel}>{status==='sent'?<Check size={15} aria-hidden="true"/>:<CheckCheck size={15} aria-hidden="true"/>}</span>}</div>
+   </li>;
+  }):<li className="is-empty">{tr('No messages yet.','لا توجد رسائل بعد.')}</li>}</ol>
+  <form className="meeting-chat-compose" onSubmit={onSend}><input value={text} maxLength={1000} placeholder={tr('Write a message…','اكتب رسالة…')} onChange={event=>onTextChange(event.target.value)} aria-label={tr('Message','الرسالة')}/><button type="submit" disabled={!ready||sending||!text.trim()} aria-label={tr('Send','إرسال')}><Send size={16}/></button></form>
+ </section>;
+}

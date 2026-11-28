@@ -13,7 +13,7 @@
 .meeting-room-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;border-radius:12px;background:#000;overflow:hidden}
 .meeting-room-stage>video{width:100%;height:100%;object-fit:contain;background:#000}.meeting-room-stage>video.is-audio{position:absolute;width:1px;height:1px;opacity:0}
 .meeting-room-self{position:absolute;right:10px;bottom:10px;width:26%!important;height:auto!important;max-height:30%;border:1px solid #ffffff40;border-radius:8px;object-fit:cover!important}
-.meeting-room-idle{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;color:#9fb2a8}.meeting-room-idle p{margin:0;max-width:34ch;font-size:13px;line-height:1.6}
+.meeting-room-idle{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;text-align:center;color:#9fb2a8}.meeting-room-idle p{margin:0;max-width:34ch;font-size:13px;line-height:1.6}
 .meeting-room-incoming{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#000c}.meeting-room-incoming p{margin:0;font-size:16px;font-weight:600}.meeting-room-incoming>div{display:flex;gap:10px}
 .meeting-room-notice{margin:0;font-size:12px;color:#9fb2a8}
 .meeting-room-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -125,3 +125,23 @@ html body .meeting-room-preview-devices .meeting-room-mic-select{width:auto;min-
 .client-booking-contact-page .meeting-room-body{flex:1;min-height:0}
 .client-booking-contact-page .meeting-room-chat{flex:1 1 0;height:auto;min-height:120px;max-height:none}
 .meeting-room-chat>h3,.meeting-room-chat>form{flex:none}
+.meeting-chat-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:16px;margin-top:4px}
+.meeting-chat-meta>small{margin:0!important;font-size:10px!important}
+.meeting-chat-receipt{display:inline-flex;flex:none;color:var(--aw-muted,#9fb2a8)}
+.meeting-chat-receipt.is-seen{color:#53b9f5}
+html body :is(.meeting-room,.meeting-room-embedded) button.meeting-chat-edit-toggle{display:grid;place-items:center;width:24px;min-height:24px;padding:0;border:0;background:none;box-shadow:none;color:inherit;opacity:.65}
+html body :is(.meeting-room,.meeting-room-embedded) button.meeting-chat-edit-toggle:hover{background:none;opacity:1}
+.meeting-room-chat form.meeting-chat-edit{display:grid;gap:8px;padding:0;margin-top:6px;border:0}
+.meeting-chat-edit>textarea{box-sizing:border-box;width:100%;min-width:0;min-height:64px;resize:vertical;padding:8px;border:1px solid #ffffff40;border-radius:6px;background:#0003;color:inherit;font:inherit;font-size:13px}
+.meeting-chat-edit>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button{min-height:30px;padding:4px 9px;font-size:11px}
+.meeting-chat-edit [role=alert]{font-size:12px;color:#ffb3aa}
+/* Compact chat bubbles: sender, text and receipt share one row instead of three. */
+.meeting-room-chat ol{gap:5px}
+.meeting-room-chat li:not(.is-empty){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;max-width:92%;padding:5px 10px;border-radius:10px}
+.meeting-room-chat li>small:first-child{display:inline;flex:none;margin:0;font-size:11px;font-weight:600}
+.meeting-room-chat li>p{flex:0 1 auto;min-width:0;line-height:1.4}
+.meeting-room-chat li .meeting-chat-meta{margin:0 0 0 auto;min-height:0}
+.meeting-room-chat li.is-mine>small:first-child{display:none}
+.meeting-room-chat li .meeting-chat-meta{align-self:flex-end;align-items:center;height:20px;margin-top:0}
+.meeting-room-chat li .meeting-chat-meta svg{display:block}

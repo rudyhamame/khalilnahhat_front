@@ -47,3 +47,9 @@ html body :is(.admin-workspace,.client-workspace) .booking-status-band>ol>li.is-
 :is(.client-workspace[data-area=bookings],.admin-workspace[data-area=services]) .booking-status-band .dashboard-status-modifications>li.is-pending::before{color:var(--aw-muted,#9a9aa3);opacity:.6}
 :is(.client-workspace[data-area=bookings],.admin-workspace[data-area=services]) .booking-status-band .dashboard-status-modifications>li.is-cancel{color:#e08a85}
 :is(.client-workspace[data-area=bookings],.admin-workspace[data-area=services]) .booking-status-band .dashboard-status-modifications>li.is-cancel::before{color:#e08a85}
+html body .client-workspace .admin-booking-detail-body .booking-brief-heading.booking-summary{padding-bottom:0!important;margin-bottom:0}
+/* Same layout as the admin Bookings tab: status summary aside | details | Meet Echo aside. */
+.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:280px minmax(0,1fr) 340px!important}
+.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>[role=tabpanel]{grid-column:2;grid-row:1}
+.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>.client-booking-contact-aside{grid-column:3;grid-row:1}
+@media(max-width:1100px),(orientation:portrait){.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:minmax(0,1fr)!important}.client-workspace .admin-booking-detail-body[data-view]>.admin-booking-summary-aside,.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>:is([role=tabpanel],.client-booking-contact-aside){grid-column:1;grid-row:auto}}
