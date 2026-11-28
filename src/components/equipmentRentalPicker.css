@@ -1,0 +1,35 @@
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker{min-width:0;max-width:100%;margin:10px 0 14px;display:block;color:var(--aw-text,#eee)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:13px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-heading>span{display:flex;gap:4px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker button{cursor:pointer;color:inherit;font:inherit}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-heading button{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--aw-line,#ffffff20);background:transparent;border-radius:50%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker button:disabled{opacity:.4;cursor:default}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-rail{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:8px;padding:2px 2px 10px;scrollbar-width:thin;max-width:100%;min-width:0}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-card{flex:0 0 170px;min-width:0;display:flex;flex-direction:column;scroll-snap-align:center;border:1px solid var(--aw-line,#ffffff20);border-radius:10px;background:color-mix(in srgb,var(--aw-text,#eee) 4%,transparent);overflow:hidden;transition:border-color .18s}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-card[data-active=true]{border-color:#8ea9d8}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-preview{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1 / 1;height:auto;padding:0;background:color-mix(in srgb,var(--aw-text,#eee) 3%,transparent);border:0;border-radius:0;color:var(--aw-muted,#a4a4aa)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-preview img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-added{position:absolute;inset-inline-start:6px;bottom:6px;display:flex;align-items:center;gap:3px;padding:3px 6px;border-radius:5px;font-size:10px;background:var(--aw-main,#202123);color:var(--aw-text,#eee)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-info{display:grid;gap:5px;padding:10px 10px 8px;flex:1}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-info strong{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-info small{font-size:10px;color:var(--aw-muted,#aaa)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-actions{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 8px 8px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-actions button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:29px;min-width:29px;padding:4px 6px;border:1px solid var(--aw-line,#ffffff20);border-radius:6px;background:transparent;font-size:11px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-actions .rental-picker-add{width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-actions output{font-size:12px;font-variant-numeric:tabular-nums}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-row{display:flex;align-items:center;gap:9px;padding:0;text-align:start;border:0;background:transparent;width:100%;font-size:inherit}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker tbody tr{cursor:pointer}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker tbody tr[data-active=true]{background:color-mix(in srgb,#8ea9d8 8%,transparent)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-error{font-size:12px;color:var(--aw-danger,#e89a9a);margin:4px 0 8px}
+@media(prefers-reduced-motion:reduce){.rental-picker-card{transition:none}}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker button svg{display:block;flex:none;width:16px;height:16px;min-width:16px;stroke:currentColor;stroke-width:1.8;fill:none}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker .rental-picker-preview>svg{width:40px;height:40px;min-width:40px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-row{min-height:0;box-shadow:none;line-height:1.5;border-radius:0;font-weight:400;white-space:normal}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-row:hover{background:transparent;color:var(--aw-text,#eee)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-preview:hover{background:color-mix(in srgb,var(--aw-text,#eee) 5%,transparent)}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-added svg{width:12px;height:12px;min-width:12px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-rail{cursor:grab;user-select:none;touch-action:pan-x pan-y;direction:ltr}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-rail[data-dragging=true]{cursor:grabbing;scroll-behavior:auto}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-card{background:var(--aw-sidebar,#17181a);box-shadow:none}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-info{direction:inherit;text-align:start}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .rental-picker-row .ea-atom-code{flex:none;white-space:nowrap;font-size:10px}

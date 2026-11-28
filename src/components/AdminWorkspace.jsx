@@ -1,3 +1,4 @@
+import {preventWorkspaceHistorySwipe} from '../lib/workspaceNavigationGestures';
 import {useAdminAltText} from './useAdminAltText';
 import {bookingText} from '../lib/bookingUiText';
 import AndroidAppBadge from '../echo/AndroidAppBadge';
@@ -83,6 +84,7 @@ export default function AdminWorkspace({ activeKey = 'live-stream', username, on
     return()=>window.removeEventListener(administratorDataChanged,refresh);
   },[activeKey]);
   const workspaceRef=useRef(null);
+  useEffect(()=>preventWorkspaceHistorySwipe(workspaceRef.current),[]);
   useAdminAltText(workspaceRef,ar);
   const menuButton = useRef(null);
   useEffect(() => {

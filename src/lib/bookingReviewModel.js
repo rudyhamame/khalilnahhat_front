@@ -40,10 +40,10 @@ export function sectionLines(order,goal,ar,rentals=[],catalogLoading=false,{ever
    const code=rentalCategoryCode(categoryIndex++);let itemNumber=0;
    const group=service.on?0:needs?1:2;
   service.equipment.forEach(item=>listed.add(item.id));
-   lines.push({key:`service:${service.id}`,category:true,reviewValue:service.on,reviewPath:service.selectionField||'services',label:name(service),value:service.on?tr('Added','مضاف'):goalValue(null,ar),empty:!service.on,required:false,group,items:service.equipment.map(item=>({key:`equipment:${service.id}:${item.id}`,code:`${code}.${String(++itemNumber).padStart(2,'0')}`,reviewValue:item.quantity||null,reviewPath:'equipment',label:name(item),value:item.quantity?`× ${item.quantity}`:'—',stock:stockLabel(item,ar),empty:!item.quantity}))});
+   lines.push({key:`service:${service.id}`,category:true,reviewValue:service.on,reviewPath:service.selectionField||'services',label:name(service),value:service.on?tr('Added','مضاف'):goalValue(null,ar),empty:!service.on,required:false,group,items:service.equipment.map(item=>({key:`equipment:${service.id}:${item.id}`,equipmentId:item.id,code:`${code}.${String(++itemNumber).padStart(2,'0')}`,reviewValue:item.quantity||null,reviewPath:'equipment',label:name(item),value:item.quantity?`× ${item.quantity}`:'—',stock:stockLabel(item,ar),empty:!item.quantity}))});
   }
  const missing=(order.equipment||[]).filter(item=>!listed.has(item.id));
- if(missing.length)lines.push({key:'service:unavailable',category:true,label:tr('Equipment to resolve','معدات تحتاج مراجعة'),empty:false,items:missing.map(item=>({key:`equipment:unavailable:${item.id}`,reviewPath:'equipment',reviewValue:item.quantity,label:item.name||item.id,value:`× ${item.quantity}`,stock:tr('Unavailable','غير متوفر'),empty:false}))});
+ if(missing.length)lines.push({key:'service:unavailable',category:true,label:tr('Equipment to resolve','معدات تحتاج مراجعة'),empty:false,items:missing.map(item=>({key:`equipment:unavailable:${item.id}`,equipmentId:item.id,reviewPath:'equipment',reviewValue:item.quantity,label:item.name||item.id,value:`× ${item.quantity}`,stock:tr('Unavailable','غير متوفر'),empty:false}))});
  }else if(goal.id==='music'&&order.equipment?.length)lines.push({key:'equipment',reviewValue:order.equipment,reviewPath:'equipment',label:ar?'المعدات':'Equipment',value:bookingFieldValue(order,'equipment',ar)});
  return {progress,lines:lines.map((line,index)=>({line,index})).sort((a,b)=>atomRank(a.line.key)-atomRank(b.line.key)||a.index-b.index).map(row=>row.line)};
 }

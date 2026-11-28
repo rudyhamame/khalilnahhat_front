@@ -1,5 +1,6 @@
-import {Fragment,useId,useState} from 'react';
+import {Fragment,useId,useRef,useState} from 'react';
 import AtomEditor from './AtomEditor';
+import EquipmentRentalPicker from './EquipmentRentalPicker';
 import {BOOKING_GOALS} from '../lib/bookingGoals';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
 import {useTree} from '../lib/tree';
@@ -14,6 +15,8 @@ import './clientBookingSections.css';
 // edit={{onSave(path,value,acknowledgeReset)}} turns every atom's pencil into an in-place editor (edit, add, delete, reorder).
 export default function BookingDraftReview({order,snapshot=false,ar=false,edit=null,stepped=false}){
  const [editing,setEditing]=useState(null);
+ const [rentalBusy,setRentalBusy]=useState(false),rentalLock=useRef(false);
+ const rentalEdit=edit?{...edit,onSave:async(...args)=>{if(rentalLock.current)throw new Error(ar?'جارٍ حفظ المعدات':'Equipment is being saved.');rentalLock.current=true;setRentalBusy(true);try{return await edit.onSave(...args);}finally{rentalLock.current=false;setRentalBusy(false);}}}:null;
  const [activeStep,setActiveStep]=useState(0),[subTab,setSubTab]=useState('dj');
  const stepId=useId();
  const tr=(en,arabic)=>ar?arabic:en,{catalog,equipment,loading}=useTree(),rentals=numberedRentalCatalog(catalog,equipment);
@@ -36,7 +39,7 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
    {tabs.length>1&&(!stepped||activeStep===index)&&<div className="bdr-subtabs" role="tablist" aria-label={tr('Services','الخدمات')}>{tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={current===id} onClick={()=>setSubTab(id)}>{label}</button>)}</div>}
    <section className="bdr-section" data-goal={goal.id} aria-label={stepped?undefined:goalTitle(goal)} role={stepped?'tabpanel':undefined} id={stepped?`${stepId}-${goal.id}-panel`:undefined} aria-labelledby={stepped?`${stepId}-${goal.id}-tab`:undefined} tabIndex={stepped?0:undefined} hidden={stepped&&activeStep!==index}>
     {stepped&&goal.id==='additional'&&<p className="bdr-note" role="note">{tr('Inspiration photos and Event documents are viewed and edited in the Shared files tab.','تُعرض صور الإلهام ومستندات المناسبة وتُعدَّل في تبويب الملفات المشتركة.')}</p>}
-    <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table review={edit?{onEdit:setEditing}:undefined}/></div>
+    <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table renderLine={line=>stepped&&line.category&&line.items?.length?<EquipmentRentalPicker line={line} equipment={equipment} order={order} edit={rentalEdit} saving={rentalBusy} ar={ar}/>:null} review={edit?{onEdit:setEditing}:undefined}/></div>
    </section></Fragment>;})}
    {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
  );
