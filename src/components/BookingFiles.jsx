@@ -1,12 +1,13 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Paperclip,Trash2} from 'lucide-react';
+import {FileText,Paperclip,Pencil,Trash2} from 'lucide-react';
+import AtomEditor from './AtomEditor';
 import {apiRequest,apiBaseUrl} from '../lib/api';
 import './bookingFiles.css';
 
 const size=bytes=>bytes>=1048576?`${(bytes/1048576).toFixed(1)} MB`:`${Math.max(1,Math.round(bytes/1024))} KB`;
 // The files shared with one booking. The admin uploads and removes them; the client only views them. Both read through owner-scoped routes.
-export default function BookingFiles({requestId,token,admin=false,ar=false}){
- const tr=(en,arabic)=>ar?arabic:en,[items,setItems]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),input=useRef(null);
+export default function BookingFiles({requestId,token,admin=false,ar=false,order=null,edit=null}){
+ const tr=(en,arabic)=>ar?arabic:en,[editing,setEditing]=useState(null),[items,setItems]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),input=useRef(null);
  const load=useCallback(()=>(admin?apiRequest(`/admin/service-requests/${encodeURIComponent(requestId)}/files`,{token}):apiRequest('/documents/mine',{token}).then(r=>({items:r.items.filter(file=>file.requestId===requestId)})))
   .then(r=>setItems(r.items)).catch(e=>setError(e.message)),[admin,requestId,token]);
  useEffect(()=>{load();},[load]);
@@ -19,9 +20,17 @@ export default function BookingFiles({requestId,token,admin=false,ar=false}){
  const remove=async file=>{if(!window.confirm(tr(`Remove “${file.name}” from this booking?`,`إزالة «${file.name}» من هذا الحجز؟`)))return;
   try{await apiRequest(`/admin/storage/${file.id}`,{method:'PATCH',token,body:{archived:true}});await load();}catch(e){setError(e.message);}};
   return <section className="booking-files" aria-label={tr('Files','الملفات')}>
-  <header><h4><Paperclip size={14} aria-hidden="true"/>{tr('Files','الملفات')}</h4>{admin&&<><input ref={input} type="file" hidden onChange={upload}/><button type="button" disabled={busy} onClick={()=>input.current?.click()}>{busy?tr('Uploading…','جارٍ الرفع…'):tr('Share a file','مشاركة ملف')}</button></>}</header>
+  {order&&[['references.photos',tr('Inspiration photos','صور الإلهام'),tr('No inspiration photos yet.','لا توجد صور إلهام بعد.')],['references.files',tr('Event documents','مستندات المناسبة'),tr('No event documents yet.','لا توجد مستندات مناسبة بعد.')]].map(([key,title,empty])=>{
+   const list=order.references?.[key.split('.')[1]]||[],photo=key.endsWith('photos');
+   return <section className="booking-files-refs" key={key} aria-label={title}>
+    <header><h4>{title}<small>{list.length} / {photo?10:5}</small></h4>{edit&&<button type="button" onClick={()=>setEditing({key,label:title})}><Pencil size={13} aria-hidden="true"/>{tr('Manage','إدارة')}</button>}</header>
+    {!list.length?<p className="booking-files-empty">{empty}</p>:<ul className="booking-files-cards">{list.map((item,index)=>{const url=/^https:/.test(item.url||'')?item.url:'',ext=(String(item.url||'').split('?')[0].match(/\.([a-z0-9]{2,5})$/i)?.[1]||(photo?'img':'file')).toUpperCase();
+     return <li key={`${item.url}:${index}`}><a href={url||undefined} target="_blank" rel="noopener noreferrer">{photo&&url?<img src={url} alt="" loading="lazy"/>:<span className="booking-files-doc"><FileText size={26} strokeWidth={1.4}/><em>{ext}</em></span>}<span className="booking-files-cap"><strong dir="auto">{item.name||tr('File','ملف')}</strong>{item.comment&&<small dir="auto">{item.comment}</small>}{Number(item.size)>0&&<small>{size(item.size)}</small>}</span></a></li>;})}</ul>}
+   </section>;})}
+  <header><h4><Paperclip size={14} aria-hidden="true"/>{order?tr('Files from Echo','ملفات من إيكو'):tr('Files','الملفات')}</h4>{admin&&<><input ref={input} type="file" hidden onChange={upload}/><button type="button" disabled={busy} onClick={()=>input.current?.click()}>{busy?tr('Uploading…','جارٍ الرفع…'):tr('Share a file','مشاركة ملف')}</button></>}</header>
   {items===null?<p>{tr('Loading…','جارٍ التحميل…')}</p>:!items.length?<p className="booking-files-empty">{tr('No files shared with this booking yet.','لا توجد ملفات مشاركة مع هذا الحجز بعد.')}</p>
    :<ul>{items.map(file=><li key={file.id}><button type="button" className="booking-files-open" onClick={()=>open(file)}><strong>{file.name}</strong><small>{size(file.bytes)} · {new Date(file.createdAt).toLocaleDateString(ar?'ar':'en-CA')}</small></button>{admin&&<button type="button" className="booking-files-remove" onClick={()=>remove(file)} aria-label={tr('Remove','إزالة')}><Trash2 size={14}/></button>}</li>)}</ul>}
   {error&&<p role="alert">{error}</p>}
+  {editing&&order&&edit&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}
  </section>;
 }

@@ -1,4 +1,5 @@
 import BookingPageHeader from './BookingPageHeader';
+import {exportBooking} from '../lib/exportBooking';
 import CallChatPanel from '../echo/CallChatPanel';
 import './adminBookingContact.css';
 import StatusPipeline from './BookingStatusPipeline';
@@ -270,12 +271,8 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
 
   return (
     <>
-      <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}/>
-      <div className="admin-booking-layout">
-        <BookingRequestList requests={requests} selectedId={selectedRequest?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');}} ar={ar} countLabel={requestCountLabel}/>
-      <section id="admin-booking-detail" className="admin-booking-detail-column" aria-labelledby="admin-booking-detail-title">
-        <header className="admin-booking-detail-heading"><div className="booking-detail-title"><h2 id="admin-booking-detail-title">{tr(activeTab==='quote'?'Quote':activeTab==='files'?'Shared files':'Booking details')}</h2>{selectedRequest&&<span>{selectedRequest.requestNumber||selectedRequest.id}</span>}</div>
-          {selectedRequest&&(()=>{
+      <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>
+        {selectedRequest&&(()=>{
             // Header actions follow the booking's stage and the open tab: Booking info -> availability decisions, Quote -> publishing.
             const r=selectedRequest,stage=r.journey?.clientStatus,repr=r.journey.repriceable,busy=Boolean(publishingId||availabilityBusy);
             const informAvailable=repr&&['requested','modified','unavailable'].includes(stage);
@@ -283,13 +280,13 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             // One primary action for the stage, secondary corrections beside it, and the destructive ones tucked in "More".
             return <div className="booking-publish-action" data-stage={stage}>
               {informAvailable&&<button type="button" className="primary-button" disabled={busy} onClick={()=>{void informAvailability(r,'accept').catch(()=>{});}}>{availabilityBusy===r.id?tr('Informing…'):tr('Booking date available')}</button>}
-              <details className="bpa-more"><summary className="secondary-button" aria-label={tr('More actions')}><MoreHorizontal size={17} aria-hidden="true"/></summary>
-                <div role="menu">
-                  {r.journey.cancellable?<button type="button" role="menuitem" onClick={e=>{closeMenu(e);if(window.confirm(tr("Cancel this request?")))runAction(r,'cancel');}}><Ban size={15} aria-hidden="true"/>{tr("Cancel request")}</button>:null}
-                  <button type="button" role="menuitem" className="is-danger" onClick={async e=>{closeMenu(e);if(!window.confirm(tr("Delete this booking permanently? It is removed from the database and from the client's dashboard, and cannot be undone.")))return;await runAction(r,'delete',{confirmation:'DELETE'});setSelectedId(null);}}><Trash2 size={15} aria-hidden="true"/>{tr("Delete permanently")}</button>
-                </div></details>
+              {r.journey.cancellable?<button type="button" className="booking-page-cancel" onClick={()=>{if(window.confirm(tr("Cancel this request?")))runAction(r,'cancel');}}><Ban size={14} aria-hidden="true"/>{tr("Cancel request")}</button>:null}<button type="button" className="booking-page-cancel is-danger" onClick={async()=>{if(!window.confirm(tr("Delete this booking permanently? It is removed from the database and from the client's dashboard, and cannot be undone.")))return;await runAction(r,'delete',{confirmation:'DELETE'});setSelectedId(null);}}><Trash2 size={14} aria-hidden="true"/>{tr("Delete permanently")}</button>
             </div>;
-          })()}</header>
+          })()}
+      </BookingPageHeader>
+      <div className="admin-booking-layout">
+        <BookingRequestList requests={requests} selectedId={selectedRequest?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');}} ar={ar} countLabel={requestCountLabel}/>
+      <section id="admin-booking-detail" className="admin-booking-detail-column" aria-labelledby="admin-booking-detail-title">
         {requests.length ? (
           [selectedRequest].map((request) => {
             const draft = drafts[request.id] || buildDraft(request, undefined, termsDefaults);
@@ -335,7 +332,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                   </p>
                 ) : null}
               </article>
-              <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar}/>}</section>
+              <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={{token,onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'admin-order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}}/>}</section>
               {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{(()=>{const canPublish=request.journey.repriceable&&isAvailable(request)&&['available','quote_ready','deposit_paid'].includes(request.journey?.clientStatus),busy=Boolean(publishingId||availabilityBusy);
                   return canPublish?<button type="button" className="primary-button booking-quote-publish" disabled={busy} onClick={()=>publishQuote(request)}><Send size={14}/>{publishingId===request.id?tr("Sending..."):request.journey.awaitingClient?tr("Update sent quote"):tr("Send quote")}</button>:null;})()}</header>
                 <div className="booking-quote-panel">

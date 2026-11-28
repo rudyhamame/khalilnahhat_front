@@ -19,7 +19,7 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
  const tr=(en,arabic)=>ar?arabic:en,{catalog,equipment,loading}=useTree(),rentals=numberedRentalCatalog(catalog,equipment);
  // Dashboard wording comes from the Booking Tree: the step titles and the two service atom names.
  const goalTitle=goal=>ar?goal.ar:goal.title;
- const sections=BOOKING_GOALS.map(goal=>{const result=snapshot?submittedSectionLines(order,goal,ar,rentals,loading):sectionLines(order,goal,ar,rentals,loading);const title=order?.event?.type==='other'?order.event.title:'';return {...result,lines:result.lines.filter(line=>line.key!=='event.title').map(line=>bookingTreeViewerName(line.key,ar)?{...line,label:bookingTreeViewerName(line.key,ar)}:line).map(line=>line.key==='event.type'&&title?{...line,value:title}:line)};});
+ const sections=BOOKING_GOALS.map(goal=>{const result=snapshot?submittedSectionLines(order,goal,ar,rentals,loading):sectionLines(order,goal,ar,rentals,loading);const title=order?.event?.type==='other'?order.event.title:'';return {...result,lines:result.lines.filter(line=>line.key!=='event.title'&&!(stepped&&['references.photos','references.files'].includes(line.key))).map(line=>bookingTreeViewerName(line.key,ar)?{...line,label:bookingTreeViewerName(line.key,ar)}:line).map(line=>line.key==='event.type'&&title?{...line,value:title}:line)};});
  const moveStep=event=>{
   const buttons=Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
   const index=buttons.indexOf(event.target);if(index<0)return;
@@ -35,6 +35,7 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
    return <Fragment key={goal.id}>
    {tabs.length>1&&(!stepped||activeStep===index)&&<div className="bdr-subtabs" role="tablist" aria-label={tr('Services','الخدمات')}>{tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={current===id} onClick={()=>setSubTab(id)}>{label}</button>)}</div>}
    <section className="bdr-section" data-goal={goal.id} aria-label={stepped?undefined:goalTitle(goal)} role={stepped?'tabpanel':undefined} id={stepped?`${stepId}-${goal.id}-panel`:undefined} aria-labelledby={stepped?`${stepId}-${goal.id}-tab`:undefined} tabIndex={stepped?0:undefined} hidden={stepped&&activeStep!==index}>
+    {stepped&&goal.id==='additional'&&<p className="bdr-note" role="note">{tr('Inspiration photos and Event documents are viewed and edited in the Shared files tab.','تُعرض صور الإلهام ومستندات المناسبة وتُعدَّل في تبويب الملفات المشتركة.')}</p>}
     <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table review={edit?{onEdit:setEditing}:undefined}/></div>
    </section></Fragment>;})}
    {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>

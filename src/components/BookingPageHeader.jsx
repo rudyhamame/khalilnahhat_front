@@ -1,6 +1,10 @@
+import {useState} from 'react';
+import {Download} from 'lucide-react';
 import {bookingText} from '../lib/bookingUiText';
 
-export default function BookingPageHeader({ar=false,value='details',onChange,idPrefix='booking',hasBooking=true,hasQuote=true}){
+export default function BookingPageHeader({ar=false,value='details',onChange,idPrefix='booking',hasBooking=true,hasQuote=true,onExport,children}){
+ const [exporting,setExporting]=useState(false),[failed,setFailed]=useState(false);
+ const run=async()=>{setExporting(true);setFailed(false);try{await onExport();}catch{setFailed(true);}finally{setExporting(false);}};
  const tr=text=>bookingText(text,ar);
  const move=event=>{
   const buttons=Array.from(event.currentTarget.querySelectorAll('[role="tab"]:not(:disabled)'));
@@ -10,5 +14,5 @@ export default function BookingPageHeader({ar=false,value='details',onChange,idP
  };
  return <header className="booking-page-heading"><div className="booking-page-tabs" role="tablist" aria-label={tr('Booking details')} onKeyDown={move}>
   {[['details',tr('Booking details'),hasBooking],['quote',tr('Quote'),hasQuote],['files',tr('Shared files'),hasBooking]].map(([id,label,enabled])=><button key={id} type="button" role="tab" id={`${idPrefix}-${id}-tab`} aria-selected={value===id} aria-controls={enabled?`${idPrefix}-${id}-panel`:undefined} tabIndex={value===id?0:-1} disabled={!enabled} onClick={()=>onChange?.(id)}>{label}</button>)}
- </div></header>;
+ </div><div className="booking-page-actions">{children}{onExport&&<button type="button" className="booking-page-export" disabled={!hasBooking||exporting} onClick={run} title={tr('Save this whole booking, with its photos and documents, to a file on this device')}><Download size={14} aria-hidden="true"/>{exporting?tr('Exporting…'):failed?tr('Export failed — retry'):tr('Export PDF')}</button>}</div></header>;
 }

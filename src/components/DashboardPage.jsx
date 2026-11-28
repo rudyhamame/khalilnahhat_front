@@ -2,6 +2,7 @@ import MeetingPage from '../echo/MeetingPage';
 import CallChatPanel from '../echo/CallChatPanel';
 import BookingContactPage from './BookingContactPage';
 import BookingPageHeader from './BookingPageHeader';
+import {exportBooking} from '../lib/exportBooking';
 import BookingCardSummary from './BookingCardSummary';
 import {customerNameParts} from '../lib/eventOrderCore.mjs';
 import BookingRequestList from './BookingRequestList';
@@ -82,35 +83,17 @@ function StatusSteps({ journey, request, ar=false, onUndo, onClientStep }) {
   return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
-// Three-dots menu in the booking header: withdraw the request, or save the booking as a PDF (the browser's print dialog opens on a clean confirmation page).
+// "Cancel booking" in the booking page header: withdraws the request (or declines the quote).
 function BookingMenu({ request, onQuoteAction, ar=false }) {
   const tr=text=>bookingText(text,ar);
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const box = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (event) => { if (!box.current?.contains(event.target)) setOpen(false); };
-    const esc = (event) => { if (event.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  const canWithdraw = request.journey.clientCancellable; // the client can cancel at any step before the booking is closed
+  if (!request.journey.clientCancellable) return null; // the client can cancel at any step before the booking is closed
   const withdraw = async () => {
     if (!window.confirm(request.journey.awaitingClient ? tr("Decline this quote?") : tr("Cancel this booking?"))) return;
-    setBusy(true); setError('');
-    try { await onQuoteAction(request.id, 'decline'); setOpen(false); } catch (e) { setError(e.message || tr("Action failed.")); } finally { setBusy(false); }
+    setBusy(true);
+    try { await onQuoteAction(request.id, 'decline'); } catch (e) { window.alert(e.message || tr("Action failed.")); } finally { setBusy(false); }
   };
-  const download = () => { if (!openBookingConfirmation(request,{ar})) setError(tr("Your browser blocked the new window. Allow pop-ups for this site and try again.")); else setOpen(false); };
-  return <div className="dashboard-booking-menu" ref={box}>
-    <button type="button" className="dashboard-booking-menu-toggle" aria-label={tr("Booking actions")} aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open); setError(''); }}><EllipsisVertical size={18} strokeWidth={2} aria-hidden="true" /></button>
-    {open && <div className="dashboard-booking-menu-list" role="menu">
-      {canWithdraw && <button type="button" role="menuitem" disabled={busy} onClick={withdraw}><Undo2 size={16} aria-hidden="true" />{tr("Cancel booking")}</button>}
-      <button type="button" role="menuitem" onClick={download}><FileDown size={16} aria-hidden="true" />{tr("Download booking information")}</button>
-      {error ? <p role="alert">{error}</p> : null}
-    </div>}
-  </div>;
+  return <button type="button" className="booking-page-cancel" disabled={busy} onClick={withdraw}><Undo2 size={14} aria-hidden="true" />{tr("Cancel booking")}</button>;
 }
 
 function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
@@ -123,10 +106,9 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
  const activeTab=bookingTab==='files'&&request?'files':bookingTab==='quote'&&request?.journey.showsPrices?'quote':'details';
  const draft=request?{items:request.items||[],prices:Object.fromEntries((request.items||[]).map(item=>[item.serviceId,item.unitPrice??0])),discountType:request.discountType||'amount',discountValue:request.discountValue||0,taxPercent:request.taxPercent??0,depositAmount:request.deposit||0,depositType:'amount',validDays:request.validDays||7,adminNote:request.adminNote||'',paymentInstructions:request.paymentInstructions||'',paymentOptions:request.paymentOptions||[],etransferEmail:request.etransferEmail||''}:null;
  const totals=request?{subtotal:request.subtotal||0,discount:request.discount||0,tax:request.tax||0,total:request.total||0,deposit:request.deposit||0,balance:request.balance??Math.max(0,(request.total||0)-(request.deposit||0))}:null;
- return <section className="client-booking-requests" aria-label={tr('Requests and quotes')}><BookingPageHeader ar={ar} idPrefix="client-booking" value={activeTab} onChange={setBookingTab} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)}/>{portrait&&request&&<div className="client-booking-contact-launch"><a className="primary-button" href={`/dashboard/bookings/contact?booking=${encodeURIComponent(request.id)}`}>{ar?'الدردشة والمكالمات':'Chat & calls'}</a></div>}<div className="admin-booking-layout">
+ return <section className="client-booking-requests" aria-label={tr('Requests and quotes')}><BookingPageHeader ar={ar} idPrefix="client-booking" value={activeTab} onChange={setBookingTab} onExport={request?()=>exportBooking(request,{token:authToken,ar}):undefined} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)}>{request&&<><QuoteActions pill ar={ar} request={request} onQuoteAction={onQuoteAction}/><BookingMenu ar={ar} request={request} onQuoteAction={onQuoteAction}/></>}</BookingPageHeader>{portrait&&request&&<div className="client-booking-contact-launch"><a className="primary-button" href={`/dashboard/bookings/contact?booking=${encodeURIComponent(request.id)}`}>{ar?'الدردشة والمكالمات':'Chat & calls'}</a></div>}<div className="admin-booking-layout">
   <BookingRequestList requests={requests} selectedId={request?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');}} ar={ar} detailId="client-booking-detail"/>
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
-   <header className="admin-booking-detail-heading"><div className="booking-detail-title"><h2 id="client-booking-detail-title">{tr(activeTab==='quote'?'Quote':activeTab==='files'?'Shared files':'Booking details')}</h2>{request&&<span>{request.requestNumber||request.id}</span>}</div>{request&&<div className="booking-publish-action"><span className="booking-heading-pill"><span className={`booking-heading-status is-${request.status}`}>{request.journey.label}</span><QuoteActions pill ar={ar} request={request} onQuoteAction={onQuoteAction}/></span><BookingMenu ar={ar} request={request} onQuoteAction={onQuoteAction}/></div>}</header>
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
      <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr('Booking summary')}>
       <StatusSteps request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
@@ -142,7 +124,7 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
      {!request.journey.showsPrices&&(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}
      {request.journey.isBooked&&<><PaymentsBlock ar={ar} request={request} token={authToken}/><PlanningForm ar={ar} request={request} onQuoteAction={onQuoteAction}/></>}
     </article>
-    <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar}/>}</section>
+    <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null?{token:authToken,onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}:null}/>}</section>
     {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><div className="booking-quote-panel"><BookingQuoteEditor request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.canRecordDeposit&&<DepositInstructions request={request} ar={ar}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</div></aside>}
     {!portrait&&<aside className="client-booking-contact-aside" dir={ar?'rtl':'ltr'} aria-label={ar?'التواصل مع خليل':'Chat and calls with Khalil'}><CallChatPanel key={request.id} bookingId={request.id} request={request} token={authToken} ar={ar}/></aside>}
    </div>:<div className="admin-services-empty client-booking-empty"><span className="client-booking-empty-mark"><PackageCheck size={30} aria-hidden="true"/></span><h3>{tr('No service requests yet')}</h3><p>{tr('Build an event package, then submit it for a personalized quote.')}</p><a className="primary-button" href="/booking">{tr('EXPLORE SERVICES')}</a></div>}

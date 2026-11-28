@@ -207,3 +207,6 @@ html body :is(.client-workspace,.admin-workspace) .bdr-section :is(.mini-table,.
 
 /* No yellow outline around the step panel. */
 html body :is(.client-workspace,.admin-workspace) :is(.bdr-section,.bdr-stepped [role=tabpanel],.admin-service-request-card):focus,html body :is(.client-workspace,.admin-workspace) :is(.bdr-section,.bdr-stepped [role=tabpanel],.admin-service-request-card):focus-visible{outline:none!important}
+
+/* A note inside a step. */
+html body :is(.client-workspace,.admin-workspace) .bdr-note{margin:0 0 10px;padding:9px 12px;border:1px dashed var(--aw-line,#ffffff33);border-radius:10px;color:var(--aw-muted,#9a9aa3);font-size:12.5px;line-height:1.5}

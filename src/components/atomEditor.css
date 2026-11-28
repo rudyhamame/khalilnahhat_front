@@ -78,3 +78,26 @@ html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>object{p
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>em{position:absolute;inset-inline:0;inset-block-end:0;z-index:1;padding:2px 0;background:#e6b95a;color:#171717;font:700 9px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;font-style:normal}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{width:72px;min-height:92px;display:grid;place-items:center}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{color:#9a9aa3}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{background:linear-gradient(160deg,color-mix(in srgb,var(--aw-text,#eee) 14%,transparent),color-mix(in srgb,var(--aw-text,#eee) 5%,transparent));border:1px solid var(--aw-line,#ffffff26);box-shadow:none;color:#e6b95a}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{color:#e6b95a;margin-bottom:10px}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb::after{background:linear-gradient(225deg,var(--aw-raised,#1a1a1f) 50%,color-mix(in srgb,var(--aw-text,#eee) 22%,transparent) 50%)}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>b{position:absolute;inset-inline:0;inset-block-end:20px;text-align:center;color:var(--aw-text,#eee);font:600 10px/1.2 inherit;font-variant-numeric:tabular-nums}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{margin-bottom:24px}
+/* Upload panel first, the added files listed under it. */
+.atom-editor form>h3{order:-2}
+.atom-editor form>.atom-editor-upload{order:-1}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:22px}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{margin:0}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>b{position:static;display:block;color:var(--aw-text,#eee);font:600 11px/1.2 system-ui,sans-serif}
+html body .atom-editor .atom-editor-list.is-files>li{grid-template-columns:72px minmax(0,1fr) auto 34px}
+html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(1){grid-column:4}
+html body .atom-editor .atom-editor-list.is-files>li{grid-template-columns:72px minmax(0,1fr) auto;grid-template-rows:auto auto auto}
+html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{grid-row:1/4}
+html body .atom-editor .atom-editor-list.is-files>li>input{grid-column:2/-1!important;width:100%}
+html body .atom-editor .atom-editor-list.is-files>li>input:nth-of-type(1){grid-row:1!important}
+html body .atom-editor .atom-editor-list.is-files>li>input:nth-of-type(2){grid-row:2!important}
+html body .atom-editor .atom-editor-list.is-files>li>button{grid-row:3!important}
+html body .atom-editor .atom-editor-list.is-files>li>button.atom-editor-preview-btn{grid-column:2!important;justify-self:start}
+html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(1):not(.atom-editor-preview-btn){grid-column:3!important}
+.atom-editor-list>li>button[aria-label="Delete"],.atom-editor-list>li>button[title="Delete"]{display:grid;place-items:center;padding:0;color:#e08a85}
+.atom-editor-list>li>button[title="Delete"]:hover:not(:disabled){border-color:#e08a85;background:#e08a8518}
