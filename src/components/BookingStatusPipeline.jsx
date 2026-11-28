@@ -7,7 +7,7 @@ const stageTime = (request, key) => {
   const paid = (request.payments || []).filter((p) => !p.voided && p.paidAt).map((p) => p.paidAt).sort().at(-1);
   return { requested: request.createdAt, available: request.availabilityAcceptedAt || request.availability?.informedAt, unavailable: request.availability?.informedAt, quote_ready: request.quotedAt, deposit_paid: paid, booked: request.acceptedAt, modified: request.modifiedAt }[key] || '';
 };
-export default function BookingStatusPipeline({request={},draft=false,ar=false,tr=text=>bookingText(text,ar),onBack,onNext,audience="admin",renderStepExtra,onUndo,onClientStep}){
+export default function BookingStatusPipeline({request={},draft=false,ar=false,tr=text=>bookingText(text,ar),onBack,onNext,audience="admin",renderStepExtra,onUndo,onClientStep,datePlacement='side'}){
   const when=key=>{const value=stageTime(request,key);return value?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'';};
   const j=request.journey||{};
   const stages=draft?[{status:'draft',label:tr('Booking draft'),labelAr:'مسودة الحجز'},...journeyContract.clientPath.map(status=>({status,...journeyContract.clientStages[status]}))]:j.path||[];
@@ -33,15 +33,15 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.'
   }[stage]||'');
   return <section className="booking-status-band" aria-label={tr('Booking status')}><h4>{tr('Booking status')}</h4>
-    <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const last=i===path.length-1,done=i<now||(i===now&&last),here=i===now&&!done;
+    <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const last=i===path.length-1,done=i<now||(i===now&&last),here=i===now&&!done,timestamp=i<=now?when(step.key):'';
       return <li key={step.key} className={`${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&i<path.length-1?' is-open-end':''}`} aria-current={here?'step':undefined}>
         <span className="node" aria-hidden="true">{done?<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:here?<i/>:null}</span>
-        <span className="label">{step.label}{here&&hint&&<small>{hint}</small>}{renderStepExtra?.(step.key,i,now)}{(()=>{const decisions=step.key===j.branches?.after?j.branches.decisions.filter(item=>item.reached):[],cancel=cancelled&&step.key===cancelled.afterStage?cancelled:null;
+        <span className="label">{step.label}{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{here&&hint&&<small>{hint}</small>}{renderStepExtra?.(step.key,i,now)}{(()=>{const decisions=step.key===j.branches?.after?j.branches.decisions.filter(item=>item.reached):[],cancel=cancelled&&step.key===cancelled.afterStage?cancelled:null;
           const dates={quote_accepted:request.acceptedAt,best_offer_requested:request.changeRequestedAt,cancelled_by_client:request.cancelledAt};
           const label=item=>ar?item.labelAr:audience==='client'?item.label:item.adminLabel||item.label,fmt=v=>v?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'';
           return decisions.length||cancel?<ul className="dashboard-status-modifications bsp-branches">{decisions.map(item=><li key={item.status} className={item.reached?'':'is-pending'}><b>{label(item)}</b>{item.reached&&fmt(dates[item.status])&&<small>{fmt(dates[item.status])}</small>}</li>)}{cancel&&<li className="is-cancel"><b>{label(cancel)}</b>{fmt(dates[cancel.status])&&<small>{fmt(dates[cancel.status])}</small>}</li>}</ul>:null;})()}{here&&((onNext&&onNext.label)||(onBack&&i>0))&&<span className="bsp-actions">
           {onNext?.label&&<button type="button" className="bsp-back" onClick={onNext.run}><Check size={11} aria-hidden="true"/>{onNext.label}</button>}
           {onBack&&i>0&&<button type="button" className="bsp-back" onClick={onBack} title={`${tr('Back to')} ${path[i-1].label}`} aria-label={`${tr('Back to')} ${path[i-1].label}`}><Undo2 size={11} aria-hidden="true"/>{tr('Previous step')}</button>}</span>}{(()=>{const mine=[];if(audience==='client'&&onClientStep){if(step.key===j.branches?.after&&j.branches.decisions.some(item=>item.canUndo))mine.push(['quote',tr('Go back')]);if(cancelled&&step.key===cancelled.afterStage&&cancelled.canRestore)mine.push(['restore',tr('Restore booking')]);}
-          return mine.length?<span className="bsp-actions">{mine.map(([to,text])=><button key={to} type="button" className="bsp-back" onClick={()=>onClientStep(to)}><Undo2 size={11} aria-hidden="true"/>{text}</button>)}</span>:null;})()}</span><span className="bsp-side">{i<=now&&when(step.key)&&<small className="bsp-date">{when(step.key)}</small>}</span></li>;})}</ol></section>;
+          return mine.length?<span className="bsp-actions">{mine.map(([to,text])=><button key={to} type="button" className="bsp-back" onClick={()=>onClientStep(to)}><Undo2 size={11} aria-hidden="true"/>{text}</button>)}</span>:null;})()}</span>{datePlacement==='side'&&<span className="bsp-side">{timestamp&&<small className="bsp-date">{timestamp}</small>}</span>}</li>;})}</ol></section>;
 }
 

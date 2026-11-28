@@ -19,7 +19,6 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
  const tr=(en,arabic)=>ar?arabic:en,{catalog,equipment,loading}=useTree(),rentals=numberedRentalCatalog(catalog,equipment);
  // Dashboard wording comes from the Booking Tree: the step titles and the two service atom names.
  const goalTitle=goal=>ar?goal.ar:goal.title;
- const GOAL_HINT={contact:['Who we will contact about this booking.','من سنتواصل معه بخصوص هذا الحجز.'],event:['What, when and where the event happens.','ماذا ومتى وأين تقام المناسبة.'],music:['The DJ, MC and equipment you asked for.','الدي جي والمقدّم والمعدات المطلوبة.'],additional:['Notes, references and anything else we should know.','ملاحظات ومراجع وأي شيء آخر يجب أن نعرفه.']};
  const sections=BOOKING_GOALS.map(goal=>{const result=snapshot?submittedSectionLines(order,goal,ar,rentals,loading):sectionLines(order,goal,ar,rentals,loading);const title=order?.event?.type==='other'?order.event.title:'';return {...result,lines:result.lines.filter(line=>line.key!=='event.title').map(line=>bookingTreeViewerName(line.key,ar)?{...line,label:bookingTreeViewerName(line.key,ar)}:line).map(line=>line.key==='event.type'&&title?{...line,value:title}:line)};});
  const moveStep=event=>{
   const buttons=Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
@@ -33,7 +32,6 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
    {BOOKING_GOALS.map((goal,index)=>{
    const {progress,lines}=sections[index];
    return <section className="bdr-section" data-goal={goal.id} key={goal.id} aria-label={stepped?undefined:goalTitle(goal)} role={stepped?'tabpanel':undefined} id={stepped?`${stepId}-${goal.id}-panel`:undefined} aria-labelledby={stepped?`${stepId}-${goal.id}-tab`:undefined} tabIndex={stepped?0:undefined} hidden={stepped&&activeStep!==index}>
-    <header><h3><i className="bdr-no" aria-hidden="true">{String(index+1).padStart(2,'0')}</i>{goalTitle(goal)}</h3>{GOAL_HINT[goal.id]&&<p className="bdr-hint">{tr(...GOAL_HINT[goal.id])}</p>}<span>{snapshot?tr('Submitted details','المعلومات المرسلة'):progress.missing.length?tr(`${progress.missing.length} to complete`,`${progress.missing.length} متبقي`):tr('Ready to review','جاهز للمراجعة')}</span></header>
     <div className="bdr-atoms"><AtomGroups lines={lines} progress={progress} tr={tr} table review={edit?{onEdit:setEditing}:undefined}/></div>
    </section>;})}
    {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>

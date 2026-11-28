@@ -21,7 +21,6 @@ import {
   fetchAdminTransactions,
   fetchBootstrap,
   fetchCurrentUser,
-  fetchConfirmedBookings,
   fetchMyServiceRequests,
   serviceRequestAction,
   login,
@@ -116,7 +115,6 @@ function App() {
     setRouteSearch('?tab=music-archive');
   }, [routePath, routeSearch]);
   const echoLang = useLang();
-  const [confirmedBookings, setConfirmedBookings] = useState([]);
   const [authToken, setAuthToken] = useState(() => readStorage(AUTH_TOKEN_STORAGE_KEY, ''));
   const [authUser, setAuthUser] = useState(null);
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -208,19 +206,17 @@ function App() {
           // page/account phase while each section finishes its own loading.
           setIsSessionReady(true);
           if (me.user.isAdmin) {
-            const [requestPayload, serviceRequestPayload, pricePayload, transactionPayload, bookingPayload] = await Promise.all([
+            const [requestPayload, serviceRequestPayload, pricePayload, transactionPayload] = await Promise.all([
               fetchAdminLiveRequests(authToken).catch(() => ({ items: [] })),
               fetchAdminServiceRequests(authToken).catch(() => ({ items: [] })),
               fetchAdminPrices(authToken).catch(() => ({ items: [] })),
               fetchAdminTransactions(authToken).catch(() => ({ items: [] })),
-              fetchConfirmedBookings(authToken).catch(() => ({ items: [] })),
             ]);
             if (!isCancelled) {
               setLiveRequests(Array.isArray(requestPayload.items) ? requestPayload.items : []);
               setServiceRequests(Array.isArray(serviceRequestPayload.items) ? serviceRequestPayload.items : []);
               setServicePrices(Array.isArray(pricePayload.items) ? pricePayload.items : []);
               setTransactions(Array.isArray(transactionPayload.items) ? transactionPayload.items : []);
-              setConfirmedBookings(Array.isArray(bookingPayload.items) ? bookingPayload.items : []);
             }
           } else {
             setLiveRequests([]);
@@ -276,7 +272,6 @@ function App() {
     let cancelled=false,timer;const pending=new Set(),versions=new Map();
     const resources={
       bookings:[()=>fetchAdminServiceRequests(authToken),payload=>setServiceRequests(payload.items)],
-      confirmed:[()=>fetchConfirmedBookings(authToken),payload=>setConfirmedBookings(payload.items)],
       prices:[()=>fetchAdminPrices(authToken),payload=>setServicePrices(payload.items)],
       live:[()=>fetchAdminLiveRequests(authToken),payload=>setLiveRequests(payload.items)],
       bootstrap:[()=>fetchBootstrap(),payload=>{if(Array.isArray(payload.liveSessions))setLiveSessions(sortLiveSessions(payload.liveSessions));if(Array.isArray(payload.archiveItems))setArchiveItems(payload.archiveItems);if(payload.liveStream)setLiveStream(value=>({...value,...payload.liveStream}));}],
@@ -284,7 +279,7 @@ function App() {
     const refresh=event=>{
       for(const change of event.detail?.changes||[]){
         if(/^(booking_|catalog_|equipment_|price_)/.test(change.name))pending.add('prices');
-        if(/^booking_/.test(change.name)){pending.add('bookings');pending.add('confirmed');}
+        if(/^booking_/.test(change.name))pending.add('bookings');
         if(/^events?_/.test(change.name)){pending.add('live');pending.add('bootstrap');}
         if(/^(music_|player_playlist_|media_|theme_)/.test(change.name))pending.add('bootstrap');
       }
@@ -630,7 +625,6 @@ function App() {
         onConvertLiveRequestToWav={convertLiveRequestToWav}
         onPublishServiceQuote={publishServiceQuote}
         onQuoteAction={quoteAction}
-        confirmedBookings={confirmedBookings}
         onUpdateAdminPrice={updateAdminPrice}
         onRefreshTransactions={refreshTransactions}
         onAddArchiveItem={addArchiveItem}

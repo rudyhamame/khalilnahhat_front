@@ -335,10 +335,6 @@ export function serviceRequestAction(id, action, body, token, method = 'POST') {
   return request(`/service-requests/${encodeURIComponent(id)}/${action}`, { method, body: body || {}, token });
 }
 
-export function fetchConfirmedBookings(token) {
-  return request('/bookings/confirmed', { token });
-}
-
 export function fetchMyServiceRequests(token) {
   return request('/service-requests/mine', { token });
 }

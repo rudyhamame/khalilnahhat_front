@@ -1,5 +1,6 @@
 import BookingPageHeader from './BookingPageHeader';
-import MeetingRoom from '../echo/MeetingRoom';
+import CallChatPanel from '../echo/CallChatPanel';
+import './adminBookingContact.css';
 import StatusPipeline from './BookingStatusPipeline';
 import BookingRequestList from './BookingRequestList';
 import journeyContract from '../lib/bookingJourneyContract.json' with {type:'json'};
@@ -110,7 +111,7 @@ function AiBookingSummary({request,token,tr}){
     {current.summary?<p>{current.summary}</p>:current.error?<p role="alert">{current.error}</p>:<p className="is-loading">{tr('Summarizing…')}</p>}</section>;
 }
 
-function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, confirmedBookings = [], token, ar=false }) {
+function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar=false }) {
   const {catalog:treeCatalog,equipment:treeEquipment}=useTree(); // the same live catalogue the Booking page numbers its equipment from
   const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
   // The same compose popup as the Email area: clicking a client's address opens it addressed to them (no native mail app).
@@ -118,7 +119,6 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, confirmed
   const composer=useMailboxDraft({owner:'admin-booking-requests',api:mailApi,onSent:()=>{}});
   const composeTo=address=>{if(!composer.draft){composer.compose();composer.edit('to',address);}else composer.compose();};
   const [selectedId,setSelectedId]=useState(null);
-  const [contactBookingId,setContactBookingId]=useState('');
   const selectedRequest=requests.find(request=>request.id===selectedId)||requests[0];
   const [bookingTab,setBookingTab]=useState('details');
   const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','deposit_paid','booked'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
@@ -270,22 +270,11 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, confirmed
 
   return (
     <>
-      {contactBookingId&&<MeetingRoom key={contactBookingId} bookingId={contactBookingId} token={token} ar={ar} onClose={()=>setContactBookingId('')}/>}
       <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}/>
-      {confirmedBookings.length ? (
-        <div className="admin-confirmed-bookings">
-          <h3>{tr("Confirmed bookings")}</h3>
-          <ul>
-            {confirmedBookings.map((b) => (
-              <li key={b.requestId}>{`${b.eventDate} · ${b.customerName}${b.venue ? ` · ${b.venue}` : ''}`}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
       <div className="admin-booking-layout">
         <BookingRequestList requests={requests} selectedId={selectedRequest?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');}} ar={ar} countLabel={requestCountLabel}/>
       <section id="admin-booking-detail" className="admin-booking-detail-column" aria-labelledby="admin-booking-detail-title">
-        <header className="admin-booking-detail-heading"><div className="booking-detail-title"><h2 id="admin-booking-detail-title">{tr(activeTab==='quote'?'Quote':activeTab==='files'?'Shared files':'Booking details')}</h2>{selectedRequest&&<span>{selectedRequest.requestNumber||selectedRequest.id}</span>}{selectedRequest&&<button type="button" className="secondary-button" onClick={()=>setContactBookingId(selectedRequest.id)}>{ar?'الدردشة والمكالمات':'Chat & calls'}</button>}</div>
+        <header className="admin-booking-detail-heading"><div className="booking-detail-title"><h2 id="admin-booking-detail-title">{tr(activeTab==='quote'?'Quote':activeTab==='files'?'Shared files':'Booking details')}</h2>{selectedRequest&&<span>{selectedRequest.requestNumber||selectedRequest.id}</span>}</div>
           {selectedRequest&&(()=>{
             // Header actions follow the booking's stage and the open tab: Booking info -> availability decisions, Quote -> publishing.
             const r=selectedRequest,stage=r.journey?.clientStatus,repr=r.journey.repriceable,busy=Boolean(publishingId||availabilityBusy);
@@ -310,17 +299,14 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, confirmed
 
             return (
               <div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={showQuote?'on':'off'}>
-              <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
-                <header className="booking-column-heading"><h3>{tr("Booking details")}</h3></header>
-                <header className="booking-brief-heading booking-summary" aria-label={tr("Booking summary")}>
-                  <StatusPipeline request={request} ar={ar} tr={tr} onNext={(()=>{const idle=request.journey.repriceable&&!publishingId&&!availabilityBusy,stage=request.bookingStatus||request.journey?.clientStatus;
+                <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr("Booking summary")}>
+                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(_stage,index,current)=>index===current?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null} onNext={(()=>{const idle=request.journey.repriceable&&!publishingId&&!availabilityBusy,stage=request.bookingStatus||request.journey?.clientStatus;
                     if(['requested','modified','unavailable'].includes(stage)&&idle)return {label:tr('Confirm availability'),run:()=>{void informAvailability(request,'accept').catch(()=>{});}};
                     if(stage==='quote_ready'&&request.journey.canRecordDeposit)return {label:tr('Record deposit'),run:()=>{setBookingTab('quote');requestAnimationFrame(()=>{const form=document.getElementById('booking-payment-form');form?.scrollIntoView({behavior:'smooth',block:'center'});form?.querySelector('input')?.focus();});}};
                     return null;})()} onBack={(()=>{const back=stepBackTarget(request);return back&&request.journey.repriceable&&!(request.depositPaidCents>0)&&!publishingId&&!availabilityBusy?()=>{const target=journeyContract.clientStages[back[0]];if(window.confirm(`${tr('Move this booking back to')} “${ar?target.labelAr||target.label:target.label}”?`))void stepBack(request,back[0]);}:null;})()}/>
                   <div className="booking-summary-main">
                   <div className="booking-summary-who">
                     <h3>{request.customerName}</h3>
-                    <span className={`admin-service-request-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>
                     <a href="#compose" onClick={event=>{event.preventDefault();composeTo(request.customerEmail);}}>{request.customerEmail}</a>
                     {(request.order?.customer?.phone||request.event?.phone)&&<a href={`tel:${request.order?.customer?.phone||request.event?.phone}`}>{request.order?.customer?.phone||request.event?.phone}</a>}
                   </div>
@@ -328,11 +314,14 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, confirmed
                     <div><span>{tr("Booking code")}</span><code>{request.requestNumber||request.id}</code></div>
                   </div>
 <AiBookingSummary key={request.id} request={request} token={token} tr={tr}/></div>
-                </header>
+                </aside>
+              <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
+                <header className="booking-column-heading"><h3>{tr("Booking details")}</h3></header>
+
               
                 <div id="booking-tab-panel">
                 <div className="booking-detail-sections">
-                  {request.order&&<BookingDraftReview order={{...request.order,customer:{...request.order.customer,...(n=>({firstName:request.order.customer?.firstName||n.firstName,lastName:request.order.customer?.lastName||n.lastName}))(customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName??request.customerName}))}}} snapshot ar={ar} edit={{onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'admin-order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}}/>}
+                  {request.order&&<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...(n=>({firstName:request.order.customer?.firstName||n.firstName,lastName:request.order.customer?.lastName||n.lastName}))(customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName??request.customerName}))}}} snapshot ar={ar} edit={{onSave:(path,value,acknowledgeReset)=>onQuoteAction(request.id,'admin-order-edit',{path,value,quoteRevision:request.quoteRevision,acknowledgeReset})}}/>}
                   {bookingSections(request,ar).map(section=>request.order&&section.title==="References & notes"?{...section,rows:section.rows.filter(([label])=>label==="Requested changes")}:section).filter(section=>!request.order||section.title==="Event planning").map((section,index)=><section key={section.title} className={`booking-detail-section${section.wide?' is-wide':''}`} aria-label={tr(section.title)}>
                     <h4><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{tr(section.title)}</h4>
                     <dl>{section.rows.map(([label,value])=><div key={label}><dt>{tr(label)}</dt><dd>{detailText(value)}</dd></div>)}</dl>
@@ -386,6 +375,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, confirmed
                 ) : null}
                 </div>
               </aside>}
+              <aside className="admin-booking-contact-aside" aria-label={ar?'الدردشة والمكالمات مع العميل':'Chat and calls with client'}><CallChatPanel key={request.id} bookingId={request.id} token={token} ar={ar}/></aside>
               </div>
             );
           })

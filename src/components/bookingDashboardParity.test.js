@@ -12,6 +12,18 @@ const {default:Admin}=await server.ssrLoadModule('/src/components/AdminServicesP
 const order=createEventOrder();order.customer.firstName='Alex';order.customer.lastName='Morgan';order.event.type='wedding';order.additional.notes='Keep this saved booking note';
 const request={id:'one',requestNumber:'ECHO-ONE',status:'quoted',customerName:'Alex Morgan',customerEmail:'alex@example.test',createdAt:'2026-11-25T12:00:00Z',quotedAt:'2026-11-25T13:00:00Z',expiresAt:'2099-06-20T12:00:00Z',order,items:[{serviceId:'svc-dj',name:'Saved DJ service',quantity:1,unitPrice:100,lineTotal:100}],payments:[],subtotal:100,tax:13,taxPercent:13,total:113,deposit:30,balance:83};
 const client=r=>renderToStaticMarkup(createElement(Client,{user:{firstName:'Alex'},activeView:'bookings',serviceRequests:[r]}));
+test('admin booking workspace keeps the shared call and chat panel in its right aside',()=>{
+ const html=renderToStaticMarkup(createElement(Admin,{requests:[{...request,journey:clientBookingJourney(request)}]}));
+ const aside=html.slice(html.indexOf('<aside class="admin-booking-contact-aside"'));
+ assert.match(aside,/<section class="meeting-room-embedded"/);
+ assert.match(aside,/meeting-room-call/);assert.match(aside,/meeting-room-chat/);
+ const summary=html.slice(html.indexOf('<aside class="booking-brief-heading booking-summary admin-booking-summary-aside"'),html.indexOf('<article class="admin-service-request-card"'));
+ assert.match(summary,/booking-status-band/);assert.match(summary,/booking-summary-main/);
+ assert.match(summary,/class="label">[^<]+<small class="bsp-date">/);
+ assert.doesNotMatch(summary,/class="bsp-side"/);
+ assert.doesNotMatch(summary,/bdr-stepped|meeting-room-chat/);
+ assert.doesNotMatch(html,/aria-modal="true"|>Chat &amp; calls<\/button>/);
+});
 test('the dedicated contact page opens the selected booking room and links back to that booking',()=>{
  assert.equal(clientWorkspaceView('/dashboard/bookings/contact'),'contact');
  const html=renderToStaticMarkup(createElement(Client,{user:{firstName:'Alex'},activeView:'contact',bookingId:request.id,serviceRequests:[request]}));
@@ -36,7 +48,7 @@ test('unpublished client requests retain item quantities and never render draft 
  const html=client({...request,status:'pending',quotedAt:null,total:9876.54,items:[{...request.items[0],unitPrice:9876.54}]});
  assert.match(html,/data-quote="off"/);assert.match(html,/Saved DJ service × 1/);assert.doesNotMatch(html,/9,876\.54|booking-quote-layout|ACCEPT QUOTE/);
 });
-test('client booking details open at the first numbered step and keep other steps hidden',()=>{
+test('client and admin booking details open at the first numbered tab and keep other sections hidden',()=>{
  const html=client(request);
  assert.match(html,/class="bdr bdr-stepped"/);
  assert.match(html,/aria-label="Booking detail steps"/);
@@ -47,7 +59,11 @@ test('client booking details open at the first numbered step and keep other step
  assert.match(html,/class="meeting-room-chat"/);
  assert.doesNotMatch(html,/aria-modal="true"|class="meeting-room-panel"|Want to meet with us/);
  const admin=renderToStaticMarkup(createElement(Admin,{requests:[{...request,journey:clientBookingJourney(request)}]}));
- assert.doesNotMatch(admin,/bdr-stepped|Booking detail steps/);
+ assert.match(admin,/class="bdr bdr-stepped"/);
+ assert.match(admin,/aria-label="Booking detail steps"/);
+ assert.equal((admin.match(/class="bdr-step-number"/g)||[]).length,4);
+ assert.equal((admin.match(/class="bdr-section"[^>]*role="tabpanel"[^>]*hidden=""/g)||[]).length,3);
+ assert.doesNotMatch(admin,/bdr-hint/);
 });
 test('modification history and client undo remain available alongside the shared status steps',()=>{
  const html=client({...request,status:'pending',quotedAt:null,modifications:[{at:'2026-11-25T12:30:00Z',canUndo:true}]});

@@ -110,11 +110,18 @@ html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-start-call{pos
 .meeting-room-preview-devices{position:absolute;inset-inline:8px;inset-block-end:46px;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 html body .meeting-room-preview-devices .meeting-room-mic-select{width:auto;min-width:0;max-width:48%;min-height:26px;padding:3px 8px;border:1px solid #ffffff40;border-radius:999px;background-color:#000a;color:#fff;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 .meeting-room-stage>video.meeting-room-preview{filter:brightness(.45)}
-/* Desktop: the Meet Echo column fits the viewport; only the chat log scrolls. */
-@media(min-width:761px){
- .client-workspace .client-booking-contact-aside{display:flex;flex-direction:column;overflow:hidden}
- .client-workspace .client-booking-contact-aside>.meeting-room-embedded{display:flex;flex-direction:column;flex:1;min-height:0}
+/* Desktop: both booking asides fill their column; only the chat log scrolls. */
+@media(min-width:1101px){
+ :is(.client-workspace .client-booking-contact-aside,.admin-booking-contact-aside){display:flex;flex-direction:column;overflow:hidden}
+ :is(.client-booking-contact-aside,.admin-booking-contact-aside)>.meeting-room-embedded{display:flex;flex-direction:column;flex:1;min-height:0}
  .meeting-room-embedded .meeting-room-body{flex:1;min-height:0;overflow:hidden}
- .meeting-room-embedded .meeting-room-chat{flex:1 1 0;height:auto;min-height:120px}
+ .meeting-room-embedded .meeting-room-chat{flex:1 1 0;height:auto;min-height:120px;max-height:none}
  .meeting-room-embedded .meeting-room-call{flex:none;overflow:hidden}
 }
+/* The portrait contact page also gives its remaining height to chat. */
+.client-workspace .aw-client-scroll>.client-booking-contact-page{display:flex;flex-direction:column;flex:1 1 0!important;min-height:0}
+.client-booking-contact-page>.client-booking-contact-heading{flex:none}
+.client-booking-contact-page>.meeting-room-embedded{display:flex;flex-direction:column;flex:1;min-height:0}
+.client-booking-contact-page .meeting-room-body{flex:1;min-height:0}
+.client-booking-contact-page .meeting-room-chat{flex:1 1 0;height:auto;min-height:120px;max-height:none}
+.meeting-room-chat>h3,.meeting-room-chat>form{flex:none}

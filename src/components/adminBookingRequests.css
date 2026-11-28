@@ -203,13 +203,13 @@
 .admin-workspace:is([data-area=services],[data-area=bookings]) .admin-booking-detail-heading{background:#121216}
 /* Room under the booking summary before the first section. */
 .admin-booking-detail-body .booking-summary{padding-bottom:28px;margin-bottom:8px}
-/* A full line, edge to edge, closes the booking summary. */
-.admin-workspace:is([data-area=services],[data-area=bookings]) .admin-booking-detail-body .booking-summary{margin-inline:calc(var(--quote-pad,24px) * -1);padding-inline:var(--quote-pad,24px);border-bottom:1px solid var(--aw-line)}
+/* Keep the summary inside the card's content bounds. */
+.admin-workspace:is([data-area=services],[data-area=bookings]) .admin-booking-detail-body .booking-summary{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin-inline:0;padding-inline:0;border-bottom:1px solid var(--aw-line)}
 
 /* "Services & pricing" sits in its own wrapper with the raised background, like the quote terms card. */
 .admin-workspace:is([data-area=services],[data-area=bookings]) .bqe-editor{padding:16px 18px;border-radius:12px;background:var(--aw-raised,#ffffff08)}
-/* The booking summary shares the header's surface, flush to the top and both edges. */
-.admin-workspace:is([data-area=services],[data-area=bookings]) .admin-booking-detail-body .booking-summary{background:#121216;margin-top:calc(var(--quote-pad,24px) * -1);padding-top:var(--quote-pad,24px)}
+/* The card already provides the summary's top and side spacing. */
+.admin-workspace:is([data-area=services],[data-area=bookings]) .admin-booking-detail-body .booking-summary{background:#121216;margin-top:0;padding-top:0}
 /* Delete is a red outline button in the Booking details header. */
 .admin-booking-detail-heading .booking-publish-action .secondary-button.is-danger{color:#e08a85;border-color:color-mix(in srgb,#e08a85 55%,transparent)}
 .admin-booking-detail-heading .booking-publish-action .secondary-button.is-danger:hover{background:color-mix(in srgb,#e08a85 14%,transparent)}
@@ -301,6 +301,7 @@
 .booking-status-band .node i{width:8px;height:8px;border-radius:50%;background:#fff}
 .booking-status-band>ol>li.is-done,.booking-status-band>ol>li.is-here{color:var(--aw-text)}
 .booking-status-band .label{padding-top:2px;min-width:0;overflow-wrap:anywhere}
+.booking-status-band .booking-current-status{display:block;width:fit-content;max-width:100%;margin-top:8px;padding:4px 9px;border-radius:6px;background:color-mix(in srgb,#e6b95a 12%,transparent);color:#e6b95a;font-size:11px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
 .booking-status-band>ol>li.is-here .label{font-weight:700}
 .booking-status-band .label small{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:var(--aw-muted);line-height:1.45}
 .booking-status-band{border:1px dashed color-mix(in srgb,var(--aw-text) 40%,transparent)}
@@ -334,11 +335,11 @@ html body .admin-workspace:is([data-area=services],[data-area=bookings]) article
 /* Every card in the Quote column looks like the Booking info cards (same tint, dashed border, square corners). */
 .admin-workspace:is([data-area=services],[data-area=bookings]) .booking-quote-aside :is(.bqe-editor,.bqe-summary,.bqe-adjustments,.bqe-sidebar>*,.admin-service-request-terms){background:color-mix(in srgb,var(--aw-text) 8%,transparent)!important;border:1px dashed color-mix(in srgb,var(--aw-text) 40%,transparent)!important;border-radius:0!important}
 /* Header of the Booking details column, same as the Quote column's header. */
-.admin-booking-detail-body .booking-column-heading{padding:16px 0 12px;border:0;background:none}
+.admin-booking-detail-body .booking-column-heading{padding:0;border:0;background:none}
 .admin-booking-detail-body .booking-column-heading h3{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--aw-muted)}
 /* The Quote column uses the very same header (markup, padding, alignment) as the Booking details column. */
 .admin-workspace:is([data-area=services],[data-area=bookings]) .admin-booking-detail-body .booking-quote-aside{padding:24px!important}
-.booking-quote-aside>.booking-column-heading{padding:16px 0 12px}
+.booking-quote-aside>.booking-column-heading{padding:0}
 /* Price adjustments: rounded corners and a solid border (the other Quote cards keep the dashed, square look). */
 .admin-workspace:is([data-area=services],[data-area=bookings]) .booking-quote-aside .bqe-adjustments{border:1px solid color-mix(in srgb,var(--aw-text) 40%,transparent)!important;border-radius:12px!important}
 /* Price adjustments: same background as the Services & pricing table (transparent over the card's tint) and padded. */
@@ -366,6 +367,10 @@ html body .admin-workspace:is([data-area=services],[data-area=bookings]) article
 /* Wider Booking status column. */
 .admin-booking-detail-body .booking-brief-heading.booking-summary{grid-template-columns:minmax(300px,42%) minmax(0,1fr)!important}
 @media(max-width:900px){.admin-booking-detail-body .booking-brief-heading.booking-summary{grid-template-columns:minmax(0,1fr)!important}}
+@container booking-content (max-width:680px){
+ .admin-booking-detail-body .booking-brief-heading.booking-summary{grid-template-columns:minmax(0,1fr)!important;row-gap:16px}
+}
+.booking-brief-heading.booking-summary>.booking-status-band{grid-row:auto;box-sizing:border-box;min-width:0;max-width:100%}
 .booking-status-band .bsp-back{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;font-size:10px;line-height:1.5}
 /* Revert control styled as a badge. */
 .booking-status-band .bsp-back{border:0;border-radius:6px;padding:2px 8px;background:color-mix(in srgb,var(--aw-text) 14%,transparent);color:var(--aw-text);font-weight:650;letter-spacing:.04em;text-transform:uppercase;font-size:9.5px;transition:background .15s}
@@ -490,7 +495,7 @@ html body .admin-workspace .bpa-more>div button+button{margin-top:2px;border-top
 /* QUOTE TAB, NO SCROLL: the same two columns and the same widths (the Price adjustments box does not grow), only tighter spacing so the whole
    quote fits one viewport. If a very long item list or a tiny window still cannot fit, the panel scrolls instead of clipping. */
 .admin-booking-detail-body[data-view=quote] .booking-quote-aside{padding:6px 18px 10px!important}
-.admin-booking-detail-body[data-view=quote] .booking-quote-aside>.booking-column-heading{padding:4px 0 6px!important}
+.admin-booking-detail-body[data-view=quote] .booking-quote-aside>.booking-column-heading{padding:0!important}
 .admin-booking-detail-body[data-view=quote] .booking-quote-layout{gap:14px!important}
 .admin-booking-detail-body[data-view=quote] .booking-quote-layout :is(.bqe-editor,.bqe-sidebar){padding-block:10px!important}
 .admin-booking-detail-body[data-view=quote] .bqe-heading{margin-bottom:6px!important}
