@@ -1,3 +1,4 @@
+import {confirmBookingChange} from '../lib/confirmBookingChange';
 import {useEffect,useRef,useState} from 'react';
 import {fields,getPath,optionName,validValue} from '../lib/eventOrderCore.mjs';
 import {FileText,Trash2,Upload} from 'lucide-react';
@@ -23,7 +24,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token}){
  const list=field&&field.type in LISTS,canAdd=list&&LISTS[field.type],move=(index,by)=>setValue(items=>{const next=[...items],to=index+by;if(to<0||to>=next.length)return items;[next[index],next[to]]=[next[to],next[index]];return next;});
  const clean=()=>list?value.filter(item=>typeof item==='string'?item.trim():Object.values(item).some(text=>String(text).trim())):typeof value==='string'&&!value.trim()?null:value;
  const save=async(next,acknowledgeReset=false)=>{setBusy(true);setError('');try{await onSave(path,next,acknowledgeReset);if(path==='event.type'&&next==='other')await onSave('event.title',title.trim(),false);onClose();}catch(e){
-  if(e.payload?.code==='RESET_REQUIRED'&&window.confirm(e.message)){setBusy(false);return save(next,true);}
+  if(e.payload?.code==='RESET_REQUIRED'){if(await confirmBookingChange(e.message,{ar})){setBusy(false);return save(next,true);}setBusy(false);return;}
   setError(e.message);setBusy(false);}};
  // A PDF is fetched and shown from a local blob, so it opens in the viewer even if the server marks it as a download.
  useEffect(()=>{

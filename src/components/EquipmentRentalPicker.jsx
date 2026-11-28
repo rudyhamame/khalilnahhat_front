@@ -1,5 +1,6 @@
+import {confirmBookingChange} from '../lib/confirmBookingChange';
 import {useEffect,useRef,useState} from 'react';
-import {ChevronLeft,ChevronRight,Plus,Minus,Check,Speaker} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Plus,Minus,Speaker} from 'lucide-react';
 import './equipmentRentalPicker.css';
 
 // Both booking workspaces use the same catalog, saved selection and save action.
@@ -41,7 +42,7 @@ export default function EquipmentRentalPicker({line,equipment,order,edit,saving=
   lock.current=true;setBusy(true);setError('');
   const next=(order.equipment||[]).filter(row=>row.id!==item.id);
   if(quantity>0)next.push({id:item.id,name:item.name,quantity});
-  try{try{await edit.onSave('equipment',next,false);}catch(e){if(e.payload?.code==='RESET_REQUIRED'){if(window.confirm(e.message))await edit.onSave('equipment',next,true);}else throw e;}}
+  try{try{await edit.onSave('equipment',next,false);}catch(e){if(e.payload?.code==='RESET_REQUIRED'){if(await confirmBookingChange(e.message,{ar}))await edit.onSave('equipment',next,true);}else throw e;}}
   catch(e){setError(e.message||tr('Could not save equipment. Please try again.','تعذر حفظ المعدات. حاول مجدداً.'));}
   finally{lock.current=false;setBusy(false);}
  };
@@ -56,7 +57,7 @@ export default function EquipmentRentalPicker({line,equipment,order,edit,saving=
     return <article className="rental-picker-card" key={id} dir={ar?'rtl':'ltr'} data-active={active===id} ref={node=>node?cards.current.set(id,node):cards.current.delete(id)} onFocus={()=>setActive(id)}>
      <button type="button" className="rental-picker-preview" onClick={()=>select(id)} aria-label={`${tr('View','عرض')} ${row.label}`} aria-pressed={active===id}>
       {item?.imageUrl?<img src={item.imageUrl} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility='hidden';}}/>:<Speaker size={40} strokeWidth={1}/>}
-      {quantity>0&&<span className="rental-picker-added"><Check size={12}/>{tr('Added','مضاف')}</span>}
+      {quantity>0&&<span className="rental-picker-quantity" title={`${quantity} ${tr('selected','محدد')}`} aria-label={`${tr('Selected quantity','الكمية المحددة')}: ${quantity}`}>× {quantity}</span>}
      </button>
      <div className="rental-picker-info"><strong>{row.label}</strong><small>{tr('In stock','المتوفر')}: {row.stock}</small></div>
      {edit&&item?<div className="rental-picker-actions">{quantity>0?<><button type="button" disabled={busy||saving} aria-label={`${tr('Remove one','إزالة واحد')} ${row.label}`} onClick={()=>save(item,quantity<=min?0:quantity-1)}><Minus size={15}/></button><output aria-label={tr('Quantity','الكمية')}>{quantity}</output><button type="button" disabled={busy||saving||quantity>=max} aria-label={`${tr('Add one','إضافة واحد')} ${row.label}`} onClick={()=>save(item,quantity+1)}><Plus size={15}/></button></>:<button className="rental-picker-add" type="button" disabled={busy||saving||max<min} onClick={()=>save(item,min)}><Plus size={14}/>{max<min?tr('Unavailable','غير متوفر'):tr('Add to rental','إضافة للإيجار')}</button>}</div>:null}
