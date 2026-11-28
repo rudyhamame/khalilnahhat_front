@@ -93,7 +93,7 @@ function BookingMenu({ request, onQuoteAction, ar=false }) {
     setBusy(true);
     try { await onQuoteAction(request.id, 'decline'); } catch (e) { window.alert(e.message || tr("Action failed.")); } finally { setBusy(false); }
   };
-  return <button type="button" className="booking-page-cancel" disabled={busy} onClick={withdraw}><Undo2 size={14} aria-hidden="true" />{tr("Cancel booking")}</button>;
+  return <button type="button" className="booking-page-cancel" disabled={busy} onClick={withdraw}><Undo2 size={14} aria-hidden="true" />{tr("Cancel this booking")}</button>;
 }
 
 function RequestedServices({requests,onQuoteAction,authToken,ar=false}){

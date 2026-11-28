@@ -836,3 +836,16 @@ html body .admin-booking-detail-heading .booking-publish-action .booking-heading
 .booking-page-actions .booking-page-cancel.is-danger{border-color:#e08a8588;color:#e08a85}
 .booking-page-actions button:disabled{opacity:.45;cursor:default}
 .booking-publish-action,.booking-page-actions .booking-publish-action{margin:0!important}
+
+/* Header buttons follow the header's squared, tab-like shape. */
+.booking-page-actions{align-self:stretch;align-items:stretch;gap:0}
+.booking-page-actions :is(button,.primary-button,.secondary-button){height:auto;min-height:0;align-self:stretch;padding:0 16px;border:0;border-inline-start:1px solid var(--aw-line,#ffffff26);border-radius:0!important;background:none;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.booking-page-actions :is(button,.primary-button,.secondary-button):first-child{border-inline-start:0}
+.booking-page-actions :is(button,.primary-button,.secondary-button):hover:not(:disabled){background:color-mix(in srgb,var(--aw-text,#eee) 9%,transparent);border-color:var(--aw-line,#ffffff26)}
+.booking-page-actions .primary-button{background:#e6b95a;color:#171717;border-inline-start-color:transparent}
+.booking-page-actions .primary-button:hover:not(:disabled){background:#efc873}
+.booking-page-actions .booking-page-export{color:#e6b95a;border-color:var(--aw-line,#ffffff26)}
+.booking-page-actions .booking-page-export:hover:not(:disabled){background:#e6b95a1f}
+.booking-page-actions .booking-page-cancel:hover:not(:disabled){background:#e08a8514;color:#e08a85}
+.booking-page-actions .booking-page-cancel.is-danger{color:#e08a85;border-color:var(--aw-line,#ffffff26)}
+.booking-page-actions .booking-publish-action,.booking-page-actions .booking-heading-pill{display:flex;align-items:stretch;gap:0}
