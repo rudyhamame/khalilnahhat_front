@@ -1,6 +1,7 @@
 import {useId} from 'react';
 import {Sparkles} from 'lucide-react';
 import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
+import {withRentalPrice} from '../lib/quoteTotals.mjs';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import './bookingQuoteEditor.css';
 
@@ -29,12 +30,14 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
     <div className="bqe-table-wrap"><table className="bqe-table">
      <caption className="bqe-sr-only">{ar?'بنود عرض السعر بالدولار الكندي':'Quote line items in Canadian dollars'}</caption>
      <thead><tr><th scope="col">{ar?'البند':'Item'}</th><th scope="col" className="bqe-quantity">{tr('Quantity')}</th><th scope="col" className="bqe-rate">{tr('Unit price')}</th><th scope="col" className="bqe-line-total">{tr('Line total')}</th></tr></thead>
-     <tbody>{lines.length?lines.map(({line:item,code})=>{
-      const inputId=`${id}-${item.serviceId}`,value=draft.prices?.[item.serviceId]??'';
-      return <tr key={item.serviceId}>
-       <th scope="row" className="bqe-item">{code&&<span className="bqe-code" dir="ltr">{code}</span>}<span>{quoteLineName(item,catalog)}</span></th>
+     <tbody>{lines.length?lines.map(({line:item,code},rowIndex)=>{
+      const inputId=`${id}-${item.serviceId}`,isRental=item.serviceId==='svc-rental',value=(isRental?withRentalPrice(lines.map(row=>row.line),draft.prices):draft.prices)?.[item.serviceId]??'';
+      const nested=lines.some(row=>row.line.serviceId==='svc-rental')&&!String(item.serviceId).startsWith('svc-');
+      const following=lines[rowIndex+1]?.line,lastNested=nested&&(!following||String(following.serviceId).startsWith('svc-'));
+      return <tr key={item.serviceId} className={isRental?'bqe-rental-row':nested?`bqe-nested-row${lastNested?' is-last':''}`:undefined}>
+       <th scope="row" className="bqe-item">{code&&<span className="bqe-code" dir="ltr">{code}</span>}<span>{quoteLineName(item,catalog)}{isRental&&<small className="bqe-rental-hint">{tr('The sum of the equipment below')}</small>}</span></th>
        <td className="bqe-quantity" data-label={tr('Quantity')}><bdi>{item.quantity}</bdi></td>
-       <td className="bqe-rate" data-label={tr('Unit price')}>{editable?<><label className="bqe-sr-only" htmlFor={inputId}>{tr('Unit price')} · {quoteLineName(item,catalog)} · CAD</label><input id={inputId} type="number" min="0" step="0.01" inputMode="decimal" value={value} onChange={event=>onPriceChange(item.serviceId,event.target.value)}/></>:<bdi>{money(Number(value||0))}</bdi>}</td>
+       <td className="bqe-rate" data-label={tr('Unit price')}>{isRental?<span className="bqe-auto">{tr('Sum of equipment')}</span>:editable?<><label className="bqe-sr-only" htmlFor={inputId}>{tr('Unit price')} · {quoteLineName(item,catalog)} · CAD</label><input id={inputId} type="number" min="0" step="0.01" inputMode="decimal" value={value} onChange={event=>onPriceChange(item.serviceId,event.target.value)}/></>:<bdi>{money(Number(value||0))}</bdi>}</td>
        <td className="bqe-line-total" data-label={tr('Line total')}><bdi>{money(Number(value||0)*item.quantity)}</bdi></td>
       </tr>;
      }):<tr><td className="bqe-empty" colSpan={4}>{ar?'لا توجد بنود مسعّرة لهذا الطلب.':'No priced items in this request.'}</td></tr>}</tbody>

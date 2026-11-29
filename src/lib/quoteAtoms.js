@@ -22,5 +22,6 @@ export const quoteLineName=(line,catalog=[])=>{
  const id=line?.serviceId||'';
  if(!id.startsWith('svc-'))return line?.name||'';
  const key=id.slice(4),row=catalog.find(item=>item?.kind==='service'&&item.id===key);
+ if(key==='rental')return 'Equipment Rental'; // a saved line may carry the name of an equipment category (every category maps to this service)
  return row?.name||({dj:'DJ service',mc:'MC hosting'})[key]||(line?.name&&line.name!==key?line.name:key.replaceAll('-',' ').replace(/^./,char=>char.toUpperCase()));
 };

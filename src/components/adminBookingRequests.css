@@ -854,3 +854,11 @@ html body .admin-booking-detail-heading .booking-publish-action .booking-heading
 .booking-summary-foot code,.booking-summary-who~* code{display:inline-block;padding:3px 10px;border:1px solid #789ad888;border-radius:6px;background:#789ad81a;color:#789ad8;font:700 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;user-select:all}
 .admin-booking-list-code{font:700 12px/1.5 ui-monospace,Menlo,Consolas,monospace!important;letter-spacing:.06em;color:#789ad8}
 .admin-booking-list-code::before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:8px;border-radius:50%;background:#789ad8;vertical-align:middle}
+
+/* Client Quote tab: use the whole column. The line items get the full width (equipment names stay on one line) with the totals beside them; the decision cards sit below. */
+html body .client-workspace .booking-quote-panel{grid-template-columns:minmax(0,1fr)!important;gap:20px;align-items:start;width:100%;min-height:100%}
+html body .client-workspace .booking-quote-panel>.booking-quote-layout{grid-column:1!important;grid-row:auto!important;width:100%;grid-template-columns:minmax(0,1fr) minmax(280px,340px)}
+html body .client-workspace .booking-quote-panel>:not(.booking-quote-layout){grid-column:1!important;grid-row:auto!important;width:100%;max-width:820px}
+html body .client-workspace .booking-quote-layout .bqe-table .bqe-item{min-width:240px}
+html body .client-workspace .booking-quote-layout .bqe-table :is(th,td){padding-block:12px}
+@media(max-width:1250px){html body .client-workspace .booking-quote-panel>.booking-quote-layout{grid-template-columns:minmax(0,1fr)}}

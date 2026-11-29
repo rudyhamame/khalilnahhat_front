@@ -8,7 +8,6 @@ import EchoShell from '../echo/EchoShell';
 import { usePageMeta } from '../echo/meta';
 import './loginPage.css';
 import GoogleSignIn from './GoogleSignIn';
-import ClientAppBadge from '../echo/ClientAppBadge';
 
 // A torn-paper edge: one seeded jagged line (fine fibres plus the odd bigger bite) shared by the character's clip-path and the drawn rim, so they always match.
 const TEAR = (() => {
@@ -178,7 +177,6 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
           {m === 'signin' ? <div className="access-form-options"><a href="/forgot-password">{tr('Forgot password?', 'نسيت كلمة المرور؟')}</a></div> : <p className={`access-password-help${signup.password.length >= 8 ? ' is-ok' : ''}`} aria-live="polite">{signup.password.length >= 8 ? tr('✓ Your password is long enough.', '✓ كلمة المرور طويلة بما يكفي.') : tr(`Your password needs at least 8 characters (${signup.password.length}/8).`, `تحتاج كلمة المرور إلى ٨ أحرف على الأقل (${signup.password.length}/٨).`)}</p>}
           <button className="access-submit" disabled={busy || waitFor(m) > 0} type={m === 'signin' && !name && !password ? 'button' : 'submit'} onClick={m === 'signin' && !name && !password ? continueAsGuest : undefined}><span>{busy ? tr('One moment…', 'لحظة واحدة…') : waitFor(m) ? retryText(waitFor(m)) : m === 'signin' ? (!name && !password ? tr('Continue as guest', 'المتابعة كضيف') : tr('Let’s get you in', 'لنبدأ معاً')) : tr('Create your account', 'إنشاء حسابك')}</span>{busy ? <span className="access-loading" aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}</button>
         </form>
-        {m === 'signin' && !embedded && <div className="access-app-login"><p className="access-google-divider">{tr('or use the app', 'أو استخدم التطبيق')}</p><ClientAppBadge tr={tr} className="client-app-badge--card"/></div>}
         <div className="access-reassurance"><LockKeyhole size={13} aria-hidden="true" /><span>{tr('Your event planning, in your own space.', 'تخطيط فعاليتك في مساحتك الخاصة.')}</span></div>
       </>; };
   const content = <section ref={accessRoot} className={embedded ? "echo-access echo-order-access" : `echo-access${leaving ? ' is-leaving' : ''}`} data-access-mode={mode} dir={ar ? 'rtl' : 'ltr'} aria-labelledby={embedded ? undefined : "access-title"} aria-label={embedded ? tr("Account access", "الدخول إلى الحساب") : undefined}>
@@ -205,7 +203,7 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
         </div> : formBody(m, false)}
       </div></div>)}
     </div>{!embedded&&<a className="access-guest" href="/" onClick={()=>{try{window.sessionStorage.setItem('echo-guest','1');}catch{/* private mode: the guest flag is skipped */}}}>{tr('Continue as guest','المتابعة كضيف')}<ArrowUpRight size={16} aria-hidden="true" /></a>}
-    {!embedded&&!isAuthenticated&&<div className="access-app-badge"><ClientAppBadge tr={tr} className="client-app-badge--access"/></div>}</>}
+    </>}
   </section>;
   return embedded ? content : <EchoShell lang={lang}>{content}</EchoShell>;
 }

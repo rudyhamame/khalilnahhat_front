@@ -18,7 +18,7 @@ import BookingDraftReview from './BookingDraftReview';
 import BookingFiles from './BookingFiles';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
 import {OfferReview} from './BookingNegotiation';
-import {quoteTotals} from '../lib/quoteTotals.mjs';
+import {quoteTotals,withRentalPrice} from '../lib/quoteTotals.mjs';
 import {quoteDiscountDefaults} from '../lib/bookingVoucher';
 import {useTree} from '../lib/tree';
 import {quoteLineName} from '../lib/quoteAtoms';
@@ -218,7 +218,8 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
       setStatuses(current=>({...current,[request.id]:'Check quote terms: validity 1–60 days, tax 0–30%, and a non-negative deposit.'}));return;
     }
     if((draft.paymentOptions||[]).includes('etransfer')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((draft.etransferEmail||'').trim())){setStatuses(current=>({...current,[request.id]:tr('Enter the email address that receives the e-transfer.')}));return;}
-    const hasMissingPrice = draft.items.some((item) => {
+    const rentalPrices = withRentalPrice(draft.items, draft.prices); // Equipment Rental = the sum of the equipment prices
+    const hasMissingPrice = draft.items.filter((item) => item.serviceId !== 'svc-rental').some((item) => {
       const value = draft.prices?.[item.serviceId];
       return value === '' || !Number.isFinite(Number(value)) || Number(value) < 0;
     });
@@ -231,7 +232,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
       return;
     }
 
-    const subtotal=draft.items.reduce((sum,item)=>sum+Math.round(Number(draft.prices[item.serviceId])*100)*item.quantity,0)/100;
+    const subtotal=quoteTotals({items:draft.items.map(item=>({...item,unitPrice:Number(rentalPrices[item.serviceId])}))}).subtotal;
     if(!Number.isFinite(Number(draft.discountValue))||Number(draft.discountValue)<0||(draft.discountType==='percent'?Number(draft.discountValue)>100:Number(draft.discountValue)>subtotal)){
       setStatuses(current=>({...current,[request.id]:'Discount must be between zero and the subtotal, or between 0% and 100%.'}));return;
     }
@@ -245,14 +246,14 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
         ...(draft.proposalRevision?{proposalRevision:draft.proposalRevision}:{}),
         items: draft.items.map((item) => ({
           serviceId: item.serviceId,
-          unitPrice: Number(draft.prices[item.serviceId]),
+          unitPrice: Number(rentalPrices[item.serviceId]),
         })),
         adminNote: draft.adminNote || '',
         validDays: Number(draft.validDays) || 7,
         taxPercent: Number(draft.taxPercent) || 0,
         discountType: draft.discountType,
         discountValue: Number(draft.discountValue)||0,
-        depositAmount: quoteTotals({...draft,items:draft.items.map(item=>({...item,unitPrice:Number(draft.prices[item.serviceId])}))}).deposit,
+        depositAmount: quoteTotals({...draft,items:draft.items.map(item=>({...item,unitPrice:Number(rentalPrices[item.serviceId])}))}).deposit,
         paymentInstructions: draft.paymentInstructions || '',
         paymentOptions: draft.paymentOptions || [],
         etransferEmail: (draft.paymentOptions||[]).includes('etransfer')?(draft.etransferEmail||'').trim():'',
@@ -308,7 +309,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             // The Quote column appears only once the date is confirmed (Booking date available or later), or when a quote already exists.
             const showQuote=hasQuote;
             const feedback=statuses[request.id]===tr('Availability saved and emailed to the customer.')?'':statuses[request.id];
-            const totals=quoteTotals({...draft,items:draft.items.map(item=>({...item,unitPrice:Number(draft.prices?.[item.serviceId]||0)}))});
+            const totals=quoteTotals({...draft,items:draft.items.map(item=>({...item,unitPrice:Number(withRentalPrice(draft.items,draft.prices)?.[item.serviceId]||0)}))});
 
             return (
               <div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={showQuote?'on':'off'}>

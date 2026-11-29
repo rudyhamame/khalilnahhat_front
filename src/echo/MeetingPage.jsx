@@ -18,12 +18,15 @@ export default function MeetingPage({ lang={lang:'en'}, user, token, isSessionRe
   const [msg, setMsg] = useState('');
   const [moving, setMoving] = useState('');
   const [roomId, setRoomId] = useState('');
+  const [activeBooking,setActiveBooking]=useState(null);
 
   const load = useCallback(async (quiet=false) => {
     if(quiet!==true)setLoading(true);
     try {
-      const [available,booked]=await Promise.all([apiRequest('/meetings/slots'),token&&user?apiRequest('/meetings/mine',{token}):Promise.resolve({items:[]})]);
+      const [available,booked,requests]=await Promise.all([apiRequest('/meetings/slots'),token&&user?apiRequest('/meetings/mine',{token}):Promise.resolve({items:[]}),token&&user?apiRequest('/service-requests/mine',{token}).catch(()=>({items:[]})):Promise.resolve({items:[]})]);
       setSlots(available.items);setMine(booked.items);
+      // Meet Echo needs an active booking: the newest one that is not cancelled, declined or expired.
+      setActiveBooking((requests.items||[]).find(item=>item.journey?.clientCancellable)||null);
     } catch(error) {setMsg(error.message||'Meetings could not be loaded. Please try again.');}
     finally {if(quiet!==true)setLoading(false);}
   }, [token, user]);
@@ -46,10 +49,13 @@ export default function MeetingPage({ lang={lang:'en'}, user, token, isSessionRe
     URL.revokeObjectURL(url);
   };
 
+  const blocked=Boolean(user&&token)&&!loading&&!activeBooking;
+  const needsBooking=<section className="client-meetings" dir={lang.lang==='ar'?'rtl':'ltr'}><div className="cm-empty" role="status"><h3>{L('Meet Echo needs an active booking','لقاء إيكو يتطلب حجزاً نشطاً')}</h3><p>{L('Submit a booking request first. Then you can book an appointment and chat with Khalil from your booking.','أرسل طلب حجز أولاً. بعدها يمكنك حجز موعد والدردشة مع خليل من حجزك.')}</p><p><a className="echo-btn" href="/booking">{L('Start a booking','ابدأ حجزاً')}</a></p></div></section>;
+  if(embedded&&blocked)return needsBooking;
   if(embedded)return <>
     {roomId&&<MeetingRoom meetingId={roomId} token={token} ar={lang.lang==='ar'} onClose={()=>{setRoomId('');load();}}/>}
     <ClientMeetingWorkspace ar={lang.lang==='ar'} loading={loading} busy={busy} slots={slots} meetings={mine} topic={topic} error={msg} onTopicChange={setTopic} onRefresh={()=>{setMsg('');load();}} onJoin={setRoomId}
-      onBook={id=>act(()=>apiRequest(`/meetings/${id}/book`,{method:'POST',token,body:{topic}}))}
+      onBook={id=>act(()=>apiRequest(`/meetings/${id}/book`,{method:'POST',token,body:{topic,bookingRequestId:activeBooking?.id}}))}
       onCancel={id=>act(()=>apiRequest(`/meetings/${id}/cancel`,{method:'POST',token}))}
       onReschedule={(id,toSlotId)=>act(()=>apiRequest(`/meetings/${id}/reschedule`,{method:'POST',token,body:{toSlotId}}))} onCalendar={downloadIcs}/>
   </>;
@@ -90,6 +96,7 @@ export default function MeetingPage({ lang={lang:'en'}, user, token, isSessionRe
         </>
       )}
 
+      {blocked?needsBooking:<>
       <h2>{L('Available times', 'الأوقات المتاحة')}</h2>
       {isSessionReady && !user && <p><button type="button" className="echo-btn" onClick={signIn}>{L('Sign in / Register to book', 'سجّل الدخول للحجز')}</button></p>}
       {user && <label className="echo-form"><span>{L('What would you like to discuss? (optional)', 'ما الذي تود مناقشته؟ (اختياري)')}</span>
@@ -100,10 +107,11 @@ export default function MeetingPage({ lang={lang:'en'}, user, token, isSessionRe
           <article className="echo-card" key={s.id}>
             <strong>{fmt(s.start)}</strong>
             <span className="echo-muted">{s.mode==='online'?L('Meet Echo','قابل إيكو'):mode(s.mode)} · {s.durationMin} {L('min', 'دقيقة')}</span>
-            {user && (['phone','whatsapp-voice','whatsapp-video'].includes(s.mode) ? <a className="echo-link" href="/dashboard/bookings">{L('Schedule from your accepted booking', 'حدد الموعد من حجزك المقبول')}</a> : <button type="button" className="echo-btn" onClick={() => act(() => apiRequest(`/meetings/${s.id}/book`, { method: 'POST', token, body: { topic } }))}>{L('BOOK', 'احجز')}</button>)}
+            {user && (['phone','whatsapp-voice','whatsapp-video'].includes(s.mode) ? <a className="echo-link" href="/dashboard/bookings">{L('Schedule from your accepted booking', 'حدد الموعد من حجزك المقبول')}</a> : <button type="button" className="echo-btn" onClick={() => act(() => apiRequest(`/meetings/${s.id}/book`, { method: 'POST', token, body: { topic, bookingRequestId: activeBooking?.id } }))}>{L('BOOK', 'احجز')}</button>)}
           </article>
         ))}
       </div>
+      </>}
     </section>
   );
 }
