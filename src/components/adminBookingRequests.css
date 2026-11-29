@@ -1102,3 +1102,31 @@ html body .client-workspace .booking-quote-head-actions .booking-heading-decline
 /* "New revision" inside the client's Your offer popup. */
 .bor-revision{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-line,#ffffff1f)}
 .bor-revision small{color:var(--aw-muted,#a8a8b3);font-size:12px}
+
+/* Offer revisions as tabs. */
+.bor-revisions{display:grid;gap:14px;min-height:0}
+.bor-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.bor-tab{display:grid;gap:1px;flex:0 0 auto;min-width:104px;padding:8px 14px;border:1px solid #ffffff24;border-radius:10px;background:transparent;color:var(--aw-muted,#a8a8b3);text-align:start;font-family:inherit;cursor:pointer}
+.bor-tab b{font-size:13px;font-weight:650;color:inherit}
+.bor-tab small{font-size:11px;font-weight:500}
+.bor-tab:hover{background:#ffffff0c}
+.bor-tab.is-active{background:#2f5bb8;border-color:#6f93e6;color:#fff}
+.bor-tab.is-active small{color:#dbe6ff}
+.bor-tab.is-open:not(.is-active){border-color:#bba66a88}
+
+/* Offer revisions as tabs. */
+.bor-revisions{display:grid;gap:14px;min-height:0}
+.bor-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.bor-tab{display:grid;gap:1px;flex:0 0 auto;min-width:104px;padding:8px 14px;border:1px solid #ffffff24;border-radius:10px;background:transparent;color:var(--aw-muted,#a8a8b3);text-align:start;font-family:inherit;cursor:pointer}
+.bor-tab b{font-size:13px;font-weight:650;color:inherit}
+.bor-tab small{font-size:11px;font-weight:500}
+.bor-tab:hover{background:#ffffff0c}
+.bor-tab.is-active{background:#2f5bb8;border-color:#6f93e6;color:#fff}
+.bor-tab.is-active small{color:#dbe6ff}
+.bor-tab.is-open:not(.is-active){border-color:#bba66a88}
+
+/* The revision tabs never collapse (a scroll container may shrink to nothing inside a flex popup): the tab row keeps its height and the table below takes what is left. */
+html body .booking-negotiation-popup .bor-revisions{display:flex;flex-direction:column;gap:14px;flex:1 1 auto;min-height:0}
+html body .booking-negotiation-popup .bor-tabs{flex:0 0 auto;min-height:48px;overflow-y:hidden}
+html body .booking-negotiation-popup .bor-tab{flex:0 0 auto;min-height:44px}
+html body .booking-negotiation-popup .bor-revisions>[role=tabpanel]{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}

@@ -287,3 +287,6 @@ html body .client-workspace .admin-booking-summary-aside>.booking-status-band{fl
 
 /* The offer step shows what was offered (the subtotal) and the client's message under its title. */
 .booking-status-band li[data-step=offer] .bsp-offer{display:block;margin-top:3px;color:var(--aw-muted,#9a9aa3);font-size:11.5px;line-height:1.4;overflow-wrap:anywhere}
+
+/* The offer revision number as a badge on the Offer sent / Client sent an offer / reply steps. */
+.booking-status-band .label .bsp-revision{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:#4b73c933;color:#a3b9e8;font-size:10.5px;font-style:normal;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}

@@ -7,7 +7,7 @@ import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
 import {withRentalPrice,quoteTotals} from '../lib/quoteTotals.mjs';
 import {apiRequest} from '../lib/api';
 import './bookingNegotiation.css';
-export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false,team=null}) {
+export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false,team=null,latest=true}) {
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const offer=request.negotiation;
  const {catalog,equipment}=useTree();
@@ -25,7 +25,7 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
  // The team's reply price for each item: a column of the same table (typed by the admin, shown to the client once saved).
  const saved=offer.teamPrices||null;
  // When the team answered with a revised quote, the Admin reply column shows the revised quote's price for each item.
- const revised=Boolean(offer.resolvedAt&&!offer.refused&&request.quotedAt&&new Date(request.quotedAt)>=new Date(offer.resolvedAt)&&request.items?.length);
+ const revised=Boolean(latest&&offer.resolvedAt&&!offer.refused&&request.quotedAt&&new Date(request.quotedAt)>=new Date(offer.resolvedAt)&&request.items?.length);
  const revisedPrices=revised?withRentalPrice(request.items,Object.fromEntries(request.items.map(item=>[item.serviceId,item.unitPrice]))):null;
  const showTeam=Boolean(team?.editable||saved||revised);
  const teamValue=id=>team?.editable?team.draft?.[id]:saved?.[id]??revisedPrices?.[id];
@@ -33,7 +33,7 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
  const quotedTotal=quoteTotals({items:quotedItems}).subtotal,offeredTotal=quoteTotals({items:offer.items}).subtotal,delta=Math.round((offeredTotal-quotedTotal)*100)/100;
  const diff=(before,after)=>{if(!before||!after||before.unitPrice==null)return null;const change=Math.round((after.unitPrice-before.unitPrice)*100)/100;return change;};
  return <section className="booking-offer-review">
-  <header className="bor-head"><div><h4>{tr('Client’s offer')}</h4><span className="bor-rev">{tr('Revision')} {offer.revision}</span></div><span className={`bor-state${offer.resolvedAt?' is-done':''}`}>{offer.resolvedAt?(offer.refused?tr('Refused'):offer.withdrawn?tr('Withdrawn'):tr('Reviewed')):tr('Awaiting review')}</span></header>
+  <header className="bor-head"><div><span className="bor-rev">{tr('Revision')} {offer.revision}</span></div><span className={`bor-state${offer.resolvedAt?' is-done':''}`}>{offer.resolvedAt?(offer.refused?tr('Refused'):offer.withdrawn?tr('Withdrawn'):tr('Reviewed')):tr('Awaiting review')}</span></header>
   {offer.message&&<blockquote className="booking-offer-message">{offer.message}</blockquote>}
   {offer.reply?.message&&<blockquote className="booking-offer-reply"><b>{tr('Team reply')}</b>{offer.reply.message}{offer.reply.at&&<small>{new Date(offer.reply.at).toLocaleString(bookingLocale(ar))}</small>}</blockquote>}
   <div className="bor-table" role="table">
@@ -49,8 +49,7 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
   <footer className="bor-foot"><div><small>{tr('Quoted subtotal')}</small><strong>{money(quotedTotal)}</strong></div><div><small>{tr('Proposed subtotal')}</small><strong>{money(offeredTotal)}</strong></div><div><small>{tr('Difference')}</small><strong className={delta<0?'is-lower':delta>0?'is-higher':''}>{delta===0?'=':`${delta>0?'+':'−'}${money(Math.abs(delta))}`}</strong></div></footer>
   <p className="bor-note">{tr('Before tax and discounts')}</p>
   {(onEdit||onDelete)&&!offer.resolvedAt&&<div className="bor-actions">{onEdit&&<button type="button" className="bor-edit" disabled={busy} onClick={onEdit}>{tr('Edit offer')}</button>}{onDelete&&<button type="button" className="bor-delete" disabled={busy} onClick={onDelete}>{tr('Delete offer')}</button>}</div>}
-  {onAdopt&&!offer.resolvedAt&&<button type="button" className="bor-adopt" onClick={()=>onAdopt(offer)}>{tr("Use client’s selection and prices in quote editor")}</button>}
-  <OfferHistory ar={ar} request={request}/>
+  {onAdopt&&!offer.resolvedAt&&<button type="button" className="bor-adopt" onClick={()=>onAdopt(offer)}>{tr("Accept offer")}</button>}
  </section>;
 }
 function OfferHistory({request,ar=false}) {
@@ -69,6 +68,21 @@ function Popup({title,onClose,closeLabel,children}){
  </dialog>;
 }
 
+// The offer revisions as tabs: Revision 1 - Revision 2 - ... Each tab builds the table from its own revision; the newest opens first and older ones are read-only.
+export function OfferRevisionTabs({request,ar=false,...latestProps}) {
+ const tr=text=>bookingText(text,ar);
+ const history=[...(request.negotiationHistory?.length?request.negotiationHistory:[request.negotiation])].filter(Boolean).sort((a,b)=>a.revision-b.revision);
+ const newest=history.at(-1)?.revision;
+ const [picked,setPicked]=useState(newest);
+ useEffect(()=>{setPicked(newest);},[newest]);
+ const offer=picked===newest?request.negotiation:history.find(item=>item.revision===picked)||request.negotiation;
+ const isNewest=offer.revision===newest;
+ const state=item=>item.refused?tr('Refused'):item.resolvedAt?(item.withdrawn?tr('Withdrawn'):tr('Answered')):tr('Awaiting review');
+ return <div className="bor-revisions">
+  <div className="bor-tabs" role="tablist" aria-label={tr('Offer revisions')}>{history.map(item=><button key={item.revision} type="button" role="tab" id={`bor-tab-${item.revision}`} aria-selected={item.revision===offer.revision} aria-controls="bor-panel" className={`bor-tab${item.revision===offer.revision?' is-active':''}${item.resolvedAt?'':' is-open'}`} onClick={()=>setPicked(item.revision)}><b>{tr('Revision')} {item.revision}</b><small>{state(item)}</small></button>)}</div>
+  <div id="bor-panel" role="tabpanel" aria-labelledby={`bor-tab-${offer.revision}`}><OfferReview key={offer.revision} ar={ar} request={{...request,negotiation:offer}} latest={isNewest} {...(isNewest?latestProps:{})}/></div>
+ </div>;
+}
 // The admin dashboard: the client's offer opens from a button, in a popup, not inline in the quote column.
 export function OfferReviewButton({request,onAdopt,onReply,onRefuse,onEditOffer,ar=false}) {
  const [draftPrices,setDraftPrices]=useState({});
@@ -83,7 +97,7 @@ export function OfferReviewButton({request,onAdopt,onReply,onRefuse,onEditOffer,
  const reply=async event=>{event.preventDefault();if(!text.trim()||busy)return;setBusy(true);setError('');try{await onReply(text.trim());setText('');}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
  return <>
   <button type="button" className={`bor-open${pending?' is-pending':''}`} onClick={()=>setOpen(true)}><Tag size={16} aria-hidden="true"/><span className="bor-open-text"><b>{pending?tr('Client’s offer'):tr('Previous offer')}</b><small>{tr('Revision')} {request.negotiation.revision}{pending?` · ${tr('Awaiting review')}`:''}{request.negotiation.reply?` · ${tr('Replied')}`:''}</small></span><span className="bor-open-go" aria-hidden="true">›</span></button>
-  {open&&<Popup title={tr('Client’s offer')} closeLabel={tr('Close')} onClose={()=>setOpen(false)}><OfferReview ar={ar} request={request} team={pending&&onEditOffer?{editable:true,draft:draftPrices,setDraft:setDraftPrices}:null} onAdopt={onAdopt&&(offer=>{onAdopt(offer);setOpen(false);})}/>
+  {open&&<Popup title={tr('Client’s offer')} closeLabel={tr('Close')} onClose={()=>setOpen(false)}><OfferRevisionTabs ar={ar} request={request} team={pending&&onEditOffer?{editable:true,draft:draftPrices,setDraft:setDraftPrices}:null} onAdopt={onAdopt&&(async offer=>{if(!window.confirm(tr('Accept this offer? Its prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onAdopt(offer);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}})}/>
    {onReply&&<form className="bor-reply" onSubmit={reply}><label><span>{tr('Reply to the client')}</span><textarea rows={3} maxLength={1000} value={text} onChange={event=>setText(event.target.value)} placeholder={tr('Write your reply to this offer')}/></label>{error&&<p role="alert">{error}</p>}<div className="bor-reply-actions">{pending&&onEditOffer&&<button type="button" className="secondary-button" disabled={busy} onClick={saveTeam}>{tr('Save item replies')}</button>}<button type="submit" className="primary-button" disabled={busy||!text.trim()}>{busy?tr('Sending…'):tr('Send reply')}</button>{pending&&onRefuse&&<button type="button" className="bor-refuse" disabled={busy} onClick={refuse}>{tr('Refuse offer')}</button>}</div></form>}
   </Popup>}
  </>;
@@ -110,6 +124,6 @@ export default function BookingNegotiation({request,token,onQuoteAction,ar=false
   </>,slot):null}
   {open&&<Popup title={tr("Negotiate the price")} closeLabel={tr("Close")} onClose={()=>setOpen(false)}><form onSubmit={submit}><p>{tr("Your offer will be reviewed by our team. It becomes an official quote only after the team publishes it.")}</p><div className="booking-negotiation-head" aria-hidden="true"><span>{tr("Item")}</span><span>{tr("Quantity")}</span><span>{tr("Unit price")} (CAD)</span><span>{tr("Total")}</span></div><div className="booking-negotiation-items">{lines.map(({line:row,code},rowIndex)=>{const isRental=row.serviceId==='svc-rental',nested=hasRental&&!String(row.serviceId).startsWith('svc-'),following=lines[rowIndex+1]?.line,lastNested=nested&&(!following||String(following.serviceId).startsWith('svc-')),price=prices[row.serviceId];return <div className={`booking-negotiation-item${row.included?'':' is-removed'}${isRental?' is-rental':''}${nested?` is-nested${lastNested?' is-last':''}`:''}`} key={row.serviceId}><strong>{code&&<small className="bn-code" dir="ltr">{code}</small>}<span>{quoteLineName(row,catalog)}</span>{isRental&&<small className="bn-hint">{tr('The sum of the equipment below')}</small>}</strong><span className="bn-qty">{row.quantity}</span>{isRental?<span className="bn-auto">{tr('Sum of equipment')}</span>:<label><span className="bn-sr">{tr("Your unit price (CAD)")}</span><input aria-label={`${tr('Your unit price (CAD)')}: ${quoteLineName(row,catalog)}`} disabled={!row.included} type="number" required={row.included} min="0" max="1000000" step="0.01" value={row.unitPrice} onChange={e=>change(row.serviceId,{unitPrice:e.target.value})}/></label>}<span>{money(Number(price||0)*Number(row.quantity))}</span></div>;})}</div><p><strong>{tr('Offered subtotal')}: {money(quoteTotals({items:included.map(row=>({serviceId:row.serviceId,quantity:row.quantity,unitPrice:prices[row.serviceId]}))}).subtotal)}</strong> · {tr('Before tax and discounts')}</p><label>{tr("Message to the team")}<textarea maxLength={2000} rows={3} value={message} onChange={e=>setMessage(e.target.value)} placeholder={tr("Tell us about your proposed prices")}/></label><button type="submit" className="primary-button" disabled={busy}>{busy?tr("Sending offer…"):tr("Send offer for review")}</button></form></Popup>}
   {error&&<p role="alert">{error}</p>}
-  {reviewOpen&&request.negotiation&&<Popup title={pending?tr("Your offer is with the team"):tr("Your offer")} closeLabel={tr("Close")} onClose={()=>setReviewOpen(false)}><OfferReview ar={ar} request={request} busy={busy} onEdit={()=>{setReviewOpen(false);setOpen(true);}} onDelete={async()=>{await removeOffer();setReviewOpen(false);}}/>{!pending&&<div className="bor-revision"><button type="button" className="primary-button" onClick={()=>{setReviewOpen(false);setOpen(true);}}>{tr("New revision")}</button><small>{tr("Send a new offer. It becomes the next revision.")}</small></div>}</Popup>}
+  {reviewOpen&&request.negotiation&&<Popup title={pending?tr("Your offer is with the team"):tr("Your offer")} closeLabel={tr("Close")} onClose={()=>setReviewOpen(false)}><OfferRevisionTabs ar={ar} request={request} busy={busy} onEdit={()=>{setReviewOpen(false);setOpen(true);}} onDelete={async()=>{await removeOffer();setReviewOpen(false);}}/>{!pending&&<div className="bor-revision"><button type="button" className="primary-button" onClick={()=>{setReviewOpen(false);setOpen(true);}}>{tr("New revision")}</button><small>{tr("Send a new offer. It becomes the next revision.")}</small></div>}</Popup>}
  </>;
 }
