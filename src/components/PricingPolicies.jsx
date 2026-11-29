@@ -9,8 +9,8 @@ import {policyToPriceForm as fromPolicy,priceFormToPolicyBody as toBody,pricingP
 const humanize=key=>key.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
 const groupOf=atom=>atom.category||atom.type;
 // A group is named by its service's `name` (the service whose category it is); a category with no service falls back to the category itself.
-const groupLabels=atoms=>new Map(atoms.filter(atom=>atom.type==='service').map(atom=>[groupOf(atom),atom.name]));
-const groupNames=atoms=>[...new Set(atoms.map(groupOf))].sort((a,b)=>(atoms.some(x=>groupOf(x)===b&&x.type==='service')-atoms.some(x=>groupOf(x)===a&&x.type==='service'))||a.localeCompare(b));
+const groupLabels=atoms=>new Map(atoms.filter(atom=>atom.groupName).map(atom=>[groupOf(atom),atom.groupName]));
+const groupNames=atoms=>[...new Set(atoms.map(groupOf))].sort((a,b)=>a.localeCompare(b));
 const money=cents=>`$${(cents/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
 const blankUnit=mode=>({type:'',amount:'',modeId:mode?.id||'',currency:'CAD',includedQuantity:'',factors:[]});
 const blank=(offeringId)=>({offeringId,units:[],conditions:[]});

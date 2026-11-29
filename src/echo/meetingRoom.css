@@ -148,3 +148,5 @@ html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button{mi
 .meeting-room-chat li.meeting-chat-day{align-self:center;max-width:none;padding:0;background:none;display:block}
 .meeting-room-chat li.meeting-chat-day>span{display:inline-block;padding:2px 10px;border-radius:999px;background:#ffffff14;color:#9fb2a8;font-size:11px}
 .meeting-chat-time{font-size:10px;color:var(--aw-muted,#9fb2a8);white-space:nowrap}
+.meeting-room-countdown{display:inline-flex;align-items:center;gap:5px;margin:0;padding:1px 9px;border:1px solid #f08c3a88;border-radius:999px;background:#f08c3a1a;color:#f4a966;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.meeting-room-countdown>b{font-weight:700;letter-spacing:.04em}

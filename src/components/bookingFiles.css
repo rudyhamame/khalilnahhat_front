@@ -56,3 +56,11 @@
 .booking-files-export>p{margin:0;color:var(--aw-muted,#9a9aa3);font-size:12.5px;line-height:1.5}
 .booking-files-export>button{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:34px;padding:6px 16px;border:0;border-radius:999px;background:#789ad8;color:#171717;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .booking-files-export>button:disabled{opacity:.5;cursor:default}
+/* Files from Echo uses the same card sections as Inspiration photos and Event documents. */
+.booking-files-cards>li{position:relative}
+.booking-files-cards>li>.booking-files-remove{position:absolute;inset-block-start:14px;inset-inline-end:14px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid #ffffff40;border-radius:50%;background:#000a;color:#fff;cursor:pointer;opacity:0;transition:opacity .15s}
+.booking-files-cards>li:hover>.booking-files-remove,.booking-files-cards>li>.booking-files-remove:focus-visible{opacity:1}
+.booking-files-cards>li>.booking-files-remove:hover{border-color:#e08a85;color:#e08a85}
+/* The line under each section header runs edge to edge. */
+.booking-files-refs{overflow:hidden}
+.booking-files-refs>header{margin:-16px -16px 0;padding:14px 16px;border-bottom:1px solid var(--aw-line,#2a2a30)}
