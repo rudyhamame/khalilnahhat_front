@@ -222,3 +222,27 @@ html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>b
 .meeting-room-campreview>div{display:flex;gap:8px;justify-content:center}
 html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-campreview>div>button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 16px;border:1px solid #ffffff33;border-radius:999px;background:none;color:#fff;font:600 12px/1 inherit}
 html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-campreview>div>button.is-accept{border-color:transparent;background:#2f9d6b}
+
+/* Editing a chat message: a tidy inline editor. */
+.meeting-room-chat li:has(.meeting-chat-edit){width:100%;max-width:100%;flex-direction:column;align-items:stretch;padding:8px;background:#0c1018;border:1px solid #789ad866;border-radius:12px}
+.meeting-room-chat form.meeting-chat-edit{display:grid;gap:8px;margin:0;padding:0;border:0;background:none}
+.meeting-room-chat .meeting-chat-edit>textarea{box-sizing:border-box;width:100%;min-height:60px;max-height:160px;resize:none;padding:9px 11px;border:1px solid #ffffff26;border-radius:10px;background:#05070b;color:#e8efeb;font:inherit;font-size:13px;line-height:1.5;outline:0;transition:none}
+.meeting-room-chat .meeting-chat-edit>textarea:focus{border-color:#789ad8;box-shadow:0 0 0 3px #789ad822}
+.meeting-room-chat .meeting-chat-edit>div{display:flex;justify-content:flex-end;gap:6px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button{min-height:28px;padding:0 14px;border:1px solid #ffffff2e;border-radius:999px;background:none;color:#e8efeb;font:600 12px/1 inherit}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button[type=submit]{border-color:transparent;background:#789ad8;color:#101828}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button:hover:not(:disabled){filter:brightness(1.1)}
+/* Click your message to get an Edit drop list. */
+.meeting-room-chat li.is-editable{position:relative;cursor:pointer}
+.meeting-room-chat li.is-mine .meeting-chat-menu{position:absolute;z-index:5;inset-inline-end:0;top:calc(100% + 4px);display:grid;min-width:120px;padding:4px;border:1px solid #ffffff2e;border-radius:10px;background:#0b0e15;box-shadow:0 10px 26px #000a}
+.meeting-chat-menu>button{display:flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:7px;background:none;color:#e8efeb;font:600 12.5px/1 inherit;text-align:start;cursor:pointer}
+.meeting-chat-menu>button:hover{background:#789ad822;color:#a3b9e8}
+/* Message menu, refined: caret, icons, soft shadow. */
+.meeting-room-chat li.is-mine .meeting-chat-menu{min-width:150px;padding:5px;border:1px solid #789ad855;border-radius:12px;background:linear-gradient(180deg,#141a27,#0b0e15);box-shadow:0 14px 34px #000c,0 0 0 1px #00000040;top:calc(100% + 8px)}
+.meeting-room-chat li.is-mine .meeting-chat-menu::before{content:"";position:absolute;inset-inline-end:16px;top:-6px;width:10px;height:10px;border:1px solid #789ad855;border-right:0;border-bottom:0;background:#141a27;transform:rotate(45deg)}
+.meeting-chat-menu>button{gap:9px;min-height:34px;padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:600}
+.meeting-chat-menu>button>svg{flex:none;color:#789ad8}
+.meeting-chat-menu>button+button{margin-top:2px}
+.meeting-chat-menu>button:hover{background:#789ad824;color:#fff}
+.meeting-chat-menu>button:hover>svg{color:#a3b9e8}
+.meeting-room-chat li.is-editable:hover{filter:brightness(1.08)}
