@@ -47,7 +47,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     quote_ready:j.canRecordDeposit?(ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.'):(ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.'),
     booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.'
   }[stage.startsWith('modified')?'modified':stage]||'');
-  return <section className="booking-status-band" aria-label={tr('Booking status')}><h4>{tr('Booking status')}</h4>
+  return <section className="booking-status-band" aria-label={tr('Booking status')}>{audience!=="client"&&<h4>{tr('Booking status')}</h4>}
     <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const last=i===path.length-1,done=i<now||(i===now&&last),here=i===now&&!done,timestamp=i<=now?(step.entry?.at?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.entry.at)):when(step.key)):'';
       return <li key={step.key} data-step={step.key.startsWith('modified')?'modified':step.key} className={`${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&i<path.length-1?' is-open-end':''}`} aria-current={here?'step':undefined}>
         <span className="node" aria-hidden="true">{done?<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:here?<i/>:null}</span>

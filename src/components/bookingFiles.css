@@ -85,3 +85,14 @@
 .booking-files-cards>li>.booking-files-remove,.booking-files-cards>li>.booking-files-remove:hover{padding:0!important;background:none!important;border:0!important;box-shadow:none;width:auto;height:auto;border-radius:0}
 .booking-files-cards>li>.booking-files-remove:hover{color:#ff9d98}
 .booking-files-cards>li>.booking-files-remove svg{filter:drop-shadow(0 1px 2px #000c)}
+.booking-photos-carousel{min-width:0;max-width:100%}
+.booking-photos-nav{display:flex;justify-content:flex-end;gap:12px;margin-bottom:8px}
+.booking-photos-nav>button{display:grid;place-items:center;min-width:32px;min-height:32px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.booking-files .booking-photos-track{display:flex;flex-wrap:nowrap;gap:12px;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin;padding:0 0 8px;cursor:grab}
+.booking-files .booking-photos-track>li{display:block;flex:0 0 clamp(180px,35vw,260px);min-width:0;border:0;padding:0}
+.booking-files .booking-photos-track>li>a{display:flex;flex-direction:column;height:100%;padding:0;gap:8px}
+.booking-files .booking-photos-track img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;pointer-events:none}
+.booking-photos-track:focus-visible{outline:2px solid #789ad8;outline-offset:2px}
+.booking-photos-track .booking-files-cap{padding:0 4px 6px}
+.booking-files .booking-photos-track .booking-files-doc{display:grid;place-items:center;position:relative;width:100%;height:auto;aspect-ratio:1;box-sizing:border-box}
+.booking-files .booking-photos-track .booking-files-doc>em{position:absolute;bottom:12px;inset-inline-start:12px}

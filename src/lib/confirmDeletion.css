@@ -2,8 +2,8 @@
 .permanent-delete-confirmation::backdrop{background:#0008}
 .permanent-delete-confirmation h2{margin:0 0 8px;font:600 15px/1.4 system-ui,sans-serif;color:inherit}
 .permanent-delete-confirmation p{margin:0 0 20px;font:inherit;color:#b7bac1;overflow-wrap:anywhere}
-.permanent-delete-confirmation>div{display:flex;justify-content:flex-end;gap:8px}
-.permanent-delete-confirmation button{padding:7px 11px;min-height:34px;border:1px solid #ffffff26;border-radius:6px;background:transparent;color:inherit;font:500 12px/1.5 system-ui,sans-serif;cursor:pointer}
+.permanent-delete-confirmation>div{display:flex;justify-content:flex-end;gap:12px}
+.permanent-delete-confirmation button{padding:10px 16px;min-width:100px;min-height:44px;border:1px solid #ffffff26;border-radius:6px;background:transparent;color:inherit;font:600 14px/1.5 system-ui,sans-serif;cursor:pointer}
 .permanent-delete-confirmation button.is-danger{background:#a63434;border-color:#bd4848;color:#fff}
 .permanent-delete-confirmation button:focus-visible{outline:2px solid #d5bd91;outline-offset:3px}
 

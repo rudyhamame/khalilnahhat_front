@@ -15,3 +15,13 @@ html body .music-genre-options>button[aria-pressed=true]{background:#789ad81a;bo
 html body .music-genre-option-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.4}
 html body .music-genre-option-title svg{flex:none;width:16px;height:16px}
 html body .music-genre-description{color:var(--aw-muted,var(--text-secondary,#a9adb8));font-size:11px;line-height:1.5}
+/* Genre cards keep their content height; the list scrolls instead of compressing rows. */
+html body .music-genre-picker .music-genre-options{min-width:0;min-height:0;grid-auto-rows:max-content;align-content:start;align-items:stretch;max-height:min(360px,45dvh);overflow-x:hidden;padding:1px;box-sizing:border-box}
+html body .music-genre-picker .music-genre-options>button{position:static;box-sizing:border-box;width:100%;height:auto!important;min-height:64px;max-height:none;align-self:stretch;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+html body .music-genre-picker .music-genre-option-title{min-width:0;width:100%;align-items:flex-start;white-space:normal}
+html body .music-genre-picker .music-genre-option-title>strong{display:block;min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.4}
+html body .music-genre-picker .music-genre-description{display:block;position:static;min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+html body .music-genre-picker .music-genre-selected>button{height:auto!important;max-width:100%;white-space:normal;line-height:1.4}
+html body .music-genre-picker .music-genre-selected>button>span{min-width:0;overflow-wrap:anywhere;text-align:start}
+html body .music-genre-picker .music-genre-selected>button>svg{flex:none}
+html body .music-genre-picker .music-genre-search>button{flex:none;width:auto;height:auto;white-space:nowrap}

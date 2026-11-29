@@ -248,3 +248,159 @@ html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls b
 html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button svg{width:20px;height:20px;pointer-events:none}
 html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button:hover{opacity:1;color:#a3b9e8}
 @media(max-width:700px){html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]),html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]){grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) 44px!important}}
+
+/* Atom rows: the value sits right after the name (no big gap between the columns). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:5.6em minmax(120px,220px) minmax(0,1fr) 44px!important;column-gap:16px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:5.6em minmax(120px,220px) minmax(0,1fr) 44px!important}
+
+/* Values get the room: a narrower name column and tighter gaps, so a value stays on one line. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)),html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:4.6em minmax(80px,140px) minmax(0,1fr) 40px!important;column-gap:10px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-data-value{white-space:normal;overflow-wrap:break-word;word-break:normal}
+html body :is(.client-workspace,.admin-workspace) .bdr-section :is([data-goal=contact],[data-goal=event]) .bdr-atoms .ea-data-row>.ea-data-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Values and names stay on ONE line (ellipsis if truly too long), except free-text notes. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-field="additional.notes"]):not([data-field="event.setup.requirements"])>:is(.ea-data-value,b){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important;min-width:0}
+
+/* ===== Final: values are never wrapped or truncated; rows use the full width and stack when the panel is narrow ===== */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms{container-type:inline-size;container-name:atoms;width:100%}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){width:100%;box-sizing:border-box;grid-template-columns:4.6em minmax(80px,max-content) minmax(0,1fr) 40px!important;column-gap:14px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-field="additional.notes"]):not([data-field="event.setup.requirements"])>:is(.ea-data-value,b){white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important}
+@container atoms (max-width:640px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:minmax(0,1fr) 44px!important;grid-template-rows:auto auto auto!important;row-gap:2px!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:1/-1!important;grid-row:1!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{grid-column:1!important;grid-row:2!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:1!important;grid-row:3!important;width:100%}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-column:2!important;grid-row:2/4!important;align-self:center}
+}
+
+/* Full-width values, never truncated: stack the row (code, name, then the value across the whole row) up to wide panels; only a value longer than the whole row may wrap, as a last resort. */
+@container atoms (max-width:900px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:minmax(0,1fr) 44px!important;grid-template-rows:auto auto auto!important;row-gap:2px!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:1/-1!important;grid-row:1!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{grid-column:1!important;grid-row:2!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:1!important;grid-row:3!important;width:100%;max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-column:2!important;grid-row:2/4!important;align-self:center}
+}
+/* Edit buttons on the far (opposite) side of the row. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>.ea-atom-controls{grid-column:-2/-1!important;justify-self:end!important;margin-inline-start:auto;text-align:end}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>.ea-atom-controls button{margin-inline-start:auto}
+
+/* Edit button on the LEFT side of each row. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:40px 4.6em minmax(80px,max-content) minmax(0,1fr)!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-column:1!important;grid-row:1!important;justify-self:start!important;margin-inline-start:0}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:2;grid-row:1}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{grid-column:3;grid-row:1}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:4;grid-row:1}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:40px minmax(80px,max-content) minmax(0,1fr)!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>b{grid-column:2}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>.ea-data-value{grid-column:3}
+@container atoms (max-width:900px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:44px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-column:1!important;grid-row:1/4!important;align-self:center;justify-self:start!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:2!important;grid-row:1!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{grid-column:2!important;grid-row:2!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:2!important;grid-row:3!important}
+}
+
+/* No two-column structure: one flowing line per atom - edit button, code, name, value - wrapping onto a new line only when it must. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){display:flex!important;flex-wrap:wrap;align-items:center;column-gap:14px!important;row-gap:2px!important;grid-template-columns:none!important;grid-template-rows:none!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>*{grid-column:auto!important;grid-row:auto!important;width:auto}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{order:-1;flex:none;margin:0;justify-self:auto!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{flex:none}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{flex:none;min-width:130px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{flex:1 1 240px;min-width:0;width:auto;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@container atoms (max-width:900px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){display:flex!important;grid-template-columns:none!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>:is(.ea-atom-controls,i.ea-atom-code,b,.ea-data-value){grid-column:auto!important;grid-row:auto!important}
+}
+/* Edit button FIRST (left side) in every atom row, in every layout. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls{order:-100!important;margin-inline:0 6px!important;justify-content:flex-start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls button{margin-inline-start:0!important}
+/* FINAL: the edit button sits on the RIGHT side of each row (pushed to the far right edge). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls{order:100!important;margin-inline:auto 0!important;justify-content:flex-end!important;flex:none!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls button{margin-inline-start:auto!important}
+/* The edit button stays on the first line at the right (never dropped to the bottom): the row does not wrap; the value takes the remaining width. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){flex-wrap:nowrap!important;align-items:flex-start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{flex:1 1 0!important;min-width:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{flex:0 1 150px!important;min-width:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>.ea-atom-controls{align-self:center!important}
+
+/* FINAL LAYOUT: the value sits UNDER its name; the code is at the left; the pencil is on the right, centered on the row. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){display:grid!important;grid-template-columns:4.6em minmax(0,1fr) 44px!important;grid-template-rows:auto auto!important;column-gap:12px!important;row-gap:3px!important;align-items:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:minmax(0,1fr) 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:1!important;grid-row:1/3!important;order:0}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{grid-column:2!important;grid-row:1!important;order:0;flex:none!important;min-width:0!important;width:auto!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:2!important;grid-row:2!important;order:0;width:100%!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-column:3!important;grid-row:1/3!important;order:0!important;align-self:center!important;justify-self:end!important;margin:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>b{grid-column:1!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>.ea-data-value{grid-column:1!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>.ea-atom-controls{grid-column:2!important}
+@container atoms (max-width:900px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){display:grid!important;grid-template-columns:4.6em minmax(0,1fr) 44px!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:minmax(0,1fr) 44px!important}
+}
+/* The edit button sits at the top right of each row. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-row:1!important;align-self:start!important;justify-self:end!important;margin-top:-4px!important}
+
+/* No empty left part: code and name share the first line; the value starts at the left edge on the line below. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:auto minmax(0,1fr) 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:1!important;grid-row:1!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:1/3!important;grid-row:2!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:minmax(0,1fr) 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>b{grid-column:1!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded])>.ea-data-value{grid-column:1!important}
+@container atoms (max-width:900px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:auto minmax(0,1fr) 44px!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:minmax(0,1fr) 44px!important}
+}
+
+/* The name starts at the same left edge as the value; the code badge sits after the name. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:minmax(0,1fr) auto 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{grid-column:1!important;grid-row:1!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>i.ea-atom-code{grid-column:2!important;grid-row:1!important;justify-self:end}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{grid-column:1/3!important;grid-row:2!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:minmax(0,1fr) 44px!important}
+@container atoms (max-width:900px){
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){grid-template-columns:minmax(0,1fr) auto 44px!important}
+ .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)):not([data-coded]){grid-template-columns:minmax(0,1fr) 44px!important}
+}
+/* Event info: no gap between the name and its value. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=event] .bdr-atoms .ea-data-row{row-gap:0!important;min-height:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=event] .bdr-atoms .ea-data-row>b{margin:0!important;padding:0!important;line-height:1.2!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=event] .bdr-atoms .ea-data-row>.ea-data-value{margin:0!important;padding:0!important;line-height:1.3!important;min-height:0!important}
+/* The gap came from the 44px pencil sitting only in row 1 (it made that row 44px tall). It now spans both rows, so name and value touch. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-atom-controls{grid-row:1/3!important;align-self:start!important;margin:-6px 0 0!important;height:44px}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>:is(b,i.ea-atom-code){align-self:start}
+/* Same tight name/value spacing in every tab (Echo Services and Additional info too). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel)){row-gap:0!important;min-height:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>b{margin:0!important;padding:0!important;line-height:1.2!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not(:has(.mini-table)):not(:has(.ref-wheel))>.ea-data-value{margin:0!important;padding:0!important;line-height:1.3!important;min-height:0!important}
+/* Edit buttons are ALWAYS at the top right of their row (tables and photo wheels included). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>.ea-atom-controls{align-self:start!important;justify-self:end!important;margin-top:-6px!important;margin-inline:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:is(:has(.mini-table),:has(.ref-wheel))>.ea-atom-controls{grid-row:1!important}
+/* Keys start at the left edge everywhere (rows with tables or photo wheels too). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>b{justify-self:start!important;text-align:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:is(:has(.mini-table),:has(.ref-wheel)){grid-template-columns:minmax(0,1fr) auto 44px!important;grid-template-areas:"name code edit" "value value value"!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:is(:has(.mini-table),:has(.ref-wheel))>i.ea-atom-code{grid-area:code!important;justify-self:end}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:is(:has(.mini-table),:has(.ref-wheel))>b{grid-area:name!important}
+/* Nothing in a data row is centered: names and values are left-aligned. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row{text-align:start!important;justify-items:start!important;place-items:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>:is(b,.ea-data-value){justify-self:start!important;text-align:start!important;margin-inline:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>.ea-atom-controls{justify-self:end!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row>i.ea-atom-code{justify-self:end!important}
+/* Table headings follow the same left alignment as their field names. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms :is(.mini-table,.ea-equipment-table) th{text-align:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=music] .bdr-atoms .ea-data-row>b{justify-self:start!important;text-align:start!important}
+/* Echo Services uses the Event info row layout, including fields with entry tables. */
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category]){grid-template-columns:minmax(0,1fr) auto 44px!important;grid-template-rows:auto auto!important;grid-template-areas:"name code edit" "value value edit"!important;column-gap:8px!important;row-gap:0!important;text-align:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category])>b{grid-area:name!important;grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:start!important;min-width:0;white-space:normal!important;overflow-wrap:anywhere!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category])>i.ea-atom-code{grid-area:code!important;grid-column:2!important;grid-row:1!important;justify-self:end!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category])>.ea-data-value{grid-area:value!important;grid-column:1/3!important;grid-row:2!important;justify-self:stretch!important;width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls{grid-area:edit!important;grid-column:3!important;grid-row:1/3!important;justify-self:end!important;align-self:start!important;margin:0!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section[data-goal=music] .bdr-atoms .ea-data-row:has(.mini-table)>.ea-data-value{grid-column:1/-1!important}
+/* Table editors belong to the heading row, never the table's content area. */
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table){grid-template-columns:minmax(0,1fr) auto 44px!important;grid-template-rows:minmax(44px,auto) auto!important;grid-template-areas:"name code edit" "value value value"!important;row-gap:8px!important;align-items:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>b{grid-area:name!important;grid-column:1!important;grid-row:1!important;align-self:center!important;justify-self:start!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>i.ea-atom-code{grid-area:code!important;grid-column:2!important;grid-row:1!important;align-self:center!important}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-atom-controls{grid-area:edit!important;grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important;width:44px;height:44px}
+html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-data-value{grid-area:value!important;grid-column:1/-1!important;grid-row:2!important;min-width:0;width:100%!important;margin:0!important}

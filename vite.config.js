@@ -54,7 +54,7 @@ export default defineConfig({
           });
         },
       },
-      '^/api/service-requests/[^/]+/(?:admin-order-edit|order-edit|undo-modification)(?:\\?|$)': {
+      '^/api/service-requests/[^/]+/(?:admin-order-edit|order-edit|undo-modification|client-delete)(?:\\?|$)': {
         target: process.env.VITE_BOOKING_ROOM_PROXY_TARGET || 'http://127.0.0.1:4310',
         changeOrigin: true,
         configure(proxy) {

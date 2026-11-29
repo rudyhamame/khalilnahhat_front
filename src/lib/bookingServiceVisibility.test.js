@@ -17,3 +17,11 @@ for(const read of [sectionLines,submittedSectionLines]){
   assert.ok(lines.some(line=>line.key==='music.mcLanguagePairs'));assert.ok(lines.some(line=>line.key==='music.genres'));assert.ok(lines.some(line=>line.category));
  });
 }
+
+for(const read of [sectionLines,submittedSectionLines])test(`${read.name}: rental No hides saved setup notes and Yes restores them`,()=>{
+ const order=createEventOrder();order.event.setup.requirements='Loading entrance at rear';order.rental.requested=false;
+ const rows=()=>['music','event','additional'].flatMap(id=>read(order,bookingGoal(id),false,catalog).lines);
+ assert.ok(!rows().some(line=>line.key==='event.setup.requirements'));
+ order.rental.requested=true;assert.ok(rows().some(line=>line.key==='event.setup.requirements'));
+ assert.equal(order.event.setup.requirements,'Loading entrance at rear');
+});

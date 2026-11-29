@@ -1,4 +1,4 @@
-import {Fragment,useId,useRef,useState} from 'react';
+import {Fragment,useEffect,useId,useRef,useState} from 'react';
 import AtomEditor from './AtomEditor';
 import EquipmentRentalPicker from './EquipmentRentalPicker';
 import {BOOKING_GOALS} from '../lib/bookingGoals';
@@ -18,7 +18,17 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
  const [rentalBusy,setRentalBusy]=useState(false),rentalLock=useRef(false);
  const rentalEdit=edit?{...edit,onSave:async(...args)=>{if(rentalLock.current)throw new Error(ar?'جارٍ حفظ المعدات':'Equipment is being saved.');rentalLock.current=true;setRentalBusy(true);try{return await edit.onSave(...args);}finally{rentalLock.current=false;setRentalBusy(false);}}}:null;
  const [activeStep,setActiveStep]=useState(0),[subTab,setSubTab]=useState('dj');
- const stepId=useId();
+ const stepId=useId(),tabRail=useRef(null);
+ useEffect(()=>{
+  const rail=tabRail.current;if(!rail)return;
+  const wheel=event=>{
+   if(event.ctrlKey||rail.scrollWidth<=rail.clientWidth||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+   const before=rail.scrollLeft,delta=event.deltaY*(event.deltaMode===1?20:event.deltaMode===2?rail.clientWidth:1);
+   rail.scrollLeft+=ar?-delta:delta;
+   if(rail.scrollLeft!==before)event.preventDefault();
+  };
+  rail.addEventListener('wheel',wheel,{passive:false});return()=>rail.removeEventListener('wheel',wheel);
+ },[stepped,ar]);
  order={...order,event:{...order?.event,venue:{...order?.event?.venue,country:'Canada'}}};
  const tr=(en,arabic)=>ar?arabic:en,{catalog,equipment,loading}=useTree(),rentals=numberedRentalCatalog(catalog,equipment);
  // Dashboard wording comes from the Booking Tree: the step titles and the two service atom names.
@@ -32,7 +42,7 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
  };
  return (
   <div className={stepped?'bdr bdr-stepped':'bdr'} dir={ar?"rtl":"ltr"}>
-   {stepped&&<div className="bdr-steps" role="tablist" aria-label={tr('Booking detail steps','خطوات تفاصيل الحجز')} onKeyDown={moveStep}>{BOOKING_GOALS.map((goal,index)=><button key={goal.id} type="button" role="tab" id={`${stepId}-${goal.id}-tab`} aria-controls={`${stepId}-${goal.id}-panel`} aria-selected={activeStep===index} tabIndex={activeStep===index?0:-1} onClick={()=>setActiveStep(index)}><span className="bdr-step-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><span>{goalTitle(goal)}</span></button>)}</div>}
+   {stepped&&<div ref={tabRail} className="bdr-steps" role="tablist" aria-label={tr('Booking detail steps','خطوات تفاصيل الحجز')} onKeyDown={moveStep}>{BOOKING_GOALS.map((goal,index)=><button key={goal.id} type="button" role="tab" id={`${stepId}-${goal.id}-tab`} aria-controls={`${stepId}-${goal.id}-panel`} aria-selected={activeStep===index} tabIndex={activeStep===index?0:-1} onClick={()=>setActiveStep(index)}><span className="bdr-step-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><span>{goalTitle(goal)}</span></button>)}</div>}
    {BOOKING_GOALS.map((goal,index)=>{
    const {progress,lines}=sections[index];
    const serviceOf=line=>/^music\.mc/.test(line.key)?'mc':/^music\./.test(line.key)?'dj':'rental',tabs=goal.id==='music'?[['dj',tr('DJ service','خدمة الدي جي')],['mc',tr('MC hosting','تقديم الحفل')],['rental',tr('Equipment rental','تأجير المعدات')]].filter(([id])=>lines.some(line=>serviceOf(line)===id)):[],current=tabs.some(([id])=>id===subTab)?subTab:tabs[0]?.[0],shown=tabs.length?lines.filter(line=>serviceOf(line)===current):lines;

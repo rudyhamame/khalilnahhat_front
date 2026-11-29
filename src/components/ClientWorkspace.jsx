@@ -6,7 +6,7 @@ import './clientWorkspace.css';
 const GROUPS = [
   { name: 'Your event', items: [
     ['profile', 'Personal info', '/dashboard/profile', UserRound],
-    ['bookings', 'Bookings', '/dashboard/bookings', History],
+    ['bookings', 'Booking history', '/dashboard/bookings', History],
   ] },
 ];
 
