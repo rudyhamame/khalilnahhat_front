@@ -12,7 +12,7 @@ export function accountEventDraft(request,onState=()=>{}){
   const notify=value=>{if(!disposed)onState(value);};
   const enqueue=(operation,{deletion=false}={})=>{
     const result=chain.then(async()=>{
-      if(disposed||(!deletion&&blocked)||version===null)return false;
+      if(disposed||(!deletion&&(blocked||version===null)))return false; // an explicit delete loads the draft first when it was not loaded yet
       notify('saving');
       try{await operation();if(disposed)return false;notify('account-saved');return true;}
       catch(error){if(error.status===409)blocked=true;notify(deletion?(error.status===409?'delete-conflict':'delete-failed'):error.status===409?'conflict':'account-failed');return false;}
@@ -30,8 +30,9 @@ export function accountEventDraft(request,onState=()=>{}){
       loadedDraftId=item.draftId||draftId;
     }),
     remove:({draftId}={})=>enqueue(async()=>{
-      const deletingId=draftId||loadedDraftId;
-      const refresh=async()=>{const {item}=await request('/ai-booking/event-draft');if(item?.draftId&&deletingId&&item.draftId!==deletingId)throw Object.assign(new Error('A different draft is now active.'),{status:409});version=item?.version||0;};
+      let deletingId=draftId||loadedDraftId;
+      // Emptying the draft removes the account's active draft, even when its id changed since this page loaded (a guest draft merged into the account after the email was verified).
+      const refresh=async()=>{const {item}=await request('/ai-booking/event-draft');if(item?.draftId)deletingId=item.draftId;version=item?.version||0;};
       // A conflicting save must not disable the client's explicit delete action.
       await refresh();
       for(let attempt=0;attempt<3;attempt++){
