@@ -9,6 +9,7 @@ function savedValuesMatch(order,saved){
 // Serialized writes + optimistic versions prevent stale tabs overwriting a draft.
 export function accountEventDraft(request,onState=()=>{}){
   let version=null,blocked=false,disposed=false,chain=Promise.resolve(),loadedDraftId=null;
+  const retired=new Set(); // draft ids this page deleted: the server refuses writes to them (409), so none is ever sent
   const notify=value=>{if(!disposed)onState(value);};
   const enqueue=(operation,{deletion=false}={})=>{
     const result=chain.then(async()=>{
@@ -21,7 +22,7 @@ export function accountEventDraft(request,onState=()=>{}){
   };
   return {
     async load(){const {item}=await request('/ai-booking/event-draft');version=item?.version||0;loadedDraftId=item?.draftId||null;return item;},
-    save:(fullOrder,draftId)=>enqueue(async()=>{
+    save:(fullOrder,draftId)=>retired.has(draftId)?Promise.resolve(false):enqueue(async()=>{
       const order=withoutPending(fullOrder);
       const {item}=await request('/ai-booking/event-draft',{method:'PUT',body:{version,draftId,order}});
       if(!Number.isSafeInteger(item?.version)||item.version<=version)throw Error('Draft save was not confirmed.');
@@ -37,7 +38,7 @@ export function accountEventDraft(request,onState=()=>{}){
       await refresh();
       for(let attempt=0;attempt<3;attempt++){
         if(disposed)return;
-        try{if(version>0||deletingId){const result=await request(`/ai-booking/event-draft?version=${version}${deletingId?`&draftId=${encodeURIComponent(deletingId)}`:''}`,{method:'DELETE',confirmedDelete:true});if(result.removed!==true||(deletingId&&result.conversationRemoved!==true))throw Error('Draft and conversation deletion was not confirmed.');}version=0;loadedDraftId=null;blocked=false;return;}
+        try{if(version>0||deletingId){const result=await request(`/ai-booking/event-draft?version=${version}${deletingId?`&draftId=${encodeURIComponent(deletingId)}`:''}`,{method:'DELETE',confirmedDelete:true});if(result.removed!==true||(deletingId&&result.conversationRemoved!==true))throw Error('Draft and conversation deletion was not confirmed.');}version=0;loadedDraftId=null;blocked=false;if(deletingId)retired.add(deletingId);if(draftId)retired.add(draftId);return;}
         catch(error){if(error.status!==409||attempt===2)throw error;await refresh();}
       }
     },{deletion:true}),

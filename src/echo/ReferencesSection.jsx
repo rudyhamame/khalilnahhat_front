@@ -14,7 +14,7 @@ import './referencesSection.css';
 function Preview({item}){
   const [src,setSrc]=useState(isPending(item)?'':item.url);
   useEffect(()=>{if(!isPending(item)){setSrc(item.url);return undefined;}let url,alive=true;stagedFile(item.sha256).then(blob=>{if(alive&&blob){url=URL.createObjectURL(blob);setSrc(url);}});return()=>{alive=false;if(url)URL.revokeObjectURL(url);};},[item.url,item.sha256]);
-  return <img src={src} alt="" loading="lazy"/>;
+  return src?<img src={src} alt="" loading="lazy"/>:null; // no empty src while a staged photo is still being read
 }
 function Attachments({kind,field,title,hint,icon:Icon,ctx,ar,tr}){
   const items=ctx?.order?.references?.[field]||[],[busy,setBusy]=useState(false),[error,setError]=useState('');
