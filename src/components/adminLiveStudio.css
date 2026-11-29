@@ -2092,7 +2092,7 @@ html.echo-studio-window .admin-workspace #admin-live-stream{max-height:none}
 
 
 
-/* Portrait only: controls on the left; on the right the preview wrapper uses the full remaining width with the 9:16 window on top, and the set list, audience comments and audience requests in one row under it. */
+
 .admin-workspace[data-area="live-stream"] #admin-live-stream .admin-live-single.has-requests-aside>.admin-live-preview.is-portrait-only,
 .admin-workspace[data-area="live-stream"] #admin-live-stream .admin-live-preview.is-portrait-only{grid-template-columns:minmax(310px,36%) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
 .admin-workspace[data-area="live-stream"] #admin-live-stream .admin-live-preview.is-portrait-only>.studio-preview-pair{grid-column:2!important;grid-row:1!important;width:100%;max-width:none;justify-self:stretch;justify-content:center}
@@ -2100,7 +2100,7 @@ html.echo-studio-window .admin-workspace #admin-live-stream{max-height:none}
 .admin-workspace[data-area="live-stream"] #admin-live-stream .admin-live-preview.is-portrait-only>.studio-audience-stack>.admin-live-left-column{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;width:100%;height:100%!important;min-height:0}
 @media(max-width:1300px){.admin-workspace[data-area="live-stream"] #admin-live-stream .admin-live-preview.is-portrait-only>.studio-audience-stack>.admin-live-left-column{grid-template-columns:minmax(0,1fr)}}
 
-/* Set list songs inside the audio player (set list scenarios). */
+
 .svp-library{display:grid;gap:8px;margin:10px 0;padding:10px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff04}
 .svp-library>strong{font-size:13px}
 .svp-library ul{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:180px;overflow:auto}

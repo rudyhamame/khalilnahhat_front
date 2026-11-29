@@ -55,7 +55,6 @@ const DEFAULT_LIVE_STREAM = {
   streamUrl: '',
   posterImage: '',
   statusLabel: 'Offline until Khalil goes live from the studio.',
-  activeSessionId: '',
   broadcastMode: 'youtube',
 };
 

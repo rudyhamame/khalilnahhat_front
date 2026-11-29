@@ -14,3 +14,8 @@ test('related custom event fields and rental flags are previewed together',()=>{
  let draft=stageBookingPatch(null,request,'event.type','other');draft=stageBookingPatch(draft,request,'event.title','Dinner');draft=stageBookingPatch(draft,request,'equipment',[]);
  const preview=applyBookingPatches(draft.baseOrder,Object.values(draft.patches));assert.equal(preview.event.type,'other');assert.equal(preview.event.title,'Dinner');assert.equal(preview.rental.requested,false);assert.deepEqual(preview.equipment,[]);assert.equal(request.order.equipment.length,2);
 });
+test('turning rentals off hides the selection immediately without altering the saved order',()=>{
+ const base={...request.order,services:['dj','sound'],rental:{requested:true}};
+ const preview=applyBookingPatches(base,[{path:'rental.requested',value:false}]);
+ assert.deepEqual(preview.equipment,[]);assert.deepEqual(preview.services,['dj']);assert.equal(base.equipment.length,2);
+});

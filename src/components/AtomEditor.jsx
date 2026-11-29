@@ -2,9 +2,10 @@ import DjBookingForm from '../echo/DjBookingForm';
 import EventTypeColumn from '../echo/EventTypeColumn';
 import TagInput from '../echo/TagInput';
 import BookingDatePicker from './BookingDatePicker';
+import EquipmentRentalPicker from './EquipmentRentalPicker';
 import {confirmBookingChange} from '../lib/confirmBookingChange';
 import {useEffect,useRef,useState} from 'react';
-import {fields,getPath,optionName,validValue} from '../lib/eventOrderCore.mjs';
+import {fields,aiFields,getPath,optionName,validValue} from '../lib/eventOrderCore.mjs';
 import {FileText,MapPin,Search,Trash2,Upload,X} from 'lucide-react';
 import {uploadEventFile} from '../lib/api';
 import {findVenues} from '../lib/venueSearch';
@@ -25,13 +26,13 @@ const toMinutes=text=>{const match=/^(\d{2}):(\d{2})$/.exec(text||'');return mat
 const toText=minutes=>`${String(Math.floor(minutes/60)%24).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
 const clock=(minutes,ar)=>{const hour=Math.floor(minutes/60)%24;return `${hour%12||12}:${String(minutes%60).padStart(2,'0')} ${hour<12?(ar?'ص':'AM'):(ar?'م':'PM')}`;};
 const START_SLOTS=Array.from({length:48},(_,i)=>i*30);
-// Atoms a booking edits through other flows: priced choices go through "Request changes", the account owns personal info, the map owns venue data.
-const ELSEWHERE=new Set(['services','equipment','rental.requested','customer.email','event.venue.country','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution']);
+// Account-owned personal info and map-generated venue metadata are edited by their dedicated controls.
+const ELSEWHERE=new Set(['customer.email','event.venue.country','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution']);
 const LISTS={tags:()=> '',links:()=> '',attachments:null,songs:()=>({phase:'',song:''}),pairs:()=>({language:'',dialect:''})};
-const blank=field=>field.type in LISTS?[]:field.type==='boolean'||field.type==='number'||field.options?null:'';
+const blank=field=>field.type in LISTS||['multi','equipment'].includes(field.type)?[]:field.type==='boolean'||field.type==='number'||field.options?null:'';
 // Edit, add, delete and reorder one data atom of a saved booking. The server keeps the history ("Booking modified") and re-checks availability.
-export default function AtomEditor({line,order,ar=false,onSave,onClose,token,staged=false}){
- const tr=(en,arabic)=>ar?arabic:en,path=line.reviewPath||line.key,field=fields.find(item=>item.key===path);
+export default function AtomEditor({line,order,ar=false,onSave,onClose,token,staged=false,equipment=[]}){
+ const tr=(en,arabic)=>ar?arabic:en,path=line.reviewPath||line.key,field=aiFields.find(item=>item.key===path)||fields.find(item=>item.key===path);
  const dialog=useRef(null),[value,setValue]=useState(()=>{const current=field?getPath(order,path):null;return current??blank(field||{})}),[title,setTitle]=useState(()=>order?.event?.title||''),[range,setRange]=useState(()=>{const start=toMinutes(order?.event?.startTime);let end=toMinutes(order?.event?.endTime);if(start!==null&&end!==null&&end<=start)end+=1440;return {start,end};}),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[venueQuery,setVenueQuery]=useState(()=>order?.event?.venue?.name||''),[venueHits,setVenueHits]=useState({busy:false,items:[],error:''}),[place,setPlace]=useState(null),[preview,setPreview]=useState(null),[blobUrl,setBlobUrl]=useState(''),[error,setError]=useState('');
  useEffect(()=>{dialog.current?.showModal();},[]);
  // Venue name: search the map, like the Booking page; picking a result fills the whole address.
@@ -44,7 +45,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
  },[venueQuery,place,path,token]);
  const pickVenue=item=>{const fields=Object.fromEntries(venueSelectionChanges(item).map(change=>[change.path.replace('event.venue.',''),change.value]));const parts=venueAddressParts(item);if(parts.street&&!fields.address)fields.address=parts.street;if(parts.city&&!fields.city)fields.city=parts.city;if(parts.postalCode&&!fields.postalCode)fields.postalCode=parts.postalCode;const {name,...rest}=fields;setPlace(rest);setValue(name||item.name||'');setVenueQuery(name||item.name||'');};
 
- const locked=!field||ELSEWHERE.has(path)||path.startsWith('customer.')||['multi'].includes(field.type);
+ const locked=!field||ELSEWHERE.has(path)||path.startsWith('customer.');
  const list=field&&field.type in LISTS,canAdd=list&&LISTS[field.type],move=(index,by)=>setValue(items=>{const next=[...items],to=index+by;if(to<0||to>=next.length)return items;[next[index],next[to]]=[next[to],next[index]];return next;});
  const clean=()=>list?value.filter(item=>typeof item==='string'?item.trim():Object.values(item).some(text=>String(text).trim())):typeof value==='string'&&!value.trim()?null:value;
  const isTime=TIME_PATHS.includes(path);
@@ -81,6 +82,9 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
   <button type="button" onClick={()=>move(index,1)} disabled={index===value.length-1} aria-label={tr('Move down','تحريك لأسفل')}>↓</button></>}
   <button type="button" onClick={()=>setValue(items=>items.filter((_,at)=>at!==index))} aria-label={tr('Delete','حذف')} title={tr('Delete','حذف')}><Trash2 size={16}/></button></li>;
  const control=()=>{
+  if(path==='equipment')return <EquipmentRentalPicker line={{label:line.label,items:equipment.map(item=>({key:item.id,equipmentId:item.id,label:item.name,stock:item.availableQuantity??tr('On request','عند الطلب'),value:`× ${value?.find(row=>row.id===item.id)?.quantity||0}`}))}} equipment={equipment} order={{...order,equipment:value||[]}} ar={ar} saving={busy} edit={{onSave:async(_path,next)=>setValue(next)}}/>;
+  if(field.type==='multi')return <div className="booking-atom-options" role="group" aria-label={line.label}>{field.options.map(option=><button type="button" key={option} aria-pressed={(value||[]).includes(option)} onClick={()=>setValue(current=>(current||[]).includes(option)?current.filter(item=>item!==option):[...(current||[]),option])}>{optionName(path,option,ar)||option}</button>)}</div>;
+
   if(path==='event.venue.name')return <div className="atom-editor-venue"><label><span>{tr('Search the map','ابحث في الخريطة')}</span><span className="atom-editor-venue-field"><Search size={16} aria-hidden="true"/><input type="search" autoFocus value={venueQuery} maxLength={160} placeholder={tr('Venue name or address…','اسم المكان أو العنوان…')} onChange={event=>{setVenueQuery(event.target.value);setValue(event.target.value);setPlace(null);}}/></span></label>
    {place?<p className="atom-editor-venue-picked"><MapPin size={18} aria-hidden="true"/><span className="atom-editor-venue-text"><b>{value}</b><span>{[place.address,place.city,place.postalCode].filter(Boolean).join(', ')}</span></span></p>:venueHits.busy?<p className="atom-editor-venue-note">{tr('Searching…','جارٍ البحث…')}</p>:venueHits.items.length?<ul className="atom-editor-venue-list" role="listbox">{venueHits.items.map((item,index)=>{const parts=venueAddressParts(item);return <li key={`${item.sourceId||item.name}-${index}`}><button type="button" role="option" onClick={()=>pickVenue(item)}><MapPin size={17} aria-hidden="true"/><span className="atom-editor-venue-text"><b>{item.name}</b><span>{[parts.street,parts.cityProvince].filter(Boolean).join(', ')}</span></span></button></li>;})}</ul>:venueQuery.trim().length>=3?<p className="atom-editor-venue-note">{venueHits.error||tr('No places found. You can still keep the name you typed.','لا نتائج. يمكنك الاحتفاظ بالاسم الذي كتبته.')}</p>:<p className="atom-editor-venue-note">{tr('Type at least 3 letters to search places on the map.','اكتب 3 أحرف على الأقل للبحث عن الأماكن في الخريطة.')}</p>}</div>;
   if(path==='event.type')return <EventTypeColumn ar={ar} value={value} onChange={setValue} disabled={busy}/>;
@@ -105,7 +109,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
   <div className="atom-editor-form">
    <header className="booking-field-heading"><div><small>{tr('Booking details','تفاصيل الحجز')}</small><h3 id="atom-editor-title">{line.label}</h3></div><button type="button" className="booking-field-close" onClick={onClose} aria-label={tr('Close','إغلاق')}><X size={18}/></button></header>
    {staged&&!locked&&<p className="booking-field-hint">{tr('Apply your changes here, then click Update booking to submit all pending edits together.','طبّق التعديلات هنا، ثم اضغط تحديث الحجز لإرسال جميع التعديلات المعلّقة معاً.')}</p>}
-   {locked?<p>{path==='event.venue.country'?tr('The country is always Canada.','الدولة هي كندا دائماً.'):tr('This detail is changed elsewhere: personal info in your account, priced services and equipment with “Request changes”, venue map data by picking the venue.','تُعدّل هذه المعلومة من مكان آخر: المعلومات الشخصية من حسابك، والخدمات والمعدات المسعّرة عبر «طلب تعديلات»، وبيانات الخريطة باختيار المكان.')}</p>:control()}
+   {locked?<p>{path==='event.venue.country'?tr('The country is always Canada.','الدولة هي كندا دائماً.'):path.startsWith('customer.')?tr('Personal info can only be edited from the Personal info tab.','يمكن تعديل المعلومات الشخصية من تبويب «المعلومات الشخصية» فقط.'):tr('Choose the venue to update its map details.','اختر المكان لتحديث بيانات الخريطة.')}</p>:control()}
    {!locked&&path==='event.type'&&value==='other'&&<label className="atom-editor-other">{tr('Your event type','نوع مناسبتك')}<input value={title} maxLength={200} required autoFocus placeholder={tr('e.g. Community gathering','مثال: تجمّع مجتمعي')} onChange={e=>setTitle(e.target.value)}/></label>}
    {invalid&&!needsTitle&&<p role="alert">{tr('That value is not valid for this detail.','هذه القيمة غير صالحة.')}</p>}
    {error&&<p role="alert">{error}</p>}

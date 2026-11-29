@@ -43,6 +43,6 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
     {stepped&&goal.id==='additional'&&<p className="bdr-note" role="note">{tr('Inspiration photos and Event documents are viewed and edited in the Shared files tab.','تُعرض صور الإلهام ومستندات المناسبة وتُعدَّل في تبويب الملفات المشتركة.')}</p>}
     <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table renderLine={line=>stepped&&line.category&&line.items?.length?<EquipmentRentalPicker line={line} equipment={equipment} order={order} edit={rentalEdit} saving={rentalBusy||edit?.disabled} ar={ar}/>:null} review={edit&&goal.id!=='contact'?{onEdit:setEditing,disabled:edit.disabled}:undefined}/></div>
    </section></Fragment>;})}
-   {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} staged={edit.staged} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
+   {editing&&<AtomEditor key={editing.key} line={editing} equipment={equipment} order={order} ar={ar} token={edit.token} staged={edit.staged} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
  );
 }

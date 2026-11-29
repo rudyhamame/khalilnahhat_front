@@ -71,7 +71,7 @@ html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-s
 /* Console children centred, small gap between them. */
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher{justify-items:center;align-content:center;row-gap:8px}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher>:is(.home-live-section-heading,.home-live-grid){width:100%}
-/* Set list / requests / comments column sits to the LEFT of the player. */
+
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.has-open-panel .home-live-grid{grid-template-columns:minmax(220px,1fr) auto!important;grid-template-rows:minmax(0,1fr)!important;gap:12px}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.has-open-panel .home-live-panel-stack{grid-column:1;grid-row:1;overflow:auto;min-height:0}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.has-open-panel .home-live-preview:not(:fullscreen){grid-column:2;grid-row:1;justify-self:end;width:min(calc(100cqw - 232px),calc(100cqh*16/9))}
@@ -93,7 +93,7 @@ html body .echo[data-page=home][data-theme] #live .home-live-info-toggle{box-siz
 @media(max-width:620px){html body .echo[data-page=home][data-theme] #live .home-live-section-heading>.home-live-rail button{padding:0 12px}html body .echo[data-page=home][data-theme] #live .home-live-tab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 html body .echo[data-page=home][data-theme] #live .home-live-section-heading>.home-live-rail{width:max-content;min-width:max-content;max-width:none;flex-wrap:nowrap;overflow:visible;justify-self:center}
 
-/* Persistent set list, broadcast and audience requests. */
+
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-columns{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);row-gap:0;container-type:size}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-columns>.home-live-grid{grid-column:1;grid-row:1}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-columns .home-live-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,min(calc(100cqw - 472px),calc((100cqh - var(--live-comments-reserved,0px))*16/9))) minmax(220px,1fr);grid-template-rows:minmax(0,1fr);gap:16px;direction:ltr;container-type:normal;overflow:auto;align-items:start}
@@ -127,6 +127,6 @@ html body .echo[data-page=home][data-theme] #live .home-live-comments-wrapper .h
  html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-columns .home-live-standby h3{font-size:20px;line-height:1.25}
 }
 
-/* Request a song and The set list: content scrolls inside its panel instead of being cut off. */
+
 html body .echo #live .home-live-panel-stack{overflow-x:hidden;overflow-y:auto;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
 html body .echo #live .echo-song-request :is(input,button,form){max-width:100%;box-sizing:border-box}

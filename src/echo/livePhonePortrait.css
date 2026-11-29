@@ -1,4 +1,4 @@
-/* Live page, portrait and landscape: full-bleed picture, tool buttons over it, set list/requests as bottom sheets, Instagram-style comments. */
+
 .home-live-phone-tool{display:none!important}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-phone-tool{display:grid!important}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-phone-tool[aria-pressed=true]{color:#7fdcb3}
@@ -28,7 +28,7 @@ html.echo-live-page-open body .echo[data-page=home][data-theme] .echo-header{z-i
 html.echo-live-page-open body .echo[data-page=home][data-theme] .echo-header{box-shadow:0 6px 18px #000a!important}
 html.echo-live-page-open body .echo[data-page=home][data-theme] .echo-header{border-bottom:3px solid #ffffffa6!important}
 
-/* Landscape: the set list and the song requests slide over the picture from the end side instead of rising from the bottom, and the comments sit over the picture's lower start corner. */
+
 @media(orientation:landscape){
 html body .echo[data-page=home][data-theme] #live>.viewport-fit-content:has(.is-phone){padding-top:0!important}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-requests{inset:12px 12px 12px auto;width:min(400px,40%);height:auto;max-height:none;border-radius:18px}

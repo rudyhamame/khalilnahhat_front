@@ -23,13 +23,13 @@ export function stockLabel(item,ar=false){
 // everyAtom: the dashboards list every data atom of the contract, answered or not, whatever its gate (the Booking page itself only lists the ones that apply).
 export function sectionLines(order,goal,ar,rentals=[],catalogLoading=false,{everyAtom=false}={}){
  const progress=goalProgress(order,goal),tr=(en,arabic)=>ar?arabic:en;
- const tree=goal.id==='music'&&rentals.length>0,loading=goal.id==='music'&&catalogLoading&&!rentals.length;
+ const rentalVisible=order.rental?.requested!==false;
+ const tree=goal.id==='music'&&rentals.length>0&&rentalVisible,loading=goal.id==='music'&&catalogLoading&&!rentals.length&&rentalVisible;
  if(loading)return {progress,lines:[{key:'services',label:ar?'خدمات التأجير':'Rental services',value:ar?'جارٍ التحميل…':'Loading…',empty:true,required:false,group:2}]};
  // Rental equipment is listed as a tree: every equipment category with all of its equipment under it.
- const inTree=new Set(treeAtomProgress(order).map(atom=>atom.key)),all=goalFields(goal).filter(field=>everyAtom?ATOM_KEYS.includes(field.key):inTree.has(field.key)&&ownTypeApplies(order,field.key)&&(!field.gate||getPath(order,field.gate)===true)); // services is internal logic, not a booking atom: DJ and MC have their own lines
+ const inTree=new Set(treeAtomProgress(order).map(atom=>atom.key)),all=goalFields(goal).filter(field=>!field.gate||getPath(order,field.gate)!==false).filter(field=>everyAtom?ATOM_KEYS.includes(field.key):inTree.has(field.key)&&ownTypeApplies(order,field.key)&&(!field.gate||getPath(order,field.gate)===true)); // services is internal logic, not a booking atom: DJ and MC have their own lines
  // Every field of the section is listed with its value; fields not answered yet read "Not set yet".
  const lines=all.filter(field=>everyAtom||field.key!=='event.setup.requirements'||order.rental?.requested===true||isAnswered(getPath(order,field.key))).map(field=>({key:field.key,reviewValue:draftValue(order,field.key),label:(fieldName(field.key,ar)||(ar?field.ar||field.label:field.label)).replace(/\s*[(（](?:optional|only if|اختياري)[^)）]*[)）]/i,''),value:bookingFieldValue(order,field.key,ar,draftValue(order,field.key)),...(field.key.startsWith('music.')||field.key.startsWith('references.')?{rawValue:draftValue(order,field.key)}:{}),empty:!isAnswered(draftValue(order,field.key)),required:progress.missing.some(item=>item.key===field.key)}));
- if(tree&&order.rental?.requested===false&&order.equipment?.length){const decision=lines.find(line=>line.key==='rental.requested');if(decision)decision.value+=tr(' — selected equipment is still saved; remove it or enable rentals.',' — المعدات المختارة ما زالت محفوظة؛ احذفها أو فعّل التأجير.');}
  if(tree&&(everyAtom||order.rental?.requested===true||order.equipment?.length)){
   const needs=progress.missing.some(item=>item.key==='services'),name=item=>ar?item.nameAr||item.name:item.name;
   // Codes match the Booking page cards: categories 03.04, 03.05… (MC is a real service, not a category) and their individual equipment 03.0X.01…
@@ -44,7 +44,7 @@ export function sectionLines(order,goal,ar,rentals=[],catalogLoading=false,{ever
   }
  const missing=(order.equipment||[]).filter(item=>!listed.has(item.id));
  if(missing.length)lines.push({key:'service:unavailable',category:true,label:tr('Equipment to resolve','معدات تحتاج مراجعة'),empty:false,items:missing.map(item=>({key:`equipment:unavailable:${item.id}`,equipmentId:item.id,reviewPath:'equipment',reviewValue:item.quantity,label:item.name||item.id,value:`× ${item.quantity}`,stock:tr('Unavailable','غير متوفر'),empty:false}))});
- }else if(goal.id==='music'&&order.equipment?.length)lines.push({key:'equipment',reviewValue:order.equipment,reviewPath:'equipment',label:ar?'المعدات':'Equipment',value:bookingFieldValue(order,'equipment',ar)});
+ }else if(goal.id==='music'&&rentalVisible&&order.equipment?.length)lines.push({key:'equipment',reviewValue:order.equipment,reviewPath:'equipment',label:ar?'المعدات':'Equipment',value:bookingFieldValue(order,'equipment',ar)});
  return {progress,lines:lines.map((line,index)=>({line,index})).sort((a,b)=>atomRank(a.line.key)-atomRank(b.line.key)||a.index-b.index).map(row=>row.line)};
 }
 

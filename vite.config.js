@@ -17,6 +17,16 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/khalil-media': mediaDevProxy(),
+      // Use the updated live and archive routes in the local preview.
+      '^/api/(?:live-stream(?:/|$)|live-requests(?:/|$)|live-sessions(?:/|$)|admin/dj-service-builder(?:/|$)|admin/sessions(?:\\?|$)|archive/upload-(?:audio|cover)(?:\\?|$)|admin/live-recordings/[^/]+/metadata(?:\\?|$))': {
+        target: process.env.VITE_LIVE_PROXY_TARGET || 'http://127.0.0.1:4310',
+        changeOrigin: true,
+        configure(proxy) {
+          proxy.on('proxyReq', (proxyRequest, request) => {
+            if (request.headers.origin === `http://${request.headers.host}` || request.headers.origin === `https://${request.headers.host}`) proxyRequest.removeHeader('origin');
+          });
+        },
+      },
       '/api/auth/profile': {
         target: process.env.VITE_BOOKING_ROOM_PROXY_TARGET || 'http://127.0.0.1:4310',
         changeOrigin: true,
