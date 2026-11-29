@@ -918,11 +918,35 @@ html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.
 html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept) svg{width:14px;height:14px}
 html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{padding:8px 16px!important}
 
-/* No gap between the quote header and the quote card; the cards below keep their own spacing. */
-html body .client-workspace .booking-quote-aside.booking-quote-panel:not([hidden]){gap:0!important}
-html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{margin-bottom:0!important}
-html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-layout.is-readonly{margin-top:0!important;padding-top:0!important;border-top:0!important}
-html body .client-workspace .booking-quote-aside.booking-quote-panel>*:not(.booking-quote-head):not(.booking-quote-layout){margin-top:20px!important}
-
 /* No line under the quote header. */
 html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head,html body .client-workspace .booking-quote-panel>.booking-quote-head{border:0!important;border-bottom:0!important;box-shadow:none!important}
+
+/* The quote header has the same background as the quote card below it. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{background:#17181f!important}
+
+/* No gap between the quote header and the quote card: they read as one card. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel:not([hidden]){gap:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{margin-bottom:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-layout.is-readonly{margin-top:0!important;padding-top:20px!important;border-top:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>*:not(.booking-quote-head):not(.booking-quote-layout){margin-top:20px!important}
+
+/* Quote decision buttons, restyled: flat, normal case, 8px corners, no shadow or gradient. */
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept){height:36px!important;min-height:36px!important;padding:0 18px!important;border-radius:8px!important;font:600 13.5px/1 Manrope,sans-serif!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;transform:none!important;gap:8px}
+html body .client-workspace .booking-quote-head-actions .quote-head-button{background:#22242d!important;border:1px solid #363947!important;color:#e6e8f0!important}
+html body .client-workspace .booking-quote-head-actions .quote-head-button:hover{background:#2b2e3a!important;border-color:#4a4e60!important}
+html body .client-workspace .booking-quote-head-actions .booking-heading-accept:not(.is-done):not(.is-wait){background:#3f6fd8!important;border:1px solid #3f6fd8!important;color:#fff!important}
+html body .client-workspace .booking-quote-head-actions .booking-heading-accept:not(.is-done):not(.is-wait):hover:not(:disabled){background:#4f7de6!important;border-color:#4f7de6!important}
+
+/* Smaller. */
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept){height:28px!important;min-height:28px!important;padding:0 12px!important;border-radius:6px!important;font:600 12px/1 Manrope,sans-serif!important;gap:6px}
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept) svg{width:13px;height:13px}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{padding:6px 14px!important}
+
+/* The line-items table grows in height with the quote card: the card is a column and the table wrapper takes the free space. */
+html body .client-workspace .booking-quote-layout.is-readonly>.bqe-editor{display:flex!important;flex-direction:column;min-height:0;height:100%}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-editor>.bqe-fields{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-table-wrap{flex:1 1 auto;min-height:0;max-height:none!important;height:auto;overflow:auto}
+
+/* No line between Services & pricing and the Quote total / terms on the client quote. */
+html body .client-workspace .booking-quote-layout.is-readonly :is(.bqe-editor,.bqe-sidebar,.bqe-summary,.bqe-terms){border:0!important;border-top:0!important;border-inline-start:0!important;box-shadow:none!important}
+html body .client-workspace .booking-quote-layout.is-readonly :is(.bqe-editor,.bqe-sidebar,.bqe-summary,.bqe-terms)::before{display:none!important}
