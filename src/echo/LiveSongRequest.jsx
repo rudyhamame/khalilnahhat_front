@@ -67,6 +67,6 @@ export default function LiveSongRequest({ user, token, sessionIdentity, live, ar
       <small className="echo-request-guidance">{!live ? (ar ? 'تُفتح عند بدء البث.' : 'Opens when Khalil goes live.') : (ar ? 'مجاني · خليل يراجع كل أغنية.' : 'Free · Khalil reviews every song.')}</small>
     </form>
     {mineError&&<p role="status">{mineError}</p>}
-    {mine.session===sessionIdentity&&mine.items.length>0&&<section className="echo-my-live-requests"><h3>{ar?'طلباتك':'Your requests'}</h3><ul>{mine.items.map(item=><li key={item.id}><strong>{item.track}</strong><small>{item.confirmationCode} · {ar?({pending_admin:'بانتظار المراجعة',reviewing:'قيد المراجعة',approved:'أُضيفت إلى القائمة',rejected:'لم تُقبل',duplicate:'موجودة في القائمة'}[item.status]||item.status):({pending_admin:'Awaiting review',reviewing:'In review',approved:'Added to set list',rejected:'Declined',duplicate:'Already in set list'}[item.status]||item.status)}</small></li>)}</ul></section>}
+    {mine.session===sessionIdentity&&mine.items.length>0&&<section className="echo-my-live-requests"><h3>{ar?'طلباتك':'Your requests'}</h3><ul>{mine.items.map(item=><li key={item.id}><strong>{item.track}</strong><small>{item.confirmationCode} · {ar?({pending_admin:'بانتظار المراجعة',reviewing:'قيد المراجعة',approved:'تمت الموافقة',rejected:'لم تُقبل',duplicate:'مطلوبة مسبقاً'}[item.status]||item.status):({pending_admin:'Awaiting review',reviewing:'In review',approved:'Approved',rejected:'Declined',duplicate:'Already requested'}[item.status]||item.status)}</small></li>)}</ul></section>}
   </aside>;
 }

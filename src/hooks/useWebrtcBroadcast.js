@@ -240,13 +240,13 @@ export function useWebrtcBroadcast({ onBeforePreview, onGoLive, onEndLive, onRea
             if(request!==generation.current){mic?.stop();mixer.stop();tracks.forEach(track=>track.stop());return;}
             if(!mic)throw new Error('No microphone was found.');
             micInput.current=mic;mixer.connectMicrophone(mic.mediaStreamTrack);
-          }else if(audio==='tab'||audio==='file'||audio==='setlist'){
+          }else if(audio==='tab'||audio==='file'){
             // The picture's own sound when it is the same thing (a shared tab, a video file); otherwise capture it separately.
             const own=(audio==='tab'&&kind==='display')||(audio==='file'&&kind==='video');
             if(own){sourceAudio=nativeAudio;if(!sourceAudio)throw new Error(audio==='tab'?'The shared tab has no audio. Turn on "Share tab audio".':'This video file has no audio.');}
-            else if((audio==='file'||audio==='setlist')&&!audioSourceFile){/* the audio file is added later, in the audio player */}
+            else if((audio==='file')&&!audioSourceFile){/* the audio file is added later, in the audio player */}
             else{
-              const separate=await captureAudioSource({kind:audio==='setlist'?'file':audio,file:audioSourceFile,onEnded:()=>{setStatusMessage('Audio sharing ended.');if(roomRef.current)void endLive();else closePreview();}});
+              const separate=await captureAudioSource({kind:audio,file:audioSourceFile,onEnded:()=>{setStatusMessage('Audio sharing ended.');if(roomRef.current)void endLive();else closePreview();}});
               if(request!==generation.current){separate.cleanup();mixer.stop();tracks.forEach(track=>track.stop());return;}
               separateAudio.current=separate;sourceAudio=separate.stream.getAudioTracks()[0];
             }

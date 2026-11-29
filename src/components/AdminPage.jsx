@@ -1,3 +1,4 @@
+import AudienceRequests from './AudienceRequests';
 import AdminSelect from './AdminSelect';
 import YouTubeConnection from './YouTubeConnection';
 import AdminWorkspace from './AdminWorkspace';
@@ -10,8 +11,6 @@ import AdminCatalogPanel from './AdminCatalogPanel';
 import AdminPricingEngine from './AdminPricingEngine';
 import { GalleryImageField } from '../echo/GalleryPicker';
 import AdminTransactionsPanel from './AdminTransactionsPanel';
-import DjServiceBuilder from './DjServiceBuilder';
-import LiveSessionTable from './LiveSessionTable';
 import RegisteredClients from './RegisteredClients';
 
 const CUSTOM_OPTION_VALUE = '__custom__';
@@ -624,7 +623,6 @@ function AdminPage({
   username,
   token,
   onLiveStreamChange,
-  liveSessions,
   liveStream,
   liveRequests,
   serviceRequests,
@@ -633,12 +631,6 @@ function AdminPage({
   archiveItems,
   archiveFilters,
   onLogout,
-  onAddLiveSession,
-  onRefreshLiveSessions,
-  onUploadLiveSessionAudio,
-  onUploadLiveSessionCover,
-  onDeleteLiveSession,
-  onUpdateLiveSession,
   onReviewLiveRequest,
   onPublishServiceQuote,
   onQuoteAction,
@@ -657,11 +649,10 @@ function AdminPage({
   const archiveSavingRef = useRef(false);
   const [archiveSearch, setArchiveSearch] = useState('');
   const [newArchiveItem, setNewArchiveItem] = useState(blankArchiveItem());
-  const liveSummaryTab = 'table';
-  const [uploadedAudioName, setUploadedAudioName] = useState('');
-  const [audioUploadStatus, setAudioUploadStatus] = useState('');
+  const [uploadedAudioName] = useState('');
+  const [audioUploadStatus] = useState('');
   const [coverUploadStatus] = useState('');
-  const [isExtractingAudioMetadata, setIsExtractingAudioMetadata] = useState(false);
+  const [isExtractingAudioMetadata] = useState(false);
   const [curatedSelections, setCuratedSelections] = useState({
     genres: '',
     subgenres: '',
@@ -758,8 +749,8 @@ function AdminPage({
                     uploadedAudioName={uploadedAudioName}
                     audioUploadStatus={audioUploadStatus}
                     isExtractingAudioMetadata={isExtractingAudioMetadata}
-                    onUploadAudio={onUploadLiveSessionAudio}
-                    onUploadCover={onUploadLiveSessionCover}
+                    onUploadAudio={onUploadArchiveAudio}
+                    onUploadCover={onUploadArchiveCover}
                     coverUploadStatus={coverUploadStatus}
                     token={token}
                   />
@@ -927,527 +918,14 @@ function AdminPage({
     <AdminWorkspace ar={false} token={token} activeKey={activePanel} username={username} onLogout={onLogout} noAssistant={studioWindow} secondary={activePanel === 'archive' ? archiveEditor : null}>
         <div className="admin-grid">
           {activePanel === 'registered-clients' && <RegisteredClients token={token} />}
-          {activePanel === 'dj-service-builder' && <DjServiceBuilder token={token} liveStream={liveStream} onReviewLiveRequest={onReviewLiveRequest} />}
+          {activePanel === 'audience-requests' && <AudienceRequests token={token} onReview={onReviewLiveRequest}/> }
           {(activePanel === 'accounts' || activePanel === 'youtube') && (
             <section className="admin-panel youtube-account-panel" aria-label="Connected account settings">
               <header className="accounts-heading"><div><h2 className="admin-title-with-icon"><Play size={18} aria-hidden="true" />Accounts</h2><p>Your connected services, in one place.</p></div><span>Connections / 01</span></header>
               <YouTubeConnection token={token} sourceUrl={archiveYoutubeUrl} workspace sourceField={<label className="youtube-check-link"><span>Video URL</span><input type="url" placeholder="Paste a YouTube video link" value={archiveYoutubeUrl} onChange={event => setArchiveYoutubeUrl(event.target.value)} /></label>} />
             </section>
           )}
-          {(studioWindow||studioSeen||activePanel === 'live-stream')&&<div hidden={activePanel !== 'live-stream'}><Suspense fallback={null}><AdminLiveStudio key={token} setListActions={{onRefresh:onRefreshLiveSessions,onAdd:onAddLiveSession,onUpdate:onUpdateLiveSession,onDelete:onDeleteLiveSession,archiveItems}} liveSessions={liveSessions} token={token} enabled={activePanel === 'live-stream'} liveStream={liveStream} onLiveStreamChange={onLiveStreamChange} onReviewLiveRequest={onReviewLiveRequest}/></Suspense></div>}
-
-          <section id="admin-live-sessions" className="admin-panel admin-live-sessions-panel" hidden={activePanel !== 'live-sessions'}>
-            <div className="section-label admin-panel-head">
-              <div className="admin-panel-head-copy">
-                <p className="section-number">
-                  <span className="section-number-mark">KN//</span>
-                  <span className="section-number-value">01</span>
-                </p>
-                <h2 className="admin-title-with-icon"><CalendarDays size={18} aria-hidden="true" />Events</h2>
-              </div>
-              <button type="submit" form="admin-live-session-form" className="primary-button admin-panel-head-action">
-                Add Event
-              </button>
-            </div>
-
-            <div className="admin-live-sessions-layout admin-live-tabs-shell admin-live-sessions-page-tabs admin-events-workspace">
-              <div
-                id="admin-live-sessions-tab-panel"
-                className="admin-live-tab-panel admin-live-sessions-page-panel"
-                role="tabpanel"
-              >
-                <>
-                  <div className="admin-create-form admin-live-create-form admin-live-sessions-viewport">
-                  <h3>Add Event From Archive</h3>
-                <form
-                  id="admin-live-session-form"
-                  className="admin-live-create-form-body"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    onAddLiveSession(newSession);
-                    setNewSession(blankSession());
-                    setUploadedAudioName('');
-                    setAudioUploadStatus('');
-                    setCuratedSelections({
-                      genres: '',
-                      subgenres: '',
-                      musicMoods: '',
-                      instruments: '',
-                      vocals: '',
-                    });
-                    setCuratedCustomValues({
-                      genres: '',
-                      subgenres: '',
-                      energy: '',
-                      musicMoods: '',
-                      instruments: '',
-                      musicalKey: '',
-                      vocals: '',
-                    });
-                  }}
-                >
-                  <label className="admin-event-archive-select">
-                    <span>Archive Song</span>
-                    <AdminSelect
-                      required
-                      value={newSession.track}
-                      onChange={(event) => {
-                        const selectedArchiveItem = archiveItems.find((item) => item.title === event.target.value);
-                        if (!selectedArchiveItem) {
-                          setNewSession(blankSession());
-                          return;
-                        }
-
-                        setNewSession({
-                          ...blankSession(),
-                          track: selectedArchiveItem.title || '',
-                          artist: selectedArchiveItem.artist || '',
-                          duration: selectedArchiveItem.duration || '',
-                          genre: selectedArchiveItem.genre || '',
-                          genres: selectedArchiveItem.genre || '',
-                          audioUrl: selectedArchiveItem.audioUrl || '',
-                          audioPublicId: selectedArchiveItem.audioPublicId || '',
-                          audioOriginalName: selectedArchiveItem.audioOriginalName || '',
-                          coverImage: selectedArchiveItem.coverImage || selectedArchiveItem.image || '',
-                          coverPublicId: selectedArchiveItem.coverPublicId || '',
-                          coverOriginalName: selectedArchiveItem.coverOriginalName || '',
-                          coverZoom: selectedArchiveItem.coverZoom || 1,
-                          coverPositionX: selectedArchiveItem.coverPositionX ?? 50,
-                          coverPositionY: selectedArchiveItem.coverPositionY ?? 50,
-                          trackClass: selectedArchiveItem.trackClass || '',
-                          subgenres: selectedArchiveItem.subgenres || '',
-                          language: selectedArchiveItem.language || '',
-                          musicMoods: selectedArchiveItem.musicMoods || '',
-                          instruments: selectedArchiveItem.instruments || '',
-                          bpm: selectedArchiveItem.bpm || '',
-                          musicalKey: selectedArchiveItem.musicalKey || '',
-                          vocals: selectedArchiveItem.vocals || '',
-                          energy: selectedArchiveItem.energy || '',
-                          beat: selectedArchiveItem.beat || '',
-                          themes: selectedArchiveItem.themes || '',
-                          explicit: selectedArchiveItem.explicit || '',
-                        });
-                      }}
-                    >
-                      <option value="">Choose a song from Archive</option>
-                      {archiveItems.map((item) => (
-                        <option key={item.id} value={item.title}>
-                          {item.title}{item.artist ? ` - ${item.artist}` : ''}
-                        </option>
-                      ))}
-                    </AdminSelect>
-                  </label>
-                  {!archiveItems.length ? (
-                    <p className="admin-helper-copy">Add a song to Archive first. Events can only use archived songs.</p>
-                  ) : null}
-                  <div className="admin-live-create-cards">
-                    <div className="admin-live-manual-card">
-                      <div className="admin-live-metadata-groups">
-                        <section className="admin-live-metadata-group admin-live-song-info-group">
-                          <div className="admin-live-metadata-head">
-                            <p className="detail-label">SONG INFO</p>
-                            <span>Set and queue the event track</span>
-                          </div>
-                          <div className="admin-item-grid admin-live-song-info-grid">
-                            <label>
-                              <span>Song / Music</span>
-                              <input
-                                type="text"
-                                value={newSession.track}
-                                onChange={(event) => setNewSession((current) => ({ ...current, track: event.target.value }))}
-                              />
-                            </label>
-                            <label>
-                              <span>Artist</span>
-                              <input
-                                type="text"
-                                value={newSession.artist}
-                                onChange={(event) => setNewSession((current) => ({ ...current, artist: event.target.value }))}
-                              />
-                            </label>
-                            <label>
-                              <span>Duration</span>
-                              <input
-                                type="text"
-                                value={newSession.duration}
-                                onChange={(event) => setNewSession((current) => ({ ...current, duration: event.target.value }))}
-                                readOnly
-                                aria-readonly="true"
-                                placeholder="Select an archive song"
-                              />
-                            </label>
-                            <label>
-                              <span>Class</span>
-                              <AdminSelect
-                                value={newSession.trackClass}
-                                onChange={(event) => setNewSession((current) => ({
-                                  ...current,
-                                  trackClass: event.target.value,
-                                }))}
-                              >
-                                <option value="">Standard</option>
-                                {TRACK_CLASS_OPTIONS.map((trackClass) => (
-                                  <option key={trackClass} value={trackClass}>{trackClass}</option>
-                                ))}
-                              </AdminSelect>
-                            </label>
-                          </div>
-                        </section>
-                        <section className="admin-live-metadata-group admin-music-metadata-hidden">
-                          <div className="admin-live-metadata-head">
-                            <p className="detail-label">MUSIC METADATA</p>
-                            <span>Playback + sonic profile</span>
-                          </div>
-                          <div className="admin-item-grid admin-live-metadata-grid">
-                            <AdminCuratedMultiField
-                              label="Genres"
-                              options={GENRE_OPTIONS}
-                              value={newSession.genres}
-                              selectedValue={curatedSelections.genres}
-                              customValue={curatedCustomValues.genres}
-                              onSelectedValueChange={(nextValue) =>
-                                setCuratedSelections((current) => ({ ...current, genres: nextValue }))
-                              }
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, genres: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({
-                                  ...current,
-                                  genres: nextValue,
-                                  genre: nextValue.split(',')[0]?.trim() || current.genre,
-                                }))
-                              }
-                            />
-                            <AdminCuratedMultiField
-                              label="Subgenres"
-                              options={SUBGENRE_OPTIONS}
-                              value={newSession.subgenres}
-                              selectedValue={curatedSelections.subgenres}
-                              customValue={curatedCustomValues.subgenres}
-                              onSelectedValueChange={(nextValue) =>
-                                setCuratedSelections((current) => ({ ...current, subgenres: nextValue }))
-                              }
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, subgenres: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({ ...current, subgenres: nextValue }))
-                              }
-                            />
-                            <AdminCuratedSingleField
-                              label="Energy Level"
-                              options={ENERGY_OPTIONS}
-                              value={newSession.energy}
-                              customValue={curatedCustomValues.energy}
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, energy: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({ ...current, energy: nextValue }))
-                              }
-                            />
-                            <AdminCuratedMultiField
-                              label="Music Moods"
-                              options={MUSIC_MOOD_OPTIONS}
-                              value={newSession.musicMoods}
-                              selectedValue={curatedSelections.musicMoods}
-                              customValue={curatedCustomValues.musicMoods}
-                              onSelectedValueChange={(nextValue) =>
-                                setCuratedSelections((current) => ({ ...current, musicMoods: nextValue }))
-                              }
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, musicMoods: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({ ...current, musicMoods: nextValue }))
-                              }
-                            />
-                            <AdminCuratedMultiField
-                              label="Instruments"
-                              options={INSTRUMENT_OPTIONS}
-                              value={newSession.instruments}
-                              selectedValue={curatedSelections.instruments}
-                              customValue={curatedCustomValues.instruments}
-                              onSelectedValueChange={(nextValue) =>
-                                setCuratedSelections((current) => ({ ...current, instruments: nextValue }))
-                              }
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, instruments: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({ ...current, instruments: nextValue }))
-                              }
-                            />
-                            <label>
-                              <span>BPM</span>
-                              <input
-                                type="text"
-                                value={newSession.bpm}
-                                onChange={(event) => setNewSession((current) => ({
-                                  ...current,
-                                  bpm: event.target.value,
-                                  beat: event.target.value,
-                                }))}
-                              />
-                            </label>
-                            <AdminCuratedSingleField
-                              label="Key"
-                              options={KEY_OPTIONS}
-                              value={newSession.musicalKey}
-                              customValue={curatedCustomValues.musicalKey}
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, musicalKey: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({ ...current, musicalKey: nextValue }))
-                              }
-                            />
-                            <AdminCuratedMultiField
-                              label="Vocals"
-                              options={VOCAL_OPTIONS}
-                              value={newSession.vocals}
-                              selectedValue={curatedSelections.vocals}
-                              customValue={curatedCustomValues.vocals}
-                              onSelectedValueChange={(nextValue) =>
-                                setCuratedSelections((current) => ({ ...current, vocals: nextValue }))
-                              }
-                              onCustomValueChange={(nextValue) =>
-                                setCuratedCustomValues((current) => ({ ...current, vocals: nextValue }))
-                              }
-                              onValueChange={(nextValue) =>
-                                setNewSession((current) => ({ ...current, vocals: nextValue }))
-                              }
-                            />
-                          </div>
-                        </section>
-
-                        <section className="admin-live-metadata-group">
-                          <div className="admin-live-metadata-head">
-                            <p className="detail-label">LANGUAGE METADATA</p>
-                            <span>Theme + language profile</span>
-                          </div>
-                          <div className="admin-item-grid admin-live-language-grid">
-                            <label>
-                              <span>Themes</span>
-                              <input
-                                type="text"
-                                value={newSession.themes}
-                                onChange={(event) => setNewSession((current) => ({ ...current, themes: event.target.value }))}
-                              />
-                            </label>
-                            <label>
-                              <span>Language</span>
-                              <input
-                                type="text"
-                                value={newSession.language}
-                                onChange={(event) => setNewSession((current) => ({
-                                  ...current,
-                                  language: event.target.value,
-                                }))}
-                              />
-                            </label>
-                            <label>
-                              <span>Explicit</span>
-                              <input
-                                type="text"
-                                value={newSession.explicit}
-                                onChange={(event) => setNewSession((current) => ({ ...current, explicit: event.target.value }))}
-                              />
-                            </label>
-                          </div>
-                        </section>
-                      </div>
-                    </div>
-                    <div className="admin-upload-card admin-live-smart-card">
-                      <div className="admin-upload-card-head">
-                        <p className="detail-label">UPLOAD SONG</p>
-                        <span>{uploadedAudioName}</span>
-                      </div>
-                      <label className="admin-upload-field">
-                        <span>Audio File</span>
-                        <input
-                          type="file"
-                          accept="audio/*"
-                          onChange={async (event) => {
-                            const file = event.target.files?.[0];
-
-                            if (!file) {
-                              return;
-                            }
-
-                          setUploadedAudioName(file.name);
-                          setAudioUploadStatus('');
-                          setIsExtractingAudioMetadata(true);
-
-                          try {
-                            const [metadata, uploadResult] = await Promise.all([
-                              extractAudioFileMetadata(file),
-                              onUploadLiveSessionAudio(file),
-                            ]);
-                            setNewSession((current) => ({
-                              ...current,
-                              duration: metadata.duration || current.duration,
-                              audioUrl: uploadResult.item?.audioUrl || current.audioUrl,
-                              audioPublicId: uploadResult.item?.audioPublicId || current.audioPublicId,
-                              audioOriginalName: uploadResult.item?.audioOriginalName || file.name,
-                            }));
-                          } catch (error) {
-                            setAudioUploadStatus(
-                              error.message || 'Song upload or metadata extraction failed.',
-                            );
-                          } finally {
-                              setIsExtractingAudioMetadata(false);
-                              event.target.value = '';
-                            }
-                          }}
-                        />
-                      </label>
-                      <p className="admin-helper-copy">
-                        {isExtractingAudioMetadata
-                          ? 'Reading audio metadata...'
-                          : audioUploadStatus || 'Upload an audio file to autofill the song title and artist.'}
-                      </p>
-                    </div>
-                  </div>
-                </form>
-                  </div>
-                  <div className="admin-live-summary-grid admin-live-sessions-viewport">
-                    <div className="admin-live-session-table-slot">
-                        <LiveSessionTable
-                          sessions={liveSessions}
-                          onDeleteSession={onDeleteLiveSession}
-                        />
-                    </div>
-                  </div>
-                {liveSummaryTab === 'requests' ? (
-                  <div className="admin-live-summary-grid admin-live-sessions-viewport">
-                    <>
-                        <div className="admin-request-section-head">
-                          <p className="detail-label">AUDIENCE REQUESTS</p>
-                          <span>{`${liveRequests.length} ITEMS`}</span>
-                        </div>
-                        {requestActionStatus ? (
-                          <p className="admin-request-feedback" role="status">
-                            {requestActionStatus}
-                          </p>
-                        ) : null}
-                        <div className="admin-request-table-shell">
-                          <table className="admin-request-action-status">
-                            <thead>
-                              <tr>
-                                <th scope="col">Song</th>
-                                <th scope="col">Artist</th>
-                                <th scope="col">Requested By</th>
-                                <th scope="col">Source</th>
-                                <th scope="col">Queue Fit</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {liveRequests.length ? (
-                                liveRequests.map((item) => {
-                                  const requestStatus = item.requestStatus || 'pending_admin';
-
-                                  return (
-                                    <tr key={item.id}>
-                                      <th scope="row">
-                                        <strong>{item.track || 'Track pending'}</strong>
-                                        <span>{item.aiSummary || item.message || 'Analysis pending'}</span>
-                                      </th>
-                                      <td>{item.artist || 'Artist pending'}</td>
-                                      <td>{item.requesterName || 'Audience'}</td>
-                                      <td>
-                                        <span className={`admin-request-badge admin-request-badge-${requestStatus}`}>
-                                          {item.sourcePlatform || 'manual'}
-                                        </span>
-                                        {item.sourceUrl ? (
-                                          <a
-                                            className="admin-request-link"
-                                            href={item.sourceUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                          >
-                                            Open link
-                                          </a>
-                                        ) : null}
-                                      </td>
-                                      <td>{item.suggestedInsertLabel || 'Queue suggestion pending'}</td>
-                                      <td>
-                                        <span className={`admin-request-status admin-request-status-${requestStatus}`}>
-                                          {requestStatus.replaceAll('_', ' ')}
-                                        </span>
-                                      </td>
-                                      <td>
-                                        <div className="admin-request-actions admin-request-table-actions">
-                                          {item.sourcePlatform === 'youtube' && item.sourceUrl ? (
-                                            <button
-                                              type="button"
-                                              className="secondary-button admin-request-convert-button"
-                                              onClick={() => handleConvertAudienceRequest(item)}
-                                              disabled={convertingRequestId === item.id || Boolean(item.audioUrl)}
-                                            >
-                                              {convertingRequestId === item.id
-                                                ? 'CONVERTING...'
-                                                : item.audioUrl
-                                                  ? 'WAV READY'
-                                                  : 'CONVERT WAV'}
-                                            </button>
-                                          ) : null}
-                                          {requestStatus === 'pending_admin' ? (
-                                            <>
-                                              <button
-                                                type="button"
-                                                className="primary-button"
-                                                onClick={() => onReviewLiveRequest(item.id, { decision: 'approved', session: liveStream?.broadcastSessionId })}
-                                              >
-                                                APPROVE
-                                              </button>
-                                              <button
-                                                type="button"
-                                                className="secondary-button"
-                                                onClick={() => onReviewLiveRequest(item.id, { decision: 'rejected', session: liveStream?.broadcastSessionId })}
-                                              >
-                                                REJECT
-                                              </button>
-                                            </>
-                                          ) : null}
-                                          <button
-                                            type="button"
-                                            className="admin-request-delete-button"
-                                            onClick={() => handleDeleteAudienceRequest(item)}
-                                            disabled={deletingRequestId === item.id}
-                                            aria-label={`Delete request for ${item.track}`}
-                                            title="Delete request"
-                                          >
-                                            <Trash2 size={15} aria-hidden="true" />
-                                            <span className="sr-only">
-                                              {deletingRequestId === item.id ? 'Deleting request' : 'Delete request'}
-                                            </span>
-                                          </button>
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  );
-                                })
-                              ) : (
-                                <tr>
-                                  <td colSpan="7" className="admin-request-table-empty">
-                                    No audience requests have been transmitted yet.
-                                  </td>
-                                </tr>
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                    </>
-                  </div>
-                ) : null}
-                </>
-              </div>
-            </div>
-          </section>
+          {(studioWindow||studioSeen||activePanel === 'live-stream')&&<div hidden={activePanel !== 'live-stream'}><Suspense fallback={null}><AdminLiveStudio key={token} token={token} enabled={activePanel === 'live-stream'} liveStream={liveStream} onLiveStreamChange={onLiveStreamChange} onReviewLiveRequest={onReviewLiveRequest}/></Suspense></div>}
 
           <section id="admin-archive" className="admin-panel admin-archive-panel" hidden={activePanel !== 'archive'}>
             <div className="section-label admin-panel-head">

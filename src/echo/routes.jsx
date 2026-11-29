@@ -14,7 +14,7 @@ import {removedPublicPages} from './removedPublicPages';
 
 // Account and dashboard routes are owned by App; public routes always use Echo.
 export default function renderEchoRoute(path, ctx) {
-  const { lang, user, token, isSessionReady, onCreateServiceRequest, onLogout, search, liveStream, liveSessions } = ctx;
+  const { lang, user, token, isSessionReady, onCreateServiceRequest, onLogout, search, liveStream } = ctx;
   const page = (el) => <EchoShell lang={lang} user={user} onLogout={onLogout}>{el}</EchoShell>;
   const legacyPage=path==='/'?publicPageForHash(window.location.hash):null;
   if(legacyPage)return <HomepageRedirect href={legacyPage}/>;
@@ -31,7 +31,7 @@ export default function renderEchoRoute(path, ctx) {
     case '/privacy':
     case '/privacy-policy': return page(<PrivacyPage lang={lang} />);
     case '/draft-review': return <HomepageRedirect href="/#event-order"/>;
-    case '/': return page(<EchoHome lang={lang} user={user} token={token} onCreateServiceRequest={onCreateServiceRequest} liveStream={liveStream} liveSessions={liveSessions} isSessionReady={isSessionReady} auth={ctx.auth} />);
+    case '/': return page(<EchoHome lang={lang} user={user} token={token} onCreateServiceRequest={onCreateServiceRequest} liveStream={liveStream} isSessionReady={isSessionReady} auth={ctx.auth} />);
     case '/dates':
       return page(<MeetingPage lang={lang} user={user} token={token} isSessionReady={isSessionReady} />);
     case '/verify-email': return page(<VerifyEmailPage lang={lang} />);

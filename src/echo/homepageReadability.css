@@ -14,9 +14,6 @@
 .echo[data-page=home] #services :is(.fast-calendar-week>span,.fast-booking-date-slip>span,.fast-booking-date-slip b,.fast-booking-date-slip small){font-size:12px;line-height:1.4;color:#bdd4c6;letter-spacing:0}
 .echo[data-page=home] #services .fast-calendar-days button{font-size:14px;min-height:32px}
 .echo[data-page=home] #services :is(.fast-booking-details select,.fast-booking-address input,.fast-booking-next,.fast-booking-time-slots button){font-size:14px;line-height:1.4}
-.echo[data-page=home] #live :is(.home-live-card>header>small,.home-live-standby>span,.home-live-preview-top>span,.home-live-preview-bottom span,.home-live-song-number,.home-live-catalog footer,.home-live-audio-row label,.home-live-audio-row output small,.home-live-audio-actions>span,.home-live-comment-feed time,.echo-request-title .echo-eyebrow){font-size:12px;line-height:1.5;color:#b9d0c1;letter-spacing:.025em}
-.echo[data-page=home] #live :is(.home-live-subtitle,.home-live-empty,.home-live-standby p,.home-live-catalog li small,.echo-song-request>p,.echo-request-guidance,.home-live-comment-feed strong,.home-live-error){font-size:13px;line-height:1.6;color:#bdd4c6}
-.echo[data-page=home] #live :is(.home-live-catalog li strong,.home-live-preview-bottom strong,.home-live-comment-feed span){font-size:14px;line-height:1.55;color:#dbece1}
 .echo[data-page=home] #live :is(.home-live-card h3,.echo-request-title h2){font-size:17px;line-height:1.4}
 .echo[data-page=home] #live :is(.echo-song-form label,.echo-youtube-search label,.echo-request-methods button,.echo-request-send,.home-live-audio-actions button,.live-stream-webrtc-unmute){font-size:13px;line-height:1.5}
 .echo[data-page=home] #live :is(.echo-song-form input,.echo-youtube-search input,.home-live-comments input){font-size:15px;line-height:1.5;min-height:38px;height:auto}

@@ -31,7 +31,7 @@ const HomeContact=lazy(()=>import('./HomeContact'));
 const AboutPage=lazy(()=>import('./AboutPage'));
 const SeasonalTree=lazy(()=>import('./SeasonalTree'));
 
-function SectionContent({section,lang,user,token,liveStream,liveSessions,isSessionReady,auth}){
+function SectionContent({section,lang,user,token,liveStream,isSessionReady,auth}){
  const order=useEventOrder(),theme=useSeasonalTheme(),steps=useTreeSteps();
  const onPlan=initial=>{if(initial===null){order.closeEditor();return;}order.begin(order.order.source,initial);order.openEditor();};
  const ar=lang.lang==='ar';
@@ -55,7 +55,7 @@ function SectionContent({section,lang,user,token,liveStream,liveSessions,isSessi
  const submitted=Boolean(order.pendingRequest||order.lastSubmission),checkingSubmission=Boolean(order.pendingRequestLoading||token&&!isSessionReady);
  const bookAndServices=()=>submitted?<SubmittedBookingNotice ar={ar}/>:checkingSubmission?<section className="submitted-notice" role="status">{ar?'جارٍ التحقق من حجوزاتك…':'Checking your bookings…'}</section>: <><PhaseBar ar={ar}/><BookHero ar={ar}/><HomeAvailability lang={lang}/>{hasBookingServices(steps)&&<PhaseHeading id="dj" ar={ar}/>}{steps.dj&&<ServiceLine id="dj" kind="start" ar={ar}/>}{steps.dj&&<div className="booking-services" dir={ar?'rtl':'ltr'}><RentalsHero ar={ar}/></div>}{steps.dj&&<><MusicPreferencesStep ar={ar}/><ServiceLine id="dj" ar={ar}/></>}{hasBookingServices(steps)&&<ServiceLine id="mc" kind="start" ar={ar}/>}{hasBookingServices(steps)&&<div className="booking-services" dir={ar?'rtl':'ltr'}><McSection ar={ar}/></div>}{hasBookingServices(steps)&&<ServiceLine id="mc" ar={ar}/>}{steps.rental&&<><ServiceLine id="rental" kind="start" ar={ar}/><RentalQuestion ar={ar}/>{rentalOpen&&<RentalSubstep ar={ar}><div className="booking-services rental-services-stack" dir={ar?'rtl':'ltr'}><Suspense fallback={null}><ServiceVinyl lang={lang} onPlan={onPlan}/></Suspense></div></RentalSubstep>}<ServiceLine id="rental" ar={ar}/></>}<SetupNotes ar={ar}/><PhaseHeading id="additional" ar={ar}/><ReferencesSection ar={ar}/><AdditionalNotesSection ar={ar}/><VoucherSection ar={ar}/></>;
  const content={
-  live:()=> <HomeLiveConsole overlay lang={lang} user={user} token={token} liveStream={liveStream} liveSessions={liveSessions} isSessionReady={isSessionReady}/>,
+  live:()=> <HomeLiveConsole overlay lang={lang} user={user} token={token} liveStream={liveStream} isSessionReady={isSessionReady}/>,
   availability:()=>bookAndServices(),
   work:()=> <HomeWorkArchive lang={lang}/>,
   setup:()=>bookAndServices(),

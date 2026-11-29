@@ -5,7 +5,7 @@ import RecordingSessionMetadata from './RecordingSessionMetadata';
 
 const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 // Popup player for one live recording: all its parts behave as one video with one progress bar;
-// set list, requests and comments form one column to the right of it.
+// requests and comments form one column to the right of it.
 export default function LiveRecordingPopup({item,token,onClose}){
  const parts=item.parts||[],count=Math.max(1,item.partCount||1),[meta,setMeta]=useState({});
  const len=i=>parts[i]?.skipped?0:Number(parts[i]?.selectedDurationSec??parts[i]?.durationSec)||meta[i]||0;

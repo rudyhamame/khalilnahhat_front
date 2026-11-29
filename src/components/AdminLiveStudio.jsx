@@ -13,7 +13,6 @@ import ObsBroadcast from './ObsBroadcast';
 import WebrtcViewer from './WebrtcViewer';
 import StudioPreviewMirror from './StudioPreviewMirror';
 import LiveDestinations from './LiveDestinations';
-import LiveSetListPicker from './LiveSetListPicker';
 import AdminLiveAudience from './AdminLiveAudience';
 import AdminLiveComments from './AdminLiveComments';
 import StudioControlSection from './StudioControlSection';
@@ -24,11 +23,10 @@ const OBS_DEVICE=/obs|virtual/i;
 const SETTINGS_TABS=[['studio','Setup',Layers],['destinations','Destinations',Share2],['obs','OBS recording',Video]];
 
 
-export default function AdminLiveStudio({token,enabled,liveStream:initial,liveSessions=[],setListActions,onLiveStreamChange,onReviewLiveRequest}) {
+export default function AdminLiveStudio({token,enabled,liveStream:initial,onLiveStreamChange,onReviewLiveRequest}) {
  const {item:liveStream,loading,error,update}=useLiveStatus({token,admin:true,enabled,initial});
  const [previewAudioControlsTarget,setPreviewAudioControlsTarget]=useState(null);
  const [dismissedHint,setDismissedHint]=useState('');
- const [setListId,setSetListId]=useState('');
  const [title,setTitle]=useState(''),[detailsTried,setDetailsTried]=useState(false);
  const [cropSlot,setCropSlot]=useState(null);
  const [audience,setAudience]=useState('all'),priorAudience=useRef('all'),[audienceIds,setAudienceIds]=useState([]),[clientQuery,setClientQuery]=useState(''),[clientRows,setClientRows]=useState([]);
@@ -52,9 +50,9 @@ export default function AdminLiveStudio({token,enabled,liveStream:initial,liveSe
  const apply=item=>{if(!alive.current)return;update(item);onLiveStreamChange?.(item);};
  // Live publishing never starts a browser or server recording.
  const start=async (title,outputs)=>{
-  const result=await apiRequest('/live-stream/webrtc/go-live',{method:'POST',token,body:{title,outputs,setListId,saveRecording:false,audience,audienceUserIds:audienceIds,transport:ovhTransport?'ovh':'livekit'}});
+  const result=await apiRequest('/live-stream/webrtc/go-live',{method:'POST',token,body:{title,outputs,saveRecording:false,audience,audienceUserIds:audienceIds,transport:ovhTransport?'ovh':'livekit'}});
   apply(result.item);setTitle('');return result;};
- const end=async roomName=>{const result=await apiRequest('/live-stream/webrtc/end',{method:'POST',token,body:{roomName}});apply(result.item);setTitle('');setSetListId('none');setDetailsTried(false);};
+ const end=async roomName=>{const result=await apiRequest('/live-stream/webrtc/end',{method:'POST',token,body:{roomName}});apply(result.item);setTitle('');setDetailsTried(false);};
  const ready=async roomName=>{const result=await apiRequest('/live-stream/webrtc/ready',{method:'POST',token,body:{roomName}});apply(result.item);};
  const webrtc=useWebrtcBroadcast({onGoLive:start,onEndLive:end,onReady:ready,getOutputs:()=>({}),getPortraitAudio:()=>null,isNativePortrait:()=>output.nativePortrait,requireRecording:false,recordingEnabled:false,expectedRoom:liveStream?.webrtcRoomName});
  const output=useOutputFormat();
@@ -70,7 +68,7 @@ export default function AdminLiveStudio({token,enabled,liveStream:initial,liveSe
  const legacyObs=Boolean(liveStream?.obs?.roomName)&&liveStream?.broadcastSource!=='browser';
  
  // After a reload or a halt, bring back what the live was set up with: the pause screen (also kept on the server), the session title.
- useEffect(()=>{if(!isLiveOnAir||!liveStream)return;setTitle(current=>current||liveStream.title||'');setSetListId(liveStream.liveSetListId||'none');},[isLiveOnAir,liveStream?.title,liveStream?.liveSetListId]);// eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{if(!isLiveOnAir||!liveStream)return;setTitle(current=>current||liveStream.title||'');},[isLiveOnAir,liveStream?.title]);// eslint-disable-line react-hooks/exhaustive-deps
  const [inputMeter,setInputMeter]=useState(null),[voiceMeter,setVoiceMeter]=useState(null),[outputMeter,setOutputMeter]=useState(null),[listenStream,setListenStream]=useState(null),[inputMuted,setInputMuted]=useState(false);
  useEffect(()=>{webrtc.setInputMuted(inputMuted);},[inputMuted,webrtc.isPreviewing,webrtc.isBroadcasting,webrtc.previewBusy,webrtc.paused]);// eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{setInputMeter(webrtc.getInputMeterStream());setVoiceMeter(webrtc.getVoiceMeterStream());setOutputMeter(webrtc.getOutputMeterStream());setListenStream(webrtc.getMonitorStream());},[webrtc.isPreviewing,webrtc.isBroadcasting,webrtc.previewBusy,webrtc.paused,webrtc.voiceOn,webrtc.voiceStream]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -132,7 +130,7 @@ export default function AdminLiveStudio({token,enabled,liveStream:initial,liveSe
                 </div>
                 <div className="studio-audience-stack">
               {controlHint&&controlHint!==dismissedHint&&<div className={`studio-control-hint${' is-info'}`} role="status" aria-live="polite"><Info size={17} aria-hidden="true"/><p>{controlHint}</p><button type="button" className="studio-hint-close" aria-label="Dismiss message" title="Dismiss" onClick={()=>setDismissedHint(controlHint)}><X size={14} aria-hidden="true"/></button></div>}
-                <AdminLiveAudience setListActions={setListActions} liveSessions={liveSessions} token={token} session={isLiveOnAir?session:null} enabled={enabled} onReview={onReviewLiveRequest}/>
+                <AdminLiveAudience token={token} session={isLiveOnAir?session:null} enabled={enabled} onReview={onReviewLiveRequest}/>
                 </div>
 <div className="studio-comments-below"><AdminLiveComments token={token} session={isLiveOnAir?session:null} enabled={enabled}/></div>
 <section ref={settingsArea} className="studio-control-dock studio-controls-redesign" aria-labelledby="studio-controller-title">
@@ -150,7 +148,6 @@ export default function AdminLiveStudio({token,enabled,liveStream:initial,liveSe
  
  <StudioControlSection step="01" title="Session details" description="Give your live set a name."><div className="studio-session-row">
  <label className="studio-title"><span className="studio-field-caption">SESSION TITLE <b className="studio-required" aria-hidden="true">*</b></span><input required aria-required="true" aria-invalid={detailsTried&&!title.trim()} className={detailsTried&&!title.trim()?'is-invalid':''} value={title} placeholder="Name your live set" maxLength={180} disabled={webrtc.isConnecting} onChange={event=>setTitle(event.target.value)}/></label>
- <LiveSetListPicker invalid={detailsTried&&!setListId} token={token} value={setListId} onChange={setSetListId} disabled={webrtc.isConnecting||reserved||isLiveOnAir}/>
  </div></StudioControlSection>
  
 
@@ -163,7 +160,7 @@ export default function AdminLiveStudio({token,enabled,liveStream:initial,liveSe
     <select className="aud-input" aria-label="Live session domain" value={isLiveOnAir?(liveStream?.audience||'all'):audience} disabled={webrtc.isConnecting||reserved||isLiveOnAir} onChange={event=>setAudience(event.target.value)}><option value="all">All (guests, clients, admins)</option><option value="admins">Admins only</option><option value="clients">Clients only (and admins)</option><option value="specific">Specific clients</option></select></div>
    {audience==='specific'&&!isLiveOnAir&&<div className="aud-clients"><input className="aud-input" type="search" placeholder="Search clients" aria-label="Search clients" value={clientQuery} onChange={event=>setClientQuery(event.target.value)}/>{audienceIds.length===0&&<small>Pick at least one client, or only admins will see this live.</small>}<ul>{clientRows.map(client=><li key={client.id}><label><input type="checkbox" checked={audienceIds.includes(client.id)} onChange={event=>setAudienceIds(ids=>event.target.checked?[...ids,client.id]:ids.filter(id=>id!==client.id))}/> {client.name||client.username} <small>{client.email}</small></label></li>)}</ul></div>}
  </div></StudioControlSection>
- <StudioControlSection step="03" title="OBS stream" description="Stream straight from OBS to the OVH relay. Prepare OBS, paste the server and token into OBS, then start streaming. No browser camera is used." className="studio-sources-card"><div className="studio-block"><ObsBroadcast token={token} title={title.trim()} missing={[!title.trim()&&'a session title',!setListId&&'a set list'].filter(Boolean)} item={liveStream} onUpdate={item=>{apply(item);}}/></div></StudioControlSection>
+ <StudioControlSection step="03" title="OBS stream" description="Stream straight from OBS to the OVH relay. Prepare OBS, paste the server and token into OBS, then start streaming. No browser camera is used." className="studio-sources-card"><div className="studio-block"><ObsBroadcast token={token} title={title.trim()} missing={[!title.trim()&&'a session title'].filter(Boolean)} item={liveStream} onUpdate={item=>{apply(item);}}/></div></StudioControlSection>
  <fieldset className="admin-live-settings studio-source-settings" disabled={loading||Boolean(error)}>
   <div ref={setPreviewAudioControlsTarget} className="admin-preview-sound-slot"/>
  </fieldset>

@@ -7,7 +7,6 @@ import ArchiveGrid from '../components/ArchiveGrid';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import LiveRequestAgent from '../components/LiveRequestAgent';
-import LiveSessionTable from '../components/LiveSessionTable';
 import LiveStreamPlayer from '../components/LiveStreamPlayer';
 import MobileMenu from '../components/MobileMenu';
 import SectionLabel from '../components/SectionLabel';
@@ -242,7 +241,6 @@ function buildCalendarDays(year, monthIndex, eventsByDate) {
 function HomePage({
   activePage = 'signal',
   archiveItems,
-  liveSessions,
   liveStream,
   isSignedIn,
   onSearchYoutubeVideos,
@@ -272,30 +270,6 @@ function HomePage({
 
     return archiveItems.filter((item) => item.category === archiveFilter);
   }, [archiveFilter, archiveItems]);
-  const activeLiveSession = useMemo(() => {
-    const selectedSession =
-      liveSessions.find((session) => session.id === liveStream?.activeSessionId) || null;
-
-    if (selectedSession) {
-      return selectedSession;
-    }
-
-    return liveSessions.find((session) => session.playState === 'live') || liveSessions[0] || null;
-  }, [liveSessions, liveStream?.activeSessionId]);
-  const renderedLiveSessions = useMemo(() => {
-    if (!activeLiveSession) {
-      return liveSessions;
-    }
-
-    return liveSessions.map((session) =>
-      session.id === activeLiveSession.id
-        ? {
-            ...session,
-            playState: 'live',
-          }
-        : session,
-    );
-  }, [activeLiveSession, liveSessions]);
   const heroIntroParagraphs = useMemo(() => siteData.artist.biography.slice(0, 1), []);
   const upcomingHeroDates = useMemo(() => siteData.dates.slice(0, 3), []);
   const activeUpcomingDate = upcomingHeroDates[activeUpcomingIndex] || null;
@@ -524,15 +498,6 @@ function HomePage({
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeLiveTab === 'sessions'}
-                className={`live-tab${activeLiveTab === 'sessions' ? ' is-active' : ''}`}
-                onClick={() => setActiveLiveTab('sessions')}
-              >
-                LIVE EVENT LIST
-              </button>
-              <button
-                type="button"
-                role="tab"
                 aria-selected={activeLiveTab === 'requests'}
                 className={`live-tab${activeLiveTab === 'requests' ? ' is-active' : ''}`}
                 onClick={() => setActiveLiveTab('requests')}
@@ -544,14 +509,8 @@ function HomePage({
               {activeLiveTab === 'stream' ? (
                 <LiveStreamPlayer
                   liveStream={liveStream}
-                  currentSession={activeLiveSession}
-                  sessionCount={renderedLiveSessions.length}
                   fallbackPoster={siteData.currentFrequency.backgroundImage}
                 />
-              ) : null}
-
-              {activeLiveTab === 'sessions' ? (
-                <LiveSessionTable sessions={renderedLiveSessions} />
               ) : null}
 
               {activeLiveTab === 'requests' ? (

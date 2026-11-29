@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Download,ExternalLink,Music2,Radio,RefreshCw,Search,Trash2} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import {useLiveStatus,liveSessionIdentity} from '../hooks/useLiveStatus';
-import {audioConversionPending,rawAudioDownloadUrl} from '../lib/rawSetListAudio';
+import {audioConversionPending,rawAudioDownloadUrl} from '../lib/liveRequestAudio';
 import './audienceRequests.css';
 import RequestSongMetadata from './RequestSongMetadata';
 
@@ -48,9 +48,9 @@ export default function AudienceRequests({token,liveStream,onReview}){
  const fetchMetadata=item=>run('metadata:'+item.id,async()=>{await apiRequest('/live-requests/'+encodeURIComponent(item.id)+'/metadata',{method:'POST',token});return 'YouTube song metadata saved.';});
  const review=(item,decision)=>run(item.id,async()=>{
   const result=await onReview(item.id,{session,decision});
-  if(decision==='approved'&&result?.item?.requestStatus!=='approved')return result?.item?.requestStatus==='duplicate'?'This song is already in the set list. No duplicate was added.':'Request status updated.';
-  if(decision==='approved'&&item.sourcePlatform==='youtube'&&item.sourceUrl&&!item.audioUrl){await apiRequest('/live-requests/'+encodeURIComponent(item.id)+'/to-wav',{method:'POST',token});return 'Added to the set list. Preparing the WAV download…';}
-  return decision==='approved'?'Added to the set list.':'Request rejected.';
+  if(decision==='approved'&&result?.item?.requestStatus!=='approved')return result?.item?.requestStatus==='duplicate'?'This song has already been requested.':'Request status updated.';
+  if(decision==='approved'&&item.sourcePlatform==='youtube'&&item.sourceUrl&&!item.audioUrl){await apiRequest('/live-requests/'+encodeURIComponent(item.id)+'/to-wav',{method:'POST',token});return 'Approved. Preparing the WAV download…';}
+  return decision==='approved'?'Request approved.':'Request rejected.';
  });
  const current=feed.token===token?feed:{items:[],loading:true,error:''};
  const requests=current.items,now=Date.now();
@@ -73,7 +73,7 @@ export default function AudienceRequests({token,liveStream,onReview}){
     <dl className="ar-request-meta"><div><dt>Client</dt><dd>{item.requesterName||'Audience'}{item.requesterEmail&&<small>{item.requesterEmail}</small>}</dd></div><div><dt>Requested</dt><dd>{displayDate(item.createdAt)||'Date unavailable'}{item.confirmationCode&&<small>{item.confirmationCode}</small>}</dd></div><div><dt>Source</dt><dd>{source?<a href={source} target="_blank" rel="noopener noreferrer">{item.sourcePlatform||'Open source'}<ExternalLink size={12}/></a>:item.sourcePlatform||'Manual request'}{currentRequest&&<small>Current live</small>}</dd></div></dl>
     <RequestSongMetadata item={item} busy={Boolean(busy)} fetching={busy==='metadata:'+item.id} onFetch={()=>void fetchMetadata(item)}/>
     {item.message&&<p className="ar-request-message">{item.message}</p>}
-    {currentRequest&&item.requestStatus==='pending_admin'&&onReview&&<div className="ar-review"><button type="button" className="ar-button is-primary" disabled={Boolean(busy)||Boolean(live.error)||Boolean(current.error)} onClick={()=>void review(item,'approved')}>{busy===item.id?'Saving…':'Approve & add to set list'}</button><button type="button" className="ar-button" disabled={Boolean(busy)||Boolean(live.error)||Boolean(current.error)} onClick={()=>void review(item,'rejected')}>Reject</button></div>}
+    {currentRequest&&item.requestStatus==='pending_admin'&&onReview&&<div className="ar-review"><button type="button" className="ar-button is-primary" disabled={Boolean(busy)||Boolean(live.error)||Boolean(current.error)} onClick={()=>void review(item,'approved')}>{busy===item.id?'Saving…':'Approve request'}</button><button type="button" className="ar-button" disabled={Boolean(busy)||Boolean(live.error)||Boolean(current.error)} onClick={()=>void review(item,'rejected')}>Reject</button></div>}
    </div><div className="ar-request-audio"><strong>{audio?(wav?'WAV ready to download':'Audio ready to download'):pending?'Preparing WAV…':item.audioPreparation==='failed'?'Preparation failed':'Awaiting WAV conversion'}</strong>
     {audio?<><audio controls preload="none" src={httpUrl(item.audioUrl)} aria-label={'Preview '+(item.track||'requested audio')}/><a className="ar-button is-download" href={audio} download target="_blank" rel="noopener noreferrer"><Download size={15}/>{wav?'Download WAV':'Download audio'}</a></>:<><p>{pending?'This request updates automatically when the WAV file is ready.':item.audioError||(item.sourcePlatform==='youtube'&&source?'Prepare the audio to get a WAV download for your mixer.':'No downloadable audio source was provided.')}</p>{item.sourcePlatform==='youtube'&&source&&<button type="button" className="ar-button" disabled={Boolean(busy)||pending} onClick={()=>void convert(item)}><RefreshCw size={14}/>{pending?'Converting…':busy===item.id?'Starting…':item.audioPreparation?'Retry WAV':'Prepare WAV'}</button>}</>}
     <button type="button" className="ar-button is-danger" disabled={Boolean(busy)} aria-label={'Delete request: '+(item.track||'Song request')} onClick={()=>void deleteRequest(item)}><Trash2 size={14}/>{busy==='delete:'+item.id?'Deleting…':'Delete request'}</button>

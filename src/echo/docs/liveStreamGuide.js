@@ -12,7 +12,7 @@ export const liveStreamGuide={
  introduction:'Run a live DJ set, event live stream, home-studio session or radio-style show through Echo. This guide describes the reviewed source code. It does not certify that a deployed service is configured or healthy.',
  sections:[
  {id:'overview',title:'Service overview',blocks:[
-  p('One active live stream connects a browser camera or the Echo DJ Android camera to signed-in viewers on the Echo website. The live room combines video or audio, a planned set list, song requests and audience comments. An administrator controls the source and moderates engagement.'),
+  p('One active live stream connects a browser camera or the Echo DJ Android camera to signed-in viewers on the Echo website. The live room combines video or audio, song requests and audience comments. An administrator controls the source and moderates engagement.'),
   p('Choose a source, prepare or start its connection, publish camera or microphone media, and check the audience player. The service opens the room only after media is confirmed. During the show, review requests and comments. End the source when finished. Any optional local OBS recording stays on your computer.'),
   {type:'links',items:[['Open Live studio',guideLinks.studio],['Open audience view',guideLinks.audience],['Open Live Recordings',guideLinks.recordings]]},
  ]},

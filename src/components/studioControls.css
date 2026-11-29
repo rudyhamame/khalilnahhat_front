@@ -94,7 +94,7 @@
 #admin-live-stream#admin-live-stream .studio-controls-redesign .studio-control-card .seg>button{min-height:56px;padding:9px}
 #admin-live-stream#admin-live-stream .studio-controls-redesign .studio-controller-heading{min-height:48px;padding:8px 12px}
 #admin-live-stream#admin-live-stream .studio-recording-card .rec-head{min-height:48px;padding:8px 12px}
-/* Bottom row (Set list, Audience comments, Audience requests): three even cards with the same LED edge language. */
+/* Bottom row (Audience comments, Audience requests): three even cards with the same LED edge language. */
 #admin-live-stream#admin-live-stream .studio-audience-stack>.admin-live-left-column{gap:10px}
 #admin-live-stream#admin-live-stream .studio-audience-stack>.admin-live-left-column>*{box-sizing:border-box;border:1px solid #afafaf2e!important;border-top:2px solid #90909088!important;border-radius:8px!important;background:#121212!important;padding:10px 12px!important}
 #admin-live-stream#admin-live-stream .studio-audience-stack>.admin-live-left-column :is(h3,h4){font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#f3f3f3}

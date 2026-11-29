@@ -97,66 +97,6 @@ export function logout(token) {
   });
 }
 
-export function createLiveSession(payload, token) {
-  return request('/live-sessions', {
-    method: 'POST',
-    body: payload,
-    token,
-  });
-}
-
-export async function uploadLiveSessionAudio(file, token) {
-  const formData = new FormData();
-  formData.append('audio', file);
-
-  const response = await fetch(`${API_BASE_URL}/live-sessions/upload-audio`, {
-    method: 'POST',
-    headers: token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : undefined,
-    body: formData,
-  });
-
-  const payload = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const error = new Error(payload.message || 'Audio upload failed.');
-    error.status = response.status;
-    error.payload = payload;
-    throw error;
-  }
-
-  return payload;
-}
-
-export async function uploadLiveSessionCover(file, token) {
-  const formData = new FormData();
-  formData.append('cover', file);
-
-  const response = await fetch(`${API_BASE_URL}/live-sessions/upload-cover`, {
-    method: 'POST',
-    headers: token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : undefined,
-    body: formData,
-  });
-
-  const payload = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const error = new Error(payload.message || 'Cover image upload failed.');
-    error.status = response.status;
-    error.payload = payload;
-    throw error;
-  }
-
-  return payload;
-}
-
 export async function uploadLiveStreamPoster(file, token) {
   const formData = new FormData();
   formData.append('poster', file);
@@ -181,21 +121,6 @@ export async function uploadLiveStreamPoster(file, token) {
   }
 
   return payload;
-}
-
-export function updateLiveSession(sessionId, payload, token) {
-  return request(`/live-sessions/${sessionId}`, {
-    method: 'PATCH',
-    body: payload,
-    token,
-  });
-}
-
-export function deleteLiveSession(sessionId, token) {
-  return request(`/live-sessions/${sessionId}`, {
-    method: 'DELETE',
-    token,
-  });
 }
 
 export function updateLiveStream(payload, token) {
@@ -382,3 +307,56 @@ export async function uploadEventFile(file, kind, token) {
   if (!response.ok) throw Object.assign(new Error(payload.message || 'Upload failed.'), { status: response.status });
   return payload;
 }
+
+export async function uploadArchiveAudio(file, token) {
+  const formData = new FormData();
+  formData.append('audio', file);
+
+  const response = await fetch(`${API_BASE_URL}/archive/upload-audio`, {
+    method: 'POST',
+    headers: token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : undefined,
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(payload.message || 'Audio upload failed.');
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
+  }
+
+  return payload;
+}
+
+export async function uploadArchiveCover(file, token) {
+  const formData = new FormData();
+  formData.append('cover', file);
+
+  const response = await fetch(`${API_BASE_URL}/archive/upload-cover`, {
+    method: 'POST',
+    headers: token
+      ? {
+          Authorization: `Bearer ${token}`,
+        }
+      : undefined,
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(payload.message || 'Cover image upload failed.');
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
+  }
+
+  return payload;
+}
+

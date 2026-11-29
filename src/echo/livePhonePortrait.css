@@ -10,8 +10,7 @@ html body .echo[data-page=home][data-theme] #live .home-live-console.is-phone .h
 html body .echo[data-page=home][data-theme] #live .home-live-console.is-phone .is-overlay .home-live-comment-feed{flex:none;max-height:min(30svh,240px);pointer-events:auto;-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px)}
 html body .echo[data-page=home][data-theme] #live .home-live-console.is-phone .is-overlay form{pointer-events:auto}
 html body .echo[data-page=home][data-theme] #live .home-live-console.is-phone .is-overlay .live-signin-prompt{pointer-events:auto}
-html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone :is(.home-live-catalog,.home-live-requests){display:none;position:absolute;inset:auto 0 0;z-index:8;width:auto;height:62%;max-height:62%;margin:0;border-radius:20px 20px 0 0;background:#0d1418f5;overflow-y:auto}
-html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone[data-panel=catalog] .home-live-catalog{display:flex}
+html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-requests{display:none;position:absolute;inset:auto 0 0;z-index:8;width:auto;height:62%;max-height:62%;margin:0;border-radius:20px 20px 0 0;background:#0d1418f5;overflow-y:auto}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone[data-panel=requests] .home-live-requests{display:block}
 /* No page padding or console margin around the full-bleed player. */
 html body .echo:not(.echo-public-page)[data-page=home][data-theme] :is(#echo-main,.event-order-main)>#live.echo-home-live.echo-section.viewport-fit-section:has(.is-phone){padding:0!important}
@@ -32,7 +31,7 @@ html.echo-live-page-open body .echo[data-page=home][data-theme] .echo-header{bor
 /* Landscape: the set list and the song requests slide over the picture from the end side instead of rising from the bottom, and the comments sit over the picture's lower start corner. */
 @media(orientation:landscape){
 html body .echo[data-page=home][data-theme] #live>.viewport-fit-content:has(.is-phone){padding-top:0!important}
-html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone :is(.home-live-catalog,.home-live-requests){inset:12px 12px 12px auto;width:min(400px,40%);height:auto;max-height:none;border-radius:18px}
+html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-requests{inset:12px 12px 12px auto;width:min(400px,40%);height:auto;max-height:none;border-radius:18px}
 html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-comments-wrapper{inset:auto 0 0 0;width:auto;padding:56px 16px 16px}
 }
 
@@ -64,5 +63,5 @@ html body .echo[data-page=home][data-theme] #live .home-live-preview-top>.home-l
 html body .echo[data-page=home][data-theme] #live .home-live-preview-top>.home-live-status .home-live-status-label{position:static;width:auto;height:auto;margin:0;padding:0;overflow:visible;clip-path:none;white-space:nowrap;color:#e8f0eb;font:700 11px/1 'Manrope','Noto Sans Arabic',sans-serif;letter-spacing:.14em;text-transform:uppercase}
 html body .echo[data-page=home][data-theme] #live .home-live-preview-top>.home-live-status.is-live .home-live-status-label{color:#7ff0ad}
 @media(prefers-reduced-motion:reduce){html body .echo[data-page=home][data-theme] #live .home-live-preview-top>.home-live-status.is-live::before{animation:none}}
-/* The close button stays behind the set list / requests panels when they open over the picture. */
-html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone :is(.home-live-catalog,.home-live-requests){z-index:30}
+/* The close button stays behind the requests panels when they open over the picture. */
+html body .echo[data-page=home][data-theme] #live .home-live-console.home-live-switcher.home-live-columns.is-phone .home-live-requests{z-index:30}

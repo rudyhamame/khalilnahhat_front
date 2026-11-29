@@ -1,10 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {apiRequest} from '../lib/api';
-import StudioSetList from './StudioSetList';
-import {useLiveSetList} from '../hooks/useLiveSetList';
 
-export default function AdminLiveAudience({token,session,enabled,onReview,liveSessions=[],setListActions={}}) {
- const sessionSongs=useLiveSetList({token,session,enabled,initial:liveSessions});
+export default function AdminLiveAudience({token,session,enabled,onReview}) {
  const [filter,setFilter]=useState('pending_admin');
  const [feed,setFeed]=useState({session:null,requests:[],loading:true,error:''});
  const [busy,setBusy]=useState(''),[feedback,setFeedback]=useState(''),[retry,setRetry]=useState(0);
@@ -40,7 +37,7 @@ export default function AdminLiveAudience({token,session,enabled,onReview,liveSe
   finally {action.current=false;setBusy('');}
  };
  const current=feed.session===session?feed:{requests:[],loading:true};
- const approve=item=>run(item.id,async()=>{const reviewed=await onReview(item.id,{session,decision:'approved'});if(item.sourcePlatform==='youtube'&&item.sourceUrl&&reviewed?.item?.requestStatus==='approved'){await apiRequest('/live-requests/'+item.id+'/to-wav',{method:'POST',token});await setListActions.onRefresh?.();}});
+ const approve=item=>run(item.id,async()=>{const reviewed=await onReview(item.id,{session,decision:'approved'});if(item.sourcePlatform==='youtube'&&item.sourceUrl&&reviewed?.item?.requestStatus==='approved'){await apiRequest('/live-requests/'+item.id+'/to-wav',{method:'POST',token});}});
  const pending=current.requests.filter(item=>['pending_admin','reviewing'].includes(item.requestStatus));
  const items=filter==='all'?current.requests:pending;
  const requests=<aside className="admin-live-requests-aside" aria-label="Audience requests">
@@ -54,7 +51,6 @@ export default function AdminLiveAudience({token,session,enabled,onReview,liveSe
      <p><span>Artist:</span><b>{item.artist||'Artist not supplied'}</b></p>
      <p><span>Requested by:</span><b>{item.requesterName||'Audience'}</b></p>
      <p><span>Source:</span><b>{item.sourcePlatform||'manual'} {item.sourceUrl&&<a className="admin-request-link" href={item.sourceUrl} target="_blank" rel="noreferrer">Open link</a>}</b></p>
-     <p><span>Queue fit:</span><b>{item.suggestedInsertLabel||'Queue suggestion pending'}</b></p>
      <p><span>Status:</span><b className={'admin-request-status admin-request-status-'+item.requestStatus}>{item.requestStatus.replaceAll('_',' ')}</b></p>
      {item.audioPreparation&&<p><span>Audio:</span><b>{item.audioPreparation==='raw'?'Raw · ready to download':item.audioPreparation==='converting'?'Converting…':item.audioError||'Conversion failed'}</b></p>}
      <div className="admin-request-actions admin-request-table-actions">
@@ -65,7 +61,6 @@ export default function AdminLiveAudience({token,session,enabled,onReview,liveSe
    </>}
   </aside>;
  return <div className="admin-live-left-column">
-  <StudioSetList key={session||'offline'} items={sessionSongs} token={token} actions={{...setListActions,onAdd:session?item=>setListActions.onAdd({...item,session}):undefined,onUpdate:session?(id,item)=>setListActions.onUpdate(id,{...item,session}):undefined,onDelete:session?setListActions.onDelete:undefined}}/>
   {requests}
  </div>;
 }

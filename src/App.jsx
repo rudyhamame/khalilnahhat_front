@@ -7,14 +7,12 @@ import {clientWorkspaceView} from './lib/clientWorkspaceRoutes';
 import {
   createServiceRequest as createServiceRequestRequest,
   createArchiveItem as createArchiveItemRequest,
-  createLiveSession as createLiveSessionRequest,
-  uploadLiveSessionAudio as uploadLiveSessionAudioRequest,
-  uploadLiveSessionCover as uploadLiveSessionCoverRequest,
+  uploadArchiveAudio,
+  uploadArchiveCover,
   uploadLiveStreamPoster as uploadLiveStreamPosterRequest,
   deleteArchiveItem as deleteArchiveItemRequest,
   deleteLiveRequest as deleteLiveRequestRequest,
   convertLiveRequestToWav as convertLiveRequestToWavRequest,
-  deleteLiveSession as deleteLiveSessionRequest,
   fetchAdminLiveRequests,
   fetchAdminServiceRequests,
   fetchAdminPrices,
@@ -30,7 +28,6 @@ import {
   logout,
   signup,
   updateArchiveItem as updateArchiveItemRequest,
-  updateLiveSession as updateLiveSessionRequest,
   updateLiveStream as updateLiveStreamRequest,
   updateAdminPrice as updateAdminPriceRequest,
 } from './lib/api';
@@ -84,18 +81,6 @@ function normalizePathname(pathname) {
   return normalized || '/';
 }
 
-function sortLiveSessions(items) {
-  return [...items].sort((left, right) => {
-    const orderDelta = (left.sortOrder || 0) - (right.sortOrder || 0);
-
-    if (orderDelta !== 0) {
-      return orderDelta;
-    }
-
-    return String(left.id || '').localeCompare(String(right.id || ''));
-  });
-}
-
 // Plays the login page's exit scene (see LoginPage) and waits for it before leaving; skipped for reduced motion or off the login page.
 const leaveLoginScene = () => (typeof document === 'undefined' || !document.documentElement.classList.contains('echo-access-open') || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   ? Promise.resolve()
@@ -120,7 +105,6 @@ function App() {
   const [sessionExpired, setSessionExpired] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [signupError, setSignupError] = useState('');
-  const [liveSessions, setLiveSessions] = useState(siteData.currentFrequency.sessions);
   const [archiveItems, setArchiveItems] = useState(siteData.archiveItems);
   const [liveStream, setLiveStream] = useState(DEFAULT_LIVE_STREAM);
   const [liveRequests, setLiveRequests] = useState([]);
@@ -180,13 +164,10 @@ function App() {
           return;
         }
 
-        if (!Array.isArray(content.liveSessions) || !Array.isArray(content.archiveItems) || !content.liveStream) {
+        if (!Array.isArray(content.archiveItems) || !content.liveStream) {
           throw new Error('Incomplete page content.');
         }
 
-        if (Array.isArray(content.liveSessions)) {
-          setLiveSessions(sortLiveSessions(content.liveSessions));
-        }
 
         if (Array.isArray(content.archiveItems)) {
           setArchiveItems(content.archiveItems);
@@ -274,7 +255,7 @@ function App() {
       bookings:[()=>fetchAdminServiceRequests(authToken),payload=>setServiceRequests(payload.items)],
       prices:[()=>fetchAdminPrices(authToken),payload=>setServicePrices(payload.items)],
       live:[()=>fetchAdminLiveRequests(authToken),payload=>setLiveRequests(payload.items)],
-      bootstrap:[()=>fetchBootstrap(),payload=>{if(Array.isArray(payload.liveSessions))setLiveSessions(sortLiveSessions(payload.liveSessions));if(Array.isArray(payload.archiveItems))setArchiveItems(payload.archiveItems);if(payload.liveStream)setLiveStream(value=>({...value,...payload.liveStream}));}],
+      bootstrap:[()=>fetchBootstrap(),payload=>{if(Array.isArray(payload.archiveItems))setArchiveItems(payload.archiveItems);if(payload.liveStream)setLiveStream(value=>({...value,...payload.liveStream}));}],
     };
     const refresh=event=>{
       for(const change of event.detail?.changes||[]){
@@ -296,7 +277,6 @@ function App() {
     const timer = window.setInterval(() => {
       fetchBootstrap()
         .then((content) => {
-          if (Array.isArray(content.liveSessions)) setLiveSessions(content.liveSessions);
           if (content.liveStream) {
             setLiveStream((currentValue) => ({
               ...currentValue,
@@ -427,37 +407,8 @@ function App() {
     window.location.href = '/login';
   };
 
-  const addLiveSession = async (session) => {
-    if (!session.track.trim()) {
-      return;
-    }
-
-    const result = await createLiveSessionRequest({session:liveStream?.broadcastSessionId,...session}, authToken);
-    setLiveSessions((currentSessions) => sortLiveSessions([...currentSessions, result.item]));
-  };
-
-  const uploadLiveSessionAudio = async (file) => {
-    return uploadLiveSessionAudioRequest(file, authToken);
-  };
-
-  const uploadLiveSessionCover = async (file) => {
-    return uploadLiveSessionCoverRequest(file, authToken);
-  };
-
   const uploadLiveStreamPoster = async (file) => {
     return uploadLiveStreamPosterRequest(file, authToken);
-  };
-
-  const updateLiveSession = async (sessionId, nextValues) => {
-    const result = await updateLiveSessionRequest(sessionId, {session:liveStream?.broadcastSessionId,...nextValues}, authToken);
-    setLiveSessions((currentSessions) =>
-      sortLiveSessions(currentSessions.map((session) => (session.id === sessionId ? result.item : session))),
-    );
-  };
-
-  const deleteLiveSession = async (sessionId) => {
-    try{await deleteLiveSessionRequest(sessionId, authToken);}catch(error){if(error.cancelled)return;throw error;}
-    setLiveSessions((currentSessions) => currentSessions.filter((session) => session.id !== sessionId));
   };
 
   const updateLiveStream = async (nextValues) => {
@@ -474,9 +425,6 @@ function App() {
       currentRequests.map((item) => (item.id === requestId ? result.item : item)),
     );
 
-    if (Array.isArray(result.liveSessions)) {
-      setLiveSessions(sortLiveSessions(result.liveSessions));
-    }
 
     return result;
   };
@@ -569,21 +517,18 @@ function App() {
   };
 
   const echoPage = renderEchoRoute(routePath, {
-    lang: echoLang, user: authUser, token: authToken, isSessionReady, liveStream, liveSessions, onCreateServiceRequest: createServiceRequest, onLogout: handleLogout, auth: {onLogin:handleLogin,onSignup:handleSignup,onGuestVerified:handleGuestVerified,onRefreshAccount:refreshAccount,onGoogleLogin:handleGoogleLogin,loginError,signupError}, search: routeSearch,
+    lang: echoLang, user: authUser, token: authToken, isSessionReady, liveStream, onCreateServiceRequest: createServiceRequest, onLogout: handleLogout, auth: {onLogin:handleLogin,onSignup:handleSignup,onGuestVerified:handleGuestVerified,onRefreshAccount:refreshAccount,onGoogleLogin:handleGoogleLogin,loginError,signupError}, search: routeSearch,
   });
   useEffect(() => {
     document.documentElement.classList.toggle('echo-studio-window', routePath === '/admin/live-studio');
-    document.documentElement.classList.toggle('echo-builder-window', routePath === '/admin/dj-service-builder' && new URLSearchParams(routeSearch).get('window') === '1');
-    return () => {document.documentElement.classList.remove('echo-studio-window');document.documentElement.classList.remove('echo-builder-window');};
   }, [routePath, routeSearch]);
   const adminPage = <AdminPage
         lang={echoLang}
         studioWindow={routePath === '/admin/live-studio'}
         user={authUser}
         activePanel={routePath === '/admin/audience-requests'
-          ? 'dj-service-builder'
-          : routePath === '/admin/live-sessions'
-          ? 'live-sessions'
+          ? 'audience-requests'
+          
           : routePath === '/admin/clients'
             ? 'registered-clients'
           : routePath === '/admin/youtube'
@@ -592,8 +537,6 @@ function App() {
             ? 'accounts'
           : routePath === '/admin/archive'
             ? 'archive'
-          : routePath === '/admin/dj-service-builder'
-            ? 'dj-service-builder'
           : routePath === '/admin/services'
             ? 'services'
           : routePath === '/admin/prices'
@@ -608,7 +551,6 @@ function App() {
         token={authToken}
         onLiveStreamChange={setLiveStream}
         username={authUser?.email || authUser?.username || ''}
-        liveSessions={liveSessions}
         liveStream={liveStream}
         archiveItems={resolvedArchiveItems}
         liveRequests={liveRequests}
@@ -618,13 +560,9 @@ function App() {
         archiveFilters={siteData.archiveFilters}
         onLogout={handleLogout}
         onUpdateLiveStream={updateLiveStream}
-        onRefreshLiveSessions={async()=>{const content=await fetchBootstrap();if(Array.isArray(content.liveSessions))setLiveSessions(sortLiveSessions(content.liveSessions));}}
-        onAddLiveSession={addLiveSession}
-        onUploadLiveSessionAudio={uploadLiveSessionAudio}
-        onUploadLiveSessionCover={uploadLiveSessionCover}
+        onUploadArchiveAudio={file=>uploadArchiveAudio(file,authToken)}
+        onUploadArchiveCover={file=>uploadArchiveCover(file,authToken)}
         onUploadLiveStreamPoster={uploadLiveStreamPoster}
-        onUpdateLiveSession={updateLiveSession}
-        onDeleteLiveSession={deleteLiveSession}
         onReviewLiveRequest={reviewLiveRequest}
         onDeleteLiveRequest={deleteLiveRequest}
         onConvertLiveRequestToWav={convertLiveRequestToWav}
