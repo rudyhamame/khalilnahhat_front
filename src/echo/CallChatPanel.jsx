@@ -182,13 +182,15 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
     catch(e){setError(e.message);}
     finally{setSending(false);}
   };
+  // After the booked appointment has ended, the administrator can no longer call the client (the server refuses it too).
+  const appointmentEnded=Boolean(info?.appointment&&new Date(info.appointment.start).getTime()+(info.appointment.durationMin||30)*60000<now);
   const calling=call.state!=='idle',showVideo=calling&&call.kind==='video';
   const canEnd=!bookingId&&info?.role==='host'&&clientJoined;
   const who=info?(info.role==='host'?info.meeting.clientName||tr('Client','العميل'):'Khalil'):'';
   const content=<>
       <header><div><strong>{bookingId?tr('Meet Echo','قابل إيكو'):tr('Online meeting','اجتماع عبر الإنترنت')}</strong>{bookingId&&request?<small><a href="/dashboard/meetings" className="meeting-room-book" onClick={event=>{event.preventDefault();setBooking(true);}}>{booked?new Date(booked.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'}):tr('Book a meeting','احجز اجتماعاً')}</a>{booked&&<button type="button" className="meeting-room-edit-appointment" aria-label={tr('Edit appointment','تعديل الموعد')} title={tr('Edit appointment','تعديل الموعد')} onClick={()=>setBooking(true)}><Pencil size={12} aria-hidden="true"/></button>}</small>:info&&<small>{tr('with','مع')} {who}{!bookingId&&<> · {new Date(info.meeting.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})}</>}</small>}</div>
         <span className={`meeting-room-presence${peerOnline?' is-on':''}`}>{peerOnline&&<i/>}{peerOnline?tr(`${who} is online now`,`${who} متصل الآن`):booked?(countdown?<span className="meeting-room-countdown" role="timer" aria-label={tr('Time until the meeting starts','الوقت المتبقي لبدء الاجتماع')}>{tr('Starts in','يبدأ خلال')} <b>{countdown}</b></span>:<span title={new Date(booked.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})}>{tr('Appointment booked','تم حجز الموعد')}</span>):bookingId?tr('No appointment booked','لا يوجد موعد محجوز'):tr('Not here yet','لم ينضم بعد')}</span>
-        {!calling&&info?.role==='host'&&<span className="meeting-room-start"><button type="button" aria-label={tr('Voice call','مكالمة صوتية')} title={tr('Voice call','مكالمة صوتية')} onClick={()=>deviceControls.togglePreview('voice')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Phone size={20} strokeWidth={1.8}/></button></span>}
+        {!calling&&info?.role==='host'&&!appointmentEnded&&<span className="meeting-room-start"><button type="button" aria-label={tr('Voice call','مكالمة صوتية')} title={tr('Voice call','مكالمة صوتية')} onClick={()=>deviceControls.togglePreview('voice')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Phone size={20} strokeWidth={1.8}/></button></span>}
         {!embedded&&<button type="button" aria-label={tr('Leave the meeting room','مغادرة الغرفة')} title={tr('Leave','مغادرة')} onClick={()=>{hangUp();onClose();}}><X size={18}/></button>}</header>
       {error&&<p className="meeting-room-error" role="alert">{error}</p>}
       <div className="meeting-room-body">
