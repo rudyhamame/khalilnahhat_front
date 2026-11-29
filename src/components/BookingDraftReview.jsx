@@ -38,8 +38,9 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
    return <Fragment key={goal.id}>
    {tabs.length>1&&(!stepped||activeStep===index)&&<div className="bdr-subtabs" role="tablist" aria-label={tr('Services','الخدمات')}>{tabs.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={current===id} onClick={()=>setSubTab(id)}>{label}</button>)}</div>}
    <section className="bdr-section" data-goal={goal.id} aria-label={stepped?undefined:goalTitle(goal)} role={stepped?'tabpanel':undefined} id={stepped?`${stepId}-${goal.id}-panel`:undefined} aria-labelledby={stepped?`${stepId}-${goal.id}-tab`:undefined} tabIndex={stepped?0:undefined} hidden={stepped&&activeStep!==index}>
+    {stepped&&goal.id==='contact'&&<p className="bdr-note" role="note">{tr('Personal info can only be edited from the Personal info tab.','يمكن تعديل المعلومات الشخصية من تبويب «المعلومات الشخصية» فقط.')}</p>}
     {stepped&&goal.id==='additional'&&<p className="bdr-note" role="note">{tr('Inspiration photos and Event documents are viewed and edited in the Shared files tab.','تُعرض صور الإلهام ومستندات المناسبة وتُعدَّل في تبويب الملفات المشتركة.')}</p>}
-    <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table renderLine={line=>stepped&&line.category&&line.items?.length?<EquipmentRentalPicker line={line} equipment={equipment} order={order} edit={rentalEdit} saving={rentalBusy||edit?.disabled} ar={ar}/>:null} review={edit?{onEdit:setEditing,disabled:edit.disabled}:undefined}/></div>
+    <div className="bdr-atoms"><AtomGroups lines={shown} progress={progress} tr={tr} table renderLine={line=>stepped&&line.category&&line.items?.length?<EquipmentRentalPicker line={line} equipment={equipment} order={order} edit={rentalEdit} saving={rentalBusy||edit?.disabled} ar={ar}/>:null} review={edit&&goal.id!=='contact'?{onEdit:setEditing,disabled:edit.disabled}:undefined}/></div>
    </section></Fragment>;})}
    {editing&&<AtomEditor key={editing.key} line={editing} order={order} ar={ar} token={edit.token} staged={edit.staged} onSave={edit.onSave} onClose={()=>setEditing(null)}/>}</div>
  );

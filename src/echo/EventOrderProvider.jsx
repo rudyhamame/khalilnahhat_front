@@ -67,9 +67,15 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
   const [aiVenueSearch,setAiVenueSearch]=useState(null),aiVenueChoice=useRef(null);
   const assistantSession=useRef({draftId:null,started:false,allowDraftChoice:false});
   const [cloudReady,setCloudReady]=useState(false);
-  // A submitted booking that is still being handled: its values are shown on every page and locked.
-  const [pending,setPending]=useState(null);
-  useEffect(()=>{setPending(null);if(!user||!token||user.isAdmin)return undefined;let alive=true;fetchMyServiceRequests(token).then(({items=[]})=>{if(alive){const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});setPending(items.find(item=>item?.order&&item.journey?.holdsStock&&!(item.event?.eventDate&&String(item.event.eventDate).slice(0,10)<today))||null);}}).catch(()=>{});return()=>{alive=false;};},[user?.id,user?._id,token]);// eslint-disable-line react-hooks/exhaustive-deps
+  // Resolve active submissions before showing the booking form again.
+  const [pending,setPending]=useState(null),[pendingRequestLoading,setPendingRequestLoading]=useState(Boolean(user&&token&&!user.isAdmin));
+  useEffect(()=>{
+    setPending(null);setPendingRequestLoading(Boolean(user&&token&&!user.isAdmin));
+    if(!user||!token||user.isAdmin)return undefined;
+    let alive=true;
+    fetchMyServiceRequests(token).then(({items=[]})=>{if(alive){const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});setPending(items.find(item=>item?.order&&item.journey?.holdsStock&&!(item.event?.eventDate&&String(item.event.eventDate).slice(0,10)<today))||null);}}).catch(()=>{}).finally(()=>{if(alive)setPendingRequestLoading(false);});
+    return()=>{alive=false;};
+  },[user?.id,user?._id,token]);// eslint-disable-line react-hooks/exhaustive-deps
   const [recentEdits,setRecentEdits]=useState([]);
   const [draftId,setDraftId]=useState(()=>initialDraftId(user));
   const draftOwner=useRef('');draftOwner.current=`${user?.id||user?._id||'guest'}:${draftId}`;
@@ -199,7 +205,8 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     requestAnimationFrame(()=>window.dispatchEvent(new Event('echo:booking-review')));
   };
   const blankProfile=()=>applyDraftAccountProfile(createEventOrder(),user);
-  const finish=async receipt=>{
+  const finish=async (receipt,request)=>{
+    if(request?.order)setPending(request);
     setLastSubmission({reference:receipt,cleaning:true});
     // Submitted: only now does the booking leave this browser (the guest copy, its chat and its review ticks).
     try{for(const area of [localStorage,sessionStorage])for(const key of Object.keys(area))if(key===ownerKey(null)||key==='echo-quote-draft:guest'||key.startsWith('echo-booking-conversation:v1:guest:')||key.startsWith('echo-atom-review:v1:guest:'))area.removeItem(key);}catch{/* Optional storage. */}
@@ -335,7 +342,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     return apiRequest(path,{method:'POST',token,body});
   };
   const value={
-    user,lang,auth,isSessionReady,onCreateServiceRequest,token,signedIn:Boolean(user&&token),draftEditable:!pending&&!deleting.current&&cloudReady&&!['conflict','delete-conflict'].includes(saveState),pendingRequest:pending,
+    user,lang,auth,isSessionReady,onCreateServiceRequest,token,signedIn:Boolean(user&&token),draftEditable:!pending&&!deleting.current&&cloudReady&&!['conflict','delete-conflict'].includes(saveState),pendingRequest:pending,pendingRequestLoading,
     order,getOrder,active,cloudReady,clearing,draftId,revision,resetVersion,recentEdits,
     setField,setEquipment,importAccountDetails,removeService,editDraft,patchAi,commitAi,applyLegacy,
     save,saveState,clear,finish,retrySync:()=>setLoadRetry(value=>value+1),

@@ -1,4 +1,4 @@
-import { History, UserRound, Video } from 'lucide-react';
+import { History, UserRound } from 'lucide-react';
 import AdminWorkspace from './AdminWorkspace';
 import './clientWorkspace.css';
 
@@ -7,7 +7,6 @@ const GROUPS = [
   { name: 'Your event', items: [
     ['profile', 'Personal info', '/dashboard/profile', UserRound],
     ['bookings', 'Bookings', '/dashboard/bookings', History],
-    ['meetings', 'Meet Echo', '/dashboard/meetings', Video],
   ] },
 ];
 

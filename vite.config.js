@@ -17,6 +17,15 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/khalil-media': mediaDevProxy(),
+      '/api/auth/profile': {
+        target: process.env.VITE_BOOKING_ROOM_PROXY_TARGET || 'http://127.0.0.1:4310',
+        changeOrigin: true,
+        configure(proxy) {
+          proxy.on('proxyReq', (proxyRequest, request) => {
+            if (request.headers.origin === `http://${request.headers.host}` || request.headers.origin === `https://${request.headers.host}`) proxyRequest.removeHeader('origin');
+          });
+        },
+      },
       '/api/admin/pricing': {
         target: process.env.VITE_PRICING_PROXY_TARGET || 'http://127.0.0.1:4310',
         changeOrigin: true,

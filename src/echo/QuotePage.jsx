@@ -163,7 +163,7 @@ export default function QuotePage({lang,user,isSessionReady,onCreateServiceReque
       for(const item of stagedCopies)await unstageFile(item.sha256);// sent: the browser copies of the uploaded files are no longer needed
       setState({busy:true,error:'',done:receipt});
       // Retire only after a durable receipt; the request keeps its own conversation snapshot.
-      const retired=await ctx.finish(receipt);
+      const retired=await ctx.finish(receipt,result.item);
       setState({busy:false,error:retired?'':tr('Request sent. The old draft could not be cleared; please delete it before starting another.','تم إرسال الطلب. تعذر حذف المسودة السابقة؛ احذفها قبل البدء من جديد.'),done:receipt});
       // Sent from Echo AI: the client follows the request's status on the Booking tab of their dashboard (after the old draft is retired, so that call is never cut off).
       if(autoSubmit&&retired){try{localStorage.setItem('echo-booking-receipt',JSON.stringify({code:receipt,at:Date.now()}));}catch{/* the dashboard still lists the booking */}window.location.assign('/dashboard/bookings');}

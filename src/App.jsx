@@ -356,6 +356,11 @@ function App() {
     return me?.user;
   };
 
+  const handleProfileSaved=next=>{
+    setAuthUser(next);
+    if(authToken&&!next?.isAdmin)void fetchMyServiceRequests(authToken).then(payload=>setServiceRequests(payload.items||[])).catch(()=>{});
+  };
+
   const handleLogin = async ({ email, username, password }) => {
     try {
       const result = await login({ ...(email ? {email} : {username}), password });
@@ -721,7 +726,7 @@ function App() {
         activeView={clientWorkspaceView(routePath,routeSearch)}
         bookingId={new URLSearchParams(routeSearch).get('booking')||''}
         onLogout={handleLogout}
-        onProfileSaved={setAuthUser}
+        onProfileSaved={handleProfileSaved}
       />
       </>
     );
