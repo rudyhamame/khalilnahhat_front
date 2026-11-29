@@ -7,7 +7,7 @@ import {ATOM_KEYS,fieldCode,bookingTreeSource,bookingTreeAtomMounted,bookingTree
 // The ids the booking logic recognises: DJ and MC have their own steps; every other service is a plain rental.
 export const DJ_ID='dj',MC_ID='mc';
 // Ids the admin can pick for a new service (the others are made from the name).
-export const KNOWN_SERVICE_IDS=Object.freeze([DJ_ID,MC_ID,'sound','lighting','video','effects']);
+export const KNOWN_SERVICE_IDS=Object.freeze([DJ_ID,MC_ID,'rental']);
 // The service keys the saved booking (the order contract) accepts. A catalogue service whose id is one of them keeps it; the rest save as 'rental'.
 export const BOOKING_SERVICE_KEYS=Object.freeze(contract.sections.flatMap(section=>section.fields).find(field=>field.key==='services').options);
 

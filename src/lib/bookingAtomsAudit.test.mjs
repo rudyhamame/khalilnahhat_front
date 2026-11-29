@@ -23,7 +23,7 @@ test('the conversation can only create atoms that exist in the booking contract 
 test('retired atoms stay retired, and service names come from the contract only',()=>{
  for(const key of ['music.styles','music.otherLanguage','music.dialects','music.otherPreferences','music.entrance','music.customMix','music.announcements','references.documents','additional.specialRequests'])assert.equal(fields.some(field=>field.key===key),false,key);
  assert.equal(fields.find(field=>field.key==='customer.contactMethod').options.includes('whatsapp'),false);
- for(const id of ['dj','mc','sound','lighting','led','fx','rental','corporate'])assert.notEqual(optionName('services',id),id,id);
+ for(const id of ['dj','mc','rental'])assert.notEqual(optionName('services',id),id,id);
 });
 
 import {decodePatchValue as decodeEquipment,validValue as validEquipment,aiFields as auditFields} from './eventOrderCore.mjs';

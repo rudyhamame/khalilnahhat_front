@@ -8,7 +8,7 @@ export const servicesAuditGuide={
  {id:'services-verdict',title:'Verdict: retain the existing refactor',blocks:[
  p('The Services page is already divided into focused components and shares the canonical booking provider, catalog loader and equipment validation. Another full rewrite is not justified. Targeted fixes are warranted for manual MC selection, numbering consistency, song-editor synchronization, recap completeness and draft editability.'),
  p('This audit adds documentation only. It does not change the Services page’s behavior or claim that the open findings have been repaired.'),
- {type:'links',items:[['Manage services and equipment','/admin/prices'],['Catalog & Echo AI audit','/admin/echo?tab=service-overview-operations-guide&guide=catalog-booking-ai'],['Event Audit','/admin/echo?tab=service-overview-operations-guide&guide=event-data-atom-audit']]},
+ {type:'links',items:[['Manage services and equipment','/admin/equipments'],['Catalog & Echo AI audit','/admin/echo?tab=service-overview-operations-guide&guide=catalog-booking-ai'],['Event Audit','/admin/echo?tab=service-overview-operations-guide&guide=event-data-atom-audit']]},
  ]},
  {id:'services-architecture',title:'What the existing refactor already provides',blocks:[
  table(['Component / model','Responsibility','Assessment'],[

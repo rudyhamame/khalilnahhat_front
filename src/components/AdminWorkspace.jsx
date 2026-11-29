@@ -34,7 +34,7 @@ const GROUPS = [
   { name: 'Business', items: [
     ['email', 'Email', '/admin/echo?tab=email', Mail],
     ['events', 'Events', '/admin/events', CalendarDays],
-    ['prices', 'Services & Equipments', '/admin/prices', Tags],
+    ['prices', 'Equipments', '/admin/equipments', Tags],
     ['pricing', 'Pricing', '/admin/pricing', DollarSign],
     ['transactions', 'Transactions', '/admin/transactions', Receipt],
     ['availability', 'Availability', '/admin/echo?tab=availability', CalendarDays],

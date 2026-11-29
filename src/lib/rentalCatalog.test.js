@@ -5,8 +5,9 @@ import {resolveDraftEquipment} from './draftEquipment.js';
 const catalog=[{id:'sound',kind:'service',category:'sound',isActive:true},{id:'lighting',kind:'service',category:'lighting',isActive:true},{id:'special-service',kind:'service',category:'custom',isActive:true}];
 const equipment=[{id:'speaker',category:'sound',equipmentCategoryId:'sound',minQuantity:1,availableQuantity:4},{id:'light',category:'lighting',equipmentCategoryId:'lighting',minQuantity:2,availableQuantity:6},{id:'custom-item',category:'custom',equipmentCategoryId:'special-service'}];
 test('equipment infers its category service; removing equipment preserves unrelated manual selections',()=>{
- assert.deepEqual(reconcileEquipmentServices(['dj'],{},{speaker:{quantity:1},light:{quantity:2}},catalog,equipment),['dj','sound','lighting']);
- assert.deepEqual(reconcileEquipmentServices(['dj','sound','lighting'],{speaker:{quantity:1},light:{quantity:2}},{light:{quantity:2}},catalog,equipment),['dj','lighting']);
+ assert.deepEqual(reconcileEquipmentServices(['dj'],{},{speaker:{quantity:1},light:{quantity:2}},catalog,equipment),['dj','rental']);
+ assert.deepEqual(reconcileEquipmentServices(['dj','rental'],{speaker:{quantity:1},light:{quantity:2}},{light:{quantity:2}},catalog,equipment),['dj','rental']);
+ assert.deepEqual(reconcileEquipmentServices(['dj','rental'],{speaker:{quantity:1}},{},catalog,equipment),['dj']);
  assert.deepEqual(reconcileEquipmentServices([],{},{'custom-item':{quantity:1}},catalog,equipment),['rental']);
 });
 test('AI equipment replacements use catalog names and enforce whole quantities, unique IDs, minimums and stock',()=>{

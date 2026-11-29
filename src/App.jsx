@@ -538,7 +538,7 @@ function App() {
             ? 'archive'
           : routePath === '/admin/services'
             ? 'services'
-          : routePath === '/admin/prices'
+          : routePath === '/admin/equipments' || routePath === '/admin/prices'
               ? 'prices'
           : routePath === '/admin/pricing'
               ? 'pricing'

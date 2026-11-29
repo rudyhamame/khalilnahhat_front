@@ -6,7 +6,7 @@ import {createPortal} from 'react-dom';
 import {useEffect,useRef,useState} from 'react';
 import {ArrowUp,ArrowUpRight,Box,ChevronLeft,ChevronRight,Play,X} from 'lucide-react';
 import {isYouTubeLink} from '../lib/favouriteSongs.mjs';
-import {rentalCategoryCode} from '../lib/bookingAtoms.mjs';
+import {rentalEquipmentCode} from '../lib/bookingAtoms.mjs';
 import GeneratedModelViewer from '../components/GeneratedModelViewer';
 import EquipmentAvailability from './EquipmentAvailability';
 import EquipmentQuantityPicker, {RemoveFromBookingButton} from './EquipmentQuantityPicker';
@@ -63,13 +63,8 @@ export default function RentalWorkbench({services,sections,service,items,selecte
   const serviceNumber=services.findIndex(row=>row.id===service?.id)+1;
   // The equipment replaces the services in the same viewport (and back); keep that viewport in place when it swaps.
   useEffect(()=>{if(vp.current&&vp.current.getBoundingClientRect().top<0)vp.current.scrollIntoView({block:'start'});},[view]);
-  const equipmentTag=(row,serviceId=service?.id)=>{
-    const serviceSections=sections||[];
-    let sectionIndex=serviceSections.findIndex(section=>section.service.id===serviceId&&section.items.some(entry=>entry.id===row.id));
-    if(sectionIndex<0)sectionIndex=serviceSections.findIndex(section=>section.items.some(entry=>entry.id===row.id));
-    const section=serviceSections[sectionIndex],itemIndex=section?.items.findIndex(entry=>entry.id===row.id)??-1;
-    return `${rentalCategoryCode(Math.max(0,sectionIndex))}.${String(Math.max(0,itemIndex)+1).padStart(2,'0')}`;
-  };
+  // One running number across every category: 03.03.02, 03.03.03 ...
+  const equipmentTag=row=>{const seen=[];for(const section of sections||[])for(const entry of section.items)if(!seen.includes(entry.id))seen.push(entry.id);return rentalEquipmentCode(Math.max(0,seen.indexOf(row.id)));};
   const quantity=item?(cart[item.id]?.quantity||0):0;
   const heading=name(service||{name:tr('Category items','عناصر الفئة'),nameAr:'عناصر الخدمة'});
   const openEquipment=(row,forService=service)=>{if(!forService)return;onService(forService);onEquipment(row);setDetail({itemId:row.id,serviceId:forService.id});};

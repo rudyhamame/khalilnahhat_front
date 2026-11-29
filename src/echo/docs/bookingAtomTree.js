@@ -1,6 +1,5 @@
 import {BOOKING_TREE_STEPS,BOOKING_ATOM_SECTIONS,bookingAtom,bookingAtomInputProps,fieldCode} from '../../lib/bookingAtoms.mjs';
-import {rentalCategoryCode} from '../../lib/bookingAtoms.mjs';
-import {numberedRentalCatalog} from '../../lib/numberedRentalCatalog.js';
+import {numberedRentalCatalog,rentalEquipmentCodes} from '../../lib/numberedRentalCatalog.js';
 import {fieldName,optionName,isAiEditableField} from '../../lib/eventOrderCore.mjs';
 
 export const bookingAtomTreeRoute='/admin/echo?tab=data-atom-tree';
@@ -12,11 +11,12 @@ export const bookingAtomTree=BOOKING_TREE_STEPS.map(({id,code,title})=>{
  return {id,code,title,sections:BOOKING_ATOM_SECTIONS.filter(section=>section.code.startsWith(code+'.')).map(section=>({code:section.code,title:section.title,atoms:section.keys.map(key=>atomTreeEntry(bookingAtom(key)))}))};
 });
 // Search keeps the parent branches of every matching atom visible.
-// Every catalogue category (MC is a real service) and every equipment item of it is an atom of Step 3, numbered like the Booking page: 03.04.01...
+// Every catalogue category (MC is a real service) and every equipment item of it is an atom of Step 3, all in section 03.03 (03.03.02, 03.03.03 ...)
 export function withRentalAtoms({catalog=[],equipment=[]}={}){
- const categories=numberedRentalCatalog(catalog,equipment).filter(service=>service.selectionField!=='music.mcRequested');
- const sections=categories.map((service,index)=>({code:rentalCategoryCode(index),title:service.name,atoms:service.equipment.map((item,position)=>({key:`equipment:${service.id}:${item.id}`,code:`${rentalCategoryCode(index)}.${String(position+1).padStart(2,'0')}`,name:item.name,type:'number',required:false,aiEditable:false,input:{min:0,max:item.availableQuantity},choices:[]}))}));
- return bookingAtomTree.map(step=>step.code==='03'?{...step,sections:[...step.sections,...sections].sort((a,b)=>a.code.localeCompare(b.code))}:step);
+ const categories=numberedRentalCatalog(catalog,equipment).filter(service=>service.selectionField!=='music.mcRequested'),codes=rentalEquipmentCodes(catalog,equipment);
+ const atoms=categories.flatMap(service=>service.equipment.map(item=>({service,item}))).filter(({item},index,all)=>all.findIndex(row=>row.item.id===item.id)===index).map(({service,item})=>({key:`equipment:${service.id}:${item.id}`,code:codes.get(item.id),name:item.name,type:'number',required:false,aiEditable:false,input:{min:0,max:item.availableQuantity},choices:[]}));
+ // Every equipment item joins the rental section (03.03) after its question 03.03.01.
+ return bookingAtomTree.map(step=>step.code==='03'?{...step,sections:step.sections.map(section=>section.code==='03.03'?{...section,atoms:[...section.atoms,...atoms]}:section)}:step);
 }
 export function filterAtomTree(query,tree=bookingAtomTree){
  const needle=query.trim().toLowerCase();

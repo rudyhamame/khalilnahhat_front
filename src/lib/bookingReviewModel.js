@@ -4,7 +4,7 @@ import {bookingSections} from './bookingSections.js';
 import {goalFields,goalProgress,goalValue,ownTypeApplies} from './bookingGoals.js';
 import {ATOM_KEYS} from './eventPageModel.js';
 import {treeAtomProgress} from './treeAtoms.js';
-import {rentalCategoryCode} from './bookingAtoms.mjs';
+import {rentalEquipmentCode} from './bookingAtoms.mjs';
 
 // Review lines follow the booking contract order (its codes 01.01.01 → 04.03.01); the rental tree sits where the `equipment` atom is.
 // The rental tree (categories with their equipment) sits right after the rental question, before the setup notes: the same place as in the apps.
@@ -32,15 +32,14 @@ export function sectionLines(order,goal,ar,rentals=[],catalogLoading=false,{ever
  const lines=all.filter(field=>field.key!=='event.setup.requirements'||order.rental?.requested!==false).filter(field=>everyAtom||field.key!=='event.setup.requirements'||order.rental?.requested===true||isAnswered(getPath(order,field.key))).map(field=>({key:field.key,reviewValue:draftValue(order,field.key),label:(fieldName(field.key,ar)||(ar?field.ar||field.label:field.label)).replace(/\s*[(（](?:optional|only if|اختياري)[^)）]*[)）]/i,''),value:bookingFieldValue(order,field.key,ar,draftValue(order,field.key)),...(field.key.startsWith('music.')||field.key.startsWith('references.')?{rawValue:draftValue(order,field.key)}:{}),empty:!isAnswered(draftValue(order,field.key)),required:progress.missing.some(item=>item.key===field.key)}));
  if(tree&&(everyAtom||order.rental?.requested===true||order.equipment?.length)){
   const needs=progress.missing.some(item=>item.key==='services'),name=item=>ar?item.nameAr||item.name:item.name;
-  // Codes match the Booking page cards: categories 03.04, 03.05… (MC is a real service, not a category) and their individual equipment 03.0X.01…
+  // Codes match the Booking page cards: every equipment item is an atom of the rental section: 03.03.02, 03.03.03… in category order (MC is a real service, not a category).
   // MC hosting is a real service of Step 3 (music.mcRequested has its own line there), so it is not part of the rental tree.
-  const categories=bookingSections(order,rentals).rentals.filter(service=>service.id!=='mc'&&service.selectionField!=='music.mcRequested');let categoryIndex=0;
-  const listed=new Set();
+  const categories=bookingSections(order,rentals).rentals.filter(service=>service.id!=='mc'&&service.selectionField!=='music.mcRequested');const listed=new Set(),codes=new Map();
+  const codeOf=id=>{if(!codes.has(id))codes.set(id,rentalEquipmentCode(codes.size));return codes.get(id);};
  for(const service of categories){
-   const code=rentalCategoryCode(categoryIndex++);let itemNumber=0;
    const group=service.on?0:needs?1:2;
   service.equipment.forEach(item=>listed.add(item.id));
-   lines.push({key:`service:${service.id}`,category:true,reviewValue:service.on,reviewPath:service.selectionField||'services',label:name(service),value:service.on?tr('Added','مضاف'):goalValue(null,ar),empty:!service.on,required:false,group,items:service.equipment.map(item=>({key:`equipment:${service.id}:${item.id}`,equipmentId:item.id,code:`${code}.${String(++itemNumber).padStart(2,'0')}`,reviewValue:item.quantity||null,reviewPath:'equipment',label:name(item),value:item.quantity?`× ${item.quantity}`:'—',stock:stockLabel(item,ar),empty:!item.quantity}))});
+   lines.push({key:`service:${service.id}`,category:true,reviewValue:service.on,reviewPath:service.selectionField||'services',label:name(service),value:service.on?tr('Added','مضاف'):goalValue(null,ar),empty:!service.on,required:false,group,items:service.equipment.map(item=>({key:`equipment:${service.id}:${item.id}`,equipmentId:item.id,code:codeOf(item.id),reviewValue:item.quantity||null,reviewPath:'equipment',label:name(item),value:item.quantity?`× ${item.quantity}`:'—',stock:stockLabel(item,ar),empty:!item.quantity}))});
   }
  const missing=(order.equipment||[]).filter(item=>!listed.has(item.id));
  if(missing.length)lines.push({key:'service:unavailable',category:true,label:tr('Equipment to resolve','معدات تحتاج مراجعة'),empty:false,items:missing.map(item=>({key:`equipment:unavailable:${item.id}`,equipmentId:item.id,reviewPath:'equipment',reviewValue:item.quantity,label:item.name||item.id,value:`× ${item.quantity}`,stock:tr('Unavailable','غير متوفر'),empty:false}))});
