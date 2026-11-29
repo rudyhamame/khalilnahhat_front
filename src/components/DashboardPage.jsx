@@ -59,7 +59,19 @@ function QuoteActions({ request, onQuoteAction, ar=false, pill=false }) {
       setBusy(false);
     }
   };
-  if (pill) return <button type="button" className="booking-heading-accept" disabled={busy} onClick={accept} title={error||undefined}><Check size={16} aria-hidden="true"/>{tr("ACCEPT QUOTE")}</button>;
+  const decline = async () => {
+    if (!window.confirm(tr('Decline this offer? Your booking stays open: you can still negotiate the price or accept the quote later.'))) return;
+    setBusy(true);
+    setError('');
+    try {
+      await onQuoteAction(request.id, 'decline-offer', {});
+    } catch (e) {
+      setError(e.message || tr("Action failed."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (pill) return <>{!request.offerDeclinedAt?<button type="button" className="booking-heading-decline" disabled={busy} onClick={decline}>{tr("DECLINE OFFER")}</button>:null}<button type="button" className="booking-heading-accept" disabled={busy} onClick={accept} title={error||undefined}><Check size={16} aria-hidden="true"/>{tr("ACCEPT QUOTE")}</button></>;
   return (
     <div className="dashboard-quote-actions">
       <button type="button" className="primary-button" disabled={busy} onClick={accept}>{tr("ACCEPT QUOTE")}</button>

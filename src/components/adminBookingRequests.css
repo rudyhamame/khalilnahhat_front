@@ -1093,3 +1093,8 @@ html body .admin-workspace .booking-negotiation-popup .bor-reply{flex:0 0 auto}
 
 /* The inner border of the price field (the input inside its "$" box): none. */
 html body .booking-negotiation-popup .bor-money input,html body .booking-negotiation-popup .bor-money input:focus{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;min-height:0!important;padding-inline:0!important}
+
+/* Client quote header: Decline offer, between Negotiate and Accept. */
+html body .client-workspace .booking-quote-head-actions .booking-heading-decline{display:inline-flex;align-items:center;justify-content:center;order:0;height:28px;min-height:28px;padding:0 12px;gap:6px;border:1px solid #e08a8566;border-radius:6px;background:transparent;color:#e8a29d;font:600 12px/1 Manrope,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap}
+html body .client-workspace .booking-quote-head-actions .booking-heading-decline:hover:not(:disabled){background:#e08a8518;border-color:#e08a85}
+html body .client-workspace .booking-quote-head-actions .booking-heading-decline:disabled{opacity:.5;cursor:default}

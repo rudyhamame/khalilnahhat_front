@@ -23,8 +23,12 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
  const rows=lines.map(({line,code})=>({id:line.serviceId,line,code,before:before.get(line.serviceId),after:after.get(line.serviceId)}));
  const hasRental=rows.some(row=>row.id==='svc-rental');
  // The team's reply price for each item: a column of the same table (typed by the admin, shown to the client once saved).
- const saved=offer.teamPrices||null,showTeam=Boolean(team?.editable||saved);
- const teamValue=id=>team?.editable?team.draft?.[id]:saved?.[id];
+ const saved=offer.teamPrices||null;
+ // When the team answered with a revised quote, the Admin reply column shows the revised quote's price for each item.
+ const revised=Boolean(offer.resolvedAt&&!offer.refused&&request.quotedAt&&new Date(request.quotedAt)>=new Date(offer.resolvedAt)&&request.items?.length);
+ const revisedPrices=revised?withRentalPrice(request.items,Object.fromEntries(request.items.map(item=>[item.serviceId,item.unitPrice]))):null;
+ const showTeam=Boolean(team?.editable||saved||revised);
+ const teamValue=id=>team?.editable?team.draft?.[id]:saved?.[id]??revisedPrices?.[id];
  const teamSum=withRentalPrice(offer.items,Object.fromEntries(offer.items.map(item=>[item.serviceId,(teamValue(item.serviceId)===undefined||teamValue(item.serviceId)==='')?item.unitPrice:teamValue(item.serviceId)])));
  const quotedTotal=quoteTotals({items:quotedItems}).subtotal,offeredTotal=quoteTotals({items:offer.items}).subtotal,delta=Math.round((offeredTotal-quotedTotal)*100)/100;
  const diff=(before,after)=>{if(!before||!after||before.unitPrice==null)return null;const change=Math.round((after.unitPrice-before.unitPrice)*100)/100;return change;};
@@ -33,13 +37,13 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
   {offer.message&&<blockquote className="booking-offer-message">{offer.message}</blockquote>}
   {offer.reply?.message&&<blockquote className="booking-offer-reply"><b>{tr('Team reply')}</b>{offer.reply.message}{offer.reply.at&&<small>{new Date(offer.reply.at).toLocaleString(bookingLocale(ar))}</small>}</blockquote>}
   <div className="bor-table" role="table">
-   <div className={`bor-row bor-cols${showTeam?' has-team':''}`} role="row"><span>{tr('Item')}</span><span>{tr('Quantity')}</span><span>{tr('Quoted')}</span><span>{tr('Client offer')}</span><span>{tr('Difference')}</span>{showTeam&&<span>{tr('Team reply')}</span>}</div>
+   <div className={`bor-row bor-cols${showTeam?' has-team':''}`} role="row"><span>{tr('Item')}</span><span>{tr('Quantity')}</span><span>{tr('Quoted')}</span><span>{tr('Client offer')}</span><span>{tr('Difference')}</span>{showTeam&&<span>{tr('Admin reply')}</span>}</div>
    {rows.map(({id,line,code,before,after},rowIndex)=>{const change=diff(before,after),isRental=id==='svc-rental',nested=hasRental&&!String(id).startsWith('svc-'),following=rows[rowIndex+1]?.line,lastNested=nested&&(!following||String(following.serviceId).startsWith('svc-'));return <div className={`bor-row${showTeam?' has-team':''}${after?'':' is-removed'}${isRental?' is-rental':''}${nested?` is-nested${lastNested?' is-last':''}`:''}`} role="row" key={id}>
     <strong>{code&&<small className="bn-code" dir="ltr">{code}</small>}<span>{quoteLineName(line,catalog)}</span>{isRental&&<small className="bn-hint">{tr('The sum of the equipment below')}</small>}{!before&&<em>{tr('Added by client')}</em>}{!after&&<em>{tr('Removed by client')}</em>}</strong>
     <span data-label={tr('Quantity')}>{(after||before).quantity}</span>
     <span data-label={tr('Quoted')}>{before?(before.unitPrice==null?tr('Not priced'):money(before.unitPrice)):'—'}</span>
     <span data-label={tr('Client offer')}>{after?money(after.unitPrice):'—'}</span>
-    <span data-label={tr('Difference')} className={change==null||change===0?'':change<0?'is-lower':'is-higher'}>{change==null?'—':change===0?'=':`${change>0?'+':'−'}${money(Math.abs(change))}`}</span>{showTeam&&<span data-label={tr('Team reply')} className="bor-team">{isRental?(teamSum['svc-rental']!=null&&(team?.editable||saved)?money(teamSum['svc-rental']):'—'):team?.editable?<label className="bor-money"><span aria-hidden="true">$</span><input type="number" min="0" max="1000000" step="0.01" inputMode="decimal" aria-label={`${tr('Team reply')}: ${quoteLineName(line,catalog)}`} placeholder={after?String(after.unitPrice??''):''} value={team.draft?.[id]??''} onChange={event=>team.setDraft(current=>({...current,[id]:event.target.value}))}/></label>:(saved?.[id]!==undefined?money(saved[id]):'—')}</span>}
+    <span data-label={tr('Difference')} className={change==null||change===0?'':change<0?'is-lower':'is-higher'}>{change==null?'—':change===0?'=':`${change>0?'+':'−'}${money(Math.abs(change))}`}</span>{showTeam&&<span data-label={tr('Admin reply')} className="bor-team">{isRental?(teamSum['svc-rental']!=null&&(team?.editable||saved||revised)?money(revised&&!team?.editable&&!saved?revisedPrices['svc-rental']:teamSum['svc-rental']):'—'):team?.editable?<label className="bor-money"><span aria-hidden="true">$</span><input type="number" min="0" max="1000000" step="0.01" inputMode="decimal" aria-label={`${tr('Admin reply')}: ${quoteLineName(line,catalog)}`} placeholder={after?String(after.unitPrice??''):''} value={team.draft?.[id]??''} onChange={event=>team.setDraft(current=>({...current,[id]:event.target.value}))}/></label>:(teamValue(id)!==undefined&&teamValue(id)!==null?money(teamValue(id)):'—')}</span>}
    </div>;})}
   </div>
   <footer className="bor-foot"><div><small>{tr('Quoted subtotal')}</small><strong>{money(quotedTotal)}</strong></div><div><small>{tr('Proposed subtotal')}</small><strong>{money(offeredTotal)}</strong></div><div><small>{tr('Difference')}</small><strong className={delta<0?'is-lower':delta>0?'is-higher':''}>{delta===0?'=':`${delta>0?'+':'−'}${money(Math.abs(delta))}`}</strong></div></footer>

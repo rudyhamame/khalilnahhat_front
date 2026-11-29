@@ -1,4 +1,3 @@
-import BookingNextAction from './BookingNextAction';
 import {bookingNextAction} from '../lib/bookingNextAction';
 import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
@@ -305,8 +304,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                     <div><span>{tr("Booking code")}</span><code>{request.requestNumber||request.id}</code></div>
                   </div>
 </div>
-                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(stage,index,current)=>index===current&&stage!=='available'&&!String(stage).startsWith('offer-')&&!String(stage).startsWith('reply-')&&request.status!=='pending'?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null}/>
-                  <BookingNextAction key={request.id} plan={nextPlan} onAction={performNext} busy={Boolean(publishingId||availabilityBusy||modifications.busy)} ar={ar}/>
+                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(stage,index,current)=>index===current&&stage!=='available'&&!String(stage).startsWith('offer-')&&!String(stage).startsWith('reply-')&&request.status!=='pending'&&request.status!=='quoted'?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null}/>
                 </aside>
               <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
                 <header className="booking-column-heading"><h3>{tr("Booking details")}</h3></header>
