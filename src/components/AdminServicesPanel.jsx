@@ -306,6 +306,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             const draft = drafts[request.id] || buildDraft(request, undefined, termsDefaults);
             // The Quote column appears only once the date is confirmed (Booking date available or later), or when a quote already exists.
             const showQuote=hasQuote;
+            const feedback=statuses[request.id]===tr('Availability saved and emailed to the customer.')?'':statuses[request.id];
             const totals=quoteTotals({...draft,items:draft.items.map(item=>({...item,unitPrice:Number(draft.prices?.[item.serviceId]||0)}))});
 
             return (
@@ -338,16 +339,16 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                   </section>)}
                 </div>
                 </div>
-                {statuses[request.id] ? (
+                {feedback ? (
                   <p className="admin-service-request-feedback" role="status">
-                    {statuses[request.id]}
+                    {feedback}
                   </p>
                 ) : null}
               </article>
               <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={modifications.edit}/>}</section>
               {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3></header>
                 <div className="booking-quote-panel">
-                {statuses[request.id]&&<p className="admin-service-request-feedback" role="status">{statuses[request.id]}</p>}
+                {feedback&&<p className="admin-service-request-feedback" role="status">{feedback}</p>}
                 <OfferReview ar={ar} request={request} onAdopt={request.journey.repriceable ? offer=>setDrafts(current=>({...current,[request.id]:{...buildDraft(request,current[request.id],termsDefaults),proposalRevision:offer.revision,items:offer.items,prices:Object.fromEntries(offer.items.map(item=>[item.serviceId,item.unitPrice]))}})) : undefined}/>
                 {draft.proposalRevision&&<p role="status">Editing client offer {draft.proposalRevision}. Publishing sends a new quote for the client to accept or decline.</p>}
                 <BookingQuoteEditor overview termsExtra={request.journey.extendable && request.quotedAt ? <div className="bqe-extend"><button type="button" className="secondary-button" onClick={() => runAction(request, 'extend', { days: Number(draft.validDays) || 7 })}>{request.journey.adminNext === 'reactivate_or_close' ? tr("Reactivate") : tr("Extend")} {Number(draft.validDays) || 7} {ar?'أيام':'days'}</button></div> : null} termsDefaults={termsDefaults} onApplyTerms={()=>{for(const key of ['validDays','paymentInstructions','paymentOptions','etransferEmail'])setField(request.id,key,termsDefaults[key]??(key==='paymentOptions'?[]:''));}} onSaveTerms={()=>saveTerms(request)} request={request} draft={draft} totals={totals} catalog={treeCatalog} equipment={treeEquipment} ar={ar} editable={request.journey.repriceable&&!publishingId} rateFeedback={rateFeedback[request.id]}

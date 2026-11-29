@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Mic,MicOff,Pause,SlidersHorizontal,Pencil,Phone,Play,PhoneOff,Video,VideoOff,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import {mergeMeetingMessages} from '../lib/meetingChat';
+import {canStartMeetingCall,meetingOfferAction} from '../lib/meetingCallPolicy';
 import MeetingChat from './MeetingChat';
 import './meetingRoom.css';
 import BookMeetingDialog from './BookMeetingDialog';
@@ -12,6 +13,7 @@ import {useMeetingDevices} from './useMeetingDevices';
 // Online meeting between the client and Khalil: chat, voice call and video call (WebRTC, signalled through the server).
 export default function CallChatPanel({meetingId,bookingId,request,token,ar=false,onClose,onEnded,embedded=true}){
   const [booking,setBooking]=useState(false),[booked,setBooked]=useState(null),[now,setNow]=useState(()=>Date.now());
+  const [info,setInfo]=useState(null),[error,setError]=useState(''),[peerOnline,setPeerOnline]=useState(false);
   // A countdown in the header during the last 30 minutes before the appointment starts.
   const appointmentStart=booked?.start||(!bookingId?info?.meeting?.start:null),untilStart=appointmentStart?new Date(appointmentStart).getTime()-now:null;
   useEffect(()=>{if(!appointmentStart)return;const timer=setInterval(()=>setNow(Date.now()),untilStart!==null&&untilStart<=31*60000?1000:15000);return()=>clearInterval(timer);},[appointmentStart,untilStart!==null&&untilStart<=31*60000]);
@@ -19,7 +21,6 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   useEffect(()=>{if(!bookingId||booking)return;let alive=true;apiRequest('/meetings/mine',{token}).then(result=>{if(alive)setBooked((result.items||[]).find(item=>item.bookingRequestId===bookingId&&new Date(item.start)>new Date())||null);}).catch(()=>{});return()=>{alive=false;};},[bookingId,token,booking]);
   const tr=(en,arabic)=>ar?arabic:en;
   const base=bookingId?`/bookings/${encodeURIComponent(bookingId)}/room`:`/meetings/${meetingId}/room`;
-  const [info,setInfo]=useState(null),[error,setError]=useState(''),[peerOnline,setPeerOnline]=useState(false);
   const [messages,setMessages]=useState([]),[text,setText]=useState(''),[sending,setSending]=useState(false);
   const seenPending=useRef(new Set());
   const [call,setCall]=useState({state:'idle',kind:'voice'}),[incoming,setIncoming]=useState(null),[notice,setNotice]=useState(''),[clientJoined,setClientJoined]=useState(false),[ending,setEnding]=useState(false),[answering,setAnswering]=useState(false);
@@ -30,7 +31,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   const deviceControls=useMeetingDevices({streamRef:local,peerRef:pc,ar});
   const resetDevices=deviceControls.reset;
 
-  const send=useCallback((type,data)=>apiRequest(`${base}/signal`,{method:'POST',token,body:{type,data}}).catch(()=>{}),[base,token]);
+  const send=useCallback((type,data)=>apiRequest(`${base}/signal`,{method:'POST',token,body:{type,data}}).catch(error=>{if(type==='offer'||type==='answer')throw error;}),[base,token]);
   const cleanup=useCallback(()=>{
     mix.current?.stream.getTracks().forEach(track=>track.stop());mix.current?.ctx.close().catch(()=>{});mix.current=null;setMixerId('');setMixerOpen(false);
     pc.current?.close();pc.current=null;pendingCandidates.current=[];
@@ -47,7 +48,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
     peer.ontrack=event=>{if(remoteVideo.current&&event.streams[0])remoteVideo.current.srcObject=event.streams[0];setCall(current=>current.state==='idle'?current:{...current,state:'active'});}; // the other side's media arrived: the call is established
     peer.oniceconnectionstatechange=()=>{if(['connected','completed'].includes(peer.iceConnectionState))setCall(current=>current.state==='idle'?current:{...current,state:'active'});};
     peer.onconnectionstatechange=()=>{
-      if(peer.connectionState==='connected')setCall({state:'active',kind});
+      if(peer.connectionState==='connected'&&pc.current===peer&&callRef.current.state!=='idle')setCall({state:'active',kind});
       if(['failed','closed'].includes(peer.connectionState)&&pc.current===peer){cleanup();setNotice(tr('The call ended.','انتهت المكالمة.'));}
     };
     return peer;
@@ -55,7 +56,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   const flushCandidates=async()=>{for(const candidate of pendingCandidates.current.splice(0))await pc.current?.addIceCandidate(candidate).catch(()=>{});};
 
   const startCall=async kind=>{
-    if(!infoRef.current||deviceControls.busy||callRef.current.state!=='idle')return;
+    if(!canStartMeetingCall(infoRef.current)||deviceControls.busy||callRef.current.state!=='idle')return;
     setNotice('');setError('');
     try{
       await media(kind);setCall({state:'calling',kind});
@@ -64,7 +65,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
     }catch(e){if(e.name==='AbortError')return;cleanup();setError(e.name==='NotSupportedError'?e.message:e.name==='NotAllowedError'?tr('Allow the microphone (and camera) to call.','اسمح بالميكروفون (والكاميرا) للاتصال.'):tr('The call could not start.','تعذر بدء المكالمة.'));}
   };
   const accept=async()=>{
-    const offer=incomingRef.current;if(!offer)return;
+    const offer=incomingRef.current;if(infoRef.current?.role!=='guest'||!offer)return;
     setIncoming(null);setAnswering(false);setNotice('');
     try{
       await media(offer.kind);setCall({state:'connecting',kind:offer.kind});
@@ -73,7 +74,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
     }catch(e){if(e.name==='AbortError')return;cleanup();send('decline');setError(e.name==='NotSupportedError'?e.message:e.name==='NotAllowedError'?tr('Allow the microphone (and camera) to answer.','اسمح بالميكروفون (والكاميرا) للرد.'):tr('The call could not connect.','تعذر الاتصال.'));}
   };
   // Accepting first opens the same device preview, so the receiver sets mic / camera before going live; "Join" then answers.
-  const beginAnswer=()=>{const offer=incomingRef.current;if(!offer)return;setAnswering(true);void deviceControls.togglePreview(offer.kind);};
+  const beginAnswer=()=>{const offer=incomingRef.current;if(infoRef.current?.role!=='guest'||!offer)return;setAnswering(true);void deviceControls.togglePreview(offer.kind);};
   const decline=()=>{setIncoming(null);setAnswering(false);deviceControls.reset();send('decline');};
   useEffect(()=>{if(!incoming&&answering){setAnswering(false);deviceControls.reset();}},[incoming,answering]); // eslint-disable-line react-hooks/exhaustive-deps
   const hangUp=()=>{send('hangup');cleanup();};
@@ -101,7 +102,8 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
     }catch(e){setNotice(e.name==='NotAllowedError'?tr('Allow audio input to connect the mixer.','اسمح بالدخل الصوتي لتوصيل الميكسر.'):tr('The mixer input could not be opened.','تعذر فتح دخل الميكسر.'));}
   };
   const toggleHold=()=>{const next=!held;setHeld(next);deviceControls.setEnabled('audio',!next&&!muted);if(call.kind==='video')deviceControls.setEnabled('video',!next&&!cameraOff);if(mix.current)mix.current.mixed.enabled=!next;if(remoteVideo.current)remoteVideo.current.muted=next;};
-  useEffect(()=>{if(!incoming||answering)return undefined;return startRingtone();},[incoming,answering]);
+  useEffect(()=>{if(!incoming||answering||info?.role!=='guest')return undefined;return startRingtone();},[incoming,answering,info?.role]);
+  useEffect(()=>{if(info?.role==='host'&&incoming){incomingRef.current=null;setIncoming(null);setAnswering(false);}},[info?.role,incoming]);
   useEffect(()=>{if(!notice)return undefined;const timer=setTimeout(()=>setNotice(''),5000);return()=>clearTimeout(timer);},[notice]); // notices such as "The call was declined." disappear by themselves
   // The camera is part of the voice call: the first press opens it (a video track is added and the call renegotiated, so both people can see); after that it switches the camera off and on.
   const renegotiate=async()=>{const peer=pc.current;if(!peer)return;const offer=await peer.createOffer();await peer.setLocalDescription(offer);await send('offer',{sdp:offer.sdp,kind:'video',renegotiate:true});};
@@ -133,11 +135,13 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   const handleSignal=async signal=>{
     const peer=pc.current;
     if(signal.type==='offer'){
-      if(callRef.current.state==='idle')setIncoming({sdp:signal.data.sdp,kind:signal.data.kind==='video'?'video':'voice'});
-      else if(peer){await peer.setRemoteDescription({type:'offer',sdp:signal.data.sdp}).catch(()=>{});const answer=await peer.createAnswer().catch(()=>null);if(answer){await peer.setLocalDescription(answer);await send('answer',{sdp:answer.sdp});}if(signal.data.kind==='video')setCall(current=>({...current,kind:'video'}));} // the other person opened their camera
+      const action=meetingOfferAction({role:infoRef.current?.role,state:callRef.current.state,hasPeer:Boolean(peer),renegotiate:signal.data?.renegotiate});
+      if(action==='incoming'){const offer={sdp:signal.data.sdp,kind:signal.data.kind==='video'?'video':'voice'};incomingRef.current=offer;setIncoming(offer);}
+      else if(action==='renegotiate'){await peer.setRemoteDescription({type:'offer',sdp:signal.data.sdp}).catch(()=>{});const answer=await peer.createAnswer().catch(()=>null);if(answer){await peer.setLocalDescription(answer);await send('answer',{sdp:answer.sdp});}if(signal.data.kind==='video')setCall(current=>({...current,kind:'video'}));}
+
     }
     else if(signal.type==='answer'&&peer&&peer.signalingState==='have-local-offer'){await peer.setRemoteDescription({type:'answer',sdp:signal.data.sdp}).catch(()=>{});await flushCandidates();setCall(current=>({...current,state:'connecting'}));}
-    else if(signal.type==='candidate'){if(peer?.remoteDescription)await peer.addIceCandidate(signal.data).catch(()=>{});else pendingCandidates.current.push(signal.data);}
+    else if(signal.type==='candidate'){if(peer?.remoteDescription)await peer.addIceCandidate(signal.data).catch(()=>{});else if(incomingRef.current||callRef.current.state!=='idle')pendingCandidates.current.push(signal.data);}
     else if(signal.type==='hangup'){setIncoming(null);if(callRef.current.state!=='idle'){cleanup();setNotice(tr('The other person ended the call.','أنهى الطرف الآخر المكالمة.'));}}
     else if(signal.type==='decline'){cleanup();}
   };
@@ -202,7 +206,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
             {!calling&&(!incoming||answering)&&deviceControls.previewing&&deviceControls.previewKind==='voice'&&<div className="meeting-room-idle"><Mic size={30} strokeWidth={1.4}/><select className="meeting-room-mic-select" aria-label={tr('Microphone','الميكروفون')} value={deviceControls.selected.audio} disabled={deviceControls.busy} onChange={event=>deviceControls.change('audio',event.target.value)}><option value="">{tr('System default microphone','ميكروفون النظام الافتراضي')}</option>{deviceControls.devices.audio.map((device,index)=><option key={device.id} value={device.id}>{device.label||`${tr('Microphone','الميكروفون')} ${index+1}`}</option>)}</select><MicMeter stream={local.current} revision={deviceControls.revision} label={tr('Microphone level','مستوى الميكروفون')}/><p>{tr('Say something to test it · not shared yet','قل شيئاً لاختباره · غير مشترك بعد')}</p></div>}
             {!calling&&!incoming&&!deviceControls.previewing&&<div className="meeting-room-idle"><Phone size={30} strokeWidth={1.4}/><p>{peerOnline?(info?.role==='host'?(appointmentActive?tr('Click the call icon above, choose your devices in the preview, then start the call. Or just chat.','اضغط أيقونة الاتصال أعلاه، اختر أجهزتك في المعاينة، ثم ابدأ المكالمة. أو تحدث كتابةً.'):tr('You can call this client during an active appointment (from 30 minutes before it starts until it ends). Chat is always open.','يمكنك الاتصال بهذا العميل أثناء موعد نشط (من 30 دقيقة قبل بدايته حتى نهايته). الدردشة متاحة دائماً.')):tr('Khalil will call you here when he is online. You can chat any time.','سيتصل بك خليل هنا عندما يكون متصلاً. يمكنك الدردشة في أي وقت.')):tr('Waiting for the other person. You can chat now and call once they are here.','بانتظار الطرف الآخر. يمكنك الكتابة الآن والاتصال عند حضوره.')}</p></div>}
             {calling&&call.kind==='voice'&&<div className="meeting-room-idle"><Phone size={30} strokeWidth={1.4}/><p>{call.state==='active'?tr('Voice call connected','المكالمة الصوتية متصلة'):call.state==='connecting'?tr('Connecting…','جارٍ الاتصال…'):tr('Calling…','جارٍ الاتصال…')}</p></div>}
-            {incoming&&!answering&&<div className="meeting-room-incoming" role="alert"><p><strong>{who||'Khalil'}</strong> {tr('is calling','يتصل بك')}<small>{incoming.kind==='video'?tr('Video call','مكالمة مرئية'):tr('Voice call','مكالمة صوتية')}</small></p><div className="meeting-room-ring-actions"><button type="button" className="is-accept" disabled={deviceControls.busy} onClick={beginAnswer} aria-label={tr('Accept','قبول')} title={tr('Accept','قبول')}><Phone size={16}/></button><button type="button" className="is-decline" onClick={decline} aria-label={tr('Decline','رفض')} title={tr('Decline','رفض')}><PhoneOff size={16}/></button></div></div>}
+            {incoming&&!answering&&info?.role==='guest'&&<div className="meeting-room-incoming" role="alert"><p><strong>{who||'Khalil'}</strong> {tr('is calling','يتصل بك')}<small>{incoming.kind==='video'?tr('Video call','مكالمة مرئية'):tr('Voice call','مكالمة صوتية')}</small></p><div className="meeting-room-ring-actions"><button type="button" className="is-accept" disabled={deviceControls.busy} onClick={beginAnswer} aria-label={tr('Accept','قبول')} title={tr('Accept','قبول')}><Phone size={16}/></button><button type="button" className="is-decline" onClick={decline} aria-label={tr('Decline','رفض')} title={tr('Decline','رفض')}><PhoneOff size={16}/></button></div></div>}
             {!calling&&(!incoming||answering)&&deviceControls.previewing&&deviceControls.previewKind==='video'&&<div className="meeting-room-preview-devices"><select className="meeting-room-mic-select" aria-label={tr('Camera','الكاميرا')} value={deviceControls.selected.video} disabled={deviceControls.busy} onChange={event=>deviceControls.change('video',event.target.value)}><option value="">{tr('System default camera','كاميرا النظام الافتراضية')}</option>{deviceControls.devices.video.map((device,index)=><option key={device.id} value={device.id}>{device.label||`${tr('Camera','الكاميرا')} ${index+1}`}</option>)}</select><select className="meeting-room-mic-select" aria-label={tr('Microphone','الميكروفون')} value={deviceControls.selected.audio} disabled={deviceControls.busy} onChange={event=>deviceControls.change('audio',event.target.value)}><option value="">{tr('System default microphone','ميكروفون النظام الافتراضي')}</option>{deviceControls.devices.audio.map((device,index)=><option key={device.id} value={device.id}>{device.label||`${tr('Microphone','الميكروفون')} ${index+1}`}</option>)}</select></div>}
             {notice&&<div className="meeting-room-stage-notice" role="status"><span>{notice}</span><button type="button" aria-label={tr('Dismiss','إغلاق')} title={tr('Dismiss','إغلاق')} onClick={()=>setNotice('')}><X size={14}/></button></div>}
             {calling&&held&&<div className="meeting-room-onhold" role="status">{tr('On hold','قيد الانتظار')}</div>}
@@ -216,7 +220,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
               <button type="button" className="is-decline" disabled={ending} onClick={canEnd?endMeeting:hangUp} aria-label={ending?tr('Ending…','جارٍ الإنهاء…'):canEnd?tr('End meeting','إنهاء الاجتماع'):tr('End call','إنهاء المكالمة')} title={canEnd?tr('End meeting','إنهاء الاجتماع'):tr('End call','إنهاء المكالمة')}><PhoneOff size={16}/></button>
             </div>}
             {!calling&&deviceControls.previewing&&<div className="meeting-room-call-actions">
-            {(answering?<button type="button" className="is-accept meeting-room-start-call" disabled={deviceControls.busy} onClick={accept} aria-label={tr('Join call','انضم إلى المكالمة')} title={tr('Join call','انضم إلى المكالمة')}>{deviceControls.previewKind==='video'?<Video size={16}/>:<Phone size={16}/>}<span>{tr('Join call','انضم إلى المكالمة')}</span></button>:<button type="button" className="is-accept meeting-room-start-call" disabled={!info||deviceControls.busy||Boolean(incoming)} onClick={()=>startCall(deviceControls.previewKind)} aria-label={deviceControls.previewKind==='video'?tr('Start video call','بدء مكالمة مرئية'):tr('Start voice call','بدء مكالمة صوتية')} title={deviceControls.previewKind==='video'?tr('Start video call','بدء مكالمة مرئية'):tr('Start voice call','بدء مكالمة صوتية')}>{deviceControls.previewKind==='video'?<Video size={16}/>:<Phone size={16}/>}</button>)}
+            {(answering?<button type="button" className="is-accept meeting-room-start-call" disabled={deviceControls.busy} onClick={accept} aria-label={tr('Join call','انضم إلى المكالمة')} title={tr('Join call','انضم إلى المكالمة')}>{deviceControls.previewKind==='video'?<Video size={16}/>:<Phone size={16}/>}<span>{tr('Join call','انضم إلى المكالمة')}</span></button>:info?.role==='host'?<button type="button" className="is-accept meeting-room-start-call" disabled={!canStartMeetingCall(info)||deviceControls.busy||Boolean(incoming)} onClick={()=>startCall(deviceControls.previewKind)} aria-label={deviceControls.previewKind==='video'?tr('Start video call','بدء مكالمة مرئية'):tr('Start voice call','بدء مكالمة صوتية')} title={deviceControls.previewKind==='video'?tr('Start video call','بدء مكالمة مرئية'):tr('Start voice call','بدء مكالمة صوتية')}>{deviceControls.previewKind==='video'?<Video size={16}/>:<Phone size={16}/>}</button>:null)}
             </div>}
           </div>
 
