@@ -246,3 +246,23 @@ html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button:ho
 .meeting-chat-menu>button:hover{background:#789ad824;color:#fff}
 .meeting-chat-menu>button:hover>svg{color:#a3b9e8}
 .meeting-room-chat li.is-editable:hover{filter:brightness(1.08)}
+
+/* Camera preview window: a taller screen, a clear top label, device pickers in one tidy row, Join call underneath. */
+.meeting-room-embedded .meeting-room-stage:has(.meeting-room-preview-devices){height:270px;min-height:270px}
+.meeting-room-stage>.meeting-room-preview-label{position:absolute;top:10px;inset-inline-start:10px;z-index:2;padding:3px 10px;border-radius:999px;background:#000a;color:#e8efeb;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.meeting-room-preview-devices{inset-inline:10px;inset-block-end:58px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px;border:1px solid #ffffff22;border-radius:12px;background:#05070bd9;backdrop-filter:blur(6px)}
+html body .meeting-room-preview-devices .meeting-room-mic-select{width:100%;max-width:none;min-width:0;min-height:30px;padding:3px 10px;border:1px solid #ffffff2e;border-radius:8px;background:#ffffff10;color:#e8efeb;font-size:11.5px;text-overflow:ellipsis}
+html body .meeting-room-preview-devices .meeting-room-mic-select:hover{border-color:#789ad8}
+
+/* Camera preview: everything stacked in rows, nothing overlapping. */
+.meeting-room-embedded .meeting-room-stage:has(.meeting-room-preview-devices){display:flex;flex-direction:column;align-items:stretch;gap:8px;height:auto;min-height:0;padding:10px;background:#05070b}
+.meeting-room-stage:has(.meeting-room-preview-devices)>video.meeting-room-preview{position:static;flex:none;width:100%;height:170px;border-radius:10px;object-fit:cover}
+.meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-preview-label{position:static;align-self:flex-start;order:-1;margin:0}
+.meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-preview-devices{position:static;flex:none;inset:auto}
+.meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-call-actions{position:static;inset:auto;flex:none;padding:0}
+
+/* Spilled selects fixed: one full-width picker per row, each clipped with an ellipsis inside the panel. */
+.meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-preview-devices{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+html body .meeting-room-stage .meeting-room-preview-devices .meeting-room-mic-select{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Keep the dropdown arrow on the same line as the text: plain native select layout, just width-constrained. */
+html body .meeting-room-stage .meeting-room-preview-devices .meeting-room-mic-select{display:inline-block;overflow:visible;white-space:normal;line-height:1.4;padding-block:3px;padding-inline:10px 4px;text-overflow:clip;appearance:auto}
