@@ -993,6 +993,7 @@ function AdminPage({
             <AdminTransactionsPanel
               requests={serviceRequests}
               onRefresh={onRefreshTransactions}
+              onRecord={(id, body) => onQuoteAction(id, 'payments', body)}
             />
           ) : null}
           {activePanel === 'services' ? (

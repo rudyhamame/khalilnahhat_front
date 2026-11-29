@@ -23,3 +23,14 @@
 .at-empty{text-align:center!important;color:var(--aw-muted);padding:32px!important}
 .at-status{margin:0;font-size:13px;color:var(--aw-muted)}
 @media(max-width:800px){.at-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.at-cards>div:nth-child(3){border-inline-start:0}.at-cards>div:nth-child(n+3){border-top:1px solid var(--aw-line)}}
+
+.at-stage{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffffff12;font-size:11.5px;font-weight:700;white-space:nowrap}
+.at-stage.is-awaiting_deposit{background:#bba66a29;color:#e8d9a3}
+.at-stage.is-booked{background:#4b73c933;color:#a3b9e8}
+.at-stage.is-paid_in_full{background:#2e8b5f33;color:#7fe0b8}
+.at-paid{color:#7fe0b8;font-weight:700;font-size:12.5px}.at-muted{color:var(--aw-muted,#9a9aa3)}
+.at-record{display:grid;gap:6px;min-width:170px}
+.at-record>span{font-size:12px;color:var(--aw-muted,#a8a8b3)}.at-record>span b{color:var(--aw-text,#eee)}
+.at-record select{padding:6px 8px;border:1px solid #363947;border-radius:8px;background:#16171d;color:inherit;font:inherit;font-size:12.5px}
+.at-record .secondary-button{min-height:32px;padding:0 12px;font-size:12.5px}
+.at-record small{color:#e8a29d}

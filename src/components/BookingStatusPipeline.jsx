@@ -8,7 +8,7 @@ import './clientBookingRequests.css';
 
 const stageTime = (request, key) => {
   const paid = (request.payments || []).filter((p) => !p.voided && p.paidAt).map((p) => p.paidAt).sort().at(-1);
-  return { requested: request.createdAt, available: request.availabilityAcceptedAt || request.availability?.informedAt, unavailable: request.availability?.informedAt, quote_ready: request.quotedAt, deposit_paid: paid, booked: request.acceptedAt, modified: request.modifiedAt }[key] || '';
+  return { requested: request.createdAt, available: request.availabilityAcceptedAt || request.availability?.informedAt, unavailable: request.availability?.informedAt, quote_ready: request.quotedAt, deposit_paid: paid, paid_in_full: paid, booked: request.acceptedAt, modified: request.modifiedAt }[key] || '';
 };
 // The data atoms one saved modification changed (before → after), under its own "Booking modified" step.
 function ModifiedChanges({entry,ar}){
@@ -73,6 +73,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     quote_ready:j.canRecordDeposit?tr('Quote accepted by the client. Record the deposit once you receive it.'):tr('Booking quote sent. Waiting for the client to accept it or ask for changes.'),
     deposit_paid:tr('Deposit received. The booking is confirmed once the required deposit is covered and the date and equipment checks pass.'),
     booked:tr('Booked. The client can now plan the event.'),
+    paid_in_full:tr('Paid in full. The whole quote has been received.'),
   }[stage.startsWith('modified')?'modified':stage.startsWith('offer-')?'offer':stage.startsWith('reply-')?'reply':stage.startsWith('quote-')?'quote_ready':stage==='declined-offer'?'declined':stage]||''
   const hint=audience==='admin'?adminHint:({
     draft:ar?'لم يتم إرسال هذه المسودة بعد. أكمل بياناتك وأرسل طلب الحجز للانتقال إلى الخطوة التالية.':'This draft has not been submitted. Complete your details and send your booking request to move to the next stage.',
@@ -84,7 +85,8 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     available:ar?'تم تأكيد توافر التاريخ. يجري إعداد عرض السعر.':'Your date is available. Your quote is being prepared.',
     unavailable:request.availability?.reason||'',
     quote_ready:j.canRecordDeposit?(ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.'):(ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.'),
-    booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.'
+    booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.',
+    paid_in_full:ar?'تم دفع المبلغ بالكامل. شكراً لك!':'Your booking is paid in full. Thank you!'
   }[stage.startsWith('modified')?'modified':stage.startsWith('offer-')?'offer':stage.startsWith('reply-')?'reply':stage.startsWith('quote-')?'quote_ready':stage==='declined-offer'?'declined':stage]||'');
   return <section className="booking-status-band" aria-label={tr('Booking status')}>{audience!=="client"&&<h4>{tr('Booking status')}</h4>}
     <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const last=i===path.length-1,done=i<now||(i===now&&last),here=i===now&&!done,timestamp=i<=now?(step.at!==undefined?(step.at?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.at)):''):step.reply&&step.offer?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.offer.reply?.at||step.offer.teamRepliedAt||step.offer.resolvedAt||step.offer.submittedAt)):step.offer?.submittedAt?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.offer.submittedAt)):step.entry?.at?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.entry.at)):when(step.key)):'';
