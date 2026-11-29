@@ -468,11 +468,17 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
     return endingCall.current;
   },[token]);
   const conversationStatus=useRef(null);conversationStatus.current={busy,historyLoading};
-  useEffect(()=>draftContextRef.current?.registerConversationSaver?.(async()=>{
-    // Submitting never waits for Echo's answer: if Echo is still thinking, that reply is dropped and the conversation saved so far goes with the booking.
-    // Only the chat history still loading is awaited (briefly), so no earlier message is lost.
-    for(let waited=0;conversationStatus.current.historyLoading&&waited<10000;waited+=250)await new Promise(resolve=>setTimeout(resolve,250));
-    if(conversationStatus.current.busy)request.current?.abort();
+  useEffect(()=>draftContextRef.current?.registerConversationSaver?.(async({waitForEcho=false}={})=>{
+    if(waitForEcho){
+      // Leaving the Echo AI page: let Echo finish answering first, so the details it is about to save to the booking are not lost.
+      for(let waited=0;(conversationStatus.current.busy||conversationStatus.current.historyLoading)&&waited<60000;waited+=250)await new Promise(resolve=>setTimeout(resolve,250));
+      if(conversationStatus.current.busy||conversationStatus.current.historyLoading)throw new Error(tr('Wait for Echo to finish before leaving.','انتظر حتى ينتهي إيكو قبل المغادرة.'));
+    }else{
+      // Submitting never waits for Echo's answer: if Echo is still thinking, that reply is dropped and the conversation saved so far goes with the booking.
+      // Only the chat history still loading is awaited (briefly), so no earlier message is lost.
+      for(let waited=0;conversationStatus.current.historyLoading&&waited<10000;waited+=250)await new Promise(resolve=>setTimeout(resolve,250));
+      if(conversationStatus.current.busy)request.current?.abort();
+    }
     await closeCall();setCall('idle');
     await aiTaskWriter.current.flush();
     const current=recorder.current;

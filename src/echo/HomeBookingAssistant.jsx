@@ -127,7 +127,7 @@ export default function HomeBookingAssistant({lang,user,token,auth,overlay=false
  useEffect(()=>{if(overlay)overlayRoot.current?.querySelector('.ea-overlay-close')?.focus({preventScroll:true});},[overlay]);
  const closeOverlay=async()=>{
   if(closing)return;setClosing(true);setCloseError('');
-  try{await ctx.flushConversation?.();window.location.assign('/booking');}
+  try{await ctx.flushConversation?.({waitForEcho:true});window.location.assign('/booking');}
   catch(problem){setCloseError(problem.message||tr('The conversation could not be saved. Retry before closing.','تعذر حفظ المحادثة. أعد المحاولة قبل الإغلاق.'));setClosing(false);}
  };
 
