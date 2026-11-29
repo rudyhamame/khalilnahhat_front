@@ -13,7 +13,7 @@ export {draftValue,sectionLines} from '../lib/bookingReviewModel';
 // The DJ service belongs to its own section, so it is left out of Rental services & equipment.
 // The data atoms of one section, grouped Entered / Needs attention / Optional. Booking review and the concept map both render exactly this.
 function AtomReviewControls({line,tr,review}){
- if(line.key==='event.venue.country'||!review?.onReview&&!review?.onEdit)return null;
+ if(!review?.onReview&&!review?.onEdit)return null;
  const state=review.stateFor?.(line);
  return <span className="ea-atom-controls" role="group" aria-label={`${tr('Review','مراجعة')} ${line.label}`}>
   {line.empty||state==='confirmed'||state==='editing'||!review.onReview?<button type="button" className="is-edit" disabled={review.disabled} aria-label={`${tr('Edit','تعديل')} ${line.label}`} title={tr('Edit this entry','تعديل هذه المعلومة')} onClick={()=>review.onEdit?review.onEdit(line):line.empty?window.location.assign(manualBookingFieldHref(line.reviewPath||line.key)):review.onReview(line,false)}><Pencil size={14} aria-hidden="true"/></button>:<>
