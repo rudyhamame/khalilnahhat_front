@@ -146,7 +146,7 @@ export const bookingDataAtomsGuide={
    p('Scope: Event page → Services page → Echo AI conversation → concept map → Booking review → Booking history. Goals: full consistency, no contradiction, no redundancy.'),
    {type:'details',title:'Fixed',blocks:[list([
     'The conversation could create 14 planning-worksheet atoms that no screen shows. It can no longer write them.',
-    'Service names (DJ, Sound, Lighting, LED, Effects, Rental, Corporate, MC) were spelled differently in five places ("DJ Khalil", "DJ services", "DJ Services", "LED wall", "LED walls"…). They now come from the contract only.',
+    'Service names (DJ, MC, Equipment rental) were spelled differently in five places ("DJ Khalil", "DJ services", "DJ Services", "LED wall", "LED walls"…). They now come from the contract only.',
     'Option names were duplicated in a second table inside the AI task code. That table is gone; the contract is used.',
     'Dead copies of service, music-style and contact-method names were removed from the translation file.',
     'WhatsApp appeared as a contact method in the profile page, the form and the translation file. It is now only a phone option.',
