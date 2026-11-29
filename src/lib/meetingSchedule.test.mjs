@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {meetingStartIso,meetingTimeDefaults,shiftMeetingDate,meetingSummary,filterMeetings} from './meetingSchedule.mjs';
+import {repeatDates,meetingStartIso,meetingTimeDefaults,shiftMeetingDate,meetingSummary,filterMeetings} from './meetingSchedule.mjs';
 test('published times use Toronto wall clock in winter and summer, not the device timezone',()=>{
  assert.equal(meetingStartIso('2026-11-25','14:00'),'2026-11-25T19:00:00.000Z');
  assert.equal(meetingStartIso('2027-06-20','14:00'),'2027-06-20T18:00:00.000Z');
@@ -23,4 +23,10 @@ test('start defaults use the next current Toronto minute and handle noon, midnig
  assert.deepEqual(meetingTimeDefaults(Date.parse('2026-11-25T16:59:30Z')),{date:'2026-11-25',hour:'12',minute:'00',period:'PM'});
  assert.deepEqual(meetingTimeDefaults(Date.parse('2026-11-26T04:59:59Z')),{date:'2026-11-26',hour:'12',minute:'00',period:'AM'});
  assert.deepEqual(meetingTimeDefaults(Date.parse('2027-06-20T14:20:10Z')),{date:'2027-06-20',hour:'10',minute:'21',period:'AM'});
+});
+test('repeat rules expand a date through the end date',()=>{
+ assert.deepEqual(repeatDates('2026-11-23','2026-11-30','none'),['2026-11-23']);
+ assert.deepEqual(repeatDates('2026-11-27','2026-12-01','daily'),['2026-11-27','2026-11-28','2026-11-29','2026-11-30','2026-12-01']);
+ assert.deepEqual(repeatDates('2026-11-27','2026-12-01','weekdays'),['2026-11-27','2026-11-30','2026-12-01']);
+ assert.deepEqual(repeatDates('2026-11-23','2026-12-14','weekly'),['2026-11-23','2026-11-30','2026-12-07','2026-12-14']);
 });

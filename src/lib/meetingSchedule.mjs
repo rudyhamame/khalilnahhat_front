@@ -17,6 +17,13 @@ export function meetingStartIso(date,time){
  return new Date(guess).toISOString();
 }
 export const shiftMeetingDate=(date,days)=>new Date(Date.parse(`${date}T12:00:00Z`)+days*86400000).toISOString().slice(0,10);
+// The dates a repeating availability covers, first to last: none, every day, every weekday (Mon-Fri) or every week (same weekday), through `until`.
+export function repeatDates(date,until,rule='none'){
+ if(rule==='none'||!until||until<date)return [date];
+ const out=[],step=rule==='weekly'?7:1;
+ for(let day=date;day<=until&&out.length<400;day=shiftMeetingDate(day,step)){const weekday=new Date(`${day}T12:00:00Z`).getUTCDay();if(rule==='weekdays'&&(weekday===0||weekday===6))continue;out.push(day);}
+ return out;
+}
 export const meetingIsPast=(meeting,now=Date.now())=>Date.parse(meeting.start)+Number(meeting.durationMin||30)*60000<now;
 export function meetingSummary(items,now=Date.now()){
  return {booked:items.filter(item=>item.status==='booked'&&!meetingIsPast(item,now)).length,open:items.filter(item=>item.status==='open'&&Date.parse(item.start)>now).length,browser:items.filter(item=>item.status==='booked'&&item.mode==='online'&&!meetingIsPast(item,now)).length};

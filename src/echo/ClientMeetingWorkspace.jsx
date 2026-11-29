@@ -6,7 +6,7 @@ export default function ClientMeetingWorkspace({ar=false,loading=false,busy=fals
  const L=(en,arabic)=>ar?arabic:en,id=useId(),[moving,setMoving]=useState('');
  const locale=ar?'ar-CA':'en-CA';
  const date=(value,options)=>new Intl.DateTimeFormat(locale,{...options,timeZone:'America/Toronto'}).format(new Date(value));
- const mode=value=>({online:L('Browser voice / video','صوت / فيديو في المتصفح'),phone:L('Phone call','مكالمة هاتفية'),'whatsapp-voice':L('WhatsApp voice call','مكالمة واتساب صوتية'),'whatsapp-video':L('WhatsApp video call','مكالمة واتساب مرئية'),'in-person':L('In person','حضورياً')}[value]||value);
+ const mode=value=>({online:L('Meet Echo','قابل إيكو'),phone:L('Phone call','مكالمة هاتفية'),'whatsapp-voice':L('WhatsApp voice call','مكالمة واتساب صوتية'),'whatsapp-video':L('WhatsApp video call','مكالمة واتساب مرئية'),'in-person':L('In person','حضورياً')}[value]||value);
  const bookingOnly=slot=>['phone','whatsapp-voice','whatsapp-video'].includes(slot.mode);
  const upcoming=meetings.filter(meeting=>new Date(meeting.start).getTime()+(Number(meeting.durationMin)||30)*60000+3600000>=Date.now());
  const past=meetings.filter(meeting=>!upcoming.includes(meeting));
