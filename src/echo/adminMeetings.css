@@ -72,3 +72,8 @@
 
 .am-editor.is-editing{border-color:#789ad8;box-shadow:0 0 0 1px #789ad855}
 .am-meeting-actions .am-edit{margin-inline-end:4px}
+.am-page .am-editor>footer.is-editing{display:grid;gap:12px}
+.am-page .am-editor>footer.is-editing>p{margin:0}
+.am-edit-buttons{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.am-edit-buttons>button{width:100%}
+.am-page .am-editor.is-editing .am-editor-header{background:color-mix(in srgb,#789ad8 14%,transparent)}
