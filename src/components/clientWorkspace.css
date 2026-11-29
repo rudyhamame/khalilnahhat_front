@@ -272,3 +272,34 @@
 .dashboard-status-modifications button{padding:0;border:0;background:none;color:#a6e3ce;font:inherit;text-decoration:underline;cursor:pointer}
 /* An undone modification stays in the list with a line through its name. */
 .dashboard-status-modifications>li.is-undone>b{text-decoration:line-through;color:#8d9a93}
+/* Personal info: one padded, readable form column with consistent section spacing. */
+html body .client-workspace[data-area=profile] .aw-client-scroll{padding:24px 20px 32px;gap:20px}
+html body .client-workspace[data-area=profile] .aw-client-scroll>:is(.cw-heading,.cw-profile-editor,.cw-danger-zone){flex:0 0 auto;width:min(760px,100%);margin:0 auto;min-width:0}
+html body .client-workspace[data-area=profile] .cw-heading{padding:0;gap:12px;border-bottom:0}
+html body .client-workspace[data-area=profile] .cw-heading h1{margin:0 0 6px;font-size:24px;line-height:1.3}
+html body .client-workspace[data-area=profile] .cw-heading p{margin:0;color:var(--aw-muted);font-size:13px;line-height:1.6}
+html body .client-workspace[data-area=profile] .cw-profile-editor{display:grid;gap:0;border:1px solid var(--aw-line);background:var(--aw-sidebar);border-radius:8px;overflow:hidden}
+html body .client-workspace[data-area=profile] .cw-profile-editor>.cw-avatar{padding:20px;margin:0;border:0;border-bottom:1px solid var(--aw-line);background:none;gap:16px}
+html body .client-workspace[data-area=profile] .cw-profile-editor>.cw-email-editor{margin:0;padding:20px;border:0;border-bottom:1px solid var(--aw-line);background:none}
+html body .client-workspace[data-area=profile] .cw-profile-editor>form.cw-panel.cw-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:20px;border:0;background:none;gap:20px;min-width:0}
+html body .client-workspace[data-area=profile] .cw-profile label{font-size:13px;letter-spacing:0;text-transform:none;line-height:1.5}
+html body .client-workspace[data-area=profile] .cw-profile :is(input:not([type=checkbox]):not([type=radio]),select),html body .client-workspace[data-area=profile] .cw-email-editor input{min-height:44px;padding:10px 12px;border:1px solid var(--aw-line);border-radius:5px;background:var(--aw-main);font:inherit;color:var(--aw-text)}
+html body .client-workspace[data-area=profile] .cw-profile :is(input,select):focus-visible,html body .client-workspace[data-area=profile] .cw-email-editor input:focus-visible{outline:2px solid #789ad8;outline-offset:2px}
+html body .client-workspace[data-area=profile] .cw-phone-contact{display:flex;flex-wrap:wrap;gap:12px 20px;padding:14px 16px 16px;border:1px solid var(--aw-line);border-radius:5px;background:none;margin:0}
+html body .client-workspace[data-area=profile] .cw-phone-contact legend{padding:0 6px;font-size:12px;letter-spacing:0;text-transform:none;line-height:1.5}
+html body .client-workspace[data-area=profile] .cw-phone-contact label{display:flex;align-items:center;gap:8px}
+html body .client-workspace[data-area=profile] .cw-profile-toggle{padding:16px;gap:16px;border:1px solid var(--aw-line);border-radius:5px;background:none}
+html body .client-workspace[data-area=profile] .cw-profile-toggle small{margin-top:4px;line-height:1.6}
+html body .client-workspace[data-area=profile] .cw-profile-email{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;overflow-wrap:anywhere}
+html body .client-workspace[data-area=profile] .cw-profile-editor>.cw-profile-actions{padding:16px 20px;margin:0;gap:12px;min-height:0;background:var(--aw-main)}
+html body .client-workspace[data-area=profile] .cw-danger-zone{padding:20px;border:1px solid #bf6a624d;border-radius:8px;background:#bf6a6208}
+html body .client-workspace[data-area=profile] .cw-account-delete{margin:0;padding:0;border:0;background:none}
+html body .client-workspace[data-area=profile] .cw-account-delete h2{margin:0 0 6px;font-size:16px}
+html body .client-workspace[data-area=profile] .cw-account-delete p{margin:0 0 16px;color:var(--aw-muted);font-size:13px;line-height:1.6}
+@media(max-width:640px){
+ html body .client-workspace[data-area=profile] .aw-client-scroll{padding:16px 12px 24px;gap:16px}
+ html body .client-workspace[data-area=profile] .cw-profile-editor>:is(.cw-avatar,.cw-email-editor,form.cw-panel.cw-profile,.cw-profile-actions){padding:16px}
+ html body .client-workspace[data-area=profile] .cw-profile-editor>form.cw-panel.cw-profile{grid-template-columns:minmax(0,1fr);gap:18px}
+ html body .client-workspace[data-area=profile] .cw-phone-contact{flex-direction:column;align-items:flex-start}
+ html body .client-workspace[data-area=profile] .cw-danger-zone{padding:16px}
+}
