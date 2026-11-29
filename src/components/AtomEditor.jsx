@@ -1,3 +1,4 @@
+import BookingDatePicker from './BookingDatePicker';
 import {confirmBookingChange} from '../lib/confirmBookingChange';
 import {useEffect,useRef,useState} from 'react';
 import {fields,getPath,optionName,validValue} from '../lib/eventOrderCore.mjs';
@@ -63,6 +64,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
   <button type="button" onClick={()=>move(index,1)} disabled={index===value.length-1} aria-label={tr('Move down','تحريك لأسفل')}>↓</button></>}
   <button type="button" onClick={()=>setValue(items=>items.filter((_,at)=>at!==index))} aria-label={tr('Delete','حذف')} title={tr('Delete','حذف')}><Trash2 size={16}/></button></li>;
  const control=()=>{
+  if(path==='event.date')return <BookingDatePicker value={value||''} onChange={setValue} ar={ar} disabled={busy}/>;
   if(isTime){
    const ends=range.start===null?[]:Array.from({length:47},(_,i)=>range.start+30*(i+1));
    return <div className="atom-editor-time"><label><span>{tr('Start time','وقت البدء')}</span><select value={range.start??''} onChange={event=>{const start=event.target.value===''?null:Number(event.target.value);setRange(current=>({start,end:start===null||current.end===null||current.start===null?null:current.end+(start-current.start)}));}}><option value="">{tr('Not set','غير محدد')}</option>{START_SLOTS.map(slot=><option key={slot} value={slot}>{clock(slot,ar)}</option>)}</select></label>

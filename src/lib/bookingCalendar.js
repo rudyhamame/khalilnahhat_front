@@ -21,3 +21,9 @@ export function draftTimeRange(startValue,endValue){
  const start=minutes(startValue),end=minutes(endValue);
  return {start,end:end!==null&&start!==null&&end<=start?end+1440:end};
 }
+
+export function bookingDayState(key,state,year,today=torontoToday()){
+ if(state.status!=='ready'||state.data?.year!==year||Number(key.slice(0,4))!==year)return 'unknown';
+ if(key<today)return 'past';
+ return (state.data.days[key]||[]).reduce((sum,range)=>sum+range.end-range.start,0)>=1440?'booked':'free';
+}

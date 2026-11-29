@@ -1,0 +1,16 @@
+html body .atom-editor .booking-date-picker{display:grid;gap:10px;min-width:0}
+html body .atom-editor .booking-date-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html body .atom-editor .booking-date-navigation strong{font-size:15px;font-weight:600;text-align:center}
+html body .atom-editor .booking-date-navigation button{display:grid;place-items:center;padding:6px;min-width:32px;min-height:32px}
+html body .atom-editor .booking-date-tools{display:flex;align-items:center;gap:8px}
+html body .atom-editor .booking-date-tools select{width:auto;flex:1;padding:6px 8px}
+html body .atom-editor .booking-date-tools button{display:flex;align-items:center;justify-content:center;padding:6px 10px}
+html body .atom-editor .booking-date-picker .avail-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:24px repeat(var(--calendar-weeks),minmax(48px,1fr));gap:4px;min-width:0}
+html body .atom-editor .booking-date-picker .avail-weekday{text-align:center;font-size:11px;color:var(--aw-muted,#aaa)}
+html body .atom-editor .booking-date-picker .avail-date{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:48px;padding:4px;border:1px solid var(--aw-line,#ffffff20);border-radius:7px;background:transparent;color:inherit}
+html body .atom-editor .booking-date-picker .avail-date>span{font-size:13px;font-weight:500}
+html body .atom-editor .booking-date-picker .avail-date>small{font-size:9px;line-height:1.2;color:var(--aw-muted,#aaa)}
+html body .atom-editor .booking-date-picker .avail-date.is-booked{background:#b6676720}
+html body .atom-editor .booking-date-picker .avail-date.is-outside{opacity:.35}
+html body .atom-editor .booking-date-picker .avail-date.is-selected{border-color:#789ad8;background:#789ad826;box-shadow:inset 0 0 0 1px #789ad8}
+html body .atom-editor .booking-date-picker .avail-date svg{position:absolute;top:3px;inset-inline-end:3px;width:12px;height:12px;color:#9bb8ec}

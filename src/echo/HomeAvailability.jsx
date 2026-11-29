@@ -1,3 +1,5 @@
+import BookingCalendarMonth from './BookingCalendarMonth';
+import useBookingAvailability from './useBookingAvailability';
 import {requiredMark,requiredNote,bookingAtomInputProps,bookingAtom,bookingAtomApplies,bookingAtomRange,bookingAtomRequired} from '../lib/bookingAtoms.mjs';
 import {EVENT_PAGE_STEPS,VENUE_LOCATION_PATHS,VENUE_RESET_PATHS,eventScheduleChanges} from '../lib/eventPageModel';
 import CanadianPhoneInput from '../components/CanadianPhoneInput';
@@ -13,7 +15,7 @@ import './venueMap.css';
 import {rankVenues} from '../lib/venueLexical';
 import {CalendarDays,ChevronLeft,ChevronRight,RefreshCw,Check,Users,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
-import {calendarDays,dateKey,torontoToday,draftTimeRange} from '../lib/bookingCalendar';
+import {dateKey,torontoToday,draftTimeRange,bookingDayState} from '../lib/bookingCalendar';
 import {useEventOrder} from './eventOrderContext';
 import SubmittedBookingNotice from './SubmittedBookingNotice';
 import {PhaseHeading,FieldCode} from './BookingPhases';
@@ -62,7 +64,6 @@ export default function HomeAvailability({lang}){
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('echo:availability-face',face);window.removeEventListener('echo:booking-field-focus',field);};
  },[]);
  const [focus,setFocus]=useState(()=>ctx?.order.event.date||today),[refresh,setRefresh]=useState(0);
- const [state,setState]=useState({status:'loading',data:null});
  const sharedDate=ctx?.order.event.date,sharedStart=ctx?.order.event.startTime,sharedEnd=ctx?.order.event.endTime;
  // Time column: opens when a day is clicked. times are minutes since midnight; end 1440 means midnight.
  const [editingTime,setEditingTime]=useState('start'),[scrollTick,setScrollTick]=useState(0),[listOpen,setListOpen]=useState(false),[timeOpen,setTimeOpen]=useState(Boolean(sharedDate||sharedStart||sharedEnd)),[times,setTimes]=useState(()=>draftTimeRange(sharedStart,sharedEnd));
@@ -72,17 +73,10 @@ export default function HomeAvailability({lang}){
  useEffect(()=>{setTimeOpen(Boolean(sharedDate||sharedStart||sharedEnd));},[sharedDate,sharedStart,sharedEnd]);
  const selectedDate=ctx?.draftEditable?sharedDate:timeOpen?focus:null;
  const current=parse(focus),year=current.getFullYear(),month=current.getMonth(),minYear=parse(today).getFullYear()-5,maxYear=minYear+20;
- useEffect(()=>{
-  let alive=true;
-  setState(previous=>({...previous,status:'loading'}));
-  const load=()=>apiRequest(`/availability?year=${year}`).then(data=>{if(!data||data.year!==year||data.timezone!=='America/Toronto'||!data.days||typeof data.days!=='object')throw new Error('Invalid calendar data');if(alive)setState({status:'ready',data});}).catch(()=>{if(alive)setState(previous=>({...previous,status:'error'}));});
-  load();const timer=setInterval(()=>{if(document.visibilityState==='visible')load();},60000);
-  window.addEventListener('focus',load);
-  return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',load);};
- },[year,refresh]);
+ const state=useBookingAvailability(year,refresh);
  const ready=state.status==='ready'&&state.data?.year===year;
  const ranges=key=>ready&&Number(key.slice(0,4))===year?(state.data.days[key]||[]):null;
- const stateOf=key=>{const booked=ranges(key);if(!booked)return 'unknown';if(key<today)return 'past';return booked.reduce((sum,range)=>sum+range.end-range.start,0)>=1440?'booked':'free';};
+ const stateOf=key=>bookingDayState(key,state,year,today);
  const statusLabel=key=>({unknown:tr('Unavailable','غير متاح'),past:tr('Past date','تاريخ سابق'),booked:tr('Booked all day','محجوز طوال اليوم'),free:tr('Available','متاح')}[stateOf(key)]);
  // The search uses every VENUE input (name, street address, city, postal code), so an address finds places too. With no match the visitor completes the address by hand.
  const searchVenue=(key,value,manual=addrManual)=>{
@@ -161,13 +155,7 @@ export default function HomeAvailability({lang}){
  const format=(key,options)=>parse(key).toLocaleDateString(locale,options);
  const fullDate=key=>format(key,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  const title=format(focus,{month:'long',year:'numeric'});
- const monthGrid=m=>{
-  const dates=calendarDays(year,m);
-  return <div className="avail-month" style={{'--calendar-weeks':dates.length/7}}>
-   {Array.from({length:7},(_,i)=><span key={`weekday-${i}`} className="avail-weekday">{new Date(2026,10,i+1,12).toLocaleDateString(locale,{weekday:'short'})}</span>)}
-   {dates.map(day=>{const key=dateKey(day),outside=day.getMonth()!==m,kind=stateOf(key);return <button type="button" key={key} className={`avail-date is-${kind}${outside?' is-outside':''}${key===selectedDate&&timeOpen?' is-selected':''}${key===today?' is-today':''}`} aria-label={`${fullDate(key)} · ${statusLabel(key)}`} aria-pressed={key===selectedDate&&timeOpen} disabled={kind==='booked'||kind==='unknown'||key<today} onClick={()=>chooseDate(key)}><span>{day.getDate()}</span>{<small>{kind==='free'?tr('Free','متاح'):kind==='booked'?tr('Booked','محجوز'):''}</small>}{key===sharedDate&&key===selectedDate&&timeOpen&&<Check size={12}/>}</button>;})}
-  </div>;
- };
+ const monthGrid=m=><BookingCalendarMonth year={year} month={m} selected={timeOpen?selectedDate:null} today={today} confirmedDate={sharedDate} stateOf={stateOf} statusLabel={statusLabel} onSelect={chooseDate} ar={ar}/>;
  const canChoose=ready&&focus>=today&&stateOf(focus)!=='booked';
  const calendar=(<div className="avail-calendar" data-booking-field="event.date" aria-busy={state.status==='loading'}>
      {!ready?<div className="avail-message" role="status"><CalendarDays size={28}/><p>{state.status==='error'?tr('Could not load availability. Free times cannot be confirmed.','تعذر تحميل المواعيد. لا يمكن تأكيد الأوقات المتاحة.'):tr('Loading the calendar…','جارٍ تحميل التقويم…')}</p>{state.status==='error'&&<button type="button" onClick={()=>setRefresh(value=>value+1)}>{tr('Retry','إعادة المحاولة')}</button>}</div>:monthGrid(month)}
