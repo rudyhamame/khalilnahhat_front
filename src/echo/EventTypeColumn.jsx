@@ -8,10 +8,10 @@ import './eventTypeColumn.css';
 
 const EVENT_ICONS={wedding:Heart,engagement:Gem,birthday:Cake,corporate:Briefcase,party:PartyPopper,graduation:GraduationCap,other:CalendarHeart};
 // "What are you planning?": picks the event type of the booking draft. Lives beside the calendar; the setup section reads the same value.
-export default function EventTypeColumn({ar=false}){
+export default function EventTypeColumn({ar=false,value,onChange,disabled=false}){
   const order=useEventOrder(),tr=(en,arabic)=>ar?arabic:en;
   const {catalog}=useTree();
-  const events=catalog.filter(item=>item.kind==='event'&&item.isActive&&bookingAtom('event.type').options.includes(item.bookingType)),current=order?.order.event?.type||'';
+  const events=catalog.filter(item=>item.kind==='event'&&item.isActive&&bookingAtom('event.type').options.includes(item.bookingType)),current=onChange?value||'':order?.order.event?.type||'';
   const choices=useRef(null),lastHint=useRef(0),cancelHint=useRef(()=>{});
   const eventIds=events.map(event=>event.id).join('|');
   useEffect(()=>{
@@ -42,7 +42,7 @@ export default function EventTypeColumn({ar=false}){
   return <aside className="event-type-column" aria-label={tr('Events','الفعاليات')}>
     <span className="avail-kicker event-type-required-label"><FieldCode k="event.type"/>{tr('EVENT TYPE','نوع الفعالية')+requiredMark('event.type')}</span>
     <div ref={choices} data-booking-field="event.type" role="group" aria-label={tr('Event type','نوع الفعالية')}>{events.map(event=>{const Icon=EVENT_ICONS[event.bookingType]||CalendarHeart,on=current===event.bookingType;
-      return <button key={event.id} data-event-choice type="button" disabled={!order?.draftEditable} aria-pressed={on} aria-label={tr(event.name,event.nameAr||event.name)} onClick={()=>{cancelHint.current();order?.setField('event.type',on?null:event.bookingType);}}><Icon size={17} strokeWidth={1.6} aria-hidden="true"/><span>{tr(event.name,event.nameAr||event.name)}</span></button>;})}</div>
+      return <button key={event.id} data-event-choice type="button" disabled={onChange?disabled:!order?.draftEditable} aria-pressed={on} aria-label={tr(event.name,event.nameAr||event.name)} onClick={()=>{cancelHint.current();if(onChange)onChange(on?null:event.bookingType);else order?.setField('event.type',on?null:event.bookingType);}}><Icon size={17} strokeWidth={1.6} aria-hidden="true"/><span>{tr(event.name,event.nameAr||event.name)}</span></button>;})}</div>
     {work.length>0&&<div className="event-type-work" aria-label={tr('Our work','أعمالنا')}>{work.map(url=><img key={url} src={url} alt="" loading="lazy"/>)}</div>}
 
   </aside>;

@@ -23,3 +23,8 @@ test('draft times show partial answers, overnight rollover, corrections and clea
  assert.deepEqual(draftTimeRange('18:00','23:30'),{start:1080,end:1410});
  assert.deepEqual(draftTimeRange(null,null),{start:null,end:null});
 });
+
+test('shared calendar availability blocks booked, past, unknown and unloaded days',async()=>{
+ const {bookingDayState}=await import('./bookingCalendar.js');const state={status:'ready',data:{year:2099,days:{'2099-01-02':[{start:0,end:1440}],'2099-01-03':[{start:600,end:720}]}}};
+ assert.equal(bookingDayState('2099-01-02',state,2099,'2099-01-01'),'booked');assert.equal(bookingDayState('2099-01-03',state,2099,'2099-01-01'),'free');assert.equal(bookingDayState('2098-12-31',state,2099,'2099-01-01'),'unknown');assert.equal(bookingDayState('2099-01-01',state,2099,'2099-01-02'),'past');assert.equal(bookingDayState('2099-01-02',{...state,status:'loading'},2099,'2099-01-01'),'unknown');
+});

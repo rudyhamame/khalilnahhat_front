@@ -231,3 +231,20 @@ html body :is(.client-workspace,.admin-workspace) .bdr-stepped>:is(.bdr-steps,.b
  html body .admin-workspace #booking-tab-panel>.booking-detail-sections{display:flex;flex-direction:column;flex:1;min-height:0}
  html body .admin-workspace .booking-detail-sections>.bdr-stepped{display:flex;flex-direction:column;flex:1;min-height:0}
 }
+
+/* Edit buttons: a bigger bare icon with a comfortable click area (still no box, border or background). */
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls{align-self:center}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button{display:grid;place-items:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;opacity:.8}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button svg{width:19px;height:19px;stroke-width:2}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-data-row{grid-template-columns:5.6em minmax(0,.9fr) minmax(0,1.6fr) 34px}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-data-row:not([data-coded]){grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr) 34px}
+
+/* Edit buttons: a 44px click target in a wide-enough column (the older 28px columns were clipping it). */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]){grid-template-columns:5.6em minmax(0,.9fr) minmax(0,1.6fr) 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]){grid-template-columns:5.6em minmax(0,.9fr) minmax(0,1.6fr) 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):is(:has(.mini-table),:has(.ref-wheel)){grid-template-columns:5.6em minmax(0,1fr) 44px!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls{position:relative;z-index:2;justify-self:end;width:44px;height:44px;margin-block:-6px}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button{width:44px;height:44px;min-width:44px;min-height:44px;cursor:pointer;opacity:.9}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button svg{width:20px;height:20px;pointer-events:none}
+html body :is(.client-workspace,.admin-workspace) .bdr-atoms .ea-atom-controls button:hover{opacity:1;color:#a3b9e8}
+@media(max-width:700px){html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]),html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]):not([data-coded]){grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr) 44px!important}}

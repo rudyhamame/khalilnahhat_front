@@ -19,10 +19,11 @@ export default function BookingDraftReview({order,snapshot=false,ar=false,edit=n
  const rentalEdit=edit?{...edit,onSave:async(...args)=>{if(rentalLock.current)throw new Error(ar?'جارٍ حفظ المعدات':'Equipment is being saved.');rentalLock.current=true;setRentalBusy(true);try{return await edit.onSave(...args);}finally{rentalLock.current=false;setRentalBusy(false);}}}:null;
  const [activeStep,setActiveStep]=useState(0),[subTab,setSubTab]=useState('dj');
  const stepId=useId();
+ order={...order,event:{...order?.event,venue:{...order?.event?.venue,country:'Canada'}}};
  const tr=(en,arabic)=>ar?arabic:en,{catalog,equipment,loading}=useTree(),rentals=numberedRentalCatalog(catalog,equipment);
  // Dashboard wording comes from the Booking Tree: the step titles and the two service atom names.
  const goalTitle=goal=>ar?goal.ar:goal.title;
- const sections=BOOKING_GOALS.map(goal=>{const result=snapshot?submittedSectionLines(order,goal,ar,rentals,loading):sectionLines(order,goal,ar,rentals,loading);const title=order?.event?.type==='other'?order.event.title:'';return {...result,lines:result.lines.filter(line=>line.key!=='event.title'&&!(stepped&&['references.photos','references.files'].includes(line.key))).map(line=>bookingTreeViewerName(line.key,ar)?{...line,label:bookingTreeViewerName(line.key,ar)}:line).map(line=>line.key==='event.type'&&title?{...line,value:title}:line)};});
+ const sections=BOOKING_GOALS.map(goal=>{const result=snapshot?submittedSectionLines(order,goal,ar,rentals,loading):sectionLines(order,goal,ar,rentals,loading);const title=order?.event?.type==='other'?order.event.title:'';return {...result,lines:result.lines.filter(line=>line.key!=='event.title'&&!(stepped&&['references.photos','references.files'].includes(line.key))).map(line=>bookingTreeViewerName(line.key,ar)?{...line,label:bookingTreeViewerName(line.key,ar)}:line).map(line=>line.key==='event.type'&&title?{...line,value:title}:line.key==='event.venue.country'?{...line,value:'Canada',empty:false}:line)};});
  const moveStep=event=>{
   const buttons=Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
   const index=buttons.indexOf(event.target);if(index<0)return;

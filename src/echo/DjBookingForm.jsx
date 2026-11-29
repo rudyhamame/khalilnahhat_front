@@ -1,3 +1,4 @@
+import MusicGenrePicker from './MusicGenrePicker';
 import {validValue} from '../lib/eventOrderCore.mjs';
 import {bookingSectionAtoms,bookingAtom,requiredMark} from '../lib/bookingAtoms.mjs';
 import {reconcileSuggestedSongRows,savedSuggestedSongs} from '../lib/suggestedSongRows';
@@ -16,7 +17,7 @@ import './djBookingForm.css';
 const MUSIC_PREFERENCE_ATOMS=Object.fromEntries(bookingSectionAtoms('03.01').slice(1).map((key,index)=>[index+1,key]));
 
 // Replaces the DJ Khalil's Work content with the inputs of the DJ service section of the Booking summary.
-export default function DjBookingForm({ar=false,ctx}){
+export default function DjBookingForm({ar=false,ctx,onlyField}){
  const tr=(en,arabic)=>ar?arabic:en;
  const music=ctx?.order?.music||{};
  const canEdit=Boolean(ctx?.draftEditable);
@@ -33,23 +34,13 @@ export default function DjBookingForm({ar=false,ctx}){
  // Older drafts kept these as one text box; show them as a list.
  const asList=value=>Array.isArray(value)?value:String(value||'').split(/[\n,;]+/).map(item=>item.trim()).filter(Boolean);
  // Artists chosen from the grid show as selected cards; only artists the visitor types in get a pill.
- const [languageQuery,setLanguageQuery]=useState(''),[genreQuery,setGenreQuery]=useState('');
+ const [languageQuery,setLanguageQuery]=useState('');
  const languageRows=(lists?.languages||[]).filter(row=>!languageQuery.trim()||row.name.toLowerCase().includes(languageQuery.trim().toLowerCase()));
  const dialectRowsFor=language=>{const row=(lists?.languages||[]).find(item=>item.name===language);return row?(lists?.dialects||[]).filter(dialect=>dialect.languageIds.includes(row.id)):[];};
  const setPairs=next=>set('music.languagePairs',next);
  const loadNote=vocab.loading?<p className="djf-empty" role="status">{tr('Loading the lists…','جارٍ تحميل القوائم…')}</p>:vocab.error?<p className="djf-empty" role="alert">{vocab.error} <button type="button" className="djf-retry" onClick={vocab.retry}>{tr('Try again','حاول مرة أخرى')}</button></p>:null;
  // One card per genre, with what the Work Elements genre card holds: the name and its description. Several can be chosen.
- const genreGrid=()=>{
-  const cards=lists?.genreCards||[];
-  if(!cards.length)return <p className="djf-empty">{tr('No genres have been listed yet.','لم تُضف أنواع بعد.')}</p>;
-  const needle=genreQuery.trim().toLowerCase(),shown=needle?cards.filter(card=>[card.name,card.description].some(text=>String(text||'').toLowerCase().includes(needle))):cards;
-  return <><label className="djf-search djf-genre-search"><Search size={14} aria-hidden="true"/><input type="search" value={genreQuery} placeholder={tr('Search music genres','ابحث عن نوع موسيقي')} aria-label={tr('Search music genres','ابحث عن نوع موسيقي')} onChange={event=>setGenreQuery(event.target.value)}/></label>
-  {!shown.length&&<p className="djf-empty" role="status">{tr('No genres match.','لا توجد أنواع مطابقة.')}</p>}
-  <div className="djf-genre-grid" role="group" aria-label={tr('Music genres','الأنواع الموسيقية')}>{shown.map(card=>{const on=genres.includes(card.name);return <button type="button" key={card.id||card.name} className="djf-genre-card" aria-pressed={on} onClick={()=>set('music.genres',toggle(genres,card.name))}>
-   <span className="djf-genre-head"><strong>{card.name}</strong><span className="djf-genre-check" aria-hidden="true">{on&&<Check size={14}/>}</span></span>
-   {card.description&&<span className="djf-genre-desc">{card.description}</span>}
-  </button>;})}</div></>;
- };
+ const genreGrid=()=> <MusicGenrePicker cards={lists?.genreCards||[]} value={genres} onChange={next=>set('music.genres',next)} ar={ar} disabled={!canEdit}/>;
  const chipList=(items,selected,onToggle,empty)=>items.length?<div className="djf-chips">{items.map(name=><button type="button" key={name} aria-pressed={selected.includes(name)} onClick={()=>onToggle(name)}>{selected.includes(name)&&<Check size={13} aria-hidden="true"/>}{name}</button>)}</div>:<p className="djf-empty">{empty}</p>;
  // Suggested songs: local rows keep half-typed entries; only rows with a song are saved, in order.
  const songs=music.suggestedSongs||[],signature=JSON.stringify(songs),draftId=ctx?.draftId||'';
@@ -128,7 +119,7 @@ export default function DjBookingForm({ar=false,ctx}){
    {(()=>{
     // Every section is its own card, one under the other (no tabs): language & dialect, genres, event moments, favourite songs, favourite artists.
     return <div className="djf-cards">{atomError&&<p className="djf-empty" role="alert">{atomError}</p>}
-     {cards.map(card=><BookingStep key={card.number} number={9+card.number} side={card.number%2?'left':'right'} className="djf-step" title={card.title} copy={card.hint||''} cardTitle={<><FieldCode k={MUSIC_PREFERENCE_ATOMS[card.number]}/>{card.title}{requiredMark(MUSIC_PREFERENCE_ATOMS[card.number])}</>}><div id={`djf-section-${card.number}`} className="djf-card-body" data-booking-field={MUSIC_PREFERENCE_ATOMS[card.number]}>{card.action&&<div className="djf-card-action">{card.action}</div>}{card.children}</div></BookingStep>)}
+     {cards.filter(card=>!onlyField||MUSIC_PREFERENCE_ATOMS[card.number]===onlyField).map(card=>onlyField?<div key={card.number} className="djf-card-body">{card.children}</div>:<BookingStep key={card.number} number={9+card.number} side={card.number%2?'left':'right'} className="djf-step" title={card.title} copy={card.hint||''} cardTitle={<><FieldCode k={MUSIC_PREFERENCE_ATOMS[card.number]}/>{card.title}{requiredMark(MUSIC_PREFERENCE_ATOMS[card.number])}</>}><div id={`djf-section-${card.number}`} className="djf-card-body" data-booking-field={MUSIC_PREFERENCE_ATOMS[card.number]}>{card.action&&<div className="djf-card-action">{card.action}</div>}{card.children}</div></BookingStep>)}
     </div>;
    })()}
   </fieldset></div>

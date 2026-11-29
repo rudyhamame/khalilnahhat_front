@@ -1,0 +1,17 @@
+html body .music-genre-picker{display:grid;gap:12px;min-width:0;color:inherit;font:inherit}
+html body .music-genre-picker-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+html body .music-genre-picker-summary>span{color:var(--aw-muted,var(--text-secondary,#a9adb8));font-size:11px;white-space:nowrap}
+html body .music-genre-selected{display:flex;flex-wrap:wrap;gap:6px}
+html body .music-genre-selected button{display:inline-flex;align-items:center;gap:6px;min-height:29px;margin:0;padding:4px 9px;border:1px solid #789ad866;border-radius:999px;background:#789ad81a;color:inherit;font-size:12px;cursor:pointer}
+html body .music-genre-search{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--aw-line,#ffffff26);border-radius:9px;background:transparent}
+html body .music-genre-search>svg{flex:none;color:var(--aw-muted,#aaa)}
+html body .music-genre-search input{min-width:0;flex:1;width:100%;margin:0;padding:2px;border:0;border-radius:0;background:none;color:inherit;box-shadow:none;font:inherit;font-size:13px}
+html body .music-genre-search button{display:flex;align-items:center;gap:4px;margin:0;padding:5px 9px;min-height:28px;border:0;border-radius:6px;background:#789ad8;color:#101828;font-size:12px;cursor:pointer}
+html body .music-genre-picker .music-genre-hint{margin:0;color:var(--aw-muted,var(--text-secondary,#a9adb8));font-size:12px;line-height:1.5}
+html body .music-genre-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-height:360px;overflow-y:auto;overscroll-behavior:contain}
+html body .music-genre-options>button{display:flex;flex-direction:column;gap:6px;align-items:stretch;justify-content:flex-start;margin:0;padding:12px;border:1px solid var(--aw-line,#ffffff26);border-radius:9px;background:transparent;color:inherit;text-align:start;font:inherit;cursor:pointer;white-space:normal}
+html body .music-genre-options>button:hover:not(:disabled){background:#789ad80d;border-color:#789ad880}
+html body .music-genre-options>button[aria-pressed=true]{background:#789ad81a;border-color:#789ad8}
+html body .music-genre-option-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:1.4}
+html body .music-genre-option-title svg{flex:none;width:16px;height:16px}
+html body .music-genre-description{color:var(--aw-muted,var(--text-secondary,#a9adb8));font-size:11px;line-height:1.5}

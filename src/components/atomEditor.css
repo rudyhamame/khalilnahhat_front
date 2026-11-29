@@ -8,10 +8,10 @@
 .atom-editor button{padding:8px 14px;border:1px solid var(--aw-line,#555);border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .atom-editor button:disabled{opacity:.4;cursor:default}
 .atom-editor-actions{display:flex;gap:8px;margin-top:16px}
-.atom-editor-actions>button[type=submit]{border-color:#789ad8;background:#789ad8;color:#121216;font-weight:600}
+.atom-editor-actions>.atom-editor-apply{border-color:#789ad8;background:#789ad8;color:#121216;font-weight:600}
 .atom-editor [role=alert]{color:#e08a85;margin:10px 0 0}
 .atom-editor-other{display:grid;gap:6px;margin-top:12px;font-size:13px}
-.atom-editor form{display:grid;gap:14px}.atom-editor h3,.atom-editor [role=alert],.atom-editor p{margin:0}
+.atom-editor>.atom-editor-form{display:grid;gap:14px}.atom-editor h3,.atom-editor [role=alert],.atom-editor p{margin:0}
 .atom-editor-other{margin-top:0}
 .atom-editor-upload{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 14px;border:1px dashed var(--aw-line,#555);border-radius:8px;cursor:pointer;font-size:13px}
 .atom-editor-upload>input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -84,8 +84,8 @@ html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb::after{b
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>b{position:absolute;inset-inline:0;inset-block-end:20px;text-align:center;color:var(--aw-text,#eee);font:600 10px/1.2 inherit;font-variant-numeric:tabular-nums}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{margin-bottom:24px}
 /* Upload panel first, the added files listed under it. */
-.atom-editor form>h3{order:-2}
-.atom-editor form>.atom-editor-upload{order:-1}
+.atom-editor>.atom-editor-form>h3{order:-2}
+.atom-editor>.atom-editor-form>.atom-editor-upload{order:-1}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:22px}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{margin:0}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>b{position:static;display:block;color:var(--aw-text,#eee);font:600 11px/1.2 system-ui,sans-serif}
@@ -109,3 +109,54 @@ html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(1):
 
 /* The popup card itself sits in the exact center of the screen. */
 .atom-editor{position:fixed!important;inset:0!important;margin:auto!important;height:fit-content!important;max-height:90dvh;width:min(560px,92vw)}
+/* Booking atom popups share the Booking page's field controls and a calm dialog shell. */
+html body dialog.booking-field-dialog{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 40px);padding:24px;border:1px solid var(--aw-line,#ffffff24);border-radius:14px;background:var(--aw-main,#1b1d21);color:var(--aw-text,#eee);box-shadow:0 24px 80px #0006;font:14px/1.5 ui-sans-serif,system-ui,sans-serif}
+html body dialog.booking-field-dialog[data-field^="music."]{width:min(720px,calc(100vw - 28px))}
+html body dialog.booking-field-dialog::backdrop{background:#080a1099;backdrop-filter:blur(3px)}
+html body .booking-field-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+html body .booking-field-heading small{display:block;margin-bottom:5px;color:var(--aw-muted,#a5aab5);font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+html body .booking-field-heading h3{margin:0;font-size:20px;font-weight:600;line-height:1.3}
+html body .booking-field-dialog .booking-field-close{display:grid;place-items:center;min-width:28px;min-height:28px;padding:3px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit}
+html body .booking-field-dialog .booking-field-hint{margin:0;color:var(--aw-muted,#a5aab5);font-size:12px;line-height:1.5}
+html body .booking-field-dialog>.atom-editor-form{display:grid;gap:18px}
+html body .booking-field-dialog .atom-editor-actions{justify-content:flex-end;flex-wrap:wrap;margin:0;padding-top:16px;border-top:1px solid var(--aw-line,#ffffff20)}
+html body .booking-field-dialog .atom-editor-actions>button{min-height:36px;padding:7px 14px;font-size:13px}
+html body .booking-field-dialog .booking-atom-options{display:flex;flex-wrap:wrap;gap:8px}
+html body .booking-field-dialog .booking-atom-options button{padding:9px 14px;border-radius:8px;border:1px solid var(--aw-line,#ffffff20);background:transparent}
+html body .booking-field-dialog .booking-atom-options button[aria-pressed=true]{border-color:#789ad8;background:#789ad820}
+html body .booking-field-dialog .djf{height:auto;padding:0;animation:none;--ink:var(--aw-text,#eee);--mute:var(--aw-muted,#a5aab5);--line:var(--aw-line,#ffffff20)}
+html body .booking-field-dialog .djf-body,html body .booking-field-dialog .djf-fields,html body .booking-field-dialog .djf-cards{display:block;min-width:0;margin:0;padding:0;border:0;overflow:visible}
+html body .booking-field-dialog .djf-card-body{padding:0;margin:0;max-height:none;overflow:visible}
+html body .booking-field-dialog .event-type-column{width:100%;padding:0;border:0;background:none}
+html body .booking-field-dialog .event-type-column>div[role=group]{display:flex;flex-wrap:wrap;gap:8px}
+html body .booking-field-dialog .event-type-column [data-event-choice]{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;border:1px solid var(--aw-line,#ffffff20);background:transparent}
+html body .booking-field-dialog .event-type-column [data-event-choice][aria-pressed=true]{border-color:#789ad8;background:#789ad820}
+html body .booking-field-dialog .event-type-work{display:none}
+html body .booking-field-dialog .djf.djf{display:block;width:100%;max-width:none}
+html body .booking-field-dialog .djf.djf :is(.djf-body,.djf-fields,.djf-cards,.djf-card-body){display:block;width:100%;max-width:none;grid-column:auto;grid-row:auto}
+html body .booking-field-dialog .event-type-column{display:flex;flex-direction:column;gap:12px}
+/* Venue name: map search inside the popup. */
+.atom-editor-venue{display:grid;gap:10px}
+.atom-editor-venue>label{display:grid;gap:6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--aw-muted,#9a9aa3)}
+.atom-editor-venue input{min-height:42px;font-size:14px;text-transform:none;letter-spacing:0;color:var(--aw-text,#eee)}
+.atom-editor-venue-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto;border:1px solid var(--aw-line,#ffffff26);border-radius:10px;padding:4px;background:#0b0e15}
+.atom-editor-venue-list button{display:grid;gap:2px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--aw-text,#eee);text-align:start;font:inherit;cursor:pointer}
+.atom-editor-venue-list button:hover{background:#789ad822}
+.atom-editor-venue-list b{font-size:13.5px;font-weight:650}
+.atom-editor-venue-list span{color:var(--aw-muted,#9a9aa3);font-size:12px;line-height:1.4}
+.atom-editor-venue-note{margin:0;color:var(--aw-muted,#9a9aa3);font-size:12.5px}
+.atom-editor-venue-picked{display:grid;gap:2px;margin:0;padding:10px 12px;border:1px solid #789ad888;border-radius:10px;background:#789ad814}
+.atom-editor-venue-picked b{font-size:14px}.atom-editor-venue-picked span{color:var(--aw-muted,#b4b4bd);font-size:12.5px}
+/* Venue search, refined. */
+.atom-editor-venue-field{position:relative;display:block}
+.atom-editor-venue-field>svg{position:absolute;inset-inline-start:12px;top:50%;margin-top:-8px;color:#789ad8;pointer-events:none}
+.atom-editor-venue input{padding-inline-start:38px;border-radius:12px;background:#0b0e15}
+.atom-editor-venue-list{gap:2px;padding:6px;border-radius:12px;box-shadow:0 10px 26px #0008}
+.atom-editor-venue-list button{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:9px}
+.atom-editor-venue-list button>svg{flex:none;margin-top:2px;color:#789ad8}
+.atom-editor-venue-text{display:grid;gap:2px;min-width:0}
+.atom-editor-venue-text>span{overflow-wrap:anywhere}
+.atom-editor-venue-list li+li{border-top:1px solid #ffffff0d}
+.atom-editor-venue-picked{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px}
+.atom-editor-venue-picked>svg{flex:none;margin-top:2px;color:#a3b9e8}
+.atom-editor-venue-note{padding:10px 12px;border:1px dashed #ffffff26;border-radius:10px;text-align:center}

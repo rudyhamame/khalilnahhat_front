@@ -6,10 +6,9 @@ import CanadianPhoneInput from '../components/CanadianPhoneInput';
 import {stepLabel,venueSelectionChanges} from '../lib/bookingFlow.mjs';
 import {fieldName,optionName} from '../lib/eventOrderCore.mjs';
 import EventTypeColumn from './EventTypeColumn';
-import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {findVenues} from '../lib/venueSearch';
 import {venueAddressParts} from '../lib/venueAddressParts';
-import {countryOptions} from '../lib/countryOptions';
 const VenueMapCanvas=lazy(()=>import('./VenueMapCanvas'));
 import './venueMap.css';
 import {rankVenues} from '../lib/venueLexical';
@@ -40,7 +39,7 @@ function Clearable({clear,show,label,children}){
 }
 export default function HomeAvailability({lang}){
  const shell=useRef(null);
- const ar=lang.lang==='ar',tr=(en,arabic)=>ar?arabic:en,locale=ar?'ar-CA':'en-CA',ctx=useEventOrder(),today=torontoToday(),countries=useMemo(()=>countryOptions(ar),[ar]);
+ const ar=lang.lang==='ar',tr=(en,arabic)=>ar?arabic:en,locale=ar?'ar-CA':'en-CA',ctx=useEventOrder(),today=torontoToday();
  const [pending,setPending]=useState(null);
  const [emailText,setEmailText]=useState(null),storedEmail=ctx?.order.customer?.email||'';
  useEffect(()=>{setEmailText(text=>text!==null&&text!==storedEmail?null:text);},[storedEmail]);
@@ -214,7 +213,7 @@ export default function HomeAvailability({lang}){
       {[['name',fieldName('event.venue.name',ar)+requiredMark('event.venue.name'),'organization'],['address',tr('Street address','العنوان')+requiredMark('event.venue.address'),'street-address']].map(([key,label,auto])=><Clearable key={key} clear={key==='name'&&canEdit?()=>{ctx?.editDraft([{path:'event.venue.name',value:null},...(pinNow?PLACE_PATHS.map(path=>({path,value:null})):[])]);setMapShown(false);setVenueSearch({open:false,busy:false,error:'',items:[],notFound:false});}:null} show={Boolean(ctx?.order.event?.venue?.name)} label={tr('Clear venue name','مسح اسم المكان')}><input data-booking-field={'event.venue.'+key} type="text" autoComplete={auto} maxLength={bookingAtom('event.venue.'+key).maxLength} disabled={!canEdit} placeholder={label} aria-label={label} value={ctx?.order.event?.venue?.[key]??''} onChange={event=>{if(key==='name'){/* A typed address is never wiped; only an address that came from a picked result goes when the name changes. */ctx?.editDraft([{path:'event.venue.name',value:event.target.value||null},...(pinNow?PLACE_PATHS.map(path=>({path,value:null})):[])]);searchVenue('name',event.target.value,addrManual);}else ctx?.setField('event.venue.'+key,event.target.value||null);}}/></Clearable>)}
       <input {...bookingAtomInputProps('event.venue.addressDetails',ctx?.order)} type="text" autoComplete="off" disabled={!canEdit} placeholder={tr('Unit # or any extra info','رقم الوحدة أو أي معلومات إضافية')} aria-label={tr('Unit number or any extra info (optional)','رقم الوحدة أو أي معلومات إضافية (اختياري)')} value={ctx?.order.event?.venue?.addressDetails??''} onChange={event=>ctx?.setField('event.venue.addressDetails',event.target.value||null)}/>
       <div className="avail-venue-pair">{[['city',fieldName('event.venue.city',ar)+requiredMark('event.venue.city')],['postalCode',fieldName('event.venue.postalCode',ar)+requiredMark('event.venue.postalCode')]].map(([key,label])=><input key={key} data-booking-field={'event.venue.'+key} type="text" autoComplete={key==='city'?'address-level2':'postal-code'} maxLength={bookingAtom('event.venue.'+key).maxLength} disabled={!canEdit} placeholder={label} aria-label={label} value={ctx?.order.event?.venue?.[key]??''} onChange={event=>ctx?.setField('event.venue.'+key,event.target.value||null)}/>)}</div>
-      <label className="avail-venue-country"><select {...bookingAtomInputProps('event.venue.country',ctx?.order)} autoComplete="country-name" disabled={!canEdit} aria-label={fieldName('event.venue.country',ar)+requiredNote('event.venue.country',ar)} value={ctx?.order.event?.venue?.country??''} onChange={event=>ctx?.setField('event.venue.country',event.target.value||null)}><option value="" disabled>{fieldName('event.venue.country',ar)+requiredMark('event.venue.country')}</option>{countries.map(country=><option key={country.value} value={country.value}>{country.label}</option>)}</select></label>
+      <label className="avail-venue-country"><input type="text" autoComplete="country-name" aria-label={fieldName('event.venue.country',ar)} value="Canada" readOnly/></label>
 
       <select {...bookingAtomInputProps('event.venue.setting',ctx?.order)} aria-label={tr('Indoor or outdoor','داخلي أو خارجي')+requiredNote('event.venue.setting',ar)} disabled={!canEdit} value={ctx?.order.event?.venue?.setting||''} onChange={event=>ctx?.setField('event.venue.setting',event.target.value||null)}><option value="" disabled>{tr('Indoor or outdoor','داخلي أو خارجي')+requiredMark('event.venue.setting')}</option>{bookingAtom('event.venue.setting').options.map(option=><option key={option} value={option}>{optionName('event.venue.setting',option,ar)}</option>)}</select>
       {venueSearch.notFound&&<p className="avail-venue-hint" role="status">{tr('No matching place found. Complete the address manually.','لم يتم العثور على مكان مطابق. أكمل العنوان يدوياً.')}</p>}

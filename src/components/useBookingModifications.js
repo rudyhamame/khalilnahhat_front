@@ -11,10 +11,10 @@ export default function useBookingModifications(request,onQuoteAction,{admin=fal
   if(!Object.keys(drafts).length)return;
   const leave=event=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',leave);return()=>window.removeEventListener('beforeunload',leave);
  },[drafts]);
- const onSave=async(path,value)=>{
+ const onSave=async(path,value,_acknowledge,place)=>{
   if(lock.current)throw new Error(ar?'جارٍ تحديث الحجز':'The booking is being updated.');
   if(!request?.order)throw new Error('Booking not found.');
-  setDraft(request.id,stageBookingPatch(registry.current[request.id],request,path,value));setError('');
+  setDraft(request.id,stageBookingPatch(registry.current[request.id],request,path,value,place));setError('');
   return {staged:true};
  };
  const submit=async()=>{

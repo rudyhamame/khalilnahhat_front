@@ -26,7 +26,7 @@ test('page groups and displayed ranges come from the atom contract, including re
  const country=eventPageSummary(order).find(row=>row.key==='event.venue.country');assert.equal(country.value,'Canada');
 });
 test('scalar input constraints accept the same boundary values as canonical validation',()=>{
- for(const key of ['customer.firstName','customer.lastName','customer.email','customer.phone','customer.company','event.title','event.venue.name','event.venue.address','event.venue.city','event.venue.postalCode','event.venue.country','event.venue.addressDetails','event.setup.requirements','additional.notes','additional.voucherCode']){
+ for(const key of ['customer.firstName','customer.lastName','customer.email','customer.phone','customer.company','event.title','event.venue.name','event.venue.address','event.venue.city','event.venue.postalCode','event.venue.addressDetails','event.setup.requirements','additional.notes','additional.voucherCode']){
   const props=bookingAtomInputProps(key,createEventOrder());assert.equal(props['data-booking-field'],key);
   const value=key==='customer.email'?'x'.repeat(props.maxLength-7)+'@a.test':'x'.repeat(props.maxLength);
   assert.equal(validValue(bookingAtom(key),value),true,key);
@@ -69,4 +69,8 @@ test('legacy service selections normalize into explicit atoms while saved No sta
  const upgraded=normalizeEventOrder(legacy);assert.equal(upgraded.music.djRequested,true);assert.equal(upgraded.music.mcRequested,true);assert.deepEqual(upgraded.music.genres,['Dabke']);assert.equal(legacy.music.djRequested,null);
  legacy.music.djRequested=false;const declined=normalizeEventOrder(legacy);assert.equal(declined.music.djRequested,false);assert.ok(!declined.services.includes('dj'));assert.ok(declined.services.includes('mc'));assert.deepEqual(declined.music.genres,['Dabke']);
  const chosen=createEventOrder();chosen.music.djRequested=true;assert.ok(normalizeEventOrder(chosen).services.includes('dj'));
+});
+
+test('booking country is fixed to Canada rather than free-form text',()=>{
+ const field=bookingAtom('event.venue.country');assert.equal(createEventOrder().event.venue.country,'Canada');assert.equal(validValue(field,'Canada'),true);assert.equal(validValue(field,'United States'),false);assert.equal(validValue(field,null),false);
 });
