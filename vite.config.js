@@ -27,6 +27,7 @@ export default defineConfig({
           });
         },
       },
+      '^/api/admin/storage/[^/]+$': {target:process.env.VITE_BOOKING_ROOM_PROXY_TARGET || 'http://127.0.0.1:4310',changeOrigin:true},
       '/api/auth/profile': {
         target: process.env.VITE_BOOKING_ROOM_PROXY_TARGET || 'http://127.0.0.1:4310',
         changeOrigin: true,

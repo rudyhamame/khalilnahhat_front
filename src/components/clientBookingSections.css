@@ -404,3 +404,5 @@ html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section 
 html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>i.ea-atom-code{grid-area:code!important;grid-column:2!important;grid-row:1!important;align-self:center!important}
 html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-atom-controls{grid-area:edit!important;grid-column:3!important;grid-row:1!important;align-self:start!important;justify-self:end!important;margin:0!important;width:44px;height:44px}
 html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-data-value{grid-area:value!important;grid-column:1/-1!important;grid-row:2!important;min-width:0;width:100%!important;margin:0!important}
+/* Keep the final Event info row clear of the panel footer. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=event]>.bdr-atoms{padding-bottom:24px}
