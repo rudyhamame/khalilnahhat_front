@@ -203,6 +203,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
       setStatuses((current) => ({ ...current, [request.id]: `Done: ${action}.` }));
     } catch (error) {
       setStatuses((current) => ({ ...current, [request.id]: error.message || tr("Action failed.") }));
+      window.alert(error.message || tr("Action failed.")); // the message used to be easy to miss (for example: a booking with recorded payments cannot be deleted)
     }
   };
 
@@ -294,7 +295,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             // One primary action for the stage, secondary corrections beside it, and the destructive ones tucked in "More".
             return <div className="booking-publish-action" data-stage={stage}>
 
-              <button type="button" className="booking-page-cancel is-danger" onClick={async()=>{if(!window.confirm(tr("Delete this booking permanently? It is removed from the database and from the client's dashboard, and cannot be undone.")))return;await runAction(r,'delete',{confirmation:'DELETE'});setSelectedId(null);}}><Trash2 size={14} aria-hidden="true"/>{tr("Delete booking")}</button>
+              <button type="button" className="booking-page-cancel is-danger" onClick={async()=>{if(!window.confirm(tr("Delete this booking permanently? It is removed from the database and from the client's dashboard, and cannot be undone.")))return;try{await onQuoteAction(r.id,'delete',{confirmation:'DELETE'});}catch(error){if(error.payload?.code==='HAS_PAYMENTS'&&window.confirm(tr('This booking has recorded payments. Delete it together with its payments? This cannot be undone.'))){await runAction(r,'delete',{confirmation:'DELETE',includePayments:true});}else{window.alert(error.message||tr('Action failed.'));return;}}setSelectedId(null);}}><Trash2 size={14} aria-hidden="true"/>{tr("Delete booking")}</button>
             </div>;
           })()}
       </BookingPageHeader>

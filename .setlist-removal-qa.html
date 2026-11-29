@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="UTF-8"/></head><body><div id="root"></div><script type="module">
+import React from '/node_modules/.vite/deps/react.js';
+import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';
+const {createRoot}=ReactDOM;
+import AdminPage from '/src/components/AdminPage.jsx';
+import '/src/components/adminWorkspace.css';
+const params=new URLSearchParams(location.search);
+createRoot(document.getElementById('root')).render(React.createElement(AdminPage,{lang:{lang:'en'},user:{isAdmin:true},token:'qa',username:'QA',activePanel:params.get('panel')||'live-stream',liveStream:{isLive:false,studio:{transport:'ovh'}},archiveFilters:[],archiveItems:[],liveRequests:[],serviceRequests:[],servicePrices:[],transactions:[],onUploadArchiveAudio:async()=>({}),onUploadArchiveCover:async()=>({})}));
+</script></body></html>

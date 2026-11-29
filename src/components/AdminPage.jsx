@@ -637,6 +637,8 @@ function AdminPage({
   onUpdateAdminPrice,
   onRefreshTransactions,
   onAddArchiveItem,
+  onUploadArchiveAudio,
+  onUploadArchiveCover,
 }) {
   // The Live studio renders inside its tab. Once opened it stays mounted (hidden on other tabs) so switching tabs never cuts the live.
   const [studioSeen, setStudioSeen] = useState(false);
