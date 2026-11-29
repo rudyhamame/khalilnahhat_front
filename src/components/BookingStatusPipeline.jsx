@@ -1,5 +1,6 @@
 import journeyContract from '../lib/bookingJourneyContract.json' with {type:'json'};
-import {bookingText,bookingLocale} from '../lib/bookingUiText';
+import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
+import {quoteTotals} from '../lib/quoteTotals.mjs';
 import {useState} from 'react';
 import {fieldName} from '../lib/eventOrderCore.mjs';
 import {bookingFieldValue} from '../lib/bookingPresentation';
@@ -25,33 +26,50 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   const saved=draft?[]:(request.modifications||[]).filter(entry=>!entry.undone),entries=saved.length?saved:editedPending?[{at:request.modifiedAt,changes:[]}]:[]; // one "Booking modified" step per saved Update booking
   const path=stages.map(step=>{const own=journeyContract.clientStages[step.status]||step; return {key:step.status,label:audience==="client"?(ar?own.labelAr||own.label:own.label):(ar?own.adminLabelAr||own.labelAr||own.label:own.adminLabel||own.label)};}); // wording from the shared contract, not from a possibly older running server
   if(entries.length){const at=path.findIndex(step=>step.key==='requested');if(at>=0)path.splice(at+1,0,...entries.map((entry,n)=>({key:`modified-${n}`,label:ar?'تم تعديل الحجز':'Booking modified',entry})));}
-  const cancelled=j.branches?.cancelled,stage=draft?'draft':cancelled?cancelled.afterStage:editedPending?`modified-${entries.length-1}`:request.bookingStatus||j.clientStatus; // the real, stored booking status (an edit adds the step "Booking modified")
+  // The client's offers are real steps: an answered offer sits before the revised quote it led to, the open one right after the quote it answers.
+  const history=draft?[]:(request.negotiationHistory||[]),openOffer=!draft&&request.negotiation&&!request.negotiation.resolvedAt?request.negotiation:null;
+  const offerStep=(offer,n)=>({key:`offer-${offer.revision??n}`,label:audience==='client'?(ar?'تم إرسال العرض':'Offer sent'):(ar?'أرسل العميل عرضاً للتفاوض على السعر':'Client sent an offer to negotiate the price'),offer});
+  // The administrator's answer to an offer (a message, prices per item, or a refusal) is its own step right after the offer.
+  const replied=offer=>Boolean(offer.reply?.message||offer.teamRepliedAt||offer.refused);
+  const replyStep=(offer,n)=>({key:`reply-${offer.revision??n}`,label:audience==='client'?(ar?'رد الفريق على عرضك':'Team’s reply to your offer'):(ar?'رد المشرف على عرض العميل':'Admin’s reply to client’s offer'),offer,reply:true});
+  const offerSteps=(offer,n)=>[offerStep(offer,n),...(replied(offer)?[replyStep(offer,n)]:[])];
+  // The initial quote step is never removed. An answered offer sits before the revised quote it led to; one with no revised quote after it (refused, or answered by a reply) stays after the quote it answers.
+  const answered=history.filter(offer=>!openOffer||offer.revision!==openOffer.revision);
+  const led=offer=>Boolean(request.quotedAt&&new Date(request.quotedAt)>new Date(offer.resolvedAt||offer.submittedAt));
+  const beforeQuote=answered.filter(led),afterQuote=[...answered.filter(offer=>!led(offer)),...(openOffer?[openOffer]:[])];
+  if(beforeQuote.length||afterQuote.length){const at=path.findIndex(step=>step.key==='quote_ready');if(at>=0){if(afterQuote.length)path.splice(at+1,0,...afterQuote.flatMap((offer,n)=>offerSteps(offer,n)));if(beforeQuote.length)path.splice(at,0,...beforeQuote.flatMap((offer,n)=>offerSteps(offer,n)));}}
+  const lastAfter=afterQuote.at(-1);
+  const cancelled=j.branches?.cancelled,stage=draft?'draft':cancelled?cancelled.afterStage:lastAfter&&(request.bookingStatus||j.clientStatus)==='quote_ready'?`${replied(lastAfter)?'reply':'offer'}-${lastAfter.revision??history.length}`:editedPending?`modified-${entries.length-1}`:request.bookingStatus||j.clientStatus; // the real, stored booking status (an edit adds the step "Booking modified")
   const now=path.findIndex(step=>step.key===stage);
   if(!path.length)return null;
   // Admin-side hints under the current step (the client app shows its own wording).
   const adminHint={
     modified:tr('The client edited this booking. Review the changes and confirm that the date and time are still available.'),
+    offer:tr('The client sent an offer. Review it and publish a revised quote.'),
+    reply:tr('You replied to the client’s offer. Publish a revised quote when you are ready.'),
     requested:tr('Booking received. Confirm the requested date and time are available, or explain why they are not.'),
     unavailable:[tr('Booking date unavailable. The client is invited to book an optional meeting to discuss date and time options.'),request.availability?.reason].filter(Boolean).join(' '),
     available:tr('Booking date availability confirmed. You can now prepare and send the quote.'),
     quote_ready:j.canRecordDeposit?tr('Quote accepted by the client. Record the deposit once you receive it.'):tr('Booking quote sent. Waiting for the client to accept it or ask for changes.'),
     deposit_paid:tr('Deposit received. The booking is confirmed once the required deposit is covered and the date and equipment checks pass.'),
     booked:tr('Booked. The client can now plan the event.'),
-  }[stage.startsWith('modified')?'modified':stage]||''
+  }[stage.startsWith('modified')?'modified':stage.startsWith('offer-')?'offer':stage.startsWith('reply-')?'reply':stage]||''
   const hint=audience==='admin'?adminHint:({
     draft:ar?'لم يتم إرسال هذه المسودة بعد. أكمل بياناتك وأرسل طلب الحجز للانتقال إلى الخطوة التالية.':'This draft has not been submitted. Complete your details and send your booking request to move to the next stage.',
     modified:ar?'أرسلنا تعديلاتك. تتم مراجعتها وإعادة التحقق من التوافر.':'Your changes were sent. Khalil is reviewing them and will check availability again.',
+    offer:ar?'عرضك لدى الفريق. سيراجعه ويرسل عرض سعر محدّثاً.':'Your offer is with the team. They will review it and send a revised quote.',
+    reply:ar?'ردّ الفريق على عرضك. راجع الرد أو أرسل عرضاً جديداً.':'The team replied to your offer. Review the reply, or send a new offer.',
     requested:[ar?'استلمنا طلب حجزك. يجري التحقق من التوافر.':'Your booking request was received. Availability is being checked.',tr('Khalil is reviewing your event plan. Pricing will appear here when the quote is ready.')].join(' '),
     available:ar?'تم تأكيد توافر التاريخ. يجري إعداد عرض السعر.':'Your date is available. Your quote is being prepared.',
     unavailable:request.availability?.reason||'',
     quote_ready:j.canRecordDeposit?(ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.'):(ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.'),
     booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.'
-  }[stage.startsWith('modified')?'modified':stage]||'');
+  }[stage.startsWith('modified')?'modified':stage.startsWith('offer-')?'offer':stage.startsWith('reply-')?'reply':stage]||'');
   return <section className="booking-status-band" aria-label={tr('Booking status')}>{audience!=="client"&&<h4>{tr('Booking status')}</h4>}
-    <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const last=i===path.length-1,done=i<now||(i===now&&last),here=i===now&&!done,timestamp=i<=now?(step.entry?.at?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.entry.at)):when(step.key)):'';
-      return <li key={step.key} data-step={step.key.startsWith('modified')?'modified':step.key} className={`${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&i<path.length-1?' is-open-end':''}`} aria-current={here?'step':undefined}>
+    <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const last=i===path.length-1,done=i<now||(i===now&&last),here=i===now&&!done,timestamp=i<=now?(step.reply&&step.offer?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.offer.reply?.at||step.offer.teamRepliedAt||step.offer.resolvedAt||step.offer.submittedAt)):step.offer?.submittedAt?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.offer.submittedAt)):step.entry?.at?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(step.entry.at)):when(step.key)):'';
+      return <li key={step.key} data-step={step.key.startsWith('modified')?'modified':step.key.startsWith('offer-')||step.key.startsWith('reply-')?'offer':step.key} className={`${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&i<path.length-1?' is-open-end':''}`} aria-current={here?'step':undefined}>
         <span className="node" aria-hidden="true">{done?<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:here?<i/>:null}</span>
-        <span className="label">{step.label}{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{here&&hint&&<small>{hint}</small>}{step.entry&&<ModifiedChanges entry={step.entry} ar={ar}/>}{renderStepExtra?.(step.key,i,now)}{(()=>{const decisions=step.key===j.branches?.after?j.branches.decisions.filter(item=>item.reached):[],cancel=cancelled&&step.key===cancelled.afterStage?cancelled:null;
+        <span className="label">{step.label}{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{here&&hint&&<small>{hint}</small>}{step.entry&&<ModifiedChanges entry={step.entry} ar={ar}/>}{step.reply&&<small className="bsp-offer">{step.offer.refused?(ar?'رُفض العرض':'The offer was refused'):''}{step.offer.refused&&step.offer.reply?.message?' · ':''}{step.offer.reply?.message||''}{step.offer.teamPrices&&!step.offer.refused?`${step.offer.reply?.message?' · ':''}${ar?'أسعار مقترحة لكل بند':'Reply prices for the items'}`:''}</small>}{step.offer&&!step.reply&&<small className="bsp-offer">{bookingMoney(quoteTotals({items:step.offer.items||[]}).subtotal,ar)}{step.offer.message?` · ${step.offer.message}`:''}{step.offer.refused?` · ${ar?'رُفض العرض':'Refused by the team'}`:''}</small>}{renderStepExtra?.(step.key,i,now)}{(()=>{const decisions=step.key===j.branches?.after?j.branches.decisions.filter(item=>item.reached&&!(item.status==='best_offer_requested'&&history.length)):[],cancel=cancelled&&step.key===cancelled.afterStage?cancelled:null;
           const dates={quote_accepted:request.acceptedAt,best_offer_requested:request.changeRequestedAt,cancelled_by_client:request.cancelledAt};
           const label=item=>ar?item.labelAr:audience==='client'?item.label:item.adminLabel||item.label,fmt=v=>v?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'';
           return decisions.length||cancel?<ul className="dashboard-status-modifications bsp-branches">{decisions.map(item=><li key={item.status} className={item.reached?'':'is-pending'}><b>{label(item)}</b>{item.reached&&fmt(dates[item.status])&&<small>{fmt(dates[item.status])}</small>}</li>)}{cancel&&<li className="is-cancel"><b>{label(cancel)}</b>{fmt(dates[cancel.status])&&<small>{fmt(dates[cancel.status])}</small>}</li>}</ul>:null;})()}</span>{datePlacement==='side'&&<span className="bsp-side">{timestamp&&<small className="bsp-date">{timestamp}</small>}</span>}</li>;}).reverse()}</ol></section>;

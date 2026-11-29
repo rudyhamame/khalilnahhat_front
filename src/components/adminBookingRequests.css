@@ -950,3 +950,146 @@ html body .client-workspace .booking-quote-layout.is-readonly .bqe-table-wrap{fl
 /* No line between Services & pricing and the Quote total / terms on the client quote. */
 html body .client-workspace .booking-quote-layout.is-readonly :is(.bqe-editor,.bqe-sidebar,.bqe-summary,.bqe-terms){border:0!important;border-top:0!important;border-inline-start:0!important;box-shadow:none!important}
 html body .client-workspace .booking-quote-layout.is-readonly :is(.bqe-editor,.bqe-sidebar,.bqe-summary,.bqe-terms)::before{display:none!important}
+
+/* Client Quote terms: a quiet card, each term a small label over its value, options as chips, the expiry as a footer line. */
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-terms{margin-top:18px;padding:16px 18px!important;border:1px solid #2c2e38!important;border-radius:12px!important;background:#1b1c24!important}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-terms>legend{margin:0 0 4px!important;color:var(--aw-muted,#9a9aa3);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-facts.bqe-readonly{display:grid;gap:0;margin:0}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-facts.bqe-readonly>div{display:grid;gap:5px;padding:12px 0;border-bottom:1px solid #2c2e38}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-facts.bqe-readonly>div:last-child{border-bottom:0;padding-bottom:2px}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-facts.bqe-readonly dt{margin:0;color:var(--aw-muted,#9a9aa3);font-size:11px;font-weight:600;letter-spacing:.02em}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-facts.bqe-readonly dd{margin:0;color:var(--aw-text,#eee);font-size:13.5px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.bqe-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bqe-chip{display:inline-flex;align-items:center;padding:3px 10px;border:1px solid #3a3d4c;border-radius:999px;background:#23252f;font-size:12px;font-weight:600}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-expiry{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:12px 0 0!important;padding:10px 12px;border-radius:8px;background:#23252f;color:var(--aw-muted,#9a9aa3);font-size:12px}
+html body .client-workspace .booking-quote-layout.is-readonly .bqe-expiry time{color:var(--aw-text,#eee);font-weight:600}
+
+/* Negotiate popup, nested equipment rows: the name cell is indented (the row's own padding is locked by the rule above), the tree line sits in that indent. */
+html body .client-workspace .booking-negotiation-item{position:relative}
+html body .client-workspace .booking-negotiation-item.is-nested>strong{padding-inline-start:34px!important}
+html body .client-workspace .booking-negotiation-item.is-nested::before{content:"";position:absolute;inset-block:0;inset-inline-start:14px;width:2px;background:var(--aw-muted,#9a9aa3);opacity:.55}
+html body .client-workspace .booking-negotiation-item.is-nested.is-last::before{inset-block-end:50%}
+html body .client-workspace .booking-negotiation-item.is-nested::after{content:"";position:absolute;inset-inline-start:14px;top:50%;width:14px;height:2px;background:var(--aw-muted,#9a9aa3);opacity:.55}
+html body .client-workspace .booking-negotiation-item .bn-code{display:block;line-height:1.3;margin:0}
+html body .client-workspace .booking-negotiation-item.is-rental{padding-inline:12px!important}
+
+/* The Negotiate popup does not scroll: it grows to fit its rows (compact rows, wider card). */
+html body .booking-negotiation-popup,html body .booking-negotiation-popup:modal{width:min(760px,calc(100vw - 32px));max-height:none!important;height:auto!important;overflow:visible!important}
+html body .booking-negotiation-popup .booking-negotiation-items,html body .client-workspace .booking-negotiation-items{max-height:none!important;overflow:visible!important;min-height:0}
+html body .client-workspace .booking-negotiation-popup .booking-negotiation-item{padding-block:5px!important}
+html body .booking-negotiation-popup form{gap:10px}
+html body .booking-negotiation-popup textarea{min-height:0}
+
+/* Only the rows table scrolls: the popup fits the window and its header, subtotal, message and button stay in view. */
+html body .booking-negotiation-popup:modal,html body .booking-negotiation-popup{max-height:calc(100vh - 48px)!important;overflow:hidden!important;display:flex;flex-direction:column}
+html body .booking-negotiation-popup form{display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0}
+html body .booking-negotiation-popup .booking-negotiation-items,html body .client-workspace .booking-negotiation-popup .booking-negotiation-items{flex:1 1 auto;min-height:96px;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+html body .booking-negotiation-popup form>:not(.booking-negotiation-items){flex:0 0 auto}
+
+/* The quote never shrinks below its content (the offer card used to be drawn over it); the aside scrolls instead. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-layout.is-readonly{flex:1 0 auto!important;min-height:min-content!important;height:auto}
+html body .client-workspace .booking-quote-aside.booking-quote-panel:not([hidden]){overflow-y:auto;overflow-x:hidden}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-negotiation{flex:0 0 auto;position:static}
+
+/* The offer review popup: the popup fits the window and only its table scrolls. */
+html body .booking-negotiation-popup .booking-offer-review{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0;padding:0;border:0;background:none}
+html body .booking-negotiation-popup .booking-offer-review>.bor-table{flex:1 1 auto;min-height:96px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+html body .booking-negotiation-popup .booking-offer-review>:not(.bor-table){flex:0 0 auto}
+html body .booking-negotiation-popup .booking-offer-history{flex:0 0 auto;max-height:22vh;overflow:auto}
+
+
+/* The offer review has no background of its own. */
+html body .booking-offer-review,html body .client-workspace .booking-offer-review,html body .booking-negotiation-popup .booking-offer-review{background:none!important;background-image:none!important;box-shadow:none!important}
+
+/* Offer review rows: the same structure as the quote and the offer form: Equipment Rental is the group row, its equipment nests under it. */
+html body .booking-offer-review .bor-row{position:relative}
+html body .booking-offer-review .bor-row>strong{display:grid;gap:2px}
+html body .booking-offer-review .bor-row.is-rental{background:color-mix(in srgb,var(--aw-text,#eee) 9%,transparent)!important}
+html body .booking-offer-review .bor-row.is-nested>strong{padding-inline-start:30px}
+html body .booking-offer-review .bor-row.is-nested::before{content:"";position:absolute;inset-block:0;inset-inline-start:14px;width:2px;background:var(--aw-muted,#9a9aa3);opacity:.55}
+html body .booking-offer-review .bor-row.is-nested.is-last::before{inset-block-end:50%}
+html body .booking-offer-review .bor-row.is-nested::after{content:"";position:absolute;inset-inline-start:14px;top:50%;width:12px;height:2px;background:var(--aw-muted,#9a9aa3);opacity:.55}
+
+/* Admin: the client's offer is a button (its review opens in a popup). */
+.bor-open{display:inline-flex;align-items:center;gap:10px;min-height:38px;padding:8px 16px;border:1px solid #bba66a88;border-radius:10px;background:#bba66a14;color:var(--aw-text,#eee);font:600 13px/1.2 Manrope,sans-serif;cursor:pointer}
+.bor-open:hover{background:#bba66a24;border-color:#bba66a}
+.bor-open small{color:var(--aw-muted,#a8a8b3);font-size:11px;font-weight:500}
+
+/* Booking status card: no background, and it takes the full height of its column (admin and client). */
+html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside{display:flex;flex-direction:column;min-height:0}
+html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside>.booking-status-band{background:none!important;box-shadow:none!important;flex:1 1 auto!important;height:auto;max-height:none!important;min-height:0;overflow-y:auto}
+
+/* The Booking status card has no border either. */
+html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside>.booking-status-band{border:0!important;border-radius:0!important;outline:0}
+
+/* Client's offer button (admin): a two-line card-button with an icon and a chevron, and a gap under it. */
+html body .bor-open{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0 0 18px;padding:12px 14px;border:1px solid #363947;border-radius:12px;background:#22242d;color:var(--aw-text,#eee);text-align:start;cursor:pointer;transition:background .15s,border-color .15s}
+html body .bor-open:hover{background:#2b2e3a;border-color:#4a4e60}
+html body .bor-open.is-pending{border-color:#bba66a88}
+html body .bor-open svg{flex:none;color:#d8c27a}
+html body .bor-open .bor-open-text{display:grid;gap:2px;min-width:0;flex:1}
+html body .bor-open .bor-open-text b{font:650 13.5px/1.3 Manrope,sans-serif}
+html body .bor-open .bor-open-text small{color:var(--aw-muted,#a8a8b3);font-size:11.5px;font-weight:500}
+html body .bor-open .bor-open-go{flex:none;color:var(--aw-muted,#a8a8b3);font-size:20px;line-height:1}
+
+/* The team's reply under the client's offer, and the admin's reply form. */
+.booking-offer-review .booking-offer-reply{display:grid;gap:4px;margin:10px 0 0;padding:10px 14px;border-inline-start:3px solid #4b73c9;border-radius:8px;background:#4b73c914;white-space:pre-wrap}
+.booking-offer-review .booking-offer-reply b{color:#a3b9e8;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.booking-offer-review .booking-offer-reply small{color:var(--aw-muted,#a8a8b3);font-size:11px}
+.bor-reply{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-line,#ffffff1f)}
+.bor-reply label{display:grid;gap:6px;font-size:12.5px;color:var(--aw-muted,#a8a8b3)}
+.bor-reply textarea{width:100%;box-sizing:border-box;min-width:0;padding:10px 12px;border:1px solid #363947;border-radius:10px;background:#16171d;color:var(--aw-text,#eee);font:inherit;resize:vertical}
+.bor-reply .primary-button{justify-self:start}
+
+/* Admin "Client's offer" popup: fits the window; its table scrolls and the reply form stays in view. */
+html body .admin-workspace .booking-negotiation-popup:modal,html body .admin-workspace .booking-negotiation-popup{max-height:calc(100vh - 48px)!important;overflow:hidden!important;display:flex;flex-direction:column}
+html body .admin-workspace .booking-negotiation-popup .booking-offer-review{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+html body .admin-workspace .booking-negotiation-popup .booking-offer-review>.bor-table{flex:1 1 auto;min-height:120px;max-height:none!important;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain}
+html body .admin-workspace .booking-negotiation-popup .booking-offer-review>:not(.bor-table){flex:0 0 auto}
+html body .admin-workspace .booking-negotiation-popup .bor-reply{flex:0 0 auto}
+
+.bor-reply-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bor-reply .bor-refuse{min-height:36px;padding:0 16px;border:1px solid #e08a8566;border-radius:8px;background:transparent;color:#e8a29d;font:600 13px/1 Manrope,sans-serif;cursor:pointer}
+.bor-reply .bor-refuse:hover:not(:disabled){background:#e08a8518;border-color:#e08a85}
+.bor-reply .bor-refuse:disabled{opacity:.5;cursor:default}
+
+/* Admin: edit the client's offer prices in the offer popup. */
+.bor-edit-open{margin-top:12px;min-height:34px;padding:0 16px;border:1px solid #363947;border-radius:8px;background:#22242d;color:var(--aw-text,#eee);font:600 13px/1 Manrope,sans-serif;cursor:pointer}
+.bor-edit-open:hover{background:#2b2e3a;border-color:#4a4e60}
+.bor-edit-form{display:grid;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-line,#ffffff1f)}
+.bor-edit-form h5{margin:0 0 6px;font-size:13px}
+.bor-edit-row{display:grid;grid-template-columns:minmax(0,1fr) 46px 110px 96px;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;background:#22232c;font-size:12.5px}
+.bor-edit-row.is-rental{background:color-mix(in srgb,var(--aw-text,#eee) 9%,transparent);font-weight:700}
+.bor-edit-row .bor-edit-name{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+.bor-edit-row .bor-edit-name small{color:var(--aw-muted,#a8a8b3);font:500 10.5px/1.3 ui-monospace,Menlo,monospace}
+.bor-edit-row>span:nth-child(2){text-align:center;color:var(--aw-muted,#a8a8b3)}
+.bor-edit-row>span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.bor-edit-row input{width:100%;box-sizing:border-box;min-width:0;padding:6px 8px;border:1px solid #363947;border-radius:6px;background:#16171d;color:var(--aw-text,#eee);font:inherit;text-align:end}
+
+/* The Team reply column of the offer table. */
+.booking-offer-review .bor-row.has-team{grid-template-columns:minmax(0,1fr) 44px 92px 100px 96px 108px}
+.booking-offer-review .bor-row.has-team .bor-team input{width:100%;box-sizing:border-box;min-width:0;padding:5px 7px;border:1px solid #363947;border-radius:6px;background:#16171d;color:var(--aw-text,#eee);font:inherit;text-align:end}
+.booking-offer-review .bor-row.has-team .bor-team{color:#a3b9e8;font-weight:700}
+
+/* Reply fields: the per-item price (a "$" field) and the message to the client. */
+.booking-offer-review .bor-money{display:flex!important;align-items:center;gap:4px;margin:0;padding:0 8px;border:1px solid #3a3d4c;border-radius:8px;background:#16171d;transition:border-color .15s,box-shadow .15s}
+.booking-offer-review .bor-money>span{color:var(--aw-muted,#9a9aa3);font-size:12px;font-weight:600}
+.booking-offer-review .bor-row.has-team .bor-team .bor-money input{flex:1;width:100%;min-width:0;padding:6px 0;border:0;border-radius:0;background:none;color:var(--aw-text,#eee);font:600 13px/1.2 Manrope,sans-serif;text-align:end;outline:0;-moz-appearance:textfield}
+.booking-offer-review .bor-money input::-webkit-outer-spin-button,.booking-offer-review .bor-money input::-webkit-inner-spin-button{appearance:none;margin:0}
+.booking-offer-review .bor-money input::placeholder{color:#6d7080;font-weight:500}
+.booking-offer-review .bor-money:hover{border-color:#4a4e60}
+.booking-offer-review .bor-money:focus-within{border-color:#6f93e6;box-shadow:0 0 0 3px #6f93e633}
+.bor-reply{gap:8px}
+.bor-reply label>span{color:var(--aw-text,#eee);font-size:12.5px;font-weight:600}
+.bor-reply textarea{padding:12px 14px;border:1px solid #3a3d4c;border-radius:12px;background:#16171d;line-height:1.5;transition:border-color .15s,box-shadow .15s}
+.bor-reply textarea::placeholder{color:#6d7080}
+.bor-reply textarea:hover{border-color:#4a4e60}
+.bor-reply textarea:focus{outline:0;border-color:#6f93e6;box-shadow:0 0 0 3px #6f93e633}
+
+/* The reply fields have no border: a filled field that lightens on hover and focus. */
+.booking-offer-review .bor-money,.bor-reply textarea{border:0!important;background:#1d1f27;box-shadow:none}
+.booking-offer-review .bor-money:hover,.bor-reply textarea:hover{background:#23252f;border:0!important}
+.booking-offer-review .bor-money:focus-within,.bor-reply textarea:focus{background:#262935;border:0!important;box-shadow:none}
+
+/* The inner border of the price field (the input inside its "$" box): none. */
+html body .booking-negotiation-popup .bor-money input,html body .booking-negotiation-popup .bor-money input:focus{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:0!important;min-height:0!important;padding-inline:0!important}

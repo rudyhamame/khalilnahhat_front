@@ -280,3 +280,10 @@ html body .client-workspace .booking-fields-footer .booking-modification-error{g
 /* Bare booking header action icons. */
 html body .client-workspace .client-booking-header-actions>button:is(.client-booking-delete,.client-booking-pdf){width:auto;height:auto;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 html body .client-workspace .client-booking-header-actions>button:is(.client-booking-delete,.client-booking-pdf):hover:not(:disabled){background:none;color:var(--aw-text)}
+
+/* Client: the Booking status takes all the height left in the column below the summary (and scrolls inside itself when it is longer). */
+html body .client-workspace .admin-booking-summary-aside{display:flex;flex-direction:column;min-height:0}
+html body .client-workspace .admin-booking-summary-aside>.booking-status-band{flex:1 1 auto!important;max-height:none!important;min-height:0;overflow-y:auto}
+
+/* The offer step shows what was offered (the subtotal) and the client's message under its title. */
+.booking-status-band li[data-step=offer] .bsp-offer{display:block;margin-top:3px;color:var(--aw-muted,#9a9aa3);font-size:11.5px;line-height:1.4;overflow-wrap:anywhere}

@@ -17,7 +17,7 @@ import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import BookingDraftReview from './BookingDraftReview';
 import BookingFiles from './BookingFiles';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
-import {OfferReview} from './BookingNegotiation';
+import {OfferReviewButton} from './BookingNegotiation';
 import {quoteTotals,withRentalPrice} from '../lib/quoteTotals.mjs';
 import {quoteDiscountDefaults} from '../lib/bookingVoucher';
 import {useTree} from '../lib/tree';
@@ -96,25 +96,6 @@ function buildDraft(request, currentDraft, defaults) {
   };
 }
 
-/** Booking status as a stepper, same as the Android apps: ticked circles for completed stages, a dot on the current one, a line linking the nodes,
- *  the stage's hint as a sub-paragraph under the current step. "Deposit paid" sits before "Booked". */
-/** AI summary of the booking for the reviewing admin. Written automatically when a booking is opened (and again when it changes); kept per booking version so reopening costs nothing. */
-const summaryCache=new Map();
-function AiBookingSummary({request,token,tr}){
-  const version=`${request.id}:${request.updatedAt||''}:${request.quoteRevision||0}:${request.status}`;
-  const [state,setState]=useState({version,summary:summaryCache.get(version)||'',error:''});
-  useEffect(()=>{
-    if(summaryCache.has(version)){setState({version,summary:summaryCache.get(version),error:''});return undefined;}
-    let live=true;setState({version,summary:'',error:''});
-    apiRequest('/admin/ai/booking-summary',{method:'POST',token,body:{id:request.id}})
-      .then(result=>{summaryCache.set(version,result.summary);if(live)setState({version,summary:result.summary,error:''});})
-      .catch(failure=>{if(live)setState({version,summary:'',error:failure.message||tr('AI could not summarize the booking.')});});
-    return()=>{live=false;};
-  },[version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const current=state.version===version?state:{summary:'',error:''};
-  return <section className="booking-ai-summary" aria-label={tr('AI summary')} aria-busy={!current.summary&&!current.error}><h4>{tr('AI summary')}</h4>
-    {current.summary?<p>{current.summary}</p>:current.error?<p role="alert">{current.error}</p>:<p className="is-loading">{tr('Summarizing…')}</p>}</section>;
-}
 
 function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar=false }) {
   const {catalog:treeCatalog,equipment:treeEquipment}=useTree(); // the same live catalogue the Booking page numbers its equipment from
@@ -314,8 +295,6 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             return (
               <div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={showQuote?'on':'off'}>
                 <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr("Booking summary")}>
-                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(stage,index,current)=>index===current&&stage!=='available'&&request.status!=='pending'?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null}/>
-                  <BookingNextAction key={request.id} plan={nextPlan} onAction={performNext} busy={Boolean(publishingId||availabilityBusy||modifications.busy)} ar={ar}/>
                   <div className="booking-summary-main">
                   <div className="booking-summary-who">
                     <h3>{request.customerName}</h3>
@@ -325,7 +304,9 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                   <div className="booking-summary-foot">
                     <div><span>{tr("Booking code")}</span><code>{request.requestNumber||request.id}</code></div>
                   </div>
-<AiBookingSummary key={request.id} request={request} token={token} tr={tr}/></div>
+</div>
+                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(stage,index,current)=>index===current&&stage!=='available'&&!String(stage).startsWith('offer-')&&!String(stage).startsWith('reply-')&&request.status!=='pending'?<span className={`booking-current-status is-${request.status}`}>{adminStatusLabel(request,ar)}</span>:null}/>
+                  <BookingNextAction key={request.id} plan={nextPlan} onAction={performNext} busy={Boolean(publishingId||availabilityBusy||modifications.busy)} ar={ar}/>
                 </aside>
               <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
                 <header className="booking-column-heading"><h3>{tr("Booking details")}</h3></header>
@@ -351,7 +332,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
               {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3></header>
                 <div className="booking-quote-panel">
                 {feedback&&<p className="admin-service-request-feedback" role="status">{feedback}</p>}
-                <OfferReview ar={ar} request={request} onAdopt={request.journey.repriceable ? offer=>setDrafts(current=>({...current,[request.id]:{...buildDraft(request,current[request.id],termsDefaults),proposalRevision:offer.revision,items:offer.items,prices:Object.fromEntries(offer.items.map(item=>[item.serviceId,item.unitPrice]))}})) : undefined}/>
+                <OfferReviewButton ar={ar} request={request} onReply={message=>onQuoteAction(request.id,'negotiation/reply',{message})} onRefuse={message=>onQuoteAction(request.id,'negotiation/refuse',{message})} onEditOffer={items=>onQuoteAction(request.id,'negotiation/edit',{items})} onAdopt={request.journey.repriceable ? offer=>setDrafts(current=>({...current,[request.id]:{...buildDraft(request,current[request.id],termsDefaults),proposalRevision:offer.revision,items:offer.items,prices:Object.fromEntries(offer.items.map(item=>[item.serviceId,item.unitPrice]))}})) : undefined}/>
                 {draft.proposalRevision&&<p role="status">Editing client offer {draft.proposalRevision}. Publishing sends a new quote for the client to accept or decline.</p>}
                 <BookingQuoteEditor overview termsExtra={request.journey.extendable && request.quotedAt ? <div className="bqe-extend"><button type="button" className="secondary-button" onClick={() => runAction(request, 'extend', { days: Number(draft.validDays) || 7 })}>{request.journey.adminNext === 'reactivate_or_close' ? tr("Reactivate") : tr("Extend")} {Number(draft.validDays) || 7} {ar?'أيام':'days'}</button></div> : null} termsDefaults={termsDefaults} onApplyTerms={()=>{for(const key of ['validDays','paymentInstructions','paymentOptions','etransferEmail'])setField(request.id,key,termsDefaults[key]??(key==='paymentOptions'?[]:''));}} onSaveTerms={()=>saveTerms(request)} request={request} draft={draft} totals={totals} catalog={treeCatalog} equipment={treeEquipment} ar={ar} editable={request.journey.repriceable&&!publishingId} rateFeedback={rateFeedback[request.id]}
                   onPriceChange={(id,value)=>updatePrice(request.id,id,value)} onFieldChange={(key,value)=>setField(request.id,key,value)} onNoteChange={value=>updateNote(request.id,value)} onFillRates={()=>fillFromEngine(request,draft)}/>

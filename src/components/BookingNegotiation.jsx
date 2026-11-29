@@ -7,27 +7,39 @@ import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
 import {withRentalPrice,quoteTotals} from '../lib/quoteTotals.mjs';
 import {apiRequest} from '../lib/api';
 import './bookingNegotiation.css';
-export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false}) {
+export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false,team=null}) {
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const offer=request.negotiation;
+ const {catalog,equipment}=useTree();
  if(!offer)return null;
- const original=new Map((offer.quotedItems||request.items).map(item=>[item.serviceId,item]));
+ const quotedItems=offer.quotedItems||request.items;
+ const original=new Map(quotedItems.map(item=>[item.serviceId,item]));
  const proposed=new Map(offer.items.map(item=>[item.serviceId,item]));
- const rows=[...new Set([...original.keys(),...proposed.keys()])].map(id=>({id,before:original.get(id),after:proposed.get(id)}));
- const total=items=>items.reduce((sum,item)=>sum+Math.round(Number(item.unitPrice||0)*100)*Number(item.quantity||0),0)/100;
- const quotedTotal=total([...original.values()]),offeredTotal=total(offer.items),delta=Math.round((offeredTotal-quotedTotal)*100)/100;
+ // Equipment Rental is the sum of its equipment, on both sides; the lines are listed in data atom order with the equipment nested under it.
+ const priced=items=>{const prices=withRentalPrice(items,Object.fromEntries(items.map(item=>[item.serviceId,item.unitPrice])));return new Map(items.map(item=>[item.serviceId,{...item,unitPrice:item.serviceId==='svc-rental'?prices['svc-rental']:item.unitPrice}]));};
+ const before=priced(quotedItems),after=priced(offer.items);
+ const ids=[...new Set([...original.keys(),...proposed.keys()])];
+ const lines=sortQuoteLines(ids.map(id=>({...(proposed.get(id)||original.get(id))})),catalog,equipment);
+ const rows=lines.map(({line,code})=>({id:line.serviceId,line,code,before:before.get(line.serviceId),after:after.get(line.serviceId)}));
+ const hasRental=rows.some(row=>row.id==='svc-rental');
+ // The team's reply price for each item: a column of the same table (typed by the admin, shown to the client once saved).
+ const saved=offer.teamPrices||null,showTeam=Boolean(team?.editable||saved);
+ const teamValue=id=>team?.editable?team.draft?.[id]:saved?.[id];
+ const teamSum=withRentalPrice(offer.items,Object.fromEntries(offer.items.map(item=>[item.serviceId,(teamValue(item.serviceId)===undefined||teamValue(item.serviceId)==='')?item.unitPrice:teamValue(item.serviceId)])));
+ const quotedTotal=quoteTotals({items:quotedItems}).subtotal,offeredTotal=quoteTotals({items:offer.items}).subtotal,delta=Math.round((offeredTotal-quotedTotal)*100)/100;
  const diff=(before,after)=>{if(!before||!after||before.unitPrice==null)return null;const change=Math.round((after.unitPrice-before.unitPrice)*100)/100;return change;};
  return <section className="booking-offer-review">
-  <header className="bor-head"><div><h4>{tr('Client’s offer')}</h4><span className="bor-rev">{tr('Revision')} {offer.revision}</span></div><span className={`bor-state${offer.resolvedAt?' is-done':''}`}>{offer.resolvedAt?(offer.withdrawn?tr('Withdrawn'):tr('Reviewed')):tr('Awaiting review')}</span></header>
+  <header className="bor-head"><div><h4>{tr('Client’s offer')}</h4><span className="bor-rev">{tr('Revision')} {offer.revision}</span></div><span className={`bor-state${offer.resolvedAt?' is-done':''}`}>{offer.resolvedAt?(offer.refused?tr('Refused'):offer.withdrawn?tr('Withdrawn'):tr('Reviewed')):tr('Awaiting review')}</span></header>
   {offer.message&&<blockquote className="booking-offer-message">{offer.message}</blockquote>}
+  {offer.reply?.message&&<blockquote className="booking-offer-reply"><b>{tr('Team reply')}</b>{offer.reply.message}{offer.reply.at&&<small>{new Date(offer.reply.at).toLocaleString(bookingLocale(ar))}</small>}</blockquote>}
   <div className="bor-table" role="table">
-   <div className="bor-row bor-cols" role="row"><span>{tr('Item')}</span><span>{tr('Quantity')}</span><span>{tr('Quoted')}</span><span>{tr('Client offer')}</span><span>{tr('Difference')}</span></div>
-   {rows.map(({id,before,after})=>{const change=diff(before,after);return <div className={`bor-row${after?'':' is-removed'}`} role="row" key={id}>
-    <strong>{after?.name||before?.name}{!before&&<em>{tr('Added by client')}</em>}{!after&&<em>{tr('Removed by client')}</em>}</strong>
+   <div className={`bor-row bor-cols${showTeam?' has-team':''}`} role="row"><span>{tr('Item')}</span><span>{tr('Quantity')}</span><span>{tr('Quoted')}</span><span>{tr('Client offer')}</span><span>{tr('Difference')}</span>{showTeam&&<span>{tr('Team reply')}</span>}</div>
+   {rows.map(({id,line,code,before,after},rowIndex)=>{const change=diff(before,after),isRental=id==='svc-rental',nested=hasRental&&!String(id).startsWith('svc-'),following=rows[rowIndex+1]?.line,lastNested=nested&&(!following||String(following.serviceId).startsWith('svc-'));return <div className={`bor-row${showTeam?' has-team':''}${after?'':' is-removed'}${isRental?' is-rental':''}${nested?` is-nested${lastNested?' is-last':''}`:''}`} role="row" key={id}>
+    <strong>{code&&<small className="bn-code" dir="ltr">{code}</small>}<span>{quoteLineName(line,catalog)}</span>{isRental&&<small className="bn-hint">{tr('The sum of the equipment below')}</small>}{!before&&<em>{tr('Added by client')}</em>}{!after&&<em>{tr('Removed by client')}</em>}</strong>
     <span data-label={tr('Quantity')}>{(after||before).quantity}</span>
     <span data-label={tr('Quoted')}>{before?(before.unitPrice==null?tr('Not priced'):money(before.unitPrice)):'—'}</span>
     <span data-label={tr('Client offer')}>{after?money(after.unitPrice):'—'}</span>
-    <span data-label={tr('Difference')} className={change==null||change===0?'':change<0?'is-lower':'is-higher'}>{change==null?'—':change===0?'=':`${change>0?'+':'−'}${money(Math.abs(change))}`}</span>
+    <span data-label={tr('Difference')} className={change==null||change===0?'':change<0?'is-lower':'is-higher'}>{change==null?'—':change===0?'=':`${change>0?'+':'−'}${money(Math.abs(change))}`}</span>{showTeam&&<span data-label={tr('Team reply')} className="bor-team">{isRental?(teamSum['svc-rental']!=null&&(team?.editable||saved)?money(teamSum['svc-rental']):'—'):team?.editable?<label className="bor-money"><span aria-hidden="true">$</span><input type="number" min="0" max="1000000" step="0.01" inputMode="decimal" aria-label={`${tr('Team reply')}: ${quoteLineName(line,catalog)}`} placeholder={after?String(after.unitPrice??''):''} value={team.draft?.[id]??''} onChange={event=>team.setDraft(current=>({...current,[id]:event.target.value}))}/></label>:(saved?.[id]!==undefined?money(saved[id]):'—')}</span>}
    </div>;})}
   </div>
   <footer className="bor-foot"><div><small>{tr('Quoted subtotal')}</small><strong>{money(quotedTotal)}</strong></div><div><small>{tr('Proposed subtotal')}</small><strong>{money(offeredTotal)}</strong></div><div><small>{tr('Difference')}</small><strong className={delta<0?'is-lower':delta>0?'is-higher':''}>{delta===0?'=':`${delta>0?'+':'−'}${money(Math.abs(delta))}`}</strong></div></footer>
@@ -47,16 +59,35 @@ function OfferHistory({request,ar=false}) {
 function Popup({title,onClose,closeLabel,children}){
  const ref=useRef(null);
  useEffect(()=>{ref.current?.showModal();},[]);
- return <dialog ref={ref} className="booking-negotiation-popup" aria-label={title} onClose={onClose} onClick={event=>{if(event.target===ref.current)ref.current.close();}}>
+ return <dialog ref={ref} className="booking-negotiation-popup" aria-label={title} onClose={onClose} onClick={event=>{if(event.target===ref.current)ref.current.close();}} onKeyDown={event=>{event.stopPropagation(); /* Backspace outside a field must not act as the browser's Back (it left the page and closed the popup) */ if(event.key==='Backspace'&&!event.target.matches?.('input,textarea,[contenteditable]'))event.preventDefault();}}>
   <header><h4>{title}</h4><button type="button" className="bnp-close" aria-label={closeLabel} onClick={()=>ref.current?.close()}>✕</button></header>
   {children}
  </dialog>;
 }
 
+// The admin dashboard: the client's offer opens from a button, in a popup, not inline in the quote column.
+export function OfferReviewButton({request,onAdopt,onReply,onRefuse,onEditOffer,ar=false}) {
+ const [draftPrices,setDraftPrices]=useState({});
+ const tr=text=>bookingText(text,ar),[open,setOpen]=useState(false),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ if(!request.negotiation)return null;
+ const pending=!request.negotiation.resolvedAt;
+ const offerItems=request.negotiation.items||[];
+ useEffect(()=>{setDraftPrices(Object.fromEntries(Object.entries(request.negotiation?.teamPrices||{})));},[request.negotiation?.revision,request.negotiation?.teamPrices]);
+ const saveTeam=async()=>{if(busy)return;const items=offerItems.filter(item=>item.serviceId!=='svc-rental'&&draftPrices[item.serviceId]!==undefined&&draftPrices[item.serviceId]!=='').map(item=>({serviceId:item.serviceId,unitPrice:Number(draftPrices[item.serviceId])}));if(!items.length){setError(tr('Enter your reply price for at least one item.'));return;}setBusy(true);setError('');try{await onEditOffer(items);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
+ const editPrices=withRentalPrice(offerItems,Object.fromEntries(offerItems.map(item=>[item.serviceId,draftPrices[item.serviceId]===''?0:draftPrices[item.serviceId]])));
+ const refuse=async()=>{if(busy||!window.confirm(tr('Refuse this offer? The published quote stays as it is and the client can send a new offer.')))return;setBusy(true);setError('');try{await onRefuse(text.trim());setText('');setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
+ const reply=async event=>{event.preventDefault();if(!text.trim()||busy)return;setBusy(true);setError('');try{await onReply(text.trim());setText('');}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
+ return <>
+  <button type="button" className={`bor-open${pending?' is-pending':''}`} onClick={()=>setOpen(true)}><Tag size={16} aria-hidden="true"/><span className="bor-open-text"><b>{pending?tr('Client’s offer'):tr('Previous offer')}</b><small>{tr('Revision')} {request.negotiation.revision}{pending?` · ${tr('Awaiting review')}`:''}{request.negotiation.reply?` · ${tr('Replied')}`:''}</small></span><span className="bor-open-go" aria-hidden="true">›</span></button>
+  {open&&<Popup title={tr('Client’s offer')} closeLabel={tr('Close')} onClose={()=>setOpen(false)}><OfferReview ar={ar} request={request} team={pending&&onEditOffer?{editable:true,draft:draftPrices,setDraft:setDraftPrices}:null} onAdopt={onAdopt&&(offer=>{onAdopt(offer);setOpen(false);})}/>
+   {onReply&&<form className="bor-reply" onSubmit={reply}><label><span>{tr('Reply to the client')}</span><textarea rows={3} maxLength={1000} value={text} onChange={event=>setText(event.target.value)} placeholder={tr('Write your reply to this offer')}/></label>{error&&<p role="alert">{error}</p>}<div className="bor-reply-actions">{pending&&onEditOffer&&<button type="button" className="secondary-button" disabled={busy} onClick={saveTeam}>{tr('Save item replies')}</button>}<button type="submit" className="primary-button" disabled={busy||!text.trim()}>{busy?tr('Sending…'):tr('Send reply')}</button>{pending&&onRefuse&&<button type="button" className="bor-refuse" disabled={busy} onClick={refuse}>{tr('Refuse offer')}</button>}</div></form>}
+  </Popup>}
+ </>;
+}
 export default function BookingNegotiation({request,token,onQuoteAction,ar=false}) {
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const {catalog,equipment}=useTree();
- const [open,setOpen]=useState(false),[slot,setSlot]=useState(null),[rows,setRows]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [open,setOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false),[slot,setSlot]=useState(null),[rows,setRows]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{const offer=request.negotiation&&!request.negotiation.resolvedAt?request.negotiation:null;setRows((offer?.items||request.items).map(item=>({...item,included:true,unitPrice:item.unitPrice??''})));setMessage(offer?.message||'');},[request.id,request.quoteRevision,request.negotiationRevision,request.negotiation,request.items]);
  // The Negotiate button lives in the quote header (see DashboardPage); this component only draws it there and owns the offer form.
  useEffect(()=>{setSlot(document.getElementById(`quote-head-actions-${request.id}`));},[request.id,request.quoteRevision]);
@@ -68,9 +99,9 @@ export default function BookingNegotiation({request,token,onQuoteAction,ar=false
  if(!(request.journey.canNegotiate&&request.journey.showsPrices))return request.negotiation?<OfferReview ar={ar} request={request}/>:null;
  const pending=Boolean(request.negotiation&&!request.negotiation.resolvedAt);
  return <>
-  {!pending&&slot?createPortal(<button type="button" className="quote-head-button" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Tag size={16} aria-hidden="true"/>{tr("Negotiate the price")}</button>,slot):null}
+  {slot?createPortal(request.negotiation?<button type="button" className="quote-head-button" aria-expanded={reviewOpen} onClick={()=>setReviewOpen(true)}><Tag size={16} aria-hidden="true"/>{pending?tr("Your offer"):tr("Previous offer")}</button>:<button type="button" className="quote-head-button" aria-expanded={open} onClick={()=>setOpen(value=>!value)}><Tag size={16} aria-hidden="true"/>{tr("Negotiate the price")}</button>,slot):null}
   {open&&<Popup title={tr("Negotiate the price")} closeLabel={tr("Close")} onClose={()=>setOpen(false)}><form onSubmit={submit}><p>{tr("Your offer will be reviewed by our team. It becomes an official quote only after the team publishes it.")}</p><div className="booking-negotiation-head" aria-hidden="true"><span>{tr("Item")}</span><span>{tr("Quantity")}</span><span>{tr("Unit price")} (CAD)</span><span>{tr("Total")}</span></div><div className="booking-negotiation-items">{lines.map(({line:row,code},rowIndex)=>{const isRental=row.serviceId==='svc-rental',nested=hasRental&&!String(row.serviceId).startsWith('svc-'),following=lines[rowIndex+1]?.line,lastNested=nested&&(!following||String(following.serviceId).startsWith('svc-')),price=prices[row.serviceId];return <div className={`booking-negotiation-item${row.included?'':' is-removed'}${isRental?' is-rental':''}${nested?` is-nested${lastNested?' is-last':''}`:''}`} key={row.serviceId}><strong>{code&&<small className="bn-code" dir="ltr">{code}</small>}<span>{quoteLineName(row,catalog)}</span>{isRental&&<small className="bn-hint">{tr('The sum of the equipment below')}</small>}</strong><span className="bn-qty">{row.quantity}</span>{isRental?<span className="bn-auto">{tr('Sum of equipment')}</span>:<label><span className="bn-sr">{tr("Your unit price (CAD)")}</span><input aria-label={`${tr('Your unit price (CAD)')}: ${quoteLineName(row,catalog)}`} disabled={!row.included} type="number" required={row.included} min="0" max="1000000" step="0.01" value={row.unitPrice} onChange={e=>change(row.serviceId,{unitPrice:e.target.value})}/></label>}<span>{money(Number(price||0)*Number(row.quantity))}</span></div>;})}</div><p><strong>{tr('Offered subtotal')}: {money(quoteTotals({items:included.map(row=>({serviceId:row.serviceId,quantity:row.quantity,unitPrice:prices[row.serviceId]}))}).subtotal)}</strong> · {tr('Before tax and discounts')}</p><label>{tr("Message to the team")}<textarea maxLength={2000} rows={3} value={message} onChange={e=>setMessage(e.target.value)} placeholder={tr("Tell us about your proposed prices")}/></label><button type="submit" className="primary-button" disabled={busy}>{busy?tr("Sending offer…"):tr("Send offer for review")}</button></form></Popup>}
   {error&&<p role="alert">{error}</p>}
-  {request.negotiation&&<section className="booking-negotiation">{pending&&<h4>{tr("Your offer is with the team")}</h4>}<OfferReview ar={ar} request={request} busy={busy} onEdit={()=>setOpen(true)} onDelete={removeOffer}/></section>}
+  {reviewOpen&&request.negotiation&&<Popup title={pending?tr("Your offer is with the team"):tr("Your offer")} closeLabel={tr("Close")} onClose={()=>setReviewOpen(false)}><OfferReview ar={ar} request={request} busy={busy} onEdit={()=>{setReviewOpen(false);setOpen(true);}} onDelete={async()=>{await removeOffer();setReviewOpen(false);}}/></Popup>}
  </>;
 }
