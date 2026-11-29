@@ -25,3 +25,14 @@
 .ea-data-value>.mini-table th{color:var(--aw-muted,#9aaba2);font-size:10px;font-weight:600}
 .ea-data-value>.mini-table .mini-num{width:1%;white-space:nowrap;color:var(--aw-muted,#9aaba2);font-variant-numeric:tabular-nums}
 .ea-data-value>.mini-table a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Echo AI Booking review is a narrow column: a song / language table becomes stacked rows (number, then each value on its own line) so no word breaks letter by letter and nothing scrolls sideways. */
+html body #echo-ai .ea-data-value:has(>.mini-table){overflow:visible}
+html body #echo-ai .ea-data-value>.mini-table{display:block;width:100%;table-layout:auto}
+html body #echo-ai .ea-data-value>.mini-table thead{display:none}
+html body #echo-ai .ea-data-value>.mini-table tbody{display:block}
+html body #echo-ai .ea-data-value>.mini-table tr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--aw-line,#ffffff1f)}
+html body #echo-ai .ea-data-value>.mini-table tr:last-child{border-bottom:0}
+html body #echo-ai .ea-data-value>.mini-table td{display:block;min-width:0;padding:0;border:0;overflow-wrap:break-word;word-break:normal;white-space:normal}
+html body #echo-ai .ea-data-value>.mini-table td.mini-num{grid-column:1;grid-row:1;width:auto}
+html body #echo-ai .ea-data-value>.mini-table td:not(.mini-num){grid-column:2}
