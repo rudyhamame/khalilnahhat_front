@@ -12,7 +12,7 @@ export const EVENT_PAGE_STEPS=Object.freeze({
  guests:bookingSectionAtoms('02.03'),
  venue:bookingSectionAtoms('02.04'),
 });
-export const VENUE_LOCATION_PATHS=['event.venue.address','event.venue.city','event.venue.postalCode','event.venue.country','event.venue.addressDetails','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution'];
+export const VENUE_LOCATION_PATHS=['event.venue.address','event.venue.city','event.venue.postalCode','event.venue.province','event.venue.country','event.venue.addressDetails','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution'];
 export const VENUE_RESET_PATHS=[...new Set([...EVENT_PAGE_STEPS.venue,...VENUE_LOCATION_PATHS])];
 // Field definitions and codes come from the shared booking contracts.
 export const eventPageField=bookingAtom;
