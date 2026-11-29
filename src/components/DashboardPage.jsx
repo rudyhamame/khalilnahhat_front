@@ -18,7 +18,7 @@ import {ClientAvailabilityNotice} from './BookingAvailability';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import BookingNegotiation from './BookingNegotiation';
 import {clientBookingJourney} from '../lib/clientBookingJourney';
-import { EllipsisVertical, FileDown, PackageCheck } from 'lucide-react';
+import { EllipsisVertical, FileDown, PackageCheck, Check } from 'lucide-react';
 import { openBookingConfirmation } from '../lib/bookingConfirmation';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -58,7 +58,7 @@ function QuoteActions({ request, onQuoteAction, ar=false, pill=false }) {
       setBusy(false);
     }
   };
-  if (pill) return <button type="button" className="booking-heading-accept" disabled={busy} onClick={accept} title={error||undefined}>{tr("ACCEPT QUOTE")}</button>;
+  if (pill) return <button type="button" className="booking-heading-accept" disabled={busy} onClick={accept} title={error||undefined}><Check size={16} aria-hidden="true"/>{tr("ACCEPT QUOTE")}</button>;
   return (
     <div className="dashboard-quote-actions">
       <button type="button" className="primary-button" disabled={busy} onClick={accept}>{tr("ACCEPT QUOTE")}</button>
@@ -123,7 +123,7 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
     {modifications.count>0&&<footer className="booking-fields-footer" aria-label="Pending booking changes"><BookingModificationActions modifications={modifications} ar={ar}/></footer>}
     </article>
     <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null?modifications.edit:null}/>}</section>
-    {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><div className="booking-quote-panel"><BookingQuoteEditor request={request} draft={draft} totals={totals} ar={ar} editable={false}/><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.canRecordDeposit&&<DepositInstructions request={request} ar={ar}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</div></aside>}
+    {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside booking-quote-panel" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-quote-head"><div className="booking-quote-head-actions" id={`quote-head-actions-${request.id}`}><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar} pill/></div></header><BookingQuoteEditor request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.canRecordDeposit&&<DepositInstructions request={request} ar={ar}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</aside>}
     {<aside className="client-booking-contact-aside" dir={ar?'rtl':'ltr'} aria-label={ar?'التواصل مع خليل':'Chat and calls with Khalil'}><CallChatPanel key={request.id} bookingId={request.id} request={request} token={authToken} ar={ar}/></aside>}
    </div>:<div className="admin-services-empty client-booking-empty"><span className="client-booking-empty-mark"><PackageCheck size={30} aria-hidden="true"/></span><h3>{tr('No service requests yet')}</h3><p>{tr('Build an event package, then submit it for a personalized quote.')}</p><a className="primary-button" href="/booking">{tr('EXPLORE SERVICES')}</a></div>}
   </section>

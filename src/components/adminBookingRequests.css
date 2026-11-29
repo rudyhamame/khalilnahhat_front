@@ -862,3 +862,67 @@ html body .client-workspace .booking-quote-panel>:not(.booking-quote-layout){gri
 html body .client-workspace .booking-quote-layout .bqe-table .bqe-item{min-width:240px}
 html body .client-workspace .booking-quote-layout .bqe-table :is(th,td){padding-block:12px}
 @media(max-width:1250px){html body .client-workspace .booking-quote-panel>.booking-quote-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* Client Quote tab: a header above Services & pricing holds the quote decisions (Negotiate the price, Accept quote). */
+html body .client-workspace .booking-quote-panel>.booking-quote-head{grid-column:1!important;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;max-width:none;padding:0 0 14px;border-bottom:1px solid var(--aw-line)}
+.booking-quote-head h3{margin:0;font-size:16px;font-weight:650}
+.booking-quote-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept){display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 18px;border-radius:10px;font:650 13px/1.2 Manrope,sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.booking-quote-head-actions .quote-head-button{border:1px solid var(--aw-line,#ffffff40);background:transparent;color:var(--aw-text)}
+.booking-quote-head-actions .quote-head-button:hover{border-color:var(--aw-text)}
+.booking-quote-head-actions .booking-heading-accept{border:1px solid #4b73c9;background:#2f5bb8;color:#fff}
+.booking-quote-head-actions .booking-heading-accept:hover:not(:disabled){background:#3a68cc}
+.booking-quote-head-actions .booking-heading-accept:is(.is-done,.is-wait){background:transparent;color:var(--aw-muted);cursor:default;border-color:var(--aw-line)}
+.booking-quote-head-actions .quote-head-button{order:-1}
+html body .client-workspace .booking-quote-panel>.booking-quote-head{justify-content:flex-end}
+
+/* The read-only quote (client Quote tab) fills the whole column, width and height. */
+html body .client-workspace .booking-quote-aside:not([hidden]){display:flex;flex-direction:column;min-height:0}
+html body .client-workspace .booking-quote-aside.booking-quote-panel:not([hidden]){display:flex!important;flex-direction:column;gap:20px;width:100%;min-height:100%;align-items:stretch}
+html body .client-workspace .booking-quote-panel>.booking-quote-layout.is-readonly{flex:1 1 auto;width:100%;max-width:none;min-height:0;align-self:stretch;grid-column:auto!important;grid-row:auto!important}
+html body .client-workspace .booking-quote-panel>.booking-quote-layout.is-readonly :is(.bqe-editor,.bqe-sidebar){align-self:stretch;height:100%}
+html body .client-workspace .booking-quote-panel>.booking-quote-layout.is-readonly .bqe-table-wrap{width:100%}
+
+/* The client quote aside has no padding of its own: the quote fills it edge to edge. */
+html body .client-workspace .booking-conversation-aside.booking-quote-aside.booking-quote-panel{padding:0!important}
+
+/* The quote card now fills the aside edge to edge, so it has no rounded corners, border or shadow of its own (they showed as cut corners at the column edges). */
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-layout.is-readonly{border-radius:0!important;border:0!important;box-shadow:none!important}
+
+/* No gap above the client quote: the header starts at the very top of the tab. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel{margin-top:0!important;padding-top:0!important;row-gap:0}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{margin:0!important;padding:10px 20px!important;border-bottom:1px solid var(--aw-line)}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>*:not(.booking-quote-head){margin-top:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-layout.is-readonly{padding-top:20px!important}
+
+/* The quote decisions (Negotiate the price, Accept quote) are centered in their header. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{justify-content:center!important}
+html body .client-workspace .booking-quote-head-actions{justify-content:center;width:100%}
+
+/* Quote decision buttons: two equal pills with an icon, a quiet outline for negotiating and a solid blue for accepting. */
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept){gap:9px;min-width:210px;min-height:46px;padding:10px 26px;border-radius:999px;font:700 13px/1 Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+html body .client-workspace .booking-quote-head-actions .quote-head-button{border:1.5px solid color-mix(in srgb,var(--aw-text,#eee) 38%,transparent);background:transparent;color:var(--aw-text,#eee)}
+html body .client-workspace .booking-quote-head-actions .quote-head-button:hover{background:color-mix(in srgb,var(--aw-text,#eee) 9%,transparent);border-color:var(--aw-text,#eee)}
+html body .client-workspace .booking-quote-head-actions .booking-heading-accept:not(.is-done):not(.is-wait){border:1.5px solid #5b86e0;background:linear-gradient(180deg,#3d6ad2,#2c52ad);color:#fff;box-shadow:0 8px 20px #2c52ad55}
+html body .client-workspace .booking-quote-head-actions .booking-heading-accept:not(.is-done):not(.is-wait):hover:not(:disabled){background:linear-gradient(180deg,#4a78e2,#3459b8);transform:translateY(-1px)}
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept):active{transform:none}
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept):focus-visible{outline:2px solid #9db8f2;outline-offset:3px}
+html body .client-workspace .booking-quote-head-actions .booking-heading-accept:disabled{opacity:.6;cursor:default}
+@media(max-width:520px){html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept){min-width:0;flex:1 1 100%}}
+
+/* A tab panel that is not the active tab never shows, whatever display its own rules set (the quote must not overlay Booking fields). */
+html body .client-workspace :is(.admin-service-request-card,.booking-quote-aside,.booking-files-panel)[hidden]{display:none!important}
+
+/* Quote decision buttons: compact. */
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept){min-width:0!important;width:auto!important;flex:0 0 auto!important;min-height:34px!important;height:34px;padding:0 16px!important;gap:7px;border-radius:999px;font:700 11.5px/1 Manrope,sans-serif!important;letter-spacing:.05em}
+html body .client-workspace .booking-quote-head-actions :is(.quote-head-button,.booking-heading-accept) svg{width:14px;height:14px}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{padding:8px 16px!important}
+
+/* No gap between the quote header and the quote card; the cards below keep their own spacing. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel:not([hidden]){gap:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head{margin-bottom:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-layout.is-readonly{margin-top:0!important;padding-top:0!important;border-top:0!important}
+html body .client-workspace .booking-quote-aside.booking-quote-panel>*:not(.booking-quote-head):not(.booking-quote-layout){margin-top:20px!important}
+
+/* No line under the quote header. */
+html body .client-workspace .booking-quote-aside.booking-quote-panel>.booking-quote-head,html body .client-workspace .booking-quote-panel>.booking-quote-head{border:0!important;border-bottom:0!important;box-shadow:none!important}
