@@ -106,3 +106,6 @@ html body .atom-editor .atom-editor-list.is-files>li>button:nth-last-of-type(1):
 .atom-editor-time select{min-height:40px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--aw-text,#eee);color-scheme:dark;cursor:pointer}
 .atom-editor-time select option{background:#1c2124;color:#f2f2f2}
 @media(max-width:480px){.atom-editor-time{grid-template-columns:minmax(0,1fr)}}
+
+/* The popup card itself sits in the exact center of the screen. */
+.atom-editor{position:fixed!important;inset:0!important;margin:auto!important;height:fit-content!important;max-height:90dvh;width:min(560px,92vw)}

@@ -150,3 +150,75 @@ html body :is(.meeting-room,.meeting-room-embedded) .meeting-chat-edit button{mi
 .meeting-chat-time{font-size:10px;color:var(--aw-muted,#9fb2a8);white-space:nowrap}
 .meeting-room-countdown{display:inline-flex;align-items:center;gap:5px;margin:0;padding:1px 9px;border:1px solid #f08c3a88;border-radius:999px;background:#f08c3a1a;color:#f4a966;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 .meeting-room-countdown>b{font-weight:700;letter-spacing:.04em}
+html body :is(.meeting-room,.meeting-room-embedded) button.meeting-room-edit-appointment{display:inline-grid;place-items:center;width:20px;min-height:20px;height:20px;margin-inline-start:6px;padding:0;border:0;border-radius:0;background:none;color:var(--aw-muted,#9fb2a8);vertical-align:middle}
+html body :is(.meeting-room,.meeting-room-embedded) button.meeting-room-edit-appointment:hover:not(:disabled){background:none;color:#a3b9e8}
+.meeting-room-chat .meeting-chat-note{margin:0;padding:6px 16px 10px;color:var(--aw-muted,#9fb2a8);font-size:11.5px;line-height:1.5;border-bottom:1px solid var(--aw-line,#ffffff14)}
+.meeting-room-chat h3:has(+.meeting-chat-note){padding-bottom:0;padding-top:10px}
+.meeting-room-chat .meeting-chat-note{padding-top:2px}
+/* "No messages yet." centered in the chat area. */
+.meeting-room-chat ol:has(>li.is-empty:only-child){justify-content:center;align-items:center}
+.meeting-room-chat li.is-empty{align-self:center;text-align:center;max-width:none}
+/* The chat panel gets its own background. */
+.meeting-room-embedded .meeting-room-chat{background:linear-gradient(180deg,#0f1420,#0a0d14)}
+.meeting-room-embedded .meeting-room-chat form{background:#0c1018;border-top:1px solid #ffffff12}
+/* The call area: no padding, square corners. */
+.meeting-room-embedded .meeting-room-call{padding:0!important;border-radius:0!important}
+.meeting-room-embedded .meeting-room-call>.meeting-room-stage{border-radius:0}
+.meeting-room-embedded .meeting-room-call{gap:0!important;row-gap:0!important}
+/* Meet Echo background. */
+.meeting-room-embedded{background:linear-gradient(180deg,#121826,#0b0f18)}
+.meeting-room-embedded>header{background:#121826}
+/* Start / Join and Decline sit together, centered at the bottom of the call screen. No movement or transition on hover. */
+.meeting-room-call-actions{position:absolute;inset-inline:0;inset-block-end:10px;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none}
+.meeting-room-call-actions>button{pointer-events:auto}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button{position:static;inset:auto;margin:0;transform:none;min-height:28px;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:600;width:max-content;transition:none}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button:hover,html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button:focus-visible{transform:none;transition:none;top:auto;inset:auto}
+/* Icon-only round buttons, overlaid at the bottom center. */
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions{gap:16px;inset-block-end:14px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button{display:grid;place-items:center;width:46px;height:46px;min-height:46px;padding:0;border:0;border-radius:50%;box-shadow:0 4px 14px #0009}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button.is-accept{background:#2f9d6b;color:#fff}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button.is-decline{background:#c4493f;color:#fff}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button:not(.is-accept):not(.is-decline){background:#ffffff1f;color:#fff;backdrop-filter:blur(4px)}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button[aria-pressed=true]:not(.is-decline){background:#e0746a;color:#fff}
+/* Smaller round call buttons. */
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions{gap:10px;inset-block-end:10px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button{width:36px;height:36px;min-height:36px}
+/* Incoming call: icon-only round buttons. */
+.meeting-room-ring-actions{display:flex;gap:18px;justify-content:center}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-ring-actions>button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;color:#fff;box-shadow:0 4px 14px #0009}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-ring-actions>button.is-accept{background:#2f9d6b;animation:echo-ring-shake 1s ease-in-out infinite}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-ring-actions>button.is-decline{background:#c4493f}
+@keyframes echo-ring-shake{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-ring-actions>button.is-accept{animation:none}}
+/* On hold label. */
+.meeting-room-onhold{position:absolute;inset-inline:0;top:12px;z-index:2;margin:auto;width:max-content;padding:3px 14px;border:1px solid #f08c3a88;border-radius:999px;background:#000b;color:#f4a966;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+/* Incoming call text. */
+.meeting-room-incoming>p{display:grid;justify-items:center;gap:4px;margin:0;font:400 15px/1.3 'Manrope','Noto Sans Arabic',system-ui,sans-serif;letter-spacing:.01em;color:#e8efeb}
+.meeting-room-incoming>p>strong{font-size:22px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.meeting-room-incoming>p>small{margin-top:2px;color:#9fb2a8;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+/* Notices such as "The call was declined." appear inside the call window. */
+.meeting-room-stage-notice{position:absolute;inset-inline:0;top:50%;z-index:3;margin:-18px auto 0;width:max-content;max-width:88%;padding:8px 16px;border:1px solid #ffffff33;border-radius:10px;background:#000c;color:#e8efeb;font-size:13px;font-weight:600;text-align:center}
+.meeting-room-stage-notice{display:flex;align-items:center;gap:10px;padding-inline-end:8px}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-stage-notice>button{display:grid;place-items:center;width:22px;min-height:22px;height:22px;padding:0;border:0;border-radius:50%;background:#ffffff1f;color:#fff}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-stage-notice>button:hover{background:#ffffff40}
+/* "Join call" after the receiver has chosen their devices: a labeled button, not Call / Decline. */
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button.is-accept:has(>span){width:auto;height:36px;padding:0 18px;gap:8px;border-radius:999px;font-size:13px;font-weight:700}
+/* Keep the preview text clear of the Start button. */
+.meeting-room-idle:has(.mic-meter){padding-bottom:62px}
+/* Join call: icon and text on one row. */
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button.is-accept:has(>span){display:inline-flex;flex-direction:row;align-items:center;justify-content:center;white-space:nowrap}
+/* Admin mixer input panel, above the call buttons. */
+.meeting-room-mixer{position:absolute;inset-inline:12px;inset-block-end:58px;z-index:3;display:grid;gap:6px;padding:10px 12px;border:1px solid #ffffff2e;border-radius:12px;background:#080b11f0;box-shadow:0 8px 24px #000a}
+.meeting-room-mixer label{display:grid;gap:5px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9fb2a8}
+.meeting-room-mixer select{width:100%;min-height:32px;padding:4px 10px;border:1px solid #ffffff2e;border-radius:8px;background:#ffffff10;color:#e8efeb;font:inherit;font-size:12.5px;text-transform:none;letter-spacing:0;color-scheme:dark}
+.meeting-room-mixer select option{background:#1c2124;color:#f2f2f2}
+.meeting-room-mixer small{color:#9fb2a8;font-size:11px;line-height:1.4}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-call-actions>button[aria-pressed=true][aria-label="Mixer input"]{background:#789ad8;color:#101828}
+/* Camera preview inside the call, before the camera is opened for both. */
+.meeting-room-campreview{position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px;padding:10px;background:#05070bf2}
+.meeting-room-campreview>video{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:10px;background:#000;transform:scaleX(-1)}
+.meeting-room-campreview>select{width:100%;min-height:32px;padding:4px 10px;border:1px solid #ffffff2e;border-radius:8px;background:#ffffff10;color:#e8efeb;font:inherit;font-size:12.5px;color-scheme:dark}
+.meeting-room-campreview>select option{background:#1c2124;color:#f2f2f2}
+.meeting-room-campreview>div{display:flex;gap:8px;justify-content:center}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-campreview>div>button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 16px;border:1px solid #ffffff33;border-radius:999px;background:none;color:#fff;font:600 12px/1 inherit}
+html body :is(.meeting-room,.meeting-room-embedded) .meeting-room-campreview>div>button.is-accept{border-color:transparent;background:#2f9d6b}

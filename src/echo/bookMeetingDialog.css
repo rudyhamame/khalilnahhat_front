@@ -16,3 +16,9 @@
 .book-meeting-dialog .booking-meeting-alt{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--aw-line,#ffffff1f);font-size:12.5px}
 .book-meeting-dialog .booking-meeting-alt a{color:#789ad8}
 .book-meeting-dialog .booking-meeting-form [role=alert]{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#e0746a22;color:#ffb3aa;font-size:13px}
+.book-meeting-dialog .bmf-actions{display:flex;gap:8px;margin-top:14px}
+.book-meeting-dialog .bmf-actions>button{flex:1;min-height:42px;padding:8px 14px;border:1px solid var(--aw-line,#ffffff40);border-radius:10px;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.book-meeting-dialog .bmf-actions>button:hover:not(:disabled){border-color:#e08a85;color:#e08a85}
+.book-meeting-dialog .bmf-actions>.primary-button{border:0;background:#789ad8;color:#101828}
+.book-meeting-dialog .bmf-actions>.primary-button:hover:not(:disabled){background:#93aee3;color:#101828}
+.book-meeting-dialog .bmf-actions>button:disabled{opacity:.5;cursor:default}

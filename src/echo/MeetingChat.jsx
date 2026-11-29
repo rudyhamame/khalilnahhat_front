@@ -25,6 +25,7 @@ export default function MeetingChat({messages,role,ready,text,onTextChange,onSen
  };
  return <section className="meeting-room-chat" aria-label={tr('Chat','الدردشة')}>
   <h3><MessageCircle size={15}/>{tr('Chat','الدردشة')}</h3>
+  {role!=='host'&&<p className="meeting-chat-note">{tr('Chat is open 24/7 — no appointment needed. Whenever Khalil is online, he will answer your messages.','الدردشة متاحة على مدار الساعة — لا حاجة لموعد. كلما كان خليل متصلاً سيرد على رسائلك.')}</p>}
   <ol ref={log} aria-live="polite">{messages.length?messages.map((item,index)=>{
    const day=value=>new Date(value).toLocaleDateString(ar?'ar-CA':'en-CA',{timeZone:'America/Toronto'}),newDay=item.at&&(index===0||day(messages[index-1].at)!==day(item.at)),dayLabel=newDay?new Date(item.at).toLocaleDateString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeZone:'America/Toronto'}):'',clock=item.at?new Date(item.at).toLocaleTimeString(ar?'ar-CA':'en-CA',{timeStyle:'short',timeZone:'America/Toronto'}):'';
    const mine=item.from===role,status=meetingMessageStatus(item),statusLabel=({sent:tr('Sent','أُرسلت'),delivered:tr('Delivered','تم التسليم'),seen:tr('Seen','شوهدت')})[status];

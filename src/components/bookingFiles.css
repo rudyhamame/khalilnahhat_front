@@ -64,3 +64,24 @@
 /* The line under each section header runs edge to edge. */
 .booking-files-refs{overflow:hidden}
 .booking-files-refs>header{margin:-16px -16px 0;padding:14px 16px;border-bottom:1px solid var(--aw-line,#2a2a30)}
+
+/* Preview of a shared file: a centered card. */
+.bf-preview{position:fixed;inset:0;margin:auto;width:min(860px,94vw);height:min(86dvh,900px);padding:0;border:1px solid var(--aw-line,#ffffff33);border-radius:14px;background:var(--aw-raised,#14171f);color:var(--aw-text,#eee);overflow:hidden;box-shadow:0 30px 80px #000}
+.bf-preview[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bf-preview::backdrop{background:#000b}
+.bf-preview>header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--aw-line,#ffffff1f)}
+.bf-preview>header>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.bf-preview>header>a,.bf-preview>header>button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--aw-line,#ffffff33);border-radius:8px;background:none;color:inherit;cursor:pointer}
+.bf-preview>header>:is(a,button):hover{border-color:#789ad8;color:#a3b9e8}
+.bf-preview img,.bf-preview object{width:100%;height:100%;min-height:0;object-fit:contain;border:0;background:#000}
+.bf-preview object{background:#fff}
+.bf-preview>p{display:grid;place-items:center;margin:0;color:var(--aw-muted,#9a9aa3)}
+.booking-files-refs>header .booking-files-types{margin-inline-start:auto;margin-inline-end:120px;color:var(--aw-muted,#9a9aa3);font-size:11px;letter-spacing:.06em;white-space:nowrap}
+@media(max-width:700px){.booking-files-refs>header .booking-files-types{display:none}}
+/* Delete on Files from Echo cards is always visible (admin). */
+.booking-files-cards>li>.booking-files-remove{opacity:1;border-color:#e08a8588;color:#e08a85;background:#000c}
+.booking-files-cards>li>.booking-files-remove:hover{background:#e08a85;color:#101010;border-color:#e08a85}
+/* The delete icon is a bare icon: no padding, background or border. */
+.booking-files-cards>li>.booking-files-remove,.booking-files-cards>li>.booking-files-remove:hover{padding:0!important;background:none!important;border:0!important;box-shadow:none;width:auto;height:auto;border-radius:0}
+.booking-files-cards>li>.booking-files-remove:hover{color:#ff9d98}
+.booking-files-cards>li>.booking-files-remove svg{filter:drop-shadow(0 1px 2px #000c)}
