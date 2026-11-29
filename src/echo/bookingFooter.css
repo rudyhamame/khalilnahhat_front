@@ -151,3 +151,4 @@ html body .echo .booking-footer .booking-footer-delete{border:1px solid #e3d3a34
 html body .echo .booking-footer .booking-footer-delete:hover:not(:disabled){background:#e07a6a26;border-color:#e07a6a99;color:#ffd9d1;transform:translateY(-1px)}
 html body .echo .booking-footer :is(.booking-footer-button,.booking-footer-delete):focus-visible{outline:2px solid #e3d3a3;outline-offset:3px}
 html body .echo .booking-footer .booking-footer-button svg{color:#1a2a22}
+

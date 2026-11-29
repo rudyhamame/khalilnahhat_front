@@ -5,6 +5,8 @@ import {getPath,isAnswered} from './eventOrderCore.mjs';
 import {treeData,treeSteps} from './treeCore.js';
 import {withRentalAtoms} from '../echo/docs/bookingAtomTree.js';
 
+// Atoms the booking fills in itself and the client cannot change (Ontario, Canada): the footer counts them apart from the step's progress.
+export const DEFAULTED_ATOMS=Object.freeze(['event.venue.province','event.venue.country']);
 export const isEquipmentAtom=key=>key.startsWith('equipment:');
 export function treeAtomProgress(order,data=treeData()){
  const mounted=treeSteps(),chosen=new Set((order?.equipment||[]).map(item=>item.id));
