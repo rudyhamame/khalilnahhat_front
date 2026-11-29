@@ -215,3 +215,13 @@ html body :is(.client-workspace,.admin-workspace) .bdr-note{margin:0 0 10px;padd
 html body :is(.client-workspace,.admin-workspace) .bdr-stepped>.bdr-steps{position:sticky;top:0;z-index:6;box-sizing:border-box;height:66px;margin:0;background:var(--aw-main,#121216)}
 html body :is(.client-workspace,.admin-workspace) .bdr-stepped>.bdr-subtabs{position:sticky;top:66px;z-index:5;margin:0;padding:6px 0 8px;background:var(--aw-main,#121216)}
 html body :is(.client-workspace,.admin-workspace) .bdr-stepped>:is(.bdr-steps,.bdr-subtabs){flex:none}
+
+/* Only the data atoms (the ea-groups) scroll; tabs, sub-tabs and the step heading stay put. */
+html body :is(.client-workspace,.admin-workspace) .bdr-stepped>:is(.bdr-steps,.bdr-subtabs){position:static;height:auto}
+html body :is(.client-workspace,.admin-workspace) .bdr-stepped>.bdr-steps{height:auto}
+@media(min-width:1101px) and (orientation:landscape){
+ html body .client-workspace .bdr-stepped>.bdr-section:not([hidden]){display:flex;flex-direction:column;overflow:hidden!important}
+ html body .client-workspace .bdr-stepped>.bdr-section:not([hidden])>header{flex:none}
+ html body .client-workspace .bdr-stepped>.bdr-section:not([hidden])>:is(.bdr-note,.bdr-hint){flex:none}
+ html body .client-workspace .bdr-stepped>.bdr-section:not([hidden])>.bdr-atoms{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-inline-end:4px}
+}
