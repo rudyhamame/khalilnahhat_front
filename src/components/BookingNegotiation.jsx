@@ -7,7 +7,7 @@ import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
 import {withRentalPrice,quoteTotals} from '../lib/quoteTotals.mjs';
 import {apiRequest} from '../lib/api';
 import './bookingNegotiation.css';
-export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false,team=null,latest=true}) {
+export function OfferReview({request,onAdopt,onRefuse,onModify,onEdit,onDelete,busy=false,ar=false,team=null,latest=true}) {
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const offer=request.negotiation;
  const {catalog,equipment}=useTree();
@@ -28,6 +28,9 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
  const revised=Boolean(latest&&offer.resolvedAt&&!offer.refused&&request.quotedAt&&new Date(request.quotedAt)>=new Date(offer.resolvedAt)&&request.items?.length);
  const revisedPrices=revised?withRentalPrice(request.items,Object.fromEntries(request.items.map(item=>[item.serviceId,item.unitPrice]))):null;
  const showTeam=Boolean(team?.editable||saved||revised);
+ // Modify offer is active once at least one reply price differs from the client's offer.
+ const replyItems=offer.items.filter(item=>item.serviceId!=='svc-rental'&&team?.draft?.[item.serviceId]!==undefined&&team.draft[item.serviceId]!=='').map(item=>({serviceId:item.serviceId,unitPrice:Number(team.draft[item.serviceId])}));
+ const differs=Boolean(team?.editable)&&replyItems.some(row=>Math.round(row.unitPrice*100)!==Math.round(Number(offer.items.find(item=>item.serviceId===row.serviceId)?.unitPrice||0)*100));
  const teamValue=id=>team?.editable?team.draft?.[id]:saved?.[id]??revisedPrices?.[id];
  const teamSum=withRentalPrice(offer.items,Object.fromEntries(offer.items.map(item=>[item.serviceId,(teamValue(item.serviceId)===undefined||teamValue(item.serviceId)==='')?item.unitPrice:teamValue(item.serviceId)])));
  const quotedTotal=quoteTotals({items:quotedItems}).subtotal,offeredTotal=quoteTotals({items:offer.items}).subtotal,delta=Math.round((offeredTotal-quotedTotal)*100)/100;
@@ -49,7 +52,7 @@ export function OfferReview({request,onAdopt,onEdit,onDelete,busy=false,ar=false
   <footer className="bor-foot"><div><small>{tr('Quoted subtotal')}</small><strong>{money(quotedTotal)}</strong></div><div><small>{tr('Proposed subtotal')}</small><strong>{money(offeredTotal)}</strong></div><div><small>{tr('Difference')}</small><strong className={delta<0?'is-lower':delta>0?'is-higher':''}>{delta===0?'=':`${delta>0?'+':'−'}${money(Math.abs(delta))}`}</strong></div></footer>
   <p className="bor-note">{tr('Before tax and discounts')}</p>
   {(onEdit||onDelete)&&!offer.resolvedAt&&<div className="bor-actions">{onEdit&&<button type="button" className="bor-edit" disabled={busy} onClick={onEdit}>{tr('Edit offer')}</button>}{onDelete&&<button type="button" className="bor-delete" disabled={busy} onClick={onDelete}>{tr('Delete offer')}</button>}</div>}
-  {onAdopt&&!offer.resolvedAt&&<button type="button" className="bor-adopt" onClick={()=>onAdopt(offer)}>{tr("Accept offer")}</button>}
+  {(onAdopt||onRefuse)&&!offer.resolvedAt&&<div className="bor-decision">{onAdopt&&<button type="button" className="bor-adopt" disabled={busy} onClick={()=>onAdopt(offer)}>{tr("Accept offer")}</button>}{onModify&&<button type="button" className="bor-modify" disabled={busy||!differs} onClick={()=>onModify(replyItems)}>{tr('Modify offer')}</button>}{onRefuse&&<button type="button" className="bor-refuse" disabled={busy} onClick={onRefuse}>{tr('Refuse offer')}</button>}</div>}
  </section>;
 }
 function OfferHistory({request,ar=false}) {
@@ -84,21 +87,21 @@ export function OfferRevisionTabs({request,ar=false,...latestProps}) {
  </div>;
 }
 // The admin dashboard: the client's offer opens from a button, in a popup, not inline in the quote column.
-export function OfferReviewButton({request,onAdopt,onReply,onRefuse,onEditOffer,ar=false}) {
+export function OfferReviewButton({request,onAdopt,onRefuse,onEditOffer,onModify,ar=false}) {
  const [draftPrices,setDraftPrices]=useState({});
- const tr=text=>bookingText(text,ar),[open,setOpen]=useState(false),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const tr=text=>bookingText(text,ar),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  if(!request.negotiation)return null;
  const pending=!request.negotiation.resolvedAt;
  const offerItems=request.negotiation.items||[];
  useEffect(()=>{setDraftPrices(Object.fromEntries(Object.entries(request.negotiation?.teamPrices||{})));},[request.negotiation?.revision,request.negotiation?.teamPrices]);
- const saveTeam=async()=>{if(busy)return;const items=offerItems.filter(item=>item.serviceId!=='svc-rental'&&draftPrices[item.serviceId]!==undefined&&draftPrices[item.serviceId]!=='').map(item=>({serviceId:item.serviceId,unitPrice:Number(draftPrices[item.serviceId])}));if(!items.length){setError(tr('Enter your reply price for at least one item.'));return;}setBusy(true);setError('');try{await onEditOffer(items);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
+ // The reply prices stay in this form until Accept, Modify or Refuse is pressed: nothing is sent or saved on its own.
  const editPrices=withRentalPrice(offerItems,Object.fromEntries(offerItems.map(item=>[item.serviceId,draftPrices[item.serviceId]===''?0:draftPrices[item.serviceId]])));
- const refuse=async()=>{if(busy||!window.confirm(tr('Refuse this offer? The published quote stays as it is and the client can send a new offer.')))return;setBusy(true);setError('');try{await onRefuse(text.trim());setText('');setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
- const reply=async event=>{event.preventDefault();if(!text.trim()||busy)return;setBusy(true);setError('');try{await onReply(text.trim());setText('');}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
+ const modify=async items=>{if(busy||!window.confirm(tr('Modify this offer? Your reply prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onModify(items);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
+ const refuse=async()=>{if(busy||!window.confirm(tr('Refuse this offer? The published quote stays as it is and the client can send a new offer.')))return;setBusy(true);setError('');try{await onRefuse('');setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
  return <>
   <button type="button" className={`bor-open${pending?' is-pending':''}`} onClick={()=>setOpen(true)}><Tag size={16} aria-hidden="true"/><span className="bor-open-text"><b>{pending?tr('Client’s offer'):tr('Previous offer')}</b><small>{tr('Revision')} {request.negotiation.revision}{pending?` · ${tr('Awaiting review')}`:''}{request.negotiation.reply?` · ${tr('Replied')}`:''}</small></span><span className="bor-open-go" aria-hidden="true">›</span></button>
-  {open&&<Popup title={tr('Client’s offer')} closeLabel={tr('Close')} onClose={()=>setOpen(false)}><OfferRevisionTabs ar={ar} request={request} team={pending&&onEditOffer?{editable:true,draft:draftPrices,setDraft:setDraftPrices}:null} onAdopt={onAdopt&&(async offer=>{if(!window.confirm(tr('Accept this offer? Its prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onAdopt(offer);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}})}/>
-   {onReply&&<form className="bor-reply" onSubmit={reply}><label><span>{tr('Reply to the client')}</span><textarea rows={3} maxLength={1000} value={text} onChange={event=>setText(event.target.value)} placeholder={tr('Write your reply to this offer')}/></label>{error&&<p role="alert">{error}</p>}<div className="bor-reply-actions">{pending&&onEditOffer&&<button type="button" className="secondary-button" disabled={busy} onClick={saveTeam}>{tr('Save item replies')}</button>}<button type="submit" className="primary-button" disabled={busy||!text.trim()}>{busy?tr('Sending…'):tr('Send reply')}</button>{pending&&onRefuse&&<button type="button" className="bor-refuse" disabled={busy} onClick={refuse}>{tr('Refuse offer')}</button>}</div></form>}
+  {open&&<Popup title={tr('Client’s offer')} closeLabel={tr('Close')} onClose={()=>setOpen(false)}><OfferRevisionTabs ar={ar} request={request} onRefuse={pending&&onRefuse?refuse:undefined} onModify={pending&&onModify?modify:undefined} busy={busy} team={pending&&onEditOffer?{editable:true,draft:draftPrices,setDraft:setDraftPrices}:null} onAdopt={onAdopt&&(async offer=>{if(!window.confirm(tr('Accept this offer? Its prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onAdopt(offer);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}})}/>
+   {error&&<p role="alert">{error}</p>}
   </Popup>}
  </>;
 }

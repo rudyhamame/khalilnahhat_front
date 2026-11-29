@@ -1130,3 +1130,14 @@ html body .booking-negotiation-popup .bor-revisions{display:flex;flex-direction:
 html body .booking-negotiation-popup .bor-tabs{flex:0 0 auto;min-height:48px;overflow-y:hidden}
 html body .booking-negotiation-popup .bor-tab{flex:0 0 auto;min-height:44px}
 html body .booking-negotiation-popup .bor-revisions>[role=tabpanel]{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+
+/* Accept offer and Refuse offer side by side. */
+.booking-offer-review .bor-decision{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.booking-offer-review .bor-decision>button{flex:1 1 0;min-width:140px;min-height:40px;margin:0;padding:0 18px;border-radius:10px;font:650 13.5px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.booking-offer-review .bor-decision>.bor-adopt{border:1px solid #3f6fd8;background:#3f6fd8;color:#fff}
+.booking-offer-review .bor-decision>.bor-adopt:hover:not(:disabled){background:#4f7de6;border-color:#4f7de6}
+.booking-offer-review .bor-decision>.bor-refuse{border:1px solid #e08a8566;background:transparent;color:#e8a29d}
+.booking-offer-review .bor-decision>.bor-refuse:hover:not(:disabled){background:#e08a8518;border-color:#e08a85}
+.booking-offer-review .bor-decision>button:disabled{opacity:.5;cursor:default}
+.booking-offer-review .bor-decision>.bor-modify{border:1px solid #bba66a99;background:#bba66a1f;color:#e8d9a3}
+.booking-offer-review .bor-decision>.bor-modify:hover:not(:disabled){background:#bba66a33;border-color:#bba66a}

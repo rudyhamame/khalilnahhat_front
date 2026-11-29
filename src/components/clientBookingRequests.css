@@ -290,3 +290,7 @@ html body .client-workspace .admin-booking-summary-aside>.booking-status-band{fl
 
 /* The offer revision number as a badge on the Offer sent / Client sent an offer / reply steps. */
 .booking-status-band .label .bsp-revision{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:#4b73c933;color:#a3b9e8;font-size:10.5px;font-style:normal;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+
+/* Withdraw booking: at the right end of the booking page tabs. */
+.booking-page-actions .booking-page-withdraw{display:inline-flex;align-items:center;min-height:30px;padding:0 14px;border:1px solid #e08a8566;border-radius:8px;background:transparent;color:#e8a29d;font:600 12.5px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.booking-page-actions .booking-page-withdraw:hover{background:#e08a8518;border-color:#e08a85}
