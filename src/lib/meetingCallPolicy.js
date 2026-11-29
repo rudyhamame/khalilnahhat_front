@@ -8,3 +8,9 @@ export function meetingOfferAction({role,state,hasPeer,renegotiate}){
  if(renegotiate)return hasPeer&&['active','connecting'].includes(state)?'renegotiate':'ignore';
  return role==='guest'&&state==='idle'?'incoming':'ignore';
 }
+
+export function meetingPresenceVisible(appointment,now=Date.now()){
+ if(!appointment)return false;
+ const start=new Date(appointment.start).getTime(),end=start+(appointment.durationMin||30)*60000;
+ return Number.isFinite(start)&&now>=start&&now<=end;
+}
