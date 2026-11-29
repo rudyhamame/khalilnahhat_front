@@ -49,6 +49,13 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   if(declinedOffer)chain.push(declinedOffer);
   if(quoteAt>=0&&(history.length||declinedOffer)){if(history.length){path[quoteAt].at=request.quoteHistory?.[0]?.at||history[0]?.quotedAt||'';path[quoteAt].info=history[0]?.quotedItems?.length?`${ar?'عرض السعر الأول':'Initial quote'}: ${bookingMoney(quoteTotals({items:history[0].quotedItems}).subtotal,ar)} ${ar?'قبل الضريبة':'before tax'}`:(ar?'عرض السعر الأول':'Initial quote');} path.splice(quoteAt+1,0,...chain);}
   const lastAfter=chain.at(-1);
+  // One rule: the steps run in the order they happened. A step with a time is placed by it; one without (not reached yet, or its time unknown) keeps its place after the step before it.
+  if(!draft){
+   const own=step=>{const value=step.at!==undefined?step.at:step.reply&&step.offer?(step.offer.reply?.at||step.offer.teamRepliedAt||step.offer.resolvedAt||step.offer.submittedAt):step.offer?.submittedAt?step.offer.submittedAt:step.entry?.at||stageTime(request,step.key);const time=value?new Date(value).getTime():NaN;return Number.isFinite(time)?time:null;};
+   let last=0;const timed=path.map((step,index)=>{const time=own(step);if(time!==null)last=time;return {step,index,time:time??last};});
+   timed.sort((x,y)=>x.time-y.time||x.index-y.index);
+   path.splice(0,path.length,...timed.map(item=>item.step));
+  }
   const cancelled=j.branches?.cancelled,stage=draft?'draft':cancelled?cancelled.afterStage:lastAfter&&(request.bookingStatus||j.clientStatus)==='quote_ready'?lastAfter.key:editedPending?`modified-${entries.length-1}`:request.bookingStatus||j.clientStatus; // the real, stored booking status (an edit adds the step "Booking modified")
   const now=path.findIndex(step=>step.key===stage);
   if(!path.length)return null;

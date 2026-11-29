@@ -1,0 +1,37 @@
+.slot-calendar{display:grid;gap:12px;padding:14px;border:1px solid var(--aw-line,#ffffff24);border-radius:14px;background:var(--aw-raised,#ffffff06)}
+.slot-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.slot-calendar-head strong{font-size:14px;font-weight:650}
+.slot-calendar-head button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--aw-line,#ffffff2e);border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.slot-calendar-head button:hover{background:#ffffff14}
+.slot-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.slot-calendar-dow{padding:4px 0;color:var(--aw-muted,#9a9aa3);font-size:10.5px;font-weight:600;text-align:center;letter-spacing:.04em;text-transform:uppercase}
+.slot-calendar-day{position:relative;aspect-ratio:1;min-height:34px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--aw-muted,#6d7080);font:500 13px/1 inherit;cursor:default}
+.slot-calendar-day.has-times{color:inherit;font-weight:700;background:#4b73c91f;cursor:pointer}
+.slot-calendar-day.has-times::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#6f93e6}
+.slot-calendar-day.has-times:hover{background:#4b73c940}
+.slot-calendar-day.is-selected{background:#2f5bb8;color:#fff}
+.slot-calendar-day.is-selected::after{background:#fff}
+.slot-calendar-day.is-today{box-shadow:inset 0 0 0 1px var(--aw-muted,#9a9aa3)}
+.slot-calendar-day:focus-visible,.slot-calendar-time:focus-visible{outline:2px solid #9db8f2;outline-offset:2px}
+.slot-calendar-times{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--aw-line,#ffffff1f)}
+.slot-calendar-day-title{margin:0;font-size:12.5px;font-weight:650}
+.slot-calendar-hint{margin:0;color:var(--aw-muted,#9a9aa3);font-size:12.5px}
+.slot-calendar-list{display:flex;flex-wrap:wrap;gap:8px}
+.slot-calendar-time{display:grid;gap:1px;min-width:92px;padding:8px 12px;border:1px solid var(--aw-line,#ffffff2e);border-radius:10px;background:transparent;color:inherit;text-align:center;cursor:pointer}
+.slot-calendar-time b{font-size:13.5px}
+.slot-calendar-time small{color:var(--aw-muted,#9a9aa3);font-size:11px}
+.slot-calendar-time:hover{background:#ffffff10}
+.slot-calendar-time.is-selected{border-color:#6f93e6;background:#2f5bb8;color:#fff}
+.slot-calendar-time.is-selected small{color:#dbe6ff}
+
+/* Buttons: reset whatever the page gives a button, then style each kind explicitly. */
+html body .slot-calendar button{box-sizing:border-box;margin:0;font-family:inherit;text-transform:none;letter-spacing:0;text-decoration:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+html body .slot-calendar .slot-calendar-head button{width:32px;height:32px;min-height:0;border:1px solid #ffffff2e;border-radius:50%;background:#ffffff0a}
+html body .slot-calendar .slot-calendar-head button:hover{background:#ffffff1c;border-color:#ffffff55}
+html body .slot-calendar .slot-calendar-day{width:100%;height:auto;aspect-ratio:1;min-height:36px;border:1px solid transparent;border-radius:10px;font-size:13px;line-height:1}
+html body .slot-calendar .slot-calendar-day:disabled{background:transparent;color:#6d7080;opacity:1}
+html body .slot-calendar .slot-calendar-day.has-times{border-color:#4b73c944}
+html body .slot-calendar .slot-calendar-day.is-selected{border-color:#6f93e6;background:#2f5bb8;color:#fff}
+html body .slot-calendar .slot-calendar-time{min-width:96px;min-height:0;height:auto;padding:9px 14px;border:1px solid #ffffff2e;border-radius:10px;background:#ffffff08;font-size:13px;line-height:1.25}
+html body .slot-calendar .slot-calendar-time:hover{background:#ffffff14;border-color:#ffffff55}
+html body .slot-calendar .slot-calendar-time.is-selected{border-color:#6f93e6;background:#2f5bb8;color:#fff}

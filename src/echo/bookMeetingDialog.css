@@ -22,3 +22,9 @@
 .book-meeting-dialog .bmf-actions>.primary-button{border:0;background:#789ad8;color:#101828}
 .book-meeting-dialog .bmf-actions>.primary-button:hover:not(:disabled){background:#93aee3;color:#101828}
 .book-meeting-dialog .bmf-actions>button:disabled{opacity:.5;cursor:default}
+
+/* Meeting dialog buttons: one family (10px corners, 44px tall), a solid accent for the main action and quiet outlines for the rest. */
+html body .book-meeting-dialog .booking-meeting-form .primary-button,html body .book-meeting-dialog .bmf-actions>.primary-button{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:#5a82d6;color:#fff;font:700 14px/1 inherit;letter-spacing:0;text-transform:none;box-shadow:none;transition:background .15s}
+html body .book-meeting-dialog .booking-meeting-form .primary-button:hover:not(:disabled),html body .book-meeting-dialog .bmf-actions>.primary-button:hover:not(:disabled){background:#6c92e6;color:#fff}
+html body .book-meeting-dialog .booking-meeting-form .primary-button:disabled{background:#ffffff14;color:#8d90a0;opacity:1}
+html body .book-meeting-dialog .bmf-actions>button:not(.primary-button){min-height:44px;border:1px solid #ffffff33;border-radius:10px;background:transparent;color:inherit;font:600 14px/1 inherit}

@@ -1098,3 +1098,7 @@ html body .booking-negotiation-popup .bor-money input,html body .booking-negotia
 html body .client-workspace .booking-quote-head-actions .booking-heading-decline{display:inline-flex;align-items:center;justify-content:center;order:0;height:28px;min-height:28px;padding:0 12px;gap:6px;border:1px solid #e08a8566;border-radius:6px;background:transparent;color:#e8a29d;font:600 12px/1 Manrope,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer;white-space:nowrap}
 html body .client-workspace .booking-quote-head-actions .booking-heading-decline:hover:not(:disabled){background:#e08a8518;border-color:#e08a85}
 html body .client-workspace .booking-quote-head-actions .booking-heading-decline:disabled{opacity:.5;cursor:default}
+
+/* "New revision" inside the client's Your offer popup. */
+.bor-revision{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--aw-line,#ffffff1f)}
+.bor-revision small{color:var(--aw-muted,#a8a8b3);font-size:12px}
