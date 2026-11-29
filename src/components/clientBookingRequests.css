@@ -85,3 +85,46 @@ html body .client-workspace .admin-booking-detail-body .booking-brief-heading.bo
 .booking-status-band>ol>li[data-step=modified] .bsp-changes-toggle{border-color:#f08c3a88;background:#f08c3a14;color:#f4a966}
 .booking-status-band>ol>li[data-step=modified] .bsp-changes-toggle:hover{background:#f08c3a28;border-color:#f08c3a}
 .booking-status-band>ol>li[data-step=modified] .bsp-change-arrow,.booking-status-band>ol>li[data-step=modified] .bsp-change-to{color:#f4a966}
+
+/* The "Booked" step is green. */
+.booking-status-band>ol>li[data-step=booked] .node{background:#2fa36b!important}
+.booking-status-band>ol>li[data-step=booked].is-here .node{box-shadow:0 0 0 4px #2fa36b40}
+.booking-status-band>ol>li[data-step=booked] .label{color:#5fd39a}
+.booking-status-band>ol>li[data-step=booked]::after{background:#2fa36b88!important}
+
+/* The Booking status box keeps its size and scrolls when there are many steps. */
+html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside>.booking-status-band{flex:none;box-sizing:border-box;max-height:min(40dvh,360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+
+/* Newest step on top: the current step's line runs down to the older, finished steps (no fading "open end"). */
+html body .booking-status-band>ol>li.is-open-end{padding-bottom:20px}
+html body .booking-status-band>ol>li.is-open-end::after,html body .booking-status-band>ol>li.is-here::after{display:block!important;background:#789ad8!important}
+html body .booking-status-band>ol>li[data-step=modified]::after{background:#f08c3a88!important}
+html body .booking-status-band>ol>li[data-step=booked]::after{background:#2fa36b88!important}
+html body .booking-status-band>ol>li:last-child{padding-bottom:0}
+html body .booking-status-band>ol>li:last-child::after{display:none!important}
+
+/* The free end: a line fading upward above the newest step, showing the pipeline is still open. */
+html body .booking-status-band>ol>li.is-open-end{margin-top:18px}
+html body .booking-status-band>ol>li.is-open-end::before{content:"";position:absolute;inset-inline-start:10px;top:-18px;width:2px;height:18px;background:linear-gradient(transparent,#789ad8)}
+html body .booking-status-band>ol>li.is-open-end[data-step=modified]::before{background:linear-gradient(transparent,#f08c3a)}
+/* Free end, more noticeable: longer, thicker, with a small open ring at the tip. */
+html body .booking-status-band>ol>li.is-open-end{margin-top:30px}
+html body .booking-status-band>ol>li.is-open-end::before{top:-28px;height:28px;width:3px;margin-inline-start:-.5px;border-radius:2px;background:linear-gradient(transparent,#789ad8 85%)}
+html body .booking-status-band>ol>li.is-open-end[data-step=modified]::before{background:linear-gradient(transparent,#f08c3a 85%)}
+html body .booking-status-band>ol>li.is-open-end>.node::before{content:"";position:absolute;inset-inline-start:50%;top:-33px;width:9px;height:9px;margin-inline-start:-4.5px;border:2px solid #789ad8;border-radius:50%;background:var(--aw-main,#17171c);animation:bsp-free-end 1.6s ease-in-out infinite}
+html body .booking-status-band>ol>li.is-open-end[data-step=modified]>.node::before{border-color:#f08c3a}
+@keyframes bsp-free-end{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+@media(prefers-reduced-motion:reduce){html body .booking-status-band>ol>li.is-open-end>.node::before{animation:none}}
+/* Keep the free end clear of the "Booking status" title. */
+html body .booking-status-band>ol:has(>li.is-open-end){padding-top:6px}
+html body .booking-status-band:has(li.is-open-end)>h4{margin-bottom:20px}
+html body .booking-status-band>ol>li.is-open-end{margin-top:28px}
+html body .booking-status-band>ol>li.is-open-end::before{top:-22px;height:22px}
+html body .booking-status-band>ol>li.is-open-end>.node::before{top:-27px}
+/* The free end is always blue. */
+html body .booking-status-band>ol>li.is-open-end[data-step=modified]::before,html body .booking-status-band>ol>li.is-open-end::before{background:linear-gradient(transparent,#789ad8 85%)}
+html body .booking-status-band>ol>li.is-open-end[data-step=modified]>.node::before,html body .booking-status-band>ol>li.is-open-end>.node::before{border-color:#789ad8}
+/* Longer free end. */
+html body .booking-status-band>ol>li.is-open-end{margin-top:46px}
+html body .booking-status-band>ol>li.is-open-end::before{top:-40px;height:40px}
+html body .booking-status-band>ol>li.is-open-end>.node::before{top:-45px}

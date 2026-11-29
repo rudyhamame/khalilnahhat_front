@@ -210,3 +210,8 @@ html body :is(.client-workspace,.admin-workspace) :is(.bdr-section,.bdr-stepped 
 
 /* A note inside a step. */
 html body :is(.client-workspace,.admin-workspace) .bdr-note{margin:0 0 10px;padding:9px 12px;border:1px dashed var(--aw-line,#ffffff33);border-radius:10px;color:var(--aw-muted,#9a9aa3);font-size:12.5px;line-height:1.5}
+
+/* The step tabs and the service sub-tabs never scroll away: they stay pinned above the step content. */
+html body :is(.client-workspace,.admin-workspace) .bdr-stepped>.bdr-steps{position:sticky;top:0;z-index:6;box-sizing:border-box;height:66px;margin:0;background:var(--aw-main,#121216)}
+html body :is(.client-workspace,.admin-workspace) .bdr-stepped>.bdr-subtabs{position:sticky;top:66px;z-index:5;margin:0;padding:6px 0 8px;background:var(--aw-main,#121216)}
+html body :is(.client-workspace,.admin-workspace) .bdr-stepped>:is(.bdr-steps,.bdr-subtabs){flex:none}
