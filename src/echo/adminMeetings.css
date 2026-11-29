@@ -77,3 +77,127 @@
 .am-edit-buttons{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
 .am-edit-buttons>button{width:100%}
 .am-page .am-editor.is-editing .am-editor-header{background:color-mix(in srgb,#789ad8 14%,transparent)}
+
+/* The schedule's header and toolbar each get their own background. */
+.am-page .am-panel-header{background:color-mix(in srgb,var(--aw-text,#eee) 7%,var(--aw-sidebar,#121216))}
+.am-page .am-list-toolbar{background:color-mix(in srgb,#789ad8 10%,var(--aw-sidebar,#121216));border-bottom:1px solid var(--aw-line,#ffffff1f)}
+/* Black bars. */
+.am-page .am-panel-header{background:#000}
+.am-page .am-list-toolbar{background:#0b0b0e;border-bottom:1px solid #ffffff1f}
+
+/* Schedule header + toolbar, refined. */
+.am-page .am-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#000;border-bottom:1px solid #ffffff14}
+.am-page .am-panel-header h2{margin:0 0 3px;font-size:17px;font-weight:650;letter-spacing:.01em}
+.am-page .am-panel-header p{margin:0;color:var(--aw-muted,#9a9aa3);font-size:12px}
+.am-page .am-panel-header>span{flex:none;padding:3px 12px;border:1px solid #789ad888;border-radius:999px;background:#789ad81a;color:#a3b9e8;font-size:11px;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.am-page .am-list-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px 20px;background:#0b0b0e;border-bottom:1px solid #ffffff14}
+.am-page .am-filters{display:inline-flex;gap:2px;padding:3px;border:1px solid #ffffff1f;border-radius:999px;background:#000}
+.am-page .am-filters>button{min-height:28px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--aw-muted,#9a9aa3);font:600 12px/1 inherit;cursor:pointer;transition:background .15s,color .15s}
+.am-page .am-filters>button:hover{color:var(--aw-text,#eee)}
+.am-page .am-filters>button[aria-pressed=true]{background:#789ad8;color:#101828}
+.am-page .am-search{flex:1 1 200px;display:flex;align-items:center;gap:8px;min-width:160px;height:34px;padding:0 12px;border:1px solid #ffffff1f;border-radius:999px;background:#000;color:var(--aw-muted,#9a9aa3)}
+.am-page .am-search:focus-within{border-color:#789ad8}
+.am-page .am-search input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;color:var(--aw-text,#eee);font:inherit;font-size:12.5px}
+
+/* Better dark: deep blue-charcoal with soft depth instead of flat black. */
+.am-page .am-panel-header{background:linear-gradient(180deg,#14171f,#0e1117);border-bottom:1px solid #ffffff12;box-shadow:inset 0 1px 0 #ffffff0d}
+.am-page .am-list-toolbar{background:#0b0d12;border-bottom:1px solid #ffffff10}
+.am-page .am-filters{background:#12151c;border-color:#ffffff14}
+.am-page .am-filters>button[aria-pressed=true]{background:linear-gradient(180deg,#8aa8e0,#6f90cf);box-shadow:0 1px 6px #789ad855}
+.am-page .am-search{background:#12151c;border-color:#ffffff14}
+.am-page .am-search:focus-within{background:#161a23;box-shadow:0 0 0 3px #789ad822}
+
+/* Filter pills: no stray borders, fully rounded corners (beats the older square rule). */
+.admin-workspace .am-page .am-filters{gap:2px;padding:3px;border:1px solid #ffffff14;border-radius:999px;overflow:hidden}
+.admin-workspace .am-page .am-filters button{min-height:28px;padding:0 16px;border:0!important;border-radius:999px!important;background:none;color:var(--aw-muted,#9a9aa3);font:600 12px/1 inherit}
+.admin-workspace .am-page .am-filters button:hover{color:var(--aw-text,#eee);background:#ffffff0a}
+.admin-workspace .am-page .am-filters button[aria-pressed=true]{background:linear-gradient(180deg,#8aa8e0,#6f90cf);color:#101828;box-shadow:0 1px 6px #789ad855}
+
+/* Meeting list: one card per time, with a status edge. */
+.am-page .am-meeting-list{display:grid;align-content:start;gap:10px;padding:14px 20px 18px}
+.am-page .am-meeting{position:relative;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 20px;border:1px solid #ffffff14;border-radius:12px;background:linear-gradient(180deg,#13161d,#0f1218);overflow:hidden;transition:border-color .15s,background .15s,transform .15s}
+.am-page .am-meeting:last-child{border-bottom:1px solid #ffffff14}
+.am-page .am-meeting::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:#789ad8}
+.am-page .am-meeting.is-booked::before{background:#789ad8}
+.am-page .am-meeting.is-past::before{background:#ffffff26}
+.am-page .am-meeting:hover{border-color:#789ad866;background:linear-gradient(180deg,#161a22,#11151c)}
+.am-page .am-meeting.is-past{opacity:.6}
+.am-page .am-date{flex:none;display:grid;justify-items:center;align-content:center;gap:1px;width:56px;padding:7px 0;border:1px solid #ffffff1a;border-radius:10px;background:#0a0c10}
+.am-page .am-date>span{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a3b9e8}
+.am-page .am-date>strong{font-size:22px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.am-page .am-date>small{font-size:10px;color:var(--aw-muted,#9a9aa3)}
+.am-page .am-meeting-info{flex:1;min-width:0;display:grid;gap:4px}
+.am-page .am-meeting-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.am-page .am-meeting-title h3{margin:0;font-size:15px;font-weight:650}
+.am-page .am-badge{padding:2px 10px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.am-page .am-badge.is-open{background:#789ad826;color:#a3b9e8;border:1px solid #789ad866}
+.am-page .am-badge.is-booked{background:#789ad826;color:#a3b9e8;border:1px solid #789ad888}
+.am-page .am-badge.is-past{background:#ffffff12;color:#9a9aa3;border:1px solid #ffffff22}
+.am-page .am-meeting-time{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;color:var(--aw-muted,#b4b4bd);font-size:12.5px}
+.am-page .am-meeting-time>span{opacity:.5}
+.am-page .am-meeting-actions{flex:none;display:flex;align-items:center;gap:6px}
+.am-page .am-meeting-actions .am-icon-button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #ffffff1f;border-radius:50%;background:none;color:var(--aw-muted,#b4b4bd)}
+.am-page .am-meeting-actions .am-edit:hover:not(:disabled){border-color:#789ad8;color:#a3b9e8;background:#789ad81a}
+.am-page .am-meeting-actions .am-remove:hover:not(:disabled){border-color:#e08a85;color:#e08a85;background:#e08a8514}
+.am-page .am-meeting-actions .am-text-action{padding:6px 12px;border:1px solid #e08a8588;border-radius:999px;background:none;color:#e08a85;font:600 12px/1 inherit;cursor:pointer}
+
+/* Fix: cards were being squashed (overflow:hidden let the grid shrink them). */
+.am-page .am-meeting-list{grid-auto-rows:max-content;align-content:start}
+.am-page .am-meeting{overflow:visible;min-height:max-content;flex:none}
+.am-page .am-meeting::before{border-radius:12px 0 0 12px}
+[dir=rtl] .am-page .am-meeting::before{border-radius:0 12px 12px 0}
+
+/* A real list: compact rows divided by lines, not separate cards. */
+.am-page .am-meeting-list{display:block;gap:0;padding:0}
+.am-page .am-meeting{display:flex;align-items:center;gap:14px;padding:10px 20px;border:0;border-bottom:1px solid #ffffff10;border-radius:0;background:none;min-height:0;transform:none}
+.am-page .am-meeting:last-child{border-bottom:0}
+.am-page .am-meeting:hover{background:#ffffff08;border-color:#ffffff10}
+.am-page .am-meeting::before{inset-block:8px;width:3px;border-radius:3px}
+.am-page .am-meeting.is-past{opacity:.55}
+.am-page .am-date{display:flex;align-items:baseline;justify-content:flex-start;gap:6px;width:92px;padding:0;border:0;border-radius:0;background:none}
+.am-page .am-date>span{order:1;font-size:11px}
+.am-page .am-date>strong{order:0;font-size:18px}
+.am-page .am-date>small{order:2;font-size:11px}
+.am-page .am-meeting-info{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.am-page .am-meeting-title{flex:0 0 190px}
+.am-page .am-meeting-title h3{font-size:13.5px}
+.am-page .am-meeting-time{flex:1 1 220px}
+.am-page .am-meeting-info>:not(.am-meeting-title):not(.am-meeting-time){flex:1 1 100%;margin:0;font-size:12px}
+.am-page .am-meeting-actions{margin-inline-start:auto}
+.am-page .am-meeting-actions .am-icon-button{width:30px;height:30px}
+
+/* The Meeting schedule panel: a solid border with rounded corners, not dashed. */
+.am-page .am-schedule{border:1px solid #ffffff1a!important;border-radius:12px;overflow:hidden}
+/* Open = blue; Booked = a deeper blue so the two still read apart. */
+.am-page .am-meeting.is-booked::before{background:#4f7be0}
+.am-page .am-badge.is-booked{background:#4f7be033;color:#b9cdfa;border-color:#4f7be0aa}
+
+/* Rows, refined: aligned columns, clear hierarchy, quiet until hovered. */
+.am-page .am-meeting{gap:18px;padding:12px 20px 12px 22px}
+.am-page .am-meeting:hover{background:linear-gradient(90deg,#789ad812,transparent 70%)}
+.am-page .am-meeting::before{inset-block:10px;width:3px}
+.am-page .am-date{width:104px;flex:none}
+.am-page .am-date>strong{font-size:20px;font-weight:700;color:var(--aw-text,#eee)}
+.am-page .am-date>span{font-size:11px;font-weight:700;color:#a3b9e8;letter-spacing:.1em}
+.am-page .am-date>small{font-size:11px;color:var(--aw-muted,#9a9aa3)}
+.am-page .am-meeting-title{flex:0 0 220px;gap:10px}
+.am-page .am-meeting-title h3{font-size:13.5px;font-weight:600;color:var(--aw-text,#eee)}
+.am-page .am-badge{padding:2px 9px;font-size:10px}
+.am-page .am-meeting-time{color:var(--aw-muted,#b4b4bd);font-size:12.5px;font-variant-numeric:tabular-nums}
+.am-page .am-meeting-time>svg{color:#a3b9e8}
+.am-page .am-client-email{color:#a3b9e8;font-size:12px;text-decoration:none}
+.am-page .am-client-email:hover{text-decoration:underline}
+.am-page .am-topic{color:var(--aw-muted,#9a9aa3)}
+.am-page .am-meeting-actions{gap:8px}
+.am-page .am-meeting-actions .am-primary{min-height:30px;padding:0 14px;border-radius:999px;background:#789ad8;color:#101828;border:0;font-size:12px}
+.am-page .am-meeting-actions .am-icon-button{opacity:.75;transition:opacity .15s,border-color .15s,background .15s}
+.am-page .am-meeting:hover .am-icon-button{opacity:1}
+
+/* Alternating row backgrounds. */
+.am-page .am-meeting:nth-child(odd){background:#ffffff08}
+.am-page .am-meeting:nth-child(even){background:#00000030}
+.am-page .am-meeting:nth-child(n):hover{background:linear-gradient(90deg,#789ad81c,#789ad80a 70%)}
+/* New row colors (navy shades). */
+.am-page .am-meeting:nth-child(odd){background:#121a2b}
+.am-page .am-meeting:nth-child(even){background:#0c111c}
+.am-page .am-meeting:nth-child(n):hover{background:#1a2640}
