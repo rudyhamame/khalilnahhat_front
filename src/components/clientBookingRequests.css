@@ -336,8 +336,10 @@ html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab][
 html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]:not([aria-selected=true]):hover:not(:disabled){background:color-mix(in srgb,var(--aw-text,#fff) 5%,transparent)!important}
 
 /* The withdrawal is a dead end: a final step in red. */
-.booking-status-band li[data-step=withdrawn] .node{background:#b3453f;border-color:#b3453f;color:#fff}
-.booking-status-band li[data-step=withdrawn] .label{color:#f0a8a3}
+html body .booking-status-band>ol>li[data-step=withdrawn]>.node{background:#b3453f!important;border-color:#b3453f;color:#fff}
+html body .booking-status-band>ol>li[data-step=withdrawn]>.label,
+html body .booking-status-band>ol>li[data-step=withdrawn] .bsp-title{color:#f0a8a3}
+html body .booking-status-band>ol>li[data-step=withdrawn]::after{background:#b3453f!important}
 
 .booking-page-actions .booking-page-revive{display:inline-flex;align-items:center;min-height:30px;padding:0 14px;border:1px solid #5fd3a077;border-radius:8px;background:transparent;color:#7fe0b8;font:600 12.5px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap}
 .booking-page-actions .booking-page-revive:hover{background:#5fd3a01a;border-color:#5fd3a0}
