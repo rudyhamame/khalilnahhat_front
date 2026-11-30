@@ -1,4 +1,5 @@
-import {bookingStatusLabel} from '../lib/clientBookingJourney';
+import {bookingPipelineSteps} from './BookingStatusPipeline';
+const bookingStatusLabel=request=>bookingPipelineSteps(request,{audience:'client'}).path.at(-1)?.label||'';
 import {bookingFieldValue} from '../lib/bookingPresentation';
 import './bookingHistory.css';
 import {splitBookingHistory} from '../lib/bookingHistory';

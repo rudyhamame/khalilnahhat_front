@@ -1141,3 +1141,34 @@ html body .booking-negotiation-popup .bor-revisions>[role=tabpanel]{display:flex
 .booking-offer-review .bor-decision>button:disabled{opacity:.5;cursor:default}
 .booking-offer-review .bor-decision>.bor-modify{border:1px solid #bba66a99;background:#bba66a1f;color:#e8d9a3}
 .booking-offer-review .bor-decision>.bor-modify:hover:not(:disabled){background:#bba66a33;border-color:#bba66a}
+
+/* Admin Booking tab = the client one: column tabs as the first row of the page (portrait / tablet). */
+.admin-booking-tabbed{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;width:100%;grid-column:1/-1}
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
+ html body .admin-workspace .admin-booking-tabbed[data-col]>.admin-booking-layout{display:flex;flex-direction:column;flex:1;min-height:0}
+ html body .admin-workspace .admin-booking-tabbed[data-col] .admin-booking-list{max-height:none;height:100%;grid-column:auto;grid-row:auto}
+ html body .admin-workspace .admin-booking-tabbed[data-col] .admin-booking-detail-column{flex:1;min-height:0;width:100%;grid-column:auto;grid-row:auto}
+ html body .admin-workspace .admin-booking-tabbed[data-col] .admin-booking-detail-body[data-view]{display:flex!important;flex-direction:column;height:100%;min-height:0;overflow:hidden;grid-template-columns:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col] .admin-booking-detail-body[data-view]>*{flex:1;min-height:0;width:100%;max-width:100%;height:auto;overflow:auto;grid-column:auto;grid-row:auto;border:0}
+ /* which column shows */
+ html body .admin-workspace .admin-booking-tabbed[data-col=list] :is(.admin-booking-detail-column,.booking-page-heading){display:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col=status] :is(.admin-booking-list,.booking-page-heading){display:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col=status] .admin-booking-detail-body>:not(.admin-booking-summary-aside){display:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col=details] :is(.admin-booking-list,.admin-booking-summary-aside,.admin-booking-contact-aside){display:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col=chat] :is(.admin-booking-list,.booking-page-heading){display:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col=chat] .admin-booking-detail-body>:not(.admin-booking-contact-aside){display:none!important}
+ html body .admin-workspace .admin-booking-tabbed[data-col=chat] .admin-booking-contact-aside{display:flex!important;flex-direction:column}
+}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline{display:flex!important;flex:0 0 auto;align-items:stretch;width:100%;margin:0!important;gap:0!important;overflow:visible!important;background:#101116!important;border-top:0!important;border-bottom:1px solid #2c2e38!important;position:sticky;top:0;z-index:4}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button{flex:1 1 0!important;min-width:0;min-height:38px;padding:6px 4px!important;display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:1px;background:#16181f!important;border:0!important;border-inline-end:1px solid #2c2e38!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:var(--aw-muted,#a8a8b3);font:650 12px/1.2 Manrope,sans-serif;white-space:nowrap}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button:last-child{border-inline-end:0!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#24324f!important;color:#fff!important;border-bottom-color:#6f93e6!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button:disabled{opacity:.35}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button>span{display:block}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline,html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button{background:#000!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#000!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline,html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button{background:#1a1c24!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a3550!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a2c34!important;border-bottom-color:#e8e8ee!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a2c34!important;color:#fff!important;border-bottom:3px solid #e8e8ee!important}
+html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button:hover:not(:disabled):not([aria-selected=true]){background:#22242b!important;border-bottom-color:#ffffff40!important}

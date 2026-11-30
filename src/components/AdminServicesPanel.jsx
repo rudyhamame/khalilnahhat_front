@@ -108,6 +108,10 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const modifications=useBookingModifications(savedRequest,onQuoteAction,{admin:true,token,ar});
   const selectedRequest=savedRequest?{...savedRequest,order:modifications.order}:undefined;
   const [bookingTab,setBookingTab]=useState('details');
+  // Portrait / tablet: each column of the Booking tab is a full-size tab, the tab bar is the first row of the page (same as the client dashboard).
+  const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';
+  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia(MQ).matches),[col,setCol]=useState('list');
+  useEffect(()=>{const query=window.matchMedia(MQ),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
   const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','deposit_paid','booked'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
   const activeTab=bookingTab==='files'&&selectedRequest?'files':bookingTab==='quote'&&hasQuote?'quote':'details';
   const [drafts, setDrafts] = useState({});
@@ -266,7 +270,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     if(action==='contact')revealNext(activeTab,'.meeting-room-chat textarea,.meeting-room-chat input');
   };
 
-  return (
+  const body=(
     <>
       <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>{selectedRequest?.status==='cancelled'&&selectedRequest?.declinedBy==='client'&&selectedRequest?.journey?.branches?.cancelled?.canRestore&&<button type="button" className="booking-page-revive" onClick={async()=>{if(!window.confirm(tr('Revive this booking? It returns to the step it was withdrawn from.')))return;try{await onQuoteAction(selectedRequest.id,'revive',{});}catch(error){window.alert(error.message||tr('Action failed.'));}}}>{tr('Revive booking')}</button>}
         <BookingModificationActions modifications={modifications} ar={ar}/>
@@ -281,7 +285,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
           })()}
       </BookingPageHeader>
       <div className="admin-booking-layout">
-        <BookingRequestList requests={requests} selectedId={selectedRequest?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');}} ar={ar} countLabel={requestCountLabel}/>
+        <BookingRequestList requests={requests} selectedId={selectedRequest?.id} onSelect={id=>{setSelectedId(id);setBookingTab('details');if(portrait)setCol('status');}} ar={ar} countLabel={requestCountLabel}/>
       <section id="admin-booking-detail" className="admin-booking-detail-column" aria-labelledby="admin-booking-detail-title">
         {requests.length ? (
           [selectedRequest].map((request) => {
@@ -380,6 +384,9 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
       {unavailableRequest&&<UnavailableReasonDialog request={unavailableRequest} token={token} ar={ar} onClose={()=>setUnavailableRequest(null)} onConfirm={reason=>informAvailability(unavailableRequest,'unavailable',reason)}/>}
     </>
   );
+  if(!portrait)return body;
+  const COLS=[['list',tr('Bookings')],['status',tr('Booking status')],['details',tr('Booking details')],['chat',tr('Contact')]];
+  return <div className="admin-booking-tabbed" data-col={col}><nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} disabled={id!=='list'&&!selectedRequest} onClick={()=>setCol(id)}>{label}</button>)}</nav>{body}</div>;
 }
 
 export default AdminServicesPanel;

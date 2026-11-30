@@ -1,14 +1,15 @@
-import {useId} from 'react';
+import {useId,useState} from 'react';
 import {Sparkles} from 'lucide-react';
 import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
 import {withRentalPrice} from '../lib/quoteTotals.mjs';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import './bookingQuoteEditor.css';
 
-export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false}){
+export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false,tabbed=false}){
+ const [tab,setTab]=useState('services'),hide=name=>tabbed&&tab!==name;
  const id=useId(),tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const lines=sortQuoteLines(draft.items,catalog,equipment);
- const summary=(<section className="bqe-summary" aria-labelledby={`${id}-total`}>
+ const summary=hide('total')?null:(<section className="bqe-summary" hidden={hide('total')} id={`${id}-total-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-total-tab`:`${id}-total`}>
     <header><h4 id={`${id}-total`}>{tr('Quote total')}</h4><span>CAD</span></header>
     <output className="bqe-total" aria-live="polite" aria-atomic="true"><bdi>{money(totals.total)}</bdi></output>
     <dl className="bqe-breakdown">
@@ -19,8 +20,9 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
     <dl className="bqe-balance"><div><dt>{tr('Deposit')}</dt><dd><bdi>{money(totals.deposit)}</bdi></dd></div><div><dt>{tr('Remaining balance')}</dt><dd><bdi>{money(totals.balance)}</bdi></dd></div></dl>
    </section>);
  return <div className={`booking-quote-layout${editable?'':' is-readonly'}${overview?' has-overview':''}`} dir={ar?'rtl':'ltr'}>
+  {tabbed&&<div className="booking-page-tabs bqe-tabs" role="tablist" aria-label={tr('Quote sections')} onKeyDown={event=>{const keys=['services','total','terms'],at=keys.indexOf(tab),to=event.key==='ArrowRight'?(at+1)%3:event.key==='ArrowLeft'?(at+2)%3:event.key==='Home'?0:event.key==='End'?2:null;if(to===null)return;event.preventDefault();setTab(keys[to]);document.getElementById(`${id}-${keys[to]}-tab`)?.focus();}}>{[['services',tr('Services & pricing')],['total',tr('Total')],['terms',tr('Terms')]].map(([key,label])=><button key={key} type="button" role="tab" id={`${id}-${key}-tab`} aria-selected={tab===key} aria-controls={`${id}-${key}-panel`} tabIndex={tab===key?0:-1} onClick={()=>setTab(key)}>{label}</button>)}</div>}
   {overview&&summary}
-  <section className="bqe-editor" aria-labelledby={`${id}-pricing`}>
+  {!hide('services')&&<section className="bqe-editor" hidden={hide('services')} id={`${id}-services-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-services-tab`:`${id}-pricing`}>
    <header className="bqe-heading"><div><h4 id={`${id}-pricing`}>{tr('Services & pricing')}</h4><p>{editable?(ar?'راجع الكميات وحدّد سعر كل بند.':'Review quantities and set a rate for each item.'):(ar?'تفاصيل عرض السعر المرسل إليك.':'The details of your published quote.')}</p></div>
     {editable&&!!lines.length&&<button type="button" className="bqe-fill" disabled={!editable} onClick={onFillRates}><Sparkles size={15} aria-hidden="true"/>{ar?'تحميل الأسعار':'Load rates'}</button>}
    </header>
@@ -72,10 +74,10 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
     ):null /* read-only: discount, tax and deposit are already in the total card */}
     {editable?(    <label className="bqe-note"><span>{editable?(ar?'رسالة للعميل':'Message to customer'):(ar?'رسالة من إيكو':'Message from Echo')}<small>{tr('(optional)')}</small></span><textarea rows={3} value={draft.adminNote||''} onChange={event=>onNoteChange(event.target.value)} placeholder={ar?'أضف تفاصيل أو ملاحظات حول هذا العرض':'Add context or notes about this quote'}/></label>):(draft.adminNote?<div className="bqe-note bqe-readonly"><span>{ar?'رسالة من إيكو':'Message from Echo'}</span><p>{draft.adminNote}</p></div>:null)}
    </fieldset>
-  </section>
-  <aside className="bqe-sidebar" aria-label={ar?'ملخص العرض وشروطه':'Quote summary and terms'}>
+  </section>}
+  {(!tabbed||tab!=='services')&&<aside className="bqe-sidebar" aria-label={ar?'ملخص العرض وشروطه':'Quote summary and terms'}>
    {!overview&&summary}
-   <fieldset className="bqe-fields bqe-terms" disabled={!editable}>
+   {!hide('terms')&&<fieldset className="bqe-fields bqe-terms" hidden={hide('terms')} id={`${id}-terms-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-terms-tab`:undefined} disabled={!editable}>
     <legend>{tr('Quote terms')}</legend>
     {editable?(<>
     <div className="bqe-term-fields">
@@ -102,7 +104,7 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
     </details>}
     {onSaveTerms&&<div className="bqe-save-terms"><button type="button" className="secondary-button" disabled={!editable} onClick={onSaveTerms}>{tr('Save as default terms')}</button><small>{tr('New quotes start from these terms. Quotes already published keep their own.')}</small></div>}
     {request.expiresAt&&<p className="bqe-expiry">{ar?'تنتهي صلاحية العرض الحالي':'Current quote expires'} <time dateTime={request.expiresAt}>{new Date(request.expiresAt).toLocaleString(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'})}</time></p>}
-   </fieldset>
-  </aside>
+   </fieldset>}
+  </aside>}
  </div>;
 }

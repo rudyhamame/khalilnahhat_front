@@ -256,6 +256,8 @@
 .client-workspace .cw-email-editor label{display:grid;gap:8px;font-size:12px}
 .client-workspace .cw-email-editor input{box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:10px 12px;font:inherit;border:1px solid var(--aw-line);background:var(--aw-main);color:var(--aw-text)}
 .client-workspace .cw-email-editor p{margin:0;font-size:12px;line-height:1.6;color:var(--aw-muted)}
+.client-workspace .cw-password-setup h2{margin:0;font-size:16px;color:var(--aw-text)}
+.client-workspace .cw-password-setup strong{overflow-wrap:anywhere}
 .client-workspace .cw-email-editor .cw-profile-error{color:#ff8f8f}
 .client-workspace .cw-email-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .client-workspace .cw-email-actions button{min-height:38px;padding:8px 14px;font:inherit;cursor:pointer}
@@ -303,3 +305,5 @@ html body .client-workspace[data-area=profile] .cw-account-delete p{margin:0 0 1
  html body .client-workspace[data-area=profile] .cw-phone-contact{flex-direction:column;align-items:flex-start}
  html body .client-workspace[data-area=profile] .cw-danger-zone{padding:16px}
 }
+.client-workspace .aw-main>.aw-workspace-footer{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,#ffffff2e 20%,#ffffff2e 80%,transparent) 1;background:linear-gradient(180deg,#ffffff06,transparent),var(--aw-main);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8f909c}
+.client-workspace .aw-main>.aw-workspace-footer::before{content:'';width:5px;height:5px;border-radius:50%;background:#e8e8ee;opacity:.6}

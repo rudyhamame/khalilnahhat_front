@@ -99,3 +99,13 @@
 :is(#admin-booking-quote-panel,.booking-quote-layout) .bqe-table .bqe-nested-row>th.bqe-item::after{content:"";position:absolute;inset-inline-start:22px;top:50%;width:16px;height:2px;background:var(--aw-muted,#9a9aa3);opacity:.55}
 :is(#admin-booking-quote-panel,.booking-quote-layout) .bqe-table .bqe-nested-row>:is(th,td){font-size:.94em;font-weight:500}
 @media(max-width:700px){:is(#admin-booking-quote-panel,.booking-quote-layout) .bqe-table .bqe-nested-row>th.bqe-item{padding-inline-start:34px!important}:is(#admin-booking-quote-panel,.booking-quote-layout) .bqe-table .bqe-nested-row>th.bqe-item::before,:is(#admin-booking-quote-panel,.booking-quote-layout) .bqe-table .bqe-nested-row>th.bqe-item::after{inset-inline-start:14px}}
+.booking-quote-layout :is(.bqe-summary,.bqe-editor,.bqe-terms)[hidden]{display:none!important}
+.bqe-tabs{width:100%;min-width:0}
+/* A real tab bar: equal-width filled tabs on one solid bar. */
+.booking-quote-layout>.bqe-tabs{display:flex;align-items:stretch;gap:0;background:#1a1c24;border-bottom:1px solid #2c2e38}
+.booking-quote-layout>.bqe-tabs>[role=tab]{flex:1 1 0!important;min-width:0;padding:11px 6px!important;background:#1a1c24!important;border:0!important;border-inline-end:1px solid #2c2e38!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--aw-muted,#a8a8b3);font:650 13px/1.2 inherit;text-align:center}
+.booking-quote-layout>.bqe-tabs>[role=tab]:last-child{border-inline-end:0!important}
+.booking-quote-layout>.bqe-tabs>[role=tab][aria-selected=true]{background:#2a2c34!important;color:#fff!important;border-bottom-color:#e8e8ee!important}
+.booking-quote-layout:has(>.bqe-tabs){display:flex!important;flex-direction:column;gap:12px}
+.booking-quote-layout:has(>.bqe-tabs)>.bqe-sidebar{display:block!important;width:100%;padding:0}
+.booking-quote-layout:has(>.bqe-tabs) .bqe-tabs{position:relative;z-index:1;pointer-events:auto}

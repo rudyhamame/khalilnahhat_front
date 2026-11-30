@@ -1,5 +1,5 @@
-import {useCallback,useEffect,useRef,useState} from 'react';
-import {Mic,MicOff,Pause,SlidersHorizontal,Pencil,Phone,Play,PhoneOff,Video,VideoOff,X} from 'lucide-react';
+import {useCallback,useEffect,useId,useRef,useState} from 'react';
+import {ChevronDown,ChevronUp,Mic,MicOff,Pause,SlidersHorizontal,Pencil,Phone,Play,PhoneOff,Video,VideoOff,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import {mergeMeetingMessages} from '../lib/meetingChat';
 import {canStartMeetingCall,meetingOfferAction,meetingPresenceVisible} from '../lib/meetingCallPolicy';
@@ -12,6 +12,7 @@ import {useMeetingDevices} from './useMeetingDevices';
 
 // Online meeting between the client and Khalil: chat, voice call and video call (WebRTC, signalled through the server).
 export default function CallChatPanel({meetingId,bookingId,request,token,ar=false,onClose,onEnded,embedded=true}){
+  const callWindowId=useId(),[callWindowOpen,setCallWindowOpen]=useState(true);
   const [booking,setBooking]=useState(false),[booked,setBooked]=useState(null),[now,setNow]=useState(()=>Date.now());
   const [info,setInfo]=useState(null),[error,setError]=useState(''),[peerOnline,setPeerOnline]=useState(false);
   // A countdown in the header during the last 30 minutes before the appointment starts.
@@ -191,16 +192,18 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
   const showPeerPresence=info?.role==='host'||info?.role==='guest'&&meetingPresenceVisible(info.appointment,now);
   const online=showPeerPresence&&peerOnline;
   const calling=call.state!=='idle',showVideo=calling&&call.kind==='video';
+  const callWindowVisible=callWindowOpen||Boolean(incoming)||answering;
   const canEnd=!bookingId&&info?.role==='host'&&clientJoined;
   const who=info?(info.role==='host'?info.meeting.clientName||tr('Client','العميل'):'Khalil'):'';
   const content=<>
       <header><div><strong>{bookingId?tr('Meet Echo','قابل إيكو'):tr('Online meeting','اجتماع عبر الإنترنت')}</strong>{bookingId&&request?<small><a href="/dashboard/meetings" className="meeting-room-book" onClick={event=>{event.preventDefault();setBooking(true);}}>{booked?new Date(booked.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'}):tr('Book a meeting','احجز اجتماعاً')}</a>{booked&&<button type="button" className="meeting-room-edit-appointment" aria-label={tr('Edit appointment','تعديل الموعد')} title={tr('Edit appointment','تعديل الموعد')} onClick={()=>setBooking(true)}><Pencil size={12} aria-hidden="true"/></button>}</small>:info&&<small>{tr('with','مع')} {who}{!bookingId&&<> · {new Date(info.meeting.start).toLocaleString(ar?'ar-CA':'en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'})}</>}</small>}</div>
         <span className={`meeting-room-presence${online?' is-on':''}`}>{online&&<i/>}{online?tr(`${who} is online now`,`${who} متصل الآن`):showPeerPresence&&info?.role==='guest'?tr('Not here yet','لم ينضم بعد'):booked||info?.appointment?(countdown?<span className="meeting-room-countdown" role="timer" aria-label={tr('Time until the meeting starts','الوقت المتبقي لبدء الاجتماع')}>{tr('Starts in','يبدأ خلال')} <b>{countdown}</b></span>:tr('Appointment booked','تم حجز الموعد')):bookingId?tr('No appointment booked','لا يوجد موعد محجوز'):tr('Not here yet','لم ينضم بعد')}</span>
-        {!calling&&info?.role==='host'&&appointmentActive&&<span className="meeting-room-start"><button type="button" aria-label={tr('Voice call','مكالمة صوتية')} title={tr('Voice call','مكالمة صوتية')} onClick={()=>deviceControls.togglePreview('voice')} disabled={!info||deviceControls.busy||Boolean(incoming)}><Phone size={20} strokeWidth={1.8}/></button></span>}
+        {!calling&&info?.role==='host'&&appointmentActive&&<span className="meeting-room-start"><button type="button" aria-label={tr('Voice call','مكالمة صوتية')} title={tr('Voice call','مكالمة صوتية')} onClick={()=>{setCallWindowOpen(true);deviceControls.togglePreview('voice');}} disabled={!info||deviceControls.busy||Boolean(incoming)}><Phone size={20} strokeWidth={1.8}/></button></span>}
+        {embedded&&<button type="button" className="meeting-room-window-toggle" aria-label={callWindowVisible?tr('Close call window','إغلاق نافذة المكالمة'):tr('Open call window','فتح نافذة المكالمة')} title={callWindowVisible?tr('Close call window','إغلاق نافذة المكالمة'):tr('Open call window','فتح نافذة المكالمة')} aria-expanded={callWindowVisible} aria-controls={callWindowId} disabled={Boolean(incoming)||answering} onClick={()=>setCallWindowOpen(value=>!value)}>{callWindowVisible?<ChevronUp size={15} aria-hidden="true"/>:<ChevronDown size={15} aria-hidden="true"/>}</button>}
         {!embedded&&<button type="button" aria-label={tr('Leave the meeting room','مغادرة الغرفة')} title={tr('Leave','مغادرة')} onClick={()=>{hangUp();onClose();}}><X size={18}/></button>}</header>
       {error&&<p className="meeting-room-error" role="alert">{error}</p>}
-      <div className="meeting-room-body">
-        <section className="meeting-room-call" aria-label={tr('Call','المكالمة')}>
+      <div className={`meeting-room-body${callWindowVisible?'':' is-call-window-closed'}`}>
+        <section id={callWindowId} className="meeting-room-call" hidden={!callWindowVisible} aria-label={tr('Call','المكالمة')}>
           <div className={`meeting-room-stage${calling?' is-live':''}`}>
             <video ref={remoteVideo} autoPlay playsInline className={showVideo?'':'is-audio'}/>
             {(showVideo||deviceControls.previewing&&deviceControls.previewKind==='video')&&<video ref={localVideo} autoPlay playsInline muted className={showVideo?'meeting-room-self':'meeting-room-preview'}/>}
