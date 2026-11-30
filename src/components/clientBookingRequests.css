@@ -11,7 +11,7 @@
 .client-booking-contact-heading>a{flex-basis:100%;color:var(--aw-muted);font-size:13px}
 .client-booking-contact-heading h1{margin:0;font-size:20px}
 .client-booking-contact-heading code{color:var(--aw-muted);font-size:12px;overflow-wrap:anywhere}
-@media(orientation:portrait){.client-workspace .admin-booking-detail-body[data-view]{grid-template-columns:minmax(0,1fr)!important}}
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){.client-workspace .admin-booking-detail-body[data-view]{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:1100px){
  .client-workspace .admin-booking-detail-body[data-view]{display:flex;flex-direction:column;align-items:stretch;overflow:auto}
  .client-workspace .admin-booking-detail-body[data-view]>.admin-service-request-card{flex:0 0 auto;width:100%;height:auto;max-height:none;overflow:visible}
@@ -52,9 +52,9 @@ html body .client-workspace .admin-booking-detail-body .booking-brief-heading.bo
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:clamp(440px,34vw,540px) minmax(0,1fr) 340px!important}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>[role=tabpanel]{grid-column:2;grid-row:1}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>.client-booking-contact-aside{grid-column:3;grid-row:1}
-@media(max-width:1100px),(orientation:portrait){.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:minmax(0,1fr)!important}.client-workspace .admin-booking-detail-body[data-view]>.admin-booking-summary-aside,.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>:is([role=tabpanel],.client-booking-contact-aside){grid-column:1;grid-row:auto}}
+@media(max-width:1100px),(orientation:portrait),(pointer:coarse) and (max-width:1366px){.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:minmax(0,1fr)!important}.client-workspace .admin-booking-detail-body[data-view]>.admin-booking-summary-aside,.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>:is([role=tabpanel],.client-booking-contact-aside){grid-column:1;grid-row:auto}}
 /* Desktop: the page stays put; only the open step (bdr-section) scrolls. */
-@media(min-width:1101px) and (orientation:landscape){
+@media(min-width:1101px) and (orientation:landscape) and (not ((pointer:coarse) and (max-width:1366px))){
  :is(.client-workspace,.admin-workspace) .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-rows:minmax(0,1fr);height:100%;min-height:0;overflow:hidden}
  :is(.client-workspace,.admin-workspace) .admin-booking-detail-body[data-view]>.admin-service-request-card{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
  :is(.client-workspace,.admin-workspace) .admin-service-request-card>.booking-detail-sections{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -131,7 +131,7 @@ html body .booking-status-band>ol>li.is-open-end>.node::before{top:-45px}
 
 /* ===== Portrait: every column of the Booking tab is a full-size tab; the tabs live in the dashboard header ===== */
 .aw-col-tabs{display:none}
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  .aw-col-tabs{display:flex;align-items:stretch;gap:2px;margin-inline-start:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
  .aw-col-tabs>button{flex:none;min-height:34px;padding:0 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--aw-muted,#9a9aa3);font:600 12.5px/1 inherit;cursor:pointer}
  .aw-col-tabs>button[aria-selected=true]{color:var(--aw-text,#eee);border-bottom-color:#789ad8}
@@ -152,14 +152,14 @@ html body .booking-status-band>ol>li.is-open-end>.node::before{top:-45px}
  html body .client-workspace .client-booking-requests[data-col=chat] .admin-booking-detail-body>:not(.client-booking-contact-aside){display:none!important}
  html body .client-workspace .client-booking-requests[data-col=chat] .client-booking-contact-aside{display:flex!important;flex-direction:column}
 }
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  html body .client-workspace .client-booking-requests[data-col=list] .admin-booking-layout{align-items:stretch;width:100%}
  html body .client-workspace .client-booking-requests[data-col=list] .admin-booking-list{display:flex;flex-direction:column;width:100%;max-width:none;min-width:0;flex:1;box-sizing:border-box;border-radius:0}
  html body .client-workspace .client-booking-requests[data-col=list] .admin-booking-list>nav{flex:1;min-height:0;width:100%}
  html body .client-workspace .client-booking-requests[data-col=list] .admin-booking-list-item{width:100%}
  .aw-col-tabs>button{padding:0 10px;font-size:12px;white-space:nowrap}
 }
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  /* Booking status tab: full size, without the client name, email and booking code. */
  html body .client-workspace .client-booking-requests[data-col=status] .admin-booking-summary-aside .client-booking-identity{display:none!important}
  html body .client-workspace .client-booking-requests[data-col=status] .admin-booking-summary-aside{display:flex!important;flex-direction:column;height:100%;box-sizing:border-box;padding:16px;overflow:auto}
@@ -172,13 +172,13 @@ html body .aw-topbar .aw-col-tabs>button:hover:not(:disabled){color:var(--aw-tex
 html body .aw-topbar .aw-col-tabs>button[aria-selected=true]{color:var(--aw-text,#eee);border-bottom-color:#789ad8!important}
 html body .aw-topbar .aw-col-tabs>button:disabled{opacity:.35}
 /* Tabs never clipped: they take their own full-width row in the header, four equal buttons. */
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  html body .client-workspace .aw-topbar{flex-wrap:wrap;height:auto;min-height:0;row-gap:0}
  html body .aw-topbar .aw-col-tabs{flex:1 1 100%;order:3;width:100%;margin:0;overflow:visible}
  html body .aw-topbar .aw-col-tabs>button{flex:1 1 0;min-width:0;padding:0 4px;min-height:44px;font-size:11.5px;line-height:1.2;white-space:normal;text-align:center}
 }
 /* No left/right padding on the header tabs: they run edge to edge. */
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  html body .client-workspace .aw-topbar:has(.aw-col-tabs){padding-inline:0!important}
  html body .client-workspace .aw-topbar:has(.aw-col-tabs)>:not(.aw-col-tabs){margin-inline:16px}
  html body .aw-topbar .aw-col-tabs>button{padding-inline:0!important}
@@ -193,7 +193,7 @@ html body .aw-topbar .aw-col-tabs>button{padding-bottom:0!important}
 html body .client-workspace .aw-topbar:has(.aw-col-tabs){padding-bottom:0!important;margin-bottom:0}
 
 /* Portrait Booking details: one full-height panel; its selected step scrolls. */
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  html body .client-workspace .client-booking-requests[data-col=details] .admin-booking-detail-column{overflow:hidden;display:flex;flex-direction:column;height:100%;min-height:0}
  html body .client-workspace .client-booking-requests[data-col=details] .admin-booking-detail-body[data-view]{display:flex!important;flex-direction:column;flex:1;min-height:0;height:100%;overflow:hidden}
  html body .client-workspace .client-booking-requests[data-col=details] .admin-booking-detail-body[data-view]>*{overflow:auto;height:100%;max-height:none;flex:1;min-height:0}
@@ -210,7 +210,7 @@ html body .client-workspace .aw-topbar:has(.aw-col-tabs){padding-bottom:0!import
  html body .client-workspace .client-booking-requests[data-col=details] .bdr-atoms .ea-data-row>i.ea-atom-code{grid-column:1/-1;display:block}
  html body .client-workspace .client-booking-requests[data-col=details] .ea-equipment-table,html body .client-workspace .client-booking-requests[data-col=details] .mini-table{display:block;overflow-x:auto}
 }
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  /* Portrait rows: code, then name, then value stacked on the left; the pencil on the right. */
  html body .client-workspace .client-booking-requests[data-col=details] .bdr-atoms .ea-data-row:not([data-category]){grid-template-columns:minmax(0,1fr) 44px!important;grid-template-rows:auto auto auto;row-gap:2px!important;column-gap:8px!important}
  html body .client-workspace .client-booking-requests[data-col=details] .bdr-atoms .ea-data-row:not([data-category])>i.ea-atom-code{grid-column:1/-1!important;grid-row:1!important}
@@ -222,18 +222,18 @@ html body .client-workspace .aw-topbar:has(.aw-col-tabs){padding-bottom:0!import
 html body .client-workspace .booking-page-tabs,html body .client-workspace .bdr-stepped>.bdr-steps{flex-wrap:nowrap!important;overflow:visible;gap:0}
 html body .client-workspace .booking-page-tabs>[role=tab]{flex:1 1 0!important;min-width:0;padding-inline:6px!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:12.5px}
 html body .client-workspace .bdr-stepped>.bdr-steps>[role=tab]{flex:1 1 0!important;min-width:0;padding-inline:6px!important;white-space:nowrap;font-size:12px;gap:6px}
-@media(orientation:portrait){html body .client-workspace .client-booking-requests[data-col=details] .booking-page-tabs{flex-wrap:nowrap}html body .client-workspace .client-booking-requests[data-col=details] .bdr-stepped>.bdr-steps{flex-wrap:nowrap}}
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){html body .client-workspace .client-booking-requests[data-col=details] .booking-page-tabs{flex-wrap:nowrap}html body .client-workspace .client-booking-requests[data-col=details] .bdr-stepped>.bdr-steps{flex-wrap:nowrap}}
 /* No truncation: tabs size to their text; the font scales down instead of cutting a label. */
 html body .client-workspace .booking-page-tabs>[role=tab],html body .client-workspace .bdr-stepped>.bdr-steps>[role=tab]{flex:1 1 auto!important;min-width:0;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;padding-inline:4px!important;font-size:clamp(9.5px,2.7vw,12.5px)!important}
 html body .client-workspace .bdr-stepped>.bdr-steps>[role=tab] .bdr-step-number{width:20px;height:20px;font-size:9px;flex:none}
 html body .client-workspace .bdr-stepped>.bdr-steps>[role=tab]{gap:4px!important;padding-block:8px!important}
 /* The client's status timeline sits directly in its column, without an inner card. */
 html body .client-workspace .admin-booking-detail-body .admin-booking-summary-aside>.booking-status-band{margin:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  html body .client-workspace .client-booking-requests[data-col=status] .admin-booking-summary-aside>.booking-status-band{flex:0 0 auto;overflow:visible}
 }
 
-@media(orientation:portrait){
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){
  html body .client-workspace .client-booking-requests[data-col=chat] .client-booking-contact-aside{flex:1;min-height:0;height:100%;overflow:hidden}
  html body .client-workspace .client-booking-requests[data-col=chat] .client-booking-contact-aside>.meeting-room-embedded{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;overflow:hidden}
  html body .client-workspace .client-booking-requests[data-col=chat] .meeting-room-body{flex:1;min-height:0;overflow-y:auto}
@@ -271,7 +271,7 @@ html body .client-workspace .booking-fields-footer .booking-modification-count{d
 html body .client-workspace .booking-fields-footer button{margin:0;white-space:nowrap;min-height:38px;animation:none!important;box-shadow:none!important}
 html body .client-workspace .booking-fields-footer .booking-modification-error{grid-column:1/-1;position:static;padding:8px 10px;line-height:1.5}
 @media(max-width:1200px){html body .client-workspace .admin-service-request-card:has(>.booking-fields-footer){--booking-fields-inset:18px}}
-@media(orientation:portrait){html body .client-workspace .admin-service-request-card:has(>.booking-fields-footer){--booking-fields-inset:14px}}
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){html body .client-workspace .admin-service-request-card:has(>.booking-fields-footer){--booking-fields-inset:14px}}
 @media(max-width:420px){
  html body .client-workspace .booking-fields-footer>.booking-modification-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
  html body .client-workspace .booking-fields-footer .booking-modification-count{grid-column:1/-1}
@@ -357,3 +357,32 @@ html body :is(.client-workspace,.admin-workspace) .booking-summary-foot>div{disp
 /* The booking's current status under its code in the Booking history list. */
 .admin-booking-list-item.admin-booking-list-code{display:grid;gap:3px;justify-items:start;text-align:start;height:auto}
 .admin-booking-list-item .admin-booking-list-status{display:block;color:var(--aw-muted,#9a9aa3);font:500 11.5px/1.35 Manrope,sans-serif;letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere}
+
+/* The column tabs (Booking history / status / details / Meet Echo) are a real tab bar: a solid bar, filled tabs, a clearly filled active tab. */
+html body .aw-topbar .aw-col-tabs{background:#101116!important;border-top:1px solid #2c2e38!important;border-bottom:1px solid #2c2e38!important;gap:0!important}
+html body .aw-topbar .aw-col-tabs>button{background:#16181f!important;color:var(--aw-muted,#a8a8b3);border-inline-end:1px solid #2c2e38!important;border-bottom:3px solid transparent!important;font-weight:650}
+html body .aw-topbar .aw-col-tabs>button:last-child{border-inline-end:0!important}
+html body .aw-topbar .aw-col-tabs>button:hover:not(:disabled):not([aria-selected=true]){background:#1d2029!important;color:var(--aw-text,#eee)}
+html body .aw-topbar .aw-col-tabs>button[aria-selected=true]{background:#24324f!important;color:#fff!important;border-bottom-color:#6f93e6!important}
+
+/* The tab bar is its own full-width row under the top bar content, never inline with it. */
+html body .aw-topbar:has(.aw-col-tabs){flex-wrap:wrap!important;height:auto!important;row-gap:0}
+html body .aw-topbar .aw-col-tabs{flex:1 1 100%!important;order:3!important;width:100%!important;margin:0!important;overflow:visible!important;display:flex}
+html body .aw-topbar .aw-col-tabs>button{flex:1 1 0!important;min-width:0;justify-content:center;text-align:center;min-height:46px}
+html body .client-workspace .aw-topbar:has(.aw-col-tabs)>:not(.aw-col-tabs){margin-inline:16px}
+
+/* The column tabs are part of the Booking tab itself: the first row inside it (portrait and touch tablets), a solid bar above the page tabs. */
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline{display:flex!important;flex:0 0 auto;align-items:stretch;width:100%;margin:0!important;gap:0!important;overflow:visible!important;background:#101116!important;border-top:0!important;border-bottom:1px solid #2c2e38!important;position:sticky;top:0;z-index:4}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button{flex:1 1 0!important;min-width:0;min-height:48px;padding:6px 4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#16181f!important;border:0!important;border-inline-end:1px solid #2c2e38!important;border-bottom:3px solid transparent!important;border-radius:0!important;color:var(--aw-muted,#a8a8b3);font:650 12px/1.2 Manrope,sans-serif;white-space:nowrap}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button:last-child{border-inline-end:0!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#24324f!important;color:#fff!important;border-bottom-color:#6f93e6!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button:disabled{opacity:.35}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button>span{display:block}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline,html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button{background:#000!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#000!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline,html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button{background:#1a1c24!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a3550!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a2c34!important;border-bottom-color:#e8e8ee!important}
+html body .client-workspace .client-booking-header-actions>button:is(.client-booking-delete,.client-booking-pdf){display:inline-flex;align-items:center;gap:7px;width:auto;padding:0 12px;white-space:nowrap}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a2c34!important;color:#fff!important;border-bottom:3px solid #e8e8ee!important}
+html body .client-workspace .client-booking-requests>.aw-col-tabs.is-inline>button:hover:not(:disabled):not([aria-selected=true]){background:#22242b!important;border-bottom-color:#ffffff40!important}

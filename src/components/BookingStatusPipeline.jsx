@@ -67,7 +67,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   const base=key=>key.replace(/-h?\d+$/,'');
   const lastOf=kind=>[...path].reverse().find(step=>base(step.key)===kind)?.key; // the latest step of a kind (a booking can have several quotes, date confirmations ...)
   const cancelled=null,stage=draft?'draft':path.at(-1)?.key; // a withdrawal is its own final step (below), not a branch
-  const now=path.findIndex(step=>step.key===stage);
+  const now=path.findLastIndex(step=>step.key===stage);
   if(!path.length)return null;
   const group=key=>key.startsWith('offer-')?'offer':key.startsWith('reply-')||key.startsWith('quote-')?'reply':key==='declined-offer'?'declined':base(key);
   const modifiedNote=audience==='client'?(ar?'بانتظار أن يؤكد المشرف توافر تاريخ الحجز مجدداً ويرسل لك عرض سعر جديداً.':'Waiting for the admin to accept the booking date availability again and send you a new quote.'):tr('The client modified this booking. Accept the date availability again and send a new quote.');

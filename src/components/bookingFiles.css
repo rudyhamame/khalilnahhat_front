@@ -99,4 +99,4 @@
 
 /* Shared files fills its column and scrolls on its own, like the Booking details column. */
 html body :is(.client-workspace,.admin-workspace) .booking-files-panel:not([hidden]){display:block;min-height:0;height:100%;max-height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box}
-@media(orientation:portrait){html body :is(.client-workspace,.admin-workspace) .booking-files-panel:not([hidden]){height:auto;max-height:none;flex:1 1 auto}}
+@media(orientation:portrait),(pointer:coarse) and (max-width:1366px){html body :is(.client-workspace,.admin-workspace) .booking-files-panel:not([hidden]){height:auto;max-height:none;flex:1 1 auto}}

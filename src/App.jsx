@@ -247,6 +247,12 @@ function App() {
     return startBookingRequestRefresh({read:()=>fetchAdminServiceRequests(authToken),apply:setServiceRequests,visible:()=>document.visibilityState!=='hidden'});
   },[authToken,authUser?.isAdmin,routePath]);
 
+  // The client's own bookings stay current while their dashboard is open (the administrator may revive, reply to an offer or publish a quote at any time).
+  useEffect(()=>{
+    if(!authToken||!authUser||authUser.isAdmin||!routePath.startsWith('/dashboard'))return;
+    return startBookingRequestRefresh({read:()=>fetchMyServiceRequests(authToken),apply:setServiceRequests,visible:()=>document.visibilityState!=='hidden'});
+  },[authToken,authUser,routePath]);
+
   useEffect(()=>{
     if(!authToken||!authUser?.isAdmin)return;
     let cancelled=false,timer;const pending=new Set(),versions=new Map();
