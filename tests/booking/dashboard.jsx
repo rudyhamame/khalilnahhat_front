@@ -1,3 +1,4 @@
+import {applyBookingPatches} from '../../src/lib/bookingModificationDraft';
 import {clientBookingJourney} from '../../src/lib/clientBookingJourney';
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -17,6 +18,6 @@ const initial={id:'portrait-test',requestNumber:'ECHO-PORTRAIT',status:'accepted
 function Fixture(){
  const [request,setRequest]=useState(initial);
  window.bookingFixture={setRequest,next:initial,latest:()=>window.latestBookingOverride||({...request,journey:clientBookingJourney(request)}),actions:window.bookingFixture?.actions||[]};
- return <Dashboard user={{firstName:'Alex',email:'alex@example.test'}} activeView="bookings" bookingId="portrait-test" serviceRequests={[request]} onQuoteAction={async(id,action)=>{window.bookingFixture.actions.push(action);if(action==='deposit-sent')setRequest(row=>({...row,depositSentAt:new Date().toISOString()}));}}/>;
+ return <Dashboard user={{firstName:'Alex',email:'alex@example.test'}} activeView="bookings" bookingId="portrait-test" serviceRequests={[request]} onQuoteAction={async(id,action,body)=>{window.bookingFixture.actions.push(action);if(action==='order-edit')setRequest(row=>({...row,order:applyBookingPatches(row.order,body.patches)}));if(action==='deposit-sent')setRequest(row=>({...row,depositSentAt:new Date().toISOString()}));}}/>;
 }
 createRoot(document.getElementById('root')).render(<Fixture/>);
