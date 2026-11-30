@@ -1,5 +1,6 @@
 import {BOOKING_TREE_STEPS,bookingTreeStepForField} from './bookingAtoms.mjs';
 import {contract,getPath,missingOrderFields} from './eventOrderCore.mjs';
+import {venueAddressParts} from './venueAddressParts.js';
 const all=contract.sections.flatMap(section=>section.fields.map(field=>({...field,gate:field.gate??section.gate})));
 const definitions=BOOKING_TREE_STEPS;
 // The sections are defined once, here. Goals, the Booking summary and the assistant read their titles and order from this list.
@@ -19,7 +20,8 @@ export function djServiceChanges(order,choice){
 }
 
 export function venueSelectionChanges(place){
- const fields={name:String(place.name||'').slice(0,160),address:String(place.address||'').slice(0,240),city:String(place.city||'').slice(0,80),postalCode:place.postalCode||'',province:'Ontario',country:place.country||'Canada',addressDetails:place.details||null,latitude:place.latitude??null,longitude:place.longitude??null,source:place.source||null,sourceId:place.sourceId||null,sourceAttribution:place.sourceAttribution||null};
+ const parts=venueAddressParts(place);
+ const fields={name:parts.name.slice(0,160),address:parts.street.slice(0,240),city:parts.city.slice(0,80),postalCode:parts.postalCode,province:'Ontario',country:parts.country||'Canada',addressDetails:place.details||null,latitude:place.latitude??null,longitude:place.longitude??null,source:place.source||null,sourceId:place.sourceId||null,sourceAttribution:place.sourceAttribution||null};
  return Object.entries(fields).map(([key,value])=>({path:'event.venue.'+key,value}));
 }
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {contract,createEventOrder,applyOrderPatch} from './eventOrderCore.mjs';
 import {bookingSteps,bookingStepForField,firstIncompleteStep,missingViewportFields,djServiceChoice,djServiceChanges,venueSelectionChanges} from './bookingFlow.mjs';
+import {applyBookingPatches} from './bookingModificationDraft.js';
 test('draft steps follow VP02, VP03 and VP04 and cover every canonical field once',()=>{
  const dj=createEventOrder();dj.music.djRequested=true;dj.music.mcRequested=true;const steps=bookingSteps(dj); // the music preferences exist only while DJ is requested
  assert.equal(bookingSteps(createEventOrder()).flatMap(step=>step.fields).some(field=>field.key==='music.genres'),false);
@@ -29,6 +30,16 @@ test('the map and draft address picker use the same venue identity and clear sta
  const updates=venueSelectionChanges({name:'New venue',address:'2 Example St',city:'Toronto'});
  const order=applyOrderPatch(createEventOrder(),updates);
  assert.equal(order.event.venue.name,'New venue');assert.equal(order.event.venue.country,'Canada');assert.equal(order.event.venue.latitude,null);
+});
+test('selecting a venue separates its street from the business name and locality',()=>{
+ const place={name:"Lara's Restaurant",address:"Lara's Restaurant, 155 Consumers Road, Toronto, ON M2J 4G8, Canada",latitude:43.7,longitude:-79.3,source:'geoapify',sourceId:'lara'};
+ const {name,...selected}=Object.fromEntries(venueSelectionChanges(place).map(change=>[change.path.replace('event.venue.',''),change.value]));
+ const venue=applyBookingPatches(createEventOrder(),[{path:'event.venue.name',value:name,place:selected}]).event.venue;
+ assert.equal(venue.name,"Lara's Restaurant");assert.equal(venue.address,'155 Consumers Road');
+ assert.equal(venue.city,'Toronto');assert.equal(venue.postalCode,'M2J 4G8');assert.equal(venue.country,'Canada');
+ assert.equal(venue.latitude,place.latitude);assert.equal(venue.sourceId,'lara');
+ const normalized=Object.fromEntries(venueSelectionChanges({...place,address:'155 Consumers Road',city:'Toronto',postalCode:'m2j4g8',country:'CA'}).map(change=>[change.path,change.value]));
+ assert.equal(normalized['event.venue.address'],'155 Consumers Road');assert.equal(normalized['event.venue.postalCode'],'M2J 4G8');
 });
 
 test('every assistant booking item has a draft destination and survives a typed patch',async()=>{
