@@ -3,6 +3,8 @@ import {useAdminAltText} from './useAdminAltText';
 import {bookingText} from '../lib/bookingUiText';
 import { Fragment,useEffect, useRef, useState } from 'react';
 import AdminToasts from './AdminToasts';
+import DiskUsageBadge from './DiskUsageBadge';
+import './diskUsageBadge.css';
 import {administratorDataChanged} from '../echo/administratorChanges';
 import AiAdministrator from '../echo/AiAdministrator';
 import './adminAssistantAside.css';
@@ -102,6 +104,7 @@ export default function AdminWorkspace({ activeKey = 'live-stream', username, on
     <header className="aw-topbar">
       <div className="aw-brand"><button ref={menuButton} className="aw-mobile-menu aw-icon-button" type="button" aria-label={menuOpen ? tr("Close workspace navigation") : tr("Open workspace navigation")} aria-expanded={menuOpen} aria-controls="admin-workspace-sidebar" onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button><a className="aw-brand-mark" href="/" aria-label={tr("Echo — return to website")}>KN</a><span>{workspaceLabel}</span></div>
       {variant!=='client'&&<nav className="aw-workspace-tabs" aria-label={tr("Workspace areas")}>{groups.map((section) => <a key={section.name} href={section.items[0][2]} aria-current={group.name === section.name ? 'true' : undefined}>{section.name}</a>)}</nav>}
+      {variant==='admin'&&token&&<DiskUsageBadge token={token}/>}
       {hasAssistant&&<button type="button" className="aw-ai-toggle" role="switch" aria-checked={showAssistant} aria-expanded={showAssistant} aria-controls="admin-ai-aside" onClick={toggleAssistant}><span>Echo AI</span><i className="aw-switch" aria-hidden="true"/></button>}
     </header>
     {menuOpen && <button className="aw-backdrop" type="button" aria-label={tr("Dismiss workspace navigation")} onClick={() => setMenuOpen(false)} />}

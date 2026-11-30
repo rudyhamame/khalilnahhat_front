@@ -1,0 +1,7 @@
+.disk-badge{display:inline-flex;align-items:center;gap:7px;margin-inline-start:auto;margin-inline-end:12px;padding:5px 11px;border:1px solid var(--aw-line,#ffffff2e);border-radius:999px;background:var(--aw-raised,#ffffff0a);color:var(--aw-text,#eee);font:600 12px/1 Manrope,sans-serif;white-space:nowrap;cursor:default}
+.disk-badge svg{color:var(--aw-muted,#9a9aa3)}
+.disk-badge b{font-weight:700}
+.disk-badge small{color:var(--aw-muted,#9a9aa3);font-size:11px;font-weight:500}
+.disk-badge.is-warn{border-color:#d8a53a88;background:#d8a53a1f}.disk-badge.is-warn svg{color:#e6bf6a}
+.disk-badge.is-danger{border-color:#e0574f99;background:#e0574f26}.disk-badge.is-danger svg,.disk-badge.is-danger small{color:#f0a19c}
+.disk-badge.is-unknown{color:var(--aw-muted,#9a9aa3)}
