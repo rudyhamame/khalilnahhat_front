@@ -14,7 +14,7 @@ export function createVoucherOfferGate(){
 export function quoteDiscountDefaults(request,currentDraft){
  let discountType=request.discountType||'amount',discountValue=request.discountValue??0;
  const voucher=request.voucher;
- if(!request.quotedAt&&Number(discountValue)===0&&voucher?.code){
+ if(!request.quotedAt&&!request.modifiedAt&&Number(discountValue)===0&&voucher?.code){
   if(voucher.kind==='percent'&&Number.isFinite(voucher.percent)&&voucher.percent>0&&voucher.percent<=100){discountType='percent';discountValue=voucher.percent;}
   if(voucher.kind==='amount'&&Number.isSafeInteger(voucher.amountCents)&&voucher.amountCents>0){discountType='amount';discountValue=voucher.amountCents/100;}
  }

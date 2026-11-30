@@ -10,6 +10,8 @@ html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .
 html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid var(--aw-line,#ffffff26);border-radius:7px;background:transparent;color:var(--aw-text,#eee);font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;text-align:center;cursor:pointer}
 html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action>button.booking-next-primary{border-color:#789ad8;background:#789ad8;color:#101828}
 html body :is(.admin-workspace,.client-workspace) .admin-booking-summary-aside .booking-next-action>button:disabled{opacity:.5;cursor:default}
+html body .admin-workspace .booking-status-band .booking-next-action{flex-direction:column;gap:8px;margin-top:12px;border:0}
+html body .admin-workspace .booking-status-band .booking-next-action-label{align-items:flex-start;text-align:start;padding:0}
 html body :is(.admin-workspace,.client-workspace) .booking-page-actions{gap:14px}
 
 /* The line under "Next action": a soft fading rule with a small gold mark in the middle, instead of a hard border. */

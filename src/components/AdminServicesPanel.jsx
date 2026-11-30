@@ -1,6 +1,7 @@
 import {bookingNextAction} from '../lib/bookingNextAction';
 import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
+import BookingNextAction from './BookingNextAction';
 import BookingPageHeader from './BookingPageHeader';
 import {exportBooking} from '../lib/exportBooking';
 import CallChatPanel from '../echo/CallChatPanel';
@@ -308,7 +309,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                     <div><span>{tr("Booking code")}</span><code>{request.requestNumber||request.id}</code></div>
                   </div>
 </div>
-                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title"/>
+                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(key,index,current)=>index===current&&nextPlan?.actions.length?<BookingNextAction ar={ar} busy={Boolean(availabilityBusy)||Boolean(publishingId)} plan={{...nextPlan,actions:nextPlan.actions.map(action=>action.id==='confirmDate'&&request.modifiedAt?{...action,label:ar?'تأكيد توافر الحجز مجدداً':'Make booking available again'}:action)}} onAction={performNext}/>:null}/>
                 </aside>
               <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
 

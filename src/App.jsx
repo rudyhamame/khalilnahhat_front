@@ -33,7 +33,6 @@ import {
 } from './lib/api';
 import renderEchoRoute from './echo/routes';
 import { useLang } from './echo/i18n';
-import SessionExpiredNotice from './echo/SessionExpiredNotice';
 import './echo/echo.css';
 import { archiveAssetMap, siteData } from './data/siteData';
 
@@ -101,7 +100,6 @@ function App() {
   const echoLang = useLang();
   const [authToken, setAuthToken] = useState(() => readStorage(AUTH_TOKEN_STORAGE_KEY, ''));
   const [authUser, setAuthUser] = useState(null);
-  const [sessionExpired, setSessionExpired] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [signupError, setSignupError] = useState('');
   const [archiveItems, setArchiveItems] = useState(siteData.archiveItems);
@@ -180,7 +178,6 @@ function App() {
         }
 
         if (me?.user) {
-          setSessionExpired(false);
           setAuthUser(me.user);
           // Identity is verified; secondary dashboard reads must not hold the
           // page/account phase while each section finishes its own loading.
@@ -209,9 +206,7 @@ function App() {
           }
         } else {
           if (authToken) {
-            // A saved sign-in was rejected (for example an idle administrator session): say so, and return here after the next sign-in.
-            // Only worth announcing when there is a booking draft to resume; a stale guest token is dropped silently.
-            try { if (window.localStorage.getItem('echo-booking-active') === '1') setSessionExpired(true); } catch { /* Optional storage. */ }
+            // Remember where to return after signing in again.
             try {
               const here = window.location.pathname + window.location.search + window.location.hash;
               if (!/^\/(login|signup)/.test(window.location.pathname) && !window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY)) window.localStorage.setItem(AUTH_RETURN_STORAGE_KEY, here);
@@ -585,7 +580,6 @@ function App() {
   if (echoPage) {
     return <>
       <div>{echoPage}</div>
-      {sessionExpired && !authUser && <SessionExpiredNotice lang={echoLang} onDismiss={() => { setSessionExpired(false); try { window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY); } catch { /* Optional storage. */ } }} />}
       {keepAdminMounted && <div hidden>{adminPage}</div>}
     </>;
   }
