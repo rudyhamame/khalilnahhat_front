@@ -346,3 +346,14 @@ html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]:
 .booking-status-band .label .bsp-title{flex-wrap:nowrap!important;white-space:nowrap}
 .booking-status-band .label .bsp-title .bsp-version,.booking-status-band .label .bsp-title .bsp-revision{flex:0 0 auto}
 .booking-status-band li .label>small.bsp-date{white-space:nowrap}
+
+/* The booking code sits opposite the client's name and contacts. */
+html body :is(.client-workspace,.admin-workspace) :is(.client-booking-identity,.booking-summary-main:has(>.booking-summary-who)){display:flex!important;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:nowrap}
+html body :is(.client-workspace,.admin-workspace) .booking-summary-who{flex:1 1 auto;min-width:0}
+html body :is(.client-workspace,.admin-workspace) .booking-summary-foot{flex:0 0 auto;margin:0;text-align:end}
+html body :is(.client-workspace,.admin-workspace) .booking-summary-foot>div{display:grid;gap:4px;justify-items:end}
+
+
+/* The booking's current status under its code in the Booking history list. */
+.admin-booking-list-item.admin-booking-list-code{display:grid;gap:3px;justify-items:start;text-align:start;height:auto}
+.admin-booking-list-item .admin-booking-list-status{display:block;color:var(--aw-muted,#9a9aa3);font:500 11.5px/1.35 Manrope,sans-serif;letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:anywhere}
