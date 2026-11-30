@@ -118,7 +118,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';
   const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia(MQ).matches),[col,setCol]=useState('list');
   useEffect(()=>{const query=window.matchMedia(MQ),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
-  const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','deposit_paid','booked'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
+  const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','quote_accepted','deposit_paid','booked'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
   const activeTab=bookingTab==='files'&&selectedRequest?'files':bookingTab==='quote'&&hasQuote?'quote':'details';
   const [drafts, setDrafts] = useState({});
   const [publishingId, setPublishingId] = useState('');

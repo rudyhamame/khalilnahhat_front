@@ -1,0 +1,58 @@
+import {test,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});
+after(()=>server.close());
+const {default:Pipeline,bookingPipelineSteps}=await server.ssrLoadModule('/src/components/BookingStatusPipeline.jsx');
+const {default:contract}=await import('../lib/bookingJourneyContract.json',{with:{type:'json'}});
+const request={createdAt:'2026-11-29T12:00:00Z',quotedAt:'2026-11-29T13:00:00Z',acceptedAt:'2026-11-29T14:00:00Z',
+ quoteHistory:[{at:'2026-11-29T13:00:00Z',acceptedAt:'2026-11-29T14:00:00Z'}],bookingStatus:'quote_accepted',
+ journey:{clientStatus:'quote_accepted',canRecordDeposit:true,branches:{after:'quote_ready',decisions:[{status:'quote_accepted',reached:true}]}}};
+test('acceptance is a single real step after the quote, with client and admin wording',()=>{
+ for(const audience of ['client','admin']){
+  const path=bookingPipelineSteps(request,{audience}).path;
+  assert.deepEqual(path.map(step=>step.key),['requested','quote_ready-0','quote_accepted-0']);
+  assert.equal(+new Date(path.at(-1).at),+new Date(request.acceptedAt));
+  assert.equal(path.at(-1).label,audience==='client'?'You accepted the booking quote':'Client accepted the booking quote');
+  const html=renderToStaticMarkup(createElement(Pipeline,{request,audience,datePlacement:'below-title'}));
+  assert.equal((html.match(/data-step="quote_accepted"/g)||[]).length,1);
+  assert.match(html,/data-step="quote_accepted"[^>]*aria-current="step"/);
+  assert.doesNotMatch(html,/bsp-branches/);
+ }
+});
+test('deposit and booking confirmation have separate steps and real timestamps for each audience',()=>{
+ const paid={...request,bookingStatus:'booked',confirmedAt:'2026-11-29T16:00:00Z',payments:[{kind:'deposit',paidAt:'2026-11-29T15:00:00Z',amountCents:3000}],journey:{clientStatus:'booked',isBooked:true}};
+ for(const audience of ['client','admin']){
+  const path=bookingPipelineSteps(paid,{audience}).path;
+  assert.deepEqual(path.slice(-3).map(step=>step.key),['quote_accepted-0','deposit_paid','booked']);
+  const deposit=path.find(step=>step.key==='deposit_paid');
+  assert.equal(deposit.label,audience==='client'?'Deposit paid':'Deposit received');
+  assert.equal(deposit.at,paid.payments[0].paidAt);assert.equal(path.at(-1).at,paid.confirmedAt);
+  const html=renderToStaticMarkup(createElement(Pipeline,{request:paid,audience}));
+  assert.match(html,/data-step="deposit_paid"/);
+ }
+});
+test('historical acceptance remains a real step after a new modification',()=>{
+ const modified={...request,acceptedAt:null,modifiedAt:'2026-11-29T17:00:00Z',bookingStatus:'requested',journey:{clientStatus:'requested'}};
+ assert.equal(bookingPipelineSteps(modified).path.filter(step=>step.key.startsWith('quote_accepted-')).length,1);
+ assert.equal(bookingPipelineSteps(modified).path.at(-1).key,'modified-0');
+});
+test('offer, team reply and revised quote remain separate milestones for both audiences',()=>{
+ const updated={...request,acceptedAt:null,quoteHistory:[{at:request.quotedAt},{at:'2026-11-29T15:00:00Z'}],
+  negotiationHistory:[{revision:1,submittedAt:'2026-11-29T14:00:00Z',resolvedAt:'2026-11-29T15:00:00Z',reply:{message:'Updated prices',at:'2026-11-29T14:59:59Z'}}]};
+ for(const audience of ['client','admin']){
+  const path=bookingPipelineSteps(updated,{audience}).path;
+  assert.deepEqual(path.slice(-3).map(step=>step.key),['offer-1','reply-1','quote_ready-1']);
+  assert.notEqual(path.at(-1).label,path.at(-2).label);
+ }
+});
+test('every main milestone has explicit client and admin labels in English and Arabic',()=>{
+ for(const [key,stage] of Object.entries(contract.clientStages)){
+  for(const field of ['label','labelAr','adminLabel','adminLabelAr'])assert.ok(stage[field],`${key}: ${field}`);
+ }
+ const client=bookingPipelineSteps(request,{audience:'client',ar:true}).path.at(-1);
+ const admin=bookingPipelineSteps(request,{audience:'admin',ar:true}).path.at(-1);
+ assert.notEqual(client.label,admin.label);
+});
