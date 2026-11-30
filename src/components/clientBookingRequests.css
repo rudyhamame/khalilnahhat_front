@@ -297,3 +297,8 @@ html body .client-workspace .admin-booking-summary-aside>.booking-status-band{fl
 
 /* The sub text under every "Booking modified" step. */
 .booking-status-band li[data-step=modified] .bsp-sub{display:block;margin-top:3px;color:var(--aw-muted,#9a9aa3);font-size:11.5px;line-height:1.45;font-weight:400}
+
+/* Original / Modified badges on the steps, once the booking has been modified. */
+.booking-status-band .label .bsp-version{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;font-size:10.5px;font-style:normal;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+.booking-status-band .label .bsp-version.is-original{background:#ffffff14;color:var(--aw-muted,#b9b9c2)}
+.booking-status-band .label .bsp-version.is-modified{background:#e08f3a2e;color:#f0b872}
