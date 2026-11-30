@@ -50,6 +50,7 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
    });
    history.forEach((offer,n)=>{events.push(offerStep(offer,n));if(replied(offer)&&!quotes.some(quote=>near(offer.resolvedAt,quote.at)))events.push(replyStep(offer,n));});
    if(request.offerDeclinedAt)events.push({key:'declined-offer',label:audience==='client'?(ar?'رفضتَ العرض':'Offer declined'):(ar?'رفض العميل العرض':'Client declined the offer'),at:request.offerDeclinedAt});
+   (request.withdrawalHistory||[]).forEach((entry,n)=>{events.push({key:`withdrawn-h${n}`,label:label('cancelled_by_client'),at:entry.at});events.push({key:`revived-${n}`,label:ar?'تمت إعادة فتح الحجز بنجاح بواسطة المشرف':'Booking revived successfully by admin',at:entry.revivedAt});});
    if(j.branches?.cancelled&&request.cancelledAt)events.push({key:'withdrawn',label:label('cancelled_by_client'),at:request.cancelledAt});
    const paid=(request.payments||[]).filter(p=>!p.voided&&p.paidAt).map(p=>p.paidAt).sort();
    if(['deposit_paid','booked','paid_in_full'].includes(baseStage)&&paid.length)events.push({key:'deposit_paid',label:label('deposit_paid'),at:paid[0]});
@@ -85,6 +86,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     booked:tr('Booked. The client can now plan the event.'),
     paid_in_full:tr('Paid in full. The whole quote has been received.'),
     withdrawn:tr('The client withdrew this booking. It is closed: only an administrator can revive it.'),
+    revived:tr('You revived this booking. It continues from the step it was withdrawn from.'),
   }
   const clientHints={
     draft:ar?'لم يتم إرسال هذه المسودة بعد. أكمل بياناتك وأرسل طلب الحجز للانتقال إلى الخطوة التالية.':'This draft has not been submitted. Complete your details and send your booking request to move to the next stage.',
@@ -99,7 +101,8 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     quote_accepted:ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.',
     booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.',
     paid_in_full:ar?'تم دفع المبلغ بالكامل. شكراً لك!':'Your booking is paid in full. Thank you!',
-    withdrawn:ar?'سحبتَ هذا الحجز وهو مغلق. يستطيع المشرف فقط إعادة فتحه.':'You withdrew this booking. It is closed: only an administrator can revive it.'
+    withdrawn:ar?'سحبتَ هذا الحجز وهو مغلق. يستطيع المشرف فقط إعادة فتحه.':'You withdrew this booking. It is closed: only an administrator can revive it.',
+    revived:ar?'أعاد المشرف فتح حجزك. يستمر من الخطوة التي سُحب منها.':'The administrator revived your booking. It continues from the step it was withdrawn from.'
   };
   // Every step keeps its own sub text, current or not.
   const hintOf=step=>{const kind=group(step.key),table=audience==='admin'?adminHints:clientHints;return kind==='quote_ready'&&step.key===stage&&j.canRecordDeposit?table.quote_accepted:table[kind]||'';};

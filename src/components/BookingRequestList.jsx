@@ -1,7 +1,7 @@
 import {bookingText} from '../lib/bookingUiText';
-import journeyContract from '../lib/bookingJourneyContract.json' with {type:'json'};
-// The booking's current status under its code: the shared contract's wording for the audience.
-const statusLabel=(request,audience,ar)=>{const stage=journeyContract.clientStages[request.bookingStatus||request.journey?.clientStatus]||(request.status==='cancelled'?journeyContract.clientStages.cancelled_by_client:null);if(!stage)return '';return audience==='client'?(ar?stage.labelAr||stage.label:stage.label):(ar?stage.adminLabelAr||stage.labelAr||stage.label:stage.adminLabel||stage.label);};
+import {bookingPipelineSteps} from './BookingStatusPipeline';
+// The booking's current status under its code: the last step of its Booking status (what happened last), in the audience's wording.
+const statusLabel=(request,audience,ar)=>{const {path}=bookingPipelineSteps(request,{ar,audience});return path.at(-1)?.label||'';};
 export default function BookingRequestList({requests,selectedId,onSelect,ar=false,countLabel,detailId='admin-booking-detail',heading,audience=''}){
  const tr=text=>bookingText(text,ar);
  return <aside className="admin-booking-list" aria-label={heading||tr('Booking requests')}>
