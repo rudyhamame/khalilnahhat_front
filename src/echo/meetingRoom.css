@@ -12,7 +12,7 @@
 .meeting-room-call{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;padding:14px}
 .meeting-room-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;border-radius:12px;background:#000;overflow:hidden}
 .meeting-room-stage>video{width:100%;height:100%;object-fit:contain;background:#000}.meeting-room-stage>video.is-audio{position:absolute;width:1px;height:1px;opacity:0}
-.meeting-room-self{position:absolute;right:10px;bottom:10px;width:26%!important;height:auto!important;max-height:30%;border:1px solid #ffffff40;border-radius:8px;object-fit:cover!important}
+.meeting-room-self{position:absolute;right:10px;bottom:10px;width:26%!important;height:auto!important;max-height:30%;border:1px solid #ffffff40;border-radius:8px;object-fit:contain!important;background:#000;aspect-ratio:auto}
 .meeting-room-idle{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;text-align:center;color:#9fb2a8}.meeting-room-idle p{margin:0;max-width:34ch;font-size:13px;line-height:1.6}
 .meeting-room-incoming{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#000c}.meeting-room-incoming p{margin:0;font-size:16px;font-weight:600}.meeting-room-incoming>div{display:flex;gap:10px}
 .meeting-room-notice{margin:0;font-size:12px;color:#9fb2a8}
@@ -270,7 +270,7 @@ html body .meeting-room-preview-devices .meeting-room-mic-select:hover{border-co
 
 /* Camera preview: everything stacked in rows, nothing overlapping. */
 .meeting-room-embedded .meeting-room-stage:has(.meeting-room-preview-devices){display:flex;flex-direction:column;align-items:stretch;gap:8px;height:auto;min-height:0;padding:10px;background:#05070b}
-.meeting-room-stage:has(.meeting-room-preview-devices)>video.meeting-room-preview{position:static;flex:none;width:100%;height:170px;border-radius:10px;object-fit:cover}
+.meeting-room-stage:has(.meeting-room-preview-devices)>video.meeting-room-preview{position:static;flex:none;width:100%;height:170px;border-radius:10px;object-fit:contain;background:#000}
 .meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-preview-label{position:static;align-self:flex-start;order:-1;margin:0}
 .meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-preview-devices{position:static;flex:none;inset:auto}
 .meeting-room-stage:has(.meeting-room-preview-devices)>.meeting-room-call-actions{position:static;inset:auto;flex:none;padding:0}
