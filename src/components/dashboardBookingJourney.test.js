@@ -31,6 +31,7 @@ test('both dashboards render every snapshot from the real client/admin HTTP jour
    if(stage.expected==='quote_accepted'){
     for(const html of [client,admin])assert.equal((html.match(/data-step="quote_accepted"/g)||[]).length,1,'acceptance is one real step');
    }
+   if(stage.expected==='deposit_sent'){for(const html of [client,admin])assert.match(html,/data-step="deposit_sent"/);assert.equal(stage.client.journey.isBooked,false);}
    if(['deposit_paid','booked','paid_in_full'].includes(stage.expected)){
     for(const html of [client,admin])assert.match(html,/data-step="deposit_paid"/);
    }
@@ -42,5 +43,5 @@ test('both dashboards render every snapshot from the real client/admin HTTP jour
   }
   t.diagnostic(`PASS: ${stage.stage} rendered for English client and English/Arabic admin`);
  }
- assert.equal(evidence.stages.length,13);
+ assert.equal(evidence.stages.length,14);
 });

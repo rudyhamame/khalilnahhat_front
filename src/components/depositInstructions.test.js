@@ -34,3 +34,14 @@ test('client Deposit tab follows Quote, targets its own panel, and waits for acc
  assert.match(html,/id="client-booking-deposit-panel" aria-labelledby="client-booking-deposit-tab"/);
  assert.doesNotMatch(html.match(/id="client-booking-quote-panel"[\s\S]*?<\/aside>/)?.[0]||'',/booking-deposit-card/);
 });
+
+test('client can report a sent deposit and sees pending verification instead of a second send button',()=>{
+ const before=renderToStaticMarkup(createElement(DepositInstructions,{request,onQuoteAction(){}}));
+ assert.match(before,/I sent the deposit/);
+ const sent={...request,depositSentAt:'2099-01-04T12:00:00Z'};sent.journey=clientBookingJourney({...sent,journey:undefined});
+ const after=renderToStaticMarkup(createElement(DepositInstructions,{request:sent,onQuoteAction(){}}));
+ assert.doesNotMatch(after,/I sent the deposit/);assert.match(after,/Waiting for the admin to verify receipt and record it/);
+ const html=renderToStaticMarkup(createElement(Dashboard,{user:{firstName:'Test'},activeView:'bookings',serviceRequests:[sent],lang:'en'}));
+ assert.match(html,/data-step="deposit_sent"/);assert.match(html,/You sent the deposit/);
+ assert.doesNotMatch(html,/data-step="deposit_paid"/);
+});
