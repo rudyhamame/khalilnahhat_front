@@ -506,3 +506,16 @@ html body .client-workspace #client-booking-quote-panel>.booking-quote-head:has(
 html body .client-workspace .booking-deposit-card .booking-deposit-report{margin-top:4px;min-height:36px;padding:8px 14px;border:1px solid #789ad8;border-radius:7px;background:#789ad8;color:#111827;font:600 12px/1.4 Manrope,sans-serif;cursor:pointer}
 html body .client-workspace .booking-deposit-card .booking-deposit-report:disabled{opacity:.5;cursor:default}
 html body .client-workspace .booking-deposit-card .booking-deposit-reported{padding:10px 12px;border-radius:6px;background:color-mix(in srgb,#789ad8 10%,transparent);color:var(--aw-text)}
+
+/* Deposit tab: a recorded-deposit card with the payment lines and receipts. */
+.client-workspace .booking-deposit-panel{padding:20px 24px!important}
+.client-workspace .booking-deposit-panel>h3{margin:0 0 4px;font-size:18px}
+.client-workspace .booking-deposit-panel>h3+p{margin:0 0 18px;color:var(--aw-muted,#a8a8b3);font-size:13px}
+.client-workspace .booking-deposit-panel .dashboard-quote-actions{display:grid;gap:10px;padding:16px!important;border:1px dashed color-mix(in srgb,var(--aw-text) 40%,transparent)!important;background:color-mix(in srgb,var(--aw-text) 8%,transparent)!important;border-radius:0}
+.client-workspace .booking-deposit-panel .dashboard-quote-actions>p{margin:0;font-size:13px;line-height:1.5}
+.client-workspace .booking-deposit-panel .dashboard-quote-actions>p:first-child{font-size:15px;font-weight:600;padding-bottom:10px;border-bottom:1px dashed color-mix(in srgb,var(--aw-text) 25%,transparent)}
+.client-workspace .booking-deposit-panel .dashboard-quote-actions ul{display:grid;gap:8px;margin:4px 0 0;padding:0;list-style:none}
+.client-workspace .booking-deposit-panel .dashboard-quote-actions li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;font-size:12.5px;border:1px dashed color-mix(in srgb,var(--aw-text) 25%,transparent)}
+
+/* The pipeline scrolls vertically, which clips anything drawn left of its box (dots, rings, connector): keep room on the left. */
+html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside>.booking-status-band{overflow-x:hidden!important;padding-inline-start:8px!important;scrollbar-gutter:stable}
