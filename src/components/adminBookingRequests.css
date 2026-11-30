@@ -1172,3 +1172,11 @@ html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[a
 html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a2c34!important;border-bottom-color:#e8e8ee!important}
 html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button[aria-selected=true]{background:#2a2c34!important;color:#fff!important;border-bottom:3px solid #e8e8ee!important}
 html body .admin-workspace .admin-booking-tabbed>.aw-col-tabs.is-inline>button:hover:not(:disabled):not([aria-selected=true]){background:#22242b!important;border-bottom-color:#ffffff40!important}
+
+/* Payments: one calm card, two columns, full-width action. */
+.admin-workspace .booking-quote-aside .booking-section-title{margin:24px 0 10px!important;font-size:11px!important;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.admin-workspace .booking-quote-aside #booking-payment-form{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;padding:16px!important;margin:0 0 14px!important;border:1px dashed color-mix(in srgb,var(--aw-text) 40%,transparent)!important;border-radius:0!important;background:color-mix(in srgb,var(--aw-text) 8%,transparent)!important}
+.admin-workspace .booking-quote-aside #booking-payment-form :is(input,select,.admin-select,button){width:100%;min-width:0;box-sizing:border-box;min-height:42px;border-radius:0!important}
+.admin-workspace .booking-quote-aside #booking-payment-form button[type=submit]{grid-column:1/-1;margin-top:4px;letter-spacing:.1em}
+.admin-workspace .booking-quote-aside ul.admin-service-request-terms{display:grid!important;gap:8px!important;list-style:none;padding:0!important;border:0!important;background:none!important}
+.admin-workspace .booking-quote-aside ul.admin-service-request-terms>li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;font-size:12px;border:1px dashed color-mix(in srgb,var(--aw-text) 40%,transparent);border-radius:0;background:color-mix(in srgb,var(--aw-text) 8%,transparent)}
