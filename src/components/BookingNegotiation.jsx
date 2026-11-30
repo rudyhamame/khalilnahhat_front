@@ -92,7 +92,9 @@ export function OfferRevisionTabs({request,ar=false,...latestProps}) {
 export function OfferReviewButton({request,onAdopt,onRefuse,onEditOffer,onModify,ar=false}) {
  const [draftPrices,setDraftPrices]=useState({});
  const tr=text=>bookingText(text,ar),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- useEffect(()=>{setDraftPrices(Object.fromEntries(Object.entries(request.negotiation?.teamPrices||{})));},[request.negotiation?.revision,request.negotiation?.teamPrices]);
+ // Polling replaces object references even when the saved offer is unchanged.
+ const replySource=JSON.stringify({id:request.id,revision:request.negotiation?.revision,prices:request.negotiation?.teamPrices||{}});
+ useEffect(()=>{setDraftPrices(JSON.parse(replySource).prices);},[replySource]);
  if(!offerInCurrentCycle(request,request.negotiation))return null;
  const pending=!request.negotiation.resolvedAt;
  const offerItems=request.negotiation.items||[];
@@ -112,7 +114,11 @@ export default function BookingNegotiation({request,token,onQuoteAction,ar=false
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const {catalog,equipment}=useTree();
  const [open,setOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false),[slot,setSlot]=useState(null),[rows,setRows]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- useEffect(()=>{const offer=request.negotiation&&!request.negotiation.resolvedAt?request.negotiation:null;setRows((offer?.items||request.items).map(item=>({...item,included:true,unitPrice:item.unitPrice??''})));setMessage(offer?.message||'');},[request.id,request.quoteRevision,request.negotiationRevision,request.negotiation,request.items]);
+ // Keep local prices and the message across identical background refreshes.
+ // A different booking or a changed saved quote/offer starts a fresh draft.
+ const offer=request.negotiation&&!request.negotiation.resolvedAt?request.negotiation:null;
+ const draftSource=JSON.stringify({id:request.id,quoteRevision:request.quoteRevision,negotiationRevision:request.negotiationRevision,items:offer?.items||request.items,message:offer?.message||''});
+ useEffect(()=>{const saved=JSON.parse(draftSource);setRows(saved.items.map(item=>({...item,included:true,unitPrice:item.unitPrice??''})));setMessage(saved.message);},[draftSource]);
  // The Negotiate button lives in the quote header (see DashboardPage); this component only draws it there and owns the offer form.
  useEffect(()=>{setSlot(document.getElementById(`quote-head-actions-${request.id}`));},[request.id,request.quoteRevision]);
  const included=rows.filter(row=>row.included),prices=withRentalPrice(included,Object.fromEntries(rows.map(row=>[row.serviceId,row.unitPrice===''?0:row.unitPrice]))),lines=sortQuoteLines(rows,catalog,equipment),hasRental=rows.some(row=>row.serviceId==='svc-rental');
