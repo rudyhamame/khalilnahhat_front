@@ -1,3 +1,4 @@
+import {bookingPayments} from '../lib/bookingPayments';
 import { useMemo, useState } from 'react';
 import './adminTransactions.css';
 
@@ -12,7 +13,7 @@ const day = (value) => {
 // Taxes are collected for the state, so they are not earnings. Received is the recorded payments net of refunds (voided entries ignored).
 export function bookingEarnings(requests) {
   return (requests || []).filter((request) => request.journey?.isBooked || request.journey?.canRecordDeposit).map((request) => {
-    const total = Number(request.total || 0), tax = Number(request.tax || 0), received = Number(request.depositPaidCents || 0) / 100;
+    const total = Number(request.total || 0), tax = Number(request.tax || 0), received = bookingPayments(request).received;
     return {
       id: request.id, code: request.confirmationCode || request.requestNumber || request.id, customer: request.customerName || request.customerEmail || '—',
       email: request.customerEmail || '', date: request.event?.eventDate || request.eventDate || '', currency: request.currency || 'CAD',

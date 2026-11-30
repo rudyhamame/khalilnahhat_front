@@ -1,3 +1,5 @@
+import {bookingPayments} from '../lib/bookingPayments';
+import {moveBookingTab} from '../lib/bookingTabNavigation';
 import {useId,useState} from 'react';
 import {Sparkles} from 'lucide-react';
 import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
@@ -8,6 +10,8 @@ import './bookingQuoteEditor.css';
 export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false,tabbed=false}){
  const [tab,setTab]=useState('services'),hide=name=>tabbed&&tab!==name;
  const id=useId(),tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
+ const accepted=Boolean(request.acceptedAt||request.status==='accepted'||request.status==='confirmed'||request.journey?.isBooked);
+ const paymentTotals=bookingPayments({...request,total:totals.total});
  const lines=sortQuoteLines(draft.items,catalog,equipment);
  const summary=hide('total')?null:(<section className="bqe-summary" hidden={hide('total')} id={`${id}-total-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-total-tab`:`${id}-total`}>
     <header><h4 id={`${id}-total`}>{tr('Quote total')}</h4><span>CAD</span></header>
@@ -17,10 +21,11 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
      <div><dt>{tr('Discount')}{draft.discountType==='percent'?` (${draft.discountValue||0}%)`:''}</dt><dd><bdi>−{money(totals.discount)}</bdi></dd></div>
      <div><dt>{tr('Tax')} ({draft.taxPercent||0}%)</dt><dd><bdi>{money(totals.tax)}</bdi></dd></div>
     </dl>
-    <dl className="bqe-balance"><div><dt>{tr('Deposit')}</dt><dd><bdi>{money(totals.deposit)}</bdi></dd></div><div><dt>{tr('Remaining balance')}</dt><dd><bdi>{money(totals.balance)}</bdi></dd></div></dl>
+    <dl className="bqe-balance"><div><dt>{tr('Deposit')}</dt><dd><bdi>{money(totals.deposit)}</bdi></dd></div><div><dt>{ar?'الدفعات المستلمة':'Payments received'}</dt><dd><bdi>{money(paymentTotals.received)}</bdi></dd></div><div><dt>{tr('Remaining balance')}</dt><dd><bdi>{money(paymentTotals.balance)}</bdi></dd></div></dl>
+    {paymentTotals.entries.length>0&&paymentTotals.balance===0&&<p className="bqe-paid-status" role="status">{ar?'تم السداد بالكامل. لا توجد دفعات أخرى مستحقة.':'Paid in full. No further payment is due.'}</p>}
    </section>);
  return <div className={`booking-quote-layout${editable?'':' is-readonly'}${overview?' has-overview':''}`} dir={ar?'rtl':'ltr'}>
-  {tabbed&&<div className="booking-page-tabs bqe-tabs" role="tablist" aria-label={tr('Quote sections')} onKeyDown={event=>{const keys=['services','total','terms'],at=keys.indexOf(tab),to=event.key==='ArrowRight'?(at+1)%3:event.key==='ArrowLeft'?(at+2)%3:event.key==='Home'?0:event.key==='End'?2:null;if(to===null)return;event.preventDefault();setTab(keys[to]);document.getElementById(`${id}-${keys[to]}-tab`)?.focus();}}>{[['services',tr('Services & pricing')],['total',tr('Total')],['terms',tr('Terms')]].map(([key,label])=><button key={key} type="button" role="tab" id={`${id}-${key}-tab`} aria-selected={tab===key} aria-controls={`${id}-${key}-panel`} tabIndex={tab===key?0:-1} onClick={()=>setTab(key)}>{label}</button>)}</div>}
+  {tabbed&&<div className="booking-page-tabs bqe-tabs" role="tablist" aria-label={tr('Quote sections')} onKeyDown={event=>moveBookingTab(event,ar)}>{[['services',tr('Services & pricing')],['total',tr('Total')],['terms',tr('Terms')]].map(([key,label])=><button key={key} type="button" role="tab" id={`${id}-${key}-tab`} aria-selected={tab===key} aria-controls={`${id}-${key}-panel`} tabIndex={tab===key?0:-1} onClick={()=>setTab(key)}>{label}</button>)}</div>}
   {overview&&summary}
   {!hide('services')&&<section className="bqe-editor" hidden={hide('services')} id={`${id}-services-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-services-tab`:`${id}-pricing`}>
    <header className="bqe-heading"><div><h4 id={`${id}-pricing`}>{tr('Services & pricing')}</h4><p>{editable?(ar?'راجع الكميات وحدّد سعر كل بند.':'Review quantities and set a rate for each item.'):(ar?'تفاصيل عرض السعر المرسل إليك.':'The details of your published quote.')}</p></div>
@@ -90,7 +95,7 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
      {(draft.paymentOptions||[]).includes('etransfer')&&<label className="bqe-etransfer-email"><span>{tr('E-transfer: email address that receives the payment')}</span><input type="email" inputMode="email" autoComplete="off" placeholder="payments@example.com" value={draft.etransferEmail||''} onChange={event=>onFieldChange('etransferEmail',event.target.value)}/></label>}
     </fieldset>
     </>):(
-    <dl className="bqe-facts bqe-readonly"><div><dt>{tr('Valid for')}</dt><dd>{draft.validDays} {tr('days')}</dd></div>{draft.paymentInstructions&&<div><dt>{tr('Payment instructions')}</dt><dd>{draft.paymentInstructions}</dd></div>}<div><dt>{tr('Payment options')}</dt><dd>{(draft.paymentOptions||[]).length?<span className="bqe-chips">{(draft.paymentOptions||[]).map(method=><span className="bqe-chip" key={method}>{tr({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'}[method]||method)}</span>)}</span>:'—'}</dd></div>{(draft.paymentOptions||[]).includes('etransfer')&&draft.etransferEmail&&<div><dt>{tr('E-transfer: email address that receives the payment')}</dt><dd dir="ltr">{draft.etransferEmail}</dd></div>}</dl>
+    <dl className="bqe-facts bqe-readonly">{!accepted&&<div><dt>{tr('Valid for')}</dt><dd>{draft.validDays} {tr('days')}</dd></div>}{draft.paymentInstructions&&<div><dt>{tr('Payment instructions')}</dt><dd>{draft.paymentInstructions}</dd></div>}<div><dt>{tr('Payment options')}</dt><dd>{(draft.paymentOptions||[]).length?<span className="bqe-chips">{(draft.paymentOptions||[]).map(method=><span className="bqe-chip" key={method}>{tr({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'}[method]||method)}</span>)}</span>:'—'}</dd></div>{(draft.paymentOptions||[]).includes('etransfer')&&draft.etransferEmail&&<div><dt>{tr('E-transfer: email address that receives the payment')}</dt><dd dir="ltr">{draft.etransferEmail}</dd></div>}</dl>
     )}
     {termsExtra}
     {termsDefaults&&Object.keys(termsDefaults).length>0&&<details className="bqe-default-terms"><summary>{tr('Default terms')}</summary>
@@ -103,7 +108,7 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
      {onApplyTerms&&<button type="button" className="secondary-button" disabled={!editable} onClick={onApplyTerms}>{tr('Use these terms for this quote')}</button>}
     </details>}
     {onSaveTerms&&<div className="bqe-save-terms"><button type="button" className="secondary-button" disabled={!editable} onClick={onSaveTerms}>{tr('Save as default terms')}</button><small>{tr('New quotes start from these terms. Quotes already published keep their own.')}</small></div>}
-    {request.expiresAt&&<p className="bqe-expiry">{ar?'تنتهي صلاحية العرض الحالي':'Current quote expires'} <time dateTime={request.expiresAt}>{new Date(request.expiresAt).toLocaleString(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'})}</time></p>}
+    {!accepted&&request.expiresAt&&<p className="bqe-expiry">{ar?'تنتهي صلاحية العرض الحالي':'Current quote expires'} <time dateTime={request.expiresAt}>{new Date(request.expiresAt).toLocaleString(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'})}</time></p>}
    </fieldset>}
   </aside>}
  </div>;

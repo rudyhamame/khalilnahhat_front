@@ -27,6 +27,7 @@ test('dashboard handles saved requests without a journey object and exposes conf
 test('admin and client snapshots retain custom event types, song URLs and attachment notes in both languages',async()=>{
  const {default:Admin}=await server.ssrLoadModule('/src/components/AdminServicesPanel.jsx');
  const {default:Review}=await server.ssrLoadModule('/src/components/BookingDraftReview.jsx');
+ const {default:Files}=await server.ssrLoadModule('/src/components/BookingFiles.jsx');
  const {createEventOrder}=await server.ssrLoadModule('/src/lib/eventOrderCore.mjs');
  const order=createEventOrder();order.event.type='other';order.event.title='Custom celebration';order.music.djRequested=true;
  order.music.suggestedSongs=[{song:'Song',artist:'Artist',phase:'Intro',link:'https://example.com/song-marker'}];
@@ -36,9 +37,9 @@ test('admin and client snapshots retain custom event types, song URLs and attach
  for(const ar of [false,true]){
   const admin=renderToStaticMarkup(createElement(Admin,{requests:[request],ar}));
   const client=renderToStaticMarkup(createElement(Review,{order,snapshot:true,ar}));
-  for(const html of [admin,client]){
-   for(const marker of ['Custom celebration','https://example.com/song-marker','Photo note marker','Document note marker'])assert.ok(html.includes(marker),marker);
-  }
+  for(const html of [admin,client])for(const marker of ['Custom celebration','https://example.com/song-marker'])assert.ok(html.includes(marker),marker);
+  const files=renderToStaticMarkup(createElement(Files,{requestId:request.id,order,ar,admin:true}));
+  for(const html of [client,files])for(const marker of ['Photo note marker','Document note marker'])assert.ok(html.includes(marker),marker);
  }
 });
 

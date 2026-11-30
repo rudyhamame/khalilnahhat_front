@@ -23,7 +23,8 @@
     "test:mixer": "node --test src/lib/stemAudioFetch.test.js src/lib/tapTempo.test.js src/lib/audioBeatGrid.test.js src/lib/beatGridAnalysis.test.js src/lib/beatGridBrowser.test.js src/lib/autoEqualizer.test.js src/lib/archivePlaybackSource.test.js src/components/ArchiveFooter.playback.test.cjs src/lib/aiDjPlanner.test.js src/lib/audioEqualizer.test.js src/lib/archivePlayerBridge.test.cjs src/hooks/useStemPlayer.test.cjs src/lib/stemMix.test.js src/lib/aiStemRemixer.test.js src/lib/stemDeckGraph.test.js src/lib/playbackMediaUrl.test.js scripts/media-dev-proxy.test.mjs src/lib/djTimingVisual.test.js src/lib/djAutoTrim.test.js",
     "check:booking-tree": "node scripts/check-booking-tree.mjs",
     "prebuild": "npm run check:booking-tree",
-    "test:booking-journey": "node scripts/test-booking-journey.mjs"
+    "test:booking-journey": "node scripts/test-booking-journey.mjs",
+    "test:booking-responsive": "node scripts/test-booking-responsive.mjs"
   },
   "dependencies": {
     "@anam-ai/js-sdk": "^4.23.1",

@@ -20,3 +20,8 @@ test('a stale server permission cannot reopen client withdrawal or an expired qu
  assert.equal(clientBookingJourney(request).clientCancellable,false);assert.equal(clientBookingJourney(request).canReportDeposit,false);
  const expired=bookingWorkflowState({status:'quoted',expiresAt:'2000-01-01',journey:{awaitingClient:true}});assert.equal(expired.expired,true);assert.equal(expired.clientCancellable,false);
 });
+
+test('accepted quotes do not expire even when an older API reports expires true',()=>{
+ const policy=bookingWorkflowState({status:'accepted',acceptedAt:'2026-11-29',expiresAt:'2000-01-01',deposit:300,journey:{expires:true,canRecordDeposit:true}});
+ assert.equal(policy.expired,false);assert.equal(policy.canReportDeposit,true);
+});

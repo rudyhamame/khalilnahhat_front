@@ -2,7 +2,7 @@ import { trackOnce } from './lib/analytics';
 import {startBookingRequestRefresh} from './lib/bookingRequestRefresh';
 import {signInDestination} from './lib/signInDestination.mjs';
 import {administratorDataChanged} from './echo/administratorChanges';
-import { lazy, useEffect, useMemo, useState } from 'react';
+import { lazy, useEffect, useMemo, useState, useRef } from 'react';
 import {clientWorkspaceView} from './lib/clientWorkspaceRoutes';
 import {
   createServiceRequest as createServiceRequestRequest,
@@ -106,6 +106,7 @@ function App() {
   const [liveStream, setLiveStream] = useState(DEFAULT_LIVE_STREAM);
   const [liveRequests, setLiveRequests] = useState([]);
   const [serviceRequests, setServiceRequests] = useState([]);
+  const bookingVersion=useRef(0);
   const [servicePrices, setServicePrices] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [isSessionReady, setIsSessionReady] = useState(false);
@@ -239,13 +240,13 @@ function App() {
 
   useEffect(()=>{
     if(!authToken||!authUser?.isAdmin||routePath!=='/admin/services')return;
-    return startBookingRequestRefresh({read:()=>fetchAdminServiceRequests(authToken),apply:setServiceRequests,visible:()=>document.visibilityState!=='hidden'});
+    return startBookingRequestRefresh({read:()=>fetchAdminServiceRequests(authToken),apply:setServiceRequests,version:()=>bookingVersion.current,period:5000,visible:()=>document.visibilityState!=='hidden'});
   },[authToken,authUser?.isAdmin,routePath]);
 
   // The client's own bookings stay current while their dashboard is open (the administrator may revive, reply to an offer or publish a quote at any time).
   useEffect(()=>{
     if(!authToken||!authUser||authUser.isAdmin||!routePath.startsWith('/dashboard'))return;
-    return startBookingRequestRefresh({read:()=>fetchMyServiceRequests(authToken),apply:setServiceRequests,visible:()=>document.visibilityState!=='hidden'});
+    return startBookingRequestRefresh({read:()=>fetchMyServiceRequests(authToken),apply:setServiceRequests,version:()=>bookingVersion.current,period:5000,visible:()=>document.visibilityState!=='hidden'});
   },[authToken,authUser,routePath]);
 
   useEffect(()=>{
@@ -450,7 +451,9 @@ function App() {
   };
 
   const quoteAction = async (requestId, action, body, method) => {
+    bookingVersion.current++;
     const result = await serviceRequestAction(requestId, action, body, authToken, method);
+    bookingVersion.current++;
     if (result.deleted) {
       // A deleted booking is gone for everyone: out of the admin list and out of the client's dashboard.
       setServiceRequests((currentRequests) => currentRequests.filter((item) => item.id !== requestId));

@@ -59,3 +59,12 @@ test('the Booking page steps, the Booking review and the Booking draft are one l
  const {PHASE_TITLES}=await import('./bookingPhaseTitles.mjs');
  assert.deepEqual(BOOKING_GOALS.map(goal=>goal.title),PHASE_TITLES);
 });
+
+test('loading the rental catalog never hides captured DJ preferences from the submitted brief',async()=>{
+ const {submittedSectionLines}=await import('./bookingReviewModel.js');
+ const order=createEventOrder();order.music.djRequested=true;order.music.suggestedSongs=[{song:'Saved song',artist:'Artist',link:'https://example.test/listen'}];
+ const {lines}=submittedSectionLines(order,bookingGoal('music'),false,[],true);
+ assert.equal(lines.find(line=>line.key==='music.djRequested').reviewValue,true);
+ assert.deepEqual(lines.find(line=>line.key==='music.suggestedSongs').rawValue,order.music.suggestedSongs);
+ assert.ok(lines.some(line=>line.key==='services'&&line.empty));
+});

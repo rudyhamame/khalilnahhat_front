@@ -1,33 +1,42 @@
+import {bookingPayments,paymentHistory} from '../lib/bookingPayments';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import { useState } from 'react';
 import { apiBaseUrl } from '../lib/api';
 
 
-export function PaymentsBlock({ request, token, ar=false }) {
+export function PaymentsBlock({ request, token, ar=false,showSummary=true,showInstructions=true }) {
   const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
-  const paid = request.depositPaidCents / 100;
-  const balance = Math.max(0, request.total - paid);
+  const {received:paid,balance,entries}=bookingPayments(request);
+  const [receiptError,setReceiptError]=useState('');
   const receipt = async (paymentId) => {
+    setReceiptError('');try{
     const r = await fetch(`${apiBaseUrl}/service-requests/${encodeURIComponent(request.id)}/receipt/${encodeURIComponent(paymentId)}`, { headers: { Authorization: `Bearer ${token}` } });
-    window.open(URL.createObjectURL(await r.blob()), '_blank', 'noopener');
+    if(!r.ok)throw new Error(tr('Could not download receipt.'));
+    const url=URL.createObjectURL(await r.blob());window.open(url, '_blank', 'noopener');setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(error){setReceiptError(error.message||tr('Could not download receipt.'));}
   };
-  const entries = (request.payments || []).filter((p) => !p.voided);
   return (
     <div className="dashboard-quote-actions">
-      <p>{`${ar?'المدفوع':'Paid'}: ${money(paid)} · ${tr('Remaining balance')}: ${money(balance)}`}</p>
-      {balance > 0 && request.paymentOptions?.length ? <p>{`${tr('Payment options')}: ${request.paymentOptions.map(method=>tr(({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'})[method]||method)).join(', ')}`}</p> : null}
-      {balance > 0 && request.paymentOptions?.includes('etransfer') && request.etransferEmail ? <p>{`${tr('Send the e-transfer to')}: ${request.etransferEmail}`}</p> : null}
-      {balance > 0 && request.paymentInstructions ? <p>{`${tr('How to pay')}: ${request.paymentInstructions}`}</p> : null}
+      {showSummary&&<p>{`${ar?'المدفوع':'Paid'}: ${money(paid)} · ${tr('Remaining balance')}: ${money(balance)}`}</p>}
+      {showInstructions && balance > 0 && request.paymentOptions?.length ? <p>{`${tr('Payment options')}: ${request.paymentOptions.map(method=>tr(({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'})[method]||method)).join(', ')}`}</p> : null}
+      {showInstructions && balance > 0 && request.paymentOptions?.includes('etransfer') && request.etransferEmail ? <p>{`${tr('Send the e-transfer to')}: ${request.etransferEmail}`}</p> : null}
+      {showInstructions && balance > 0 && request.paymentInstructions ? <p>{`${tr('How to pay')}: ${request.paymentInstructions}`}</p> : null}
       {entries.length ? (
         <ul>
-          {entries.map((p) => (
-            <li key={p.id}>
-              {`${new Date(p.paidAt).toLocaleDateString(bookingLocale(ar))} · ${p.kind} · ${p.method} · ${money(p.amountCents / 100)} `}
-              {p.kind !== 'refund' ? <button type="button" className="echo-link" onClick={() => receipt(p.id)}>{tr('Receipt')}</button> : null}
-            </li>
-          ))}
+          {paymentHistory(request).map(p=><li key={p.id} className="booking-payment-entry">
+           <header><strong>{tr(({deposit:'Deposit',balance:'Balance payment',refund:'Refund'})[p.kind]||p.kind)}</strong><bdi>{money(p.amountCents/100)}</bdi></header>
+           <dl>
+            <div><dt>{ar?'تاريخ الدفع (تورونتو)':'Payment date (Toronto)'}</dt><dd>{p.paidAt?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short',timeZone:'America/Toronto'}).format(new Date(p.paidAt)):'—'}</dd></div>
+            <div><dt>{ar?'طريقة الدفع':'Payment method'}</dt><dd>{tr(({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'})[p.method]||p.method)}</dd></div>
+            <div><dt>{ar?'مرجع المعاملة':'Transaction reference'}</dt><dd dir="auto">{p.reference||(ar?'غير مُدخل':'Not provided')}</dd></div>
+            <div><dt>{ar?'رقم الإيصال':'Receipt ID'}</dt><dd dir="ltr">{p.id}</dd></div>
+            <div><dt>{ar?'الرصيد بعد هذه الدفعة':'Balance after this entry'}</dt><dd><bdi>{money(p.balanceAfter)}</bdi></dd></div>
+           </dl>
+           <button type="button" className="echo-link" onClick={()=>receipt(p.id)}>{p.kind==='refund'?(ar?'إيصال الاسترداد':'Refund receipt'):tr('Receipt')}</button>
+          </li>)}
         </ul>
-      ) : null}
+      ) : <p>{ar?'لا توجد دفعات مسجّلة حتى الآن.':'No payments recorded yet.'}</p>}
+      {receiptError&&<p role="alert">{receiptError}</p>}
     </div>
   );
 }

@@ -50,9 +50,9 @@ test('client and admin share booking list, detail columns, status pipeline, atom
  }
  const html=views[0];assert.match(html,/<fieldset[^>]*disabled/);assert.doesNotMatch(html,/Delete permanently|RECORD PAYMENT|Send quote|Load rates/);
 });
-test('unpublished client requests retain item quantities and never render draft quote prices',()=>{
- const html=client({...request,status:'pending',quotedAt:null,total:9876.54,items:[{...request.items[0],unitPrice:9876.54}]});
- assert.match(html,/data-quote="off"/);assert.match(html,/DJ service/);assert.doesNotMatch(html,/9,876\.54|booking-quote-layout|ACCEPT QUOTE/);
+test('legacy unpublished client requests retain item quantities and never render draft quote prices',()=>{
+ const html=client({...request,order:null,status:'pending',quotedAt:null,total:9876.54,items:[{...request.items[0],unitPrice:9876.54}]});
+ assert.match(html,/data-quote="off"/);assert.match(html,/1 × Saved DJ service/);assert.doesNotMatch(html,/9,876\.54|booking-quote-layout|ACCEPT QUOTE/);
 });
 test('client and admin booking details open at the first numbered tab and keep other sections hidden',()=>{
  const html=client(request);
@@ -85,7 +85,7 @@ test('booking draft shows a vertical pipeline with only Draft current and every 
   assert.equal((html.match(/class="is-here"/g)||[]).length,1);assert.equal((html.match(/class="is-done"/g)||[]).length,0);
   assert.ok(html.includes(ar?'مسودة الحجز':'Booking draft'));
   assert.equal((html.match(/class="bdr-section"/g)||[]).length,4);
-  assert.doesNotMatch(html,/bdr-tabs|bdr-arrow|role="tab|role="tabpanel/);
+  assert.doesNotMatch(html,/bdr-steps|bdr-arrow|<section[^>]*role="tabpanel/);
   assert.ok(html.includes('Keep this saved booking note'));
  }
 });

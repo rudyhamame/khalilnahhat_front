@@ -525,3 +525,28 @@ html body .client-workspace .booking-deposit-card .booking-deposit-reported{padd
 
 /* The pipeline scrolls vertically, which clips anything drawn left of its box (dots, rings, connector): keep room on the left. */
 html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside>.booking-status-band{overflow-x:hidden!important;padding-inline-start:8px!important;scrollbar-gutter:stable}
+/* Payments covers the deposit, final balance and the recorded ledger. */
+html body .client-workspace #client-booking-deposit-panel .booking-payments-content{width:100%;max-width:720px;margin:0 auto;display:grid;gap:18px}
+html body .client-workspace .booking-payments-content header h3{margin:0;font-size:18px}
+html body .client-workspace .booking-payments-content header p{margin:5px 0 0;color:var(--aw-muted);font-size:12px;line-height:1.6}
+html body .client-workspace .booking-payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:16px;border:1px solid var(--aw-line);border-radius:8px}
+html body .client-workspace .booking-payment-summary dt{margin-bottom:6px;color:var(--aw-muted);font-size:11px}
+html body .client-workspace .booking-payment-summary dd{margin:0;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html body .client-workspace .booking-payments-content>.booking-deposit-card{width:100%;margin:0;padding:16px}
+html body .client-workspace .booking-payment-next{margin:0;font-size:13px;line-height:1.6}
+html body .client-workspace .booking-payment-history{padding-top:16px;border-top:1px solid var(--aw-line)}
+html body .client-workspace .booking-payment-history h4{margin:0 0 10px;font-size:14px}
+html body .client-workspace .booking-payment-history .dashboard-quote-actions{margin:0;padding:0;border:0;display:grid;gap:10px}
+html body .client-workspace .booking-payment-history :is(p,ul){margin:0;font-size:12px;line-height:1.6}
+html body .client-workspace .booking-payment-history ul{list-style:none;padding:0;display:grid;gap:10px}
+html body .client-workspace .booking-payment-history li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--aw-line)}
+@media(max-width:540px){html body .client-workspace #client-booking-deposit-panel{padding:14px}html body .client-workspace .booking-payment-summary{grid-template-columns:1fr;gap:10px;padding:14px}html body .client-workspace .booking-payment-summary>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}html body .client-workspace .booking-payment-summary dt{margin:0}html body .client-workspace .booking-payment-summary dd{font-size:17px;text-align:end}}
+html body .client-workspace .booking-payment-history li.booking-payment-entry{display:grid;gap:12px;padding:16px;border:1px solid var(--aw-line);border-radius:8px}
+html body .client-workspace .booking-payment-entry>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px}
+html body .client-workspace .booking-payment-entry>header>bdi{font-weight:650;font-variant-numeric:tabular-nums}
+html body .client-workspace .booking-payment-entry dl{margin:0;display:grid;gap:8px;font-size:12px}
+html body .client-workspace .booking-payment-entry dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+html body .client-workspace .booking-payment-entry dt{color:var(--aw-muted);flex:1}
+html body .client-workspace .booking-payment-entry dd{margin:0;text-align:end;max-width:60%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html body .client-workspace .booking-payment-entry>button{justify-self:start}
+.bqe-paid-status{font-size:12px;line-height:1.6;margin:14px 0 0;color:var(--aw-text)}
