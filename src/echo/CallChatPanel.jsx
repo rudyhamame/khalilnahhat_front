@@ -75,7 +75,7 @@ export default function CallChatPanel({meetingId,bookingId,request,token,ar=fals
     }catch(e){if(e.name==='AbortError')return;cleanup();send('decline');setError(e.name==='NotSupportedError'?e.message:e.name==='NotAllowedError'?tr('Allow the microphone (and camera) to answer.','اسمح بالميكروفون (والكاميرا) للرد.'):tr('The call could not connect.','تعذر الاتصال.'));}
   };
   // Accepting first opens the same device preview, so the receiver sets mic / camera before going live; "Join" then answers.
-  const beginAnswer=()=>{const offer=incomingRef.current;if(infoRef.current?.role!=='guest'||!offer)return;setAnswering(true);void deviceControls.togglePreview(offer.kind);};
+  const beginAnswer=()=>{const offer=incomingRef.current;if(infoRef.current?.role!=='guest'||!offer)return;if(window.matchMedia('(pointer: coarse)').matches){void accept();return;}setAnswering(true);void deviceControls.togglePreview(offer.kind);};
   const decline=()=>{setIncoming(null);setAnswering(false);deviceControls.reset();send('decline');};
   useEffect(()=>{if(!incoming&&answering){setAnswering(false);deviceControls.reset();}},[incoming,answering]); // eslint-disable-line react-hooks/exhaustive-deps
   const hangUp=()=>{send('hangup');cleanup();};
