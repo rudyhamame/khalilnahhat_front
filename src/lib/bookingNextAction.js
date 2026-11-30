@@ -1,5 +1,5 @@
 import {bookingWorkflowState} from './clientBookingJourney.js';
-export function bookingNextAction(request,{admin=false,pending=0,tab='details',ar=false}={}){
+export function bookingNextAction(request,{admin=false,pending=0,ar=false}={}){
  const tr=(en,arabic)=>ar?arabic:en,j=bookingWorkflowState(request||{}),stage=j.stage;
  const result=(label,arabic,actions=[])=>({label:tr(label,arabic),actions:actions.map(([id,en,arabic,primary=false])=>({id,label:tr(en,arabic),primary}))});
  if(!request)return null;
@@ -12,9 +12,9 @@ export function bookingNextAction(request,{admin=false,pending=0,tab='details',a
   if(j.canRecordDeposit||stage==='deposit_paid')return result('Record or review the deposit','تسجيل العربون أو مراجعته',[['deposit','Record deposit','تسجيل العربون',true]]);
   if(j.needsAvailability)return result('Check date availability','التحقق من توافر التاريخ',j.repriceable?[['confirmDate','Confirm date','تأكيد التاريخ',true],['unavailable','Not available','غير متاح']]:[]);
   if(stage==='unavailable')return result('Discuss another date','مناقشة تاريخ آخر',[...(j.repriceable?[['confirmDate','Confirm date','تأكيد التاريخ',true]]:[]),['contact','Chat with client','محادثة العميل']]);
-  if(j.needsRevision)return result('Review and send a revised quote','مراجعة وإرسال عرض محدّث',j.repriceable?[[tab==='quote'?'sendQuote':'quote',tab==='quote'?'Send revised quote':'Review changes',tab==='quote'?'إرسال العرض المحدّث':'مراجعة التعديلات',true]]:[]);
-  if(stage==='available')return result('Prepare and send the quote','إعداد وإرسال عرض السعر',j.repriceable?[[tab==='quote'?'sendQuote':'quote',tab==='quote'?'Send quote':'Prepare quote',tab==='quote'?'إرسال العرض':'إعداد العرض',true]]:[]);
-  if(j.awaitingClient||stage==='quote_ready')return result('Await the client’s decision','انتظار قرار العميل',[[tab==='quote'&&j.repriceable?'sendQuote':'quote',tab==='quote'&&j.repriceable?'Update sent quote':'View quote',tab==='quote'&&j.repriceable?'تحديث العرض المرسل':'عرض السعر']]);
+  if(j.needsRevision)return result('Prepare the revised quote','إعداد عرض محدّث',j.repriceable?[['quote','Prepare quote','إعداد العرض',true]]:[]);
+  if(stage==='available')return result('Prepare the quote','إعداد عرض السعر',j.repriceable?[['quote','Prepare quote','إعداد العرض',true]]:[]);
+  if(j.awaitingClient||stage==='quote_ready')return result('Await the client’s decision','انتظار قرار العميل',[['quote',j.repriceable?'Prepare quote':'View quote',j.repriceable?'إعداد العرض':'عرض السعر']]);
  }else{
   if(stage==='deposit_sent')return result('Await deposit verification','انتظار التحقق من العربون');
   if(stage==='unavailable'&&j.canDiscussAvailability)return result('Choose another date or meet','اختيار تاريخ آخر أو اجتماع',[['reschedule','Suggest another date','اقتراح تاريخ آخر',true],['meeting','Book a meeting','حجز اجتماع']]);

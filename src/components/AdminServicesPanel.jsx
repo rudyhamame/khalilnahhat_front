@@ -219,8 +219,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     const request=selectedRequest;if(!request)return;
     if(action==='confirmDate')return informAvailability(request,'accept');
     if(action==='unavailable'){setUnavailableRequest(request);return;}
-    if(action==='quote'){setBookingTab('quote');return;}
-    if(action==='sendQuote')return publishQuote(request);
+    if(action==='quote'){setBookingTab('quote');if(portrait)setCol('details');return;}
     if(action==='deposit'){window.history.pushState({},'',`/admin/transactions?booking=${encodeURIComponent(request.id)}`);window.dispatchEvent(new PopStateEvent('popstate'));return;}
     if(action==='reactivate')return runAction(request,'extend',{days:Number(drafts[request.id]?.validDays)||7});
     if(action==='contact')revealNext(activeTab,'.meeting-room-chat textarea,.meeting-room-chat input');
@@ -231,7 +230,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
       <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>{selectedRequest?.journey?.branches?.cancelled?.canRestore&&<button type="button" className="booking-page-revive" onClick={async()=>{if(!window.confirm(tr('Revive this booking? It returns to the step it was withdrawn from.')))return;try{await onQuoteAction(selectedRequest.id,'revive',{});}catch(error){window.alert(error.message||tr('Action failed.'));}}}>{tr('Revive booking')}</button>}
         <BookingModificationActions modifications={modifications} ar={ar}/>
         {selectedRequest&&(()=>{
-            // Header actions follow the booking's stage and the open tab: Booking info -> availability decisions, Quote -> publishing.
+            // Pipeline actions navigate to quote preparation; only the Quote heading publishes it.
             const r=selectedRequest,stage=r.journey?.clientStatus;
             // One primary action for the stage, secondary corrections beside it, and the destructive ones tucked in "More".
             return <div className="booking-publish-action" data-stage={stage}>
@@ -286,7 +285,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                 ) : null}
               </article>
               <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={modifications.edit}/>}</section>
-              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3></header>
+              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{request.journey.repriceable&&<button type="button" className="booking-quote-publish primary-button" disabled={Boolean(publishingId)||termsDefaults===null||modifications.count>0} onClick={()=>publishQuote(request)}>{publishingId===request.id?(ar?'جارٍ الإرسال…':'Sending…'):tr("Send quote")}</button>}</header>
                 <div className="booking-quote-panel">
                 {feedback&&<p className="admin-service-request-feedback" role="status">{feedback}</p>}
                 <OfferReviewButton ar={ar} request={request} onRefuse={message=>onQuoteAction(request.id,'negotiation/refuse',{message})} onEditOffer={items=>onQuoteAction(request.id,'negotiation/edit',{items})} onModify={items=>onQuoteAction(request.id,'negotiation/modify',{items})} onAdopt={request.journey.repriceable ? offer=>onQuoteAction(request.id,'negotiation/accept',{}) : undefined}/>

@@ -7,8 +7,8 @@ test('admin next actions follow availability, quote, acceptance, payment and clo
  assert.deepEqual(ids(plan('pending','requested',{repriceable:true},{admin:true})),['confirmDate','unavailable']);
  assert.deepEqual(ids(plan('pending','modified',{repriceable:true},{admin:true})),['confirmDate','unavailable']);
  assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true})),['quote']);
- assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true,tab:'quote'})),['sendQuote']);
- assert.deepEqual(ids(plan('changes_requested','quote_ready',{repriceable:true},{admin:true,tab:'quote'})),['sendQuote']);
+ assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true,tab:'quote'})),['quote']);
+ assert.deepEqual(ids(plan('changes_requested','quote_ready',{repriceable:true},{admin:true,tab:'quote'})),['quote']);
  assert.deepEqual(ids(plan('quoted','quote_ready',{awaitingClient:true,repriceable:true},{admin:true})),['quote']);
  assert.deepEqual(ids(plan('accepted','quote_ready',{canRecordDeposit:true},{admin:true})),['deposit']);
  assert.deepEqual(ids(plan('accepted','deposit_paid',{},{admin:true})),['deposit']);
@@ -31,4 +31,13 @@ test('pending modifications take priority over status actions for either audienc
  for(const admin of [true,false]){const result=plan('quoted','quote_ready',{awaitingClient:true,repriceable:true},{admin,pending:3});assert.equal(result.label,'Submit your changes');assert.deepEqual(result.actions,[]);}
  assert.equal(bookingNextAction(null),null);
  assert.equal(plan('pending','requested',{}, {ar:true}).label,'انتظار التحقق من التوافر');
+});
+
+test('opening the Quote tab never turns a pipeline action into publication',()=>{
+ for(const [status,stage,journey] of [['pending','available',{repriceable:true}],['changes_requested','quote_ready',{repriceable:true}],['quoted','quote_ready',{repriceable:true,awaitingClient:true}]]){
+  for(const tab of ['details','quote']){
+   const next=plan(status,stage,journey,{admin:true,tab});
+   assert.deepEqual(ids(next),['quote']);assert.equal(next.actions[0].label,'Prepare quote');
+  }
+ }
 });
