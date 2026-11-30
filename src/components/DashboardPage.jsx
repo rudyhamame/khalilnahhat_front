@@ -79,24 +79,27 @@ function QuoteActions({ request, onQuoteAction, ar=false, pill=false }) {
   );
 }
 
-function DepositInstructions({ request, ar=false }) {
-  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
-  return (
-    <div className="dashboard-quote-actions">
-      <p>{ar?`تم قبول العرض. لتأكيد الحجز وحجز الموعد، ادفع العربون البالغ ${money(request.deposit)} بتحويل إلكتروني أو شيك أو تحويل مصرفي (لا يُقبل النقد).`:`Accepted. To confirm your booking and reserve your date, pay the deposit of ${money(request.deposit)} by e-transfer, cheque or bank transfer (cash is not accepted).`}</p>
-      {request.paymentOptions?.length ? <p>{`${tr('Payment options')}: ${request.paymentOptions.map(method=>tr(({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'})[method]||method)).join(', ')}`}</p> : null}
-      {request.paymentOptions?.includes('etransfer') && request.etransferEmail ? <p>{`${tr('Send the e-transfer to')}: ${request.etransferEmail}`}</p> : null}
-      {request.paymentInstructions ? <p>{`${tr('How to pay')}: ${request.paymentInstructions}`}</p> : <p>{tr("We will send you the payment details shortly.")}</p>}
-      <p>{tr("Your date is confirmed once we record your deposit.")}</p>
-    </div>
-  );
+export function DepositInstructions({request,ar=false,compact=false}) {
+ const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
+ const hasTransfer=request.paymentOptions?.includes('etransfer')&&request.etransferEmail;
+ return <section className={`booking-deposit-card${compact?' is-compact':''}`} aria-label={ar?'تعليمات دفع العربون':'Deposit instructions'} dir={ar?'rtl':'ltr'}>
+  <header><span className="booking-deposit-label">{ar?'العربون المطلوب':'Deposit due'}</span><strong className="booking-deposit-amount"><bdi>{money(request.deposit)}</bdi></strong></header>
+  <p className="booking-deposit-intro">{ar?'تم قبول عرضك. ادفع العربون لتأكيد الحجز وحجز موعدك.':'Your quote is accepted. Pay the deposit to confirm your booking and reserve your date.'}</p>
+  <dl className="booking-deposit-details">
+   {!!request.paymentOptions?.length&&<div><dt>{tr('Payment options')}</dt><dd className="booking-deposit-methods">{request.paymentOptions.map(method=><span key={method}>{tr(({etransfer:'E-transfer',cheque:'Cheque',bank_transfer:'Bank transfer',other:'Other'})[method]||method)}</span>)}</dd></div>}
+   {hasTransfer&&<div><dt>{tr('Send the e-transfer to')}</dt><dd><bdi>{request.etransferEmail}</bdi></dd></div>}
+   {request.paymentInstructions&&<div><dt>{tr('How to pay')}</dt><dd>{request.paymentInstructions}</dd></div>}
+  </dl>
+  {!request.paymentInstructions&&!hasTransfer&&<p>{tr('We will send you the payment details shortly.')}</p>}
+  <footer>{tr('Your date is confirmed once we record your deposit.')}</footer>
+ </section>;
 }
 
 // Where a request is on its way. The labels, order and current step all come from the server's journey (booking-journey.js).
 // When each status was reached, from the booking's own timestamps.
 function StatusSteps({ journey, request, ar=false, onUndo, onClientStep }) {
   if (journey.step === null && !journey.branches?.cancelled) return <p className={`dashboard-status-end is-${journey.status}`}>{journey.label}</p>;
-  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" onUndo={onUndo} onClientStep={onClientStep}/>;
+  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" renderStepExtra={(key,i,now)=>key.startsWith('quote_accepted-')&&i===now&&journey.canRecordDeposit?<DepositInstructions request={request} ar={ar} compact/>:null} onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
 function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
@@ -112,11 +115,12 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
  const [col,setCol]=useState('status'),[topbar,setTopbar]=useState(null);
  useEffect(()=>{setTopbar(document.querySelector('.aw-topbar'));},[]);
  const COLS=[['status',tr('Booking status')],['details',tr('Booking details')],['chat',tr('Meet Echo')]];
- const activeTab=bookingTab==='files'&&request?'files':bookingTab==='quote'&&request?.journey.showsPrices?'quote':'details';
+ const hasDeposit=Boolean(request?.journey.showsPrices&&(request.acceptedAt||request.journey.canRecordDeposit||request.journey.isBooked));
+ const activeTab=bookingTab==='deposit'&&hasDeposit?'deposit':bookingTab==='files'&&request?'files':bookingTab==='quote'&&request?.journey.showsPrices?'quote':'details';
  const draft=request?{items:request.items||[],prices:Object.fromEntries((request.items||[]).map(item=>[item.serviceId,item.unitPrice??0])),discountType:request.discountType||'amount',discountValue:request.discountValue||0,taxPercent:request.taxPercent??0,depositAmount:request.deposit||0,depositType:'amount',validDays:request.validDays||7,adminNote:request.adminNote||'',paymentInstructions:request.paymentInstructions||'',paymentOptions:request.paymentOptions||[],etransferEmail:request.etransferEmail||''}:null;
  // Equipment is counted once (through the Equipment Rental line); computed here from the quote lines so the numbers stay right whichever server version answered.
  const totals=request?quoteTotals({items:request.items||[],discountType:request.discountType,discountValue:request.discountValue,taxPercent:request.taxPercent,depositAmount:request.deposit}):null;
- return <><section className="client-booking-requests" data-col={portrait?col:undefined} data-drilled={portrait&&col==='details'&&drilled?'':undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} disabled={!request} onClick={()=>{setCol(id);setDrilled(false);}}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={id=>{setBookingTab(id);setDrilled(true);}} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)}></BookingPageHeader><div className="admin-booking-layout">
+ return <><section className="client-booking-requests" data-col={portrait?col:undefined} data-drilled={portrait&&col==='details'&&drilled?'':undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} disabled={!request} onClick={()=>{setCol(id);setDrilled(false);}}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={id=>{setBookingTab(id);setDrilled(true);}} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
   
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
@@ -135,7 +139,10 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
     {modifications.count>0&&<footer className="booking-fields-footer" aria-label="Pending booking changes"><BookingModificationActions modifications={modifications} ar={ar}/></footer>}
     </article>}
     <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null?modifications.edit:null}/>}</section>
-    {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside booking-quote-panel" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-quote-head"><div className="booking-quote-head-actions" id={`quote-head-actions-${request.id}`}><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar} pill/></div></header><BookingQuoteEditor tabbed request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.canRecordDeposit&&<DepositInstructions request={request} ar={ar}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</aside>}
+    {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside booking-quote-panel" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-quote-head"><div className="booking-quote-head-actions" id={`quote-head-actions-${request.id}`}><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar} pill/></div></header><BookingQuoteEditor tabbed request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</aside>}
+    {hasDeposit&&<section className="booking-deposit-panel" role="tabpanel" id="client-booking-deposit-panel" aria-labelledby="client-booking-deposit-tab" tabIndex={0} hidden={activeTab!=='deposit'}>
+     {request.journey.canRecordDeposit?<DepositInstructions request={request} ar={ar}/>:<><h3>{tr('Deposit')}</h3><p>{ar?'تم تسجيل العربون.':'Your deposit has been recorded.'}</p><PaymentsBlock request={request} token={authToken} ar={ar}/></>}
+    </section>}
     {<aside className="client-booking-contact-aside" dir={ar?'rtl':'ltr'} aria-label={ar?'التواصل مع خليل':'Chat and calls with Khalil'}><CallChatPanel key={request.id} bookingId={request.id} request={request} token={authToken} ar={ar}/></aside>}
    </div>:<div className="admin-services-empty client-booking-empty"><span className="client-booking-empty-mark"><PackageCheck size={30} aria-hidden="true"/></span><h3>{tr('No service requests yet')}</h3><p>{tr('Build an event package, then submit it for a personalized quote.')}</p><a className="primary-button" href="/booking">{tr('EXPLORE SERVICES')}</a></div>}
   </section>

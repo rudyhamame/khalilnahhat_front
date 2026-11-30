@@ -397,17 +397,18 @@ html body .client-workspace .client-booking-requests[data-col=details] .admin-bo
 html body .client-workspace .client-booking-requests[data-drilled] .booking-page-heading{display:none!important}
 html body .client-workspace .client-booking-requests[data-col=details] .admin-booking-detail-body[data-view=quote]>#client-booking-quote-panel:not([hidden]):has(.bqe-tabs){display:flex!important;flex-direction:column;overflow:hidden!important}
 html body .client-workspace #client-booking-quote-panel{--quote-surface:color-mix(in srgb,var(--aw-main,#111214) 96%,var(--aw-text,#ececf0) 4%);container:client-quote / inline-size}
-html body .client-workspace #client-booking-quote-panel>.booking-quote-layout.is-readonly{flex:1 1 0!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column;overflow:hidden!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+html body .client-workspace #client-booking-quote-panel>.booking-quote-layout.is-readonly{padding:0!important;flex:1 1 0!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column;overflow:hidden!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
 html body .client-workspace #client-booking-quote-panel .bqe-tabs{flex:none}
-html body .client-workspace #client-booking-quote-panel .booking-quote-layout>:is(.bqe-editor,.bqe-sidebar){flex:1 1 0!important;min-height:0!important;height:auto!important;overflow:auto!important;margin:18px!important;padding:20px!important;box-sizing:border-box;border:1px solid var(--aw-line)!important;border-radius:10px!important;background:var(--quote-surface)!important;box-shadow:none!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-layout>:is(.bqe-editor,.bqe-sidebar){flex:1 1 0!important;min-height:0!important;height:auto!important;overflow:auto!important;margin:0!important;padding:10px 12px!important;box-sizing:border-box;border:0!important;border-radius:0!important;background:var(--quote-surface)!important;box-shadow:none!important}
 html body .client-workspace #client-booking-quote-panel .booking-quote-layout>.bqe-sidebar{display:block!important}
-html body .client-workspace #client-booking-quote-panel .bqe-editor>.bqe-fields{flex:none!important;gap:16px!important;overflow:visible!important}
+html body .client-workspace #client-booking-quote-panel .bqe-editor>.bqe-fields{flex:none!important;gap:8px!important;overflow:visible!important}
+html body .client-workspace #client-booking-quote-panel .bqe-editor{gap:8px!important}
 html body .client-workspace #client-booking-quote-panel .bqe-heading{margin:0!important}
 html body .client-workspace #client-booking-quote-panel .bqe-heading h4{font-size:15px;font-weight:650}
 html body .client-workspace #client-booking-quote-panel .bqe-heading p{display:block;margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--aw-muted)}
 html body .client-workspace #client-booking-quote-panel .bqe-table-wrap{flex:none!important;max-height:none!important;min-height:0;height:auto;overflow:auto!important;border:1px solid var(--aw-line)!important;border-radius:8px;background:transparent!important}
 html body .client-workspace #client-booking-quote-panel .bqe-table{table-layout:fixed;width:100%;min-width:400px}
-html body .client-workspace #client-booking-quote-panel .bqe-table :is(th,td){padding:12px 10px!important;font-size:12px;line-height:1.5;border-bottom:1px solid var(--aw-line)!important}
+html body .client-workspace #client-booking-quote-panel .bqe-table :is(th,td){padding:8px 10px!important;font-size:12px;line-height:1.5;border-bottom:1px solid var(--aw-line)!important}
 html body .client-workspace #client-booking-quote-panel .bqe-table thead th{position:static;padding:10px!important;background:var(--aw-main,#111216);font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--aw-muted)}
 html body .client-workspace #client-booking-quote-panel .bqe-table thead th:first-child{width:48%}
 html body .client-workspace #client-booking-quote-panel .bqe-table .bqe-quantity{width:10%}
@@ -417,23 +418,23 @@ html body .client-workspace #client-booking-quote-panel .bqe-code{margin-bottom:
 html body .client-workspace #client-booking-quote-panel .bqe-table .bqe-nested-row>th.bqe-item{padding-inline-start:40px!important}
 html body .client-workspace #client-booking-quote-panel .bqe-table tbody tr:last-child :is(th,td){border-bottom:0!important}
 html body .client-workspace #client-booking-quote-panel .bqe-editor .bqe-currency{flex:none;margin:0!important;padding:0!important;font-size:10px;color:var(--aw-muted);background:none!important}
-html body .client-workspace #client-booking-quote-panel .bqe-editor .bqe-note.bqe-readonly{display:grid;flex:none!important;gap:8px;margin:0!important;padding:14px 0 0;border-top:1px solid var(--aw-line);font-size:12px}
+html body .client-workspace #client-booking-quote-panel .bqe-editor .bqe-note.bqe-readonly{display:grid;flex:none!important;gap:6px;margin:0!important;padding:8px 0 0;border-top:1px solid var(--aw-line);font-size:12px}
 html body .client-workspace #client-booking-quote-panel .bqe-note.bqe-readonly>span{font-weight:650;color:var(--aw-text)}
-html body .client-workspace #client-booking-quote-panel .bqe-note.bqe-readonly>p{margin:0;padding:12px 14px;border:1px solid var(--aw-line);border-radius:6px;background:var(--aw-main,#111216);color:var(--aw-text);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+html body .client-workspace #client-booking-quote-panel .bqe-note.bqe-readonly>p{margin:0;padding:8px 10px;border:1px solid var(--aw-line);border-radius:6px;background:var(--aw-main,#111216);color:var(--aw-text);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 html body .client-workspace #client-booking-quote-panel .bqe-sidebar>:is(.bqe-summary,.bqe-terms){margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 html body .client-workspace #client-booking-quote-panel .bqe-summary>header{justify-content:flex-start;gap:10px}
 html body .client-workspace #client-booking-quote-panel .bqe-summary>header>span{padding:2px 5px;border:1px solid var(--aw-line);border-radius:4px;font-size:9px;letter-spacing:.06em}
-html body .client-workspace #client-booking-quote-panel .bqe-total{margin:10px 0 22px!important;font-size:clamp(25px,2.2vw,34px)!important;letter-spacing:-.04em}
-html body .client-workspace #client-booking-quote-panel :is(.bqe-breakdown,.bqe-balance){gap:11px!important}
-html body .client-workspace #client-booking-quote-panel .bqe-terms>legend{float:inline-start;width:100%;margin:0 0 16px!important;padding:0;font-size:13px;font-weight:650;letter-spacing:normal;text-transform:none;color:var(--aw-text)}
+html body .client-workspace #client-booking-quote-panel .bqe-total{margin:6px 0 12px!important;font-size:clamp(25px,2.2vw,34px)!important;letter-spacing:-.04em}
+html body .client-workspace #client-booking-quote-panel :is(.bqe-breakdown,.bqe-balance){gap:8px!important}
+html body .client-workspace #client-booking-quote-panel .bqe-terms>legend{float:inline-start;width:100%;margin:0 0 10px!important;padding:0;font-size:13px;font-weight:650;letter-spacing:normal;text-transform:none;color:var(--aw-text)}
 html body .client-workspace #client-booking-quote-panel .bqe-terms .bqe-facts :is(dt,dd){font-size:12px!important;line-height:1.6;color:var(--aw-text)!important}
 html body .client-workspace #client-booking-quote-panel .bqe-terms .bqe-facts dt{color:var(--aw-muted)!important}
 @container client-quote (max-width:540px){
- html body .client-workspace #client-booking-quote-panel .booking-quote-layout>:is(.bqe-editor,.bqe-sidebar){margin:12px!important;padding:14px!important}
+ html body .client-workspace #client-booking-quote-panel .booking-quote-layout>:is(.bqe-editor,.bqe-sidebar){margin:0!important;padding:10px 12px!important}
  html body .client-workspace #client-booking-quote-panel .bqe-table-wrap{border:0!important;background:none}
  html body .client-workspace #client-booking-quote-panel .bqe-table,html body .client-workspace #client-booking-quote-panel .bqe-table tbody{display:block;min-width:0;width:100%}
  html body .client-workspace #client-booking-quote-panel .bqe-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- html body .client-workspace #client-booking-quote-panel .bqe-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--aw-line)}
+ html body .client-workspace #client-booking-quote-panel .bqe-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--aw-line)}
  html body .client-workspace #client-booking-quote-panel .bqe-table tbody :is(th,td){display:block;width:auto;min-width:0;padding:0!important;border:0!important;text-align:start;white-space:normal}
  html body .client-workspace #client-booking-quote-panel .bqe-table .bqe-item{grid-column:1/-1}
  html body .client-workspace #client-booking-quote-panel .bqe-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:6px;font-size:10px;font-weight:400;color:var(--aw-muted)}
@@ -459,3 +460,45 @@ html body .client-workspace .client-booking-requests .admin-booking-detail-body[
 html body .client-workspace #client-booking-quote-panel>.booking-quote-head{padding:4px 14px!important;min-height:0!important;height:auto!important;line-height:1}
 html body .client-workspace #client-booking-quote-panel .booking-quote-head :is(button,.quote-head-button,.quote-status,span){min-height:26px!important;height:26px;margin:0!important;padding-block:0!important;display:inline-flex;align-items:center}
 html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions{gap:8px;align-items:center;flex-wrap:nowrap}
+
+/* Accepted quote: deposit amount, available payment methods and recipient. */
+html body .client-workspace .booking-deposit-card{box-sizing:border-box;flex:none;min-width:0;margin:16px 18px 18px;padding:20px;border:1px solid var(--aw-line);border-radius:10px;background:color-mix(in srgb,var(--aw-main,#111214) 96%,var(--aw-text,#ececf0) 4%);color:var(--aw-text);font-size:12px;line-height:1.6;text-align:start}
+html body .client-workspace .booking-deposit-card header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
+html body .client-workspace .booking-deposit-label{color:var(--aw-muted);font-weight:600}
+html body .client-workspace .booking-deposit-amount{font-size:26px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+html body .client-workspace .booking-deposit-card p{margin:12px 0;color:var(--aw-muted);font-size:12px;line-height:1.6}
+html body .client-workspace .booking-deposit-details{display:grid;gap:14px;margin:16px 0;padding:0}
+html body .client-workspace .booking-deposit-details>div{display:grid;gap:5px;min-width:0}
+html body .client-workspace .booking-deposit-details dt{color:var(--aw-muted);font-size:11px;font-weight:500}
+html body .client-workspace .booking-deposit-details dd{margin:0;color:var(--aw-text);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+html body .client-workspace .booking-deposit-methods{display:flex;flex-wrap:wrap;gap:6px}
+html body .client-workspace .booking-deposit-methods>span{padding:3px 9px;border:1px solid var(--aw-line);border-radius:5px;font-size:11px}
+html body .client-workspace .booking-deposit-card footer{margin-top:14px;padding-top:0;font-size:11px;color:var(--aw-muted)}
+html body .client-workspace .booking-deposit-card.is-compact{width:100%;margin:12px 0 0;padding:14px}
+html body .client-workspace .booking-deposit-card.is-compact .booking-deposit-amount{font-size:23px}
+html body .client-workspace #client-booking-quote-panel>.booking-deposit-card{width:auto;max-width:none;max-height:45%;overflow-y:auto}
+@container client-quote (max-width:540px){html body .client-workspace #client-booking-quote-panel>.booking-deposit-card{margin:12px;padding:14px}}
+
+/* Deposit is a separate booking tab beside Quote. */
+html body .client-workspace #client-booking-deposit-panel{box-sizing:border-box;min-width:0;min-height:0;height:100%;padding:20px;overflow-y:auto;overscroll-behavior:contain}
+html body .client-workspace #client-booking-deposit-panel>.booking-deposit-card{width:100%;max-width:680px;margin:0 auto}
+html body .client-workspace #client-booking-deposit-panel>h3{margin:0 0 8px;font-size:16px}
+html body .client-workspace #client-booking-deposit-panel>p{color:var(--aw-muted);font-size:12px}
+
+/* Quote actions: one compact toolbar with a clear primary decision. */
+html body .client-workspace #client-booking-quote-panel>.booking-quote-head{padding:6px 10px!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;width:100%}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 12px!important;border:1px solid var(--aw-line)!important;border-radius:7px!important;background:transparent!important;color:var(--aw-text)!important;font:600 12px/1.2 Manrope,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;gap:6px;box-shadow:none!important;transform:none!important;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button:hover:not(:disabled){background:color-mix(in srgb,var(--aw-text) 7%,transparent)!important;border-color:color-mix(in srgb,var(--aw-text) 30%,transparent)!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>.booking-heading-accept{background:#789ad8!important;border-color:#789ad8!important;color:#111827!important;font-weight:700!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>.booking-heading-accept:hover:not(:disabled){background:#96b2e5!important;border-color:#96b2e5!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>.booking-heading-decline{color:#dba7a3!important;border-color:transparent!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>.booking-heading-decline:hover:not(:disabled){color:#f1bdb9!important;background:#bd5d5514!important;border-color:#bd5d5545!important}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button:focus-visible{outline:2px solid #9db8f2;outline-offset:2px}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button:disabled{opacity:.5;cursor:default}
+html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button svg{flex:none;width:14px;height:14px}
+@container client-quote (max-width:420px){
+ html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions{justify-content:center;gap:4px}
+ html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button{padding-inline:8px!important;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button{transition:none}}
