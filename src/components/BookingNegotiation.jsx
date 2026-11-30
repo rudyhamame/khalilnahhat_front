@@ -36,7 +36,7 @@ export function OfferReview({request,onAdopt,onRefuse,onModify,onEdit,onDelete,b
  const quotedTotal=quoteTotals({items:quotedItems}).subtotal,offeredTotal=quoteTotals({items:offer.items}).subtotal,delta=Math.round((offeredTotal-quotedTotal)*100)/100;
  const diff=(before,after)=>{if(!before||!after||before.unitPrice==null)return null;const change=Math.round((after.unitPrice-before.unitPrice)*100)/100;return change;};
  return <section className="booking-offer-review">
-  <header className="bor-head"><div><span className="bor-rev">{tr('Revision')} {offer.revision}</span></div><span className={`bor-state${offer.resolvedAt?' is-done':''}`}>{offer.resolvedAt?(offer.refused?tr('Refused'):offer.withdrawn?tr('Withdrawn'):tr('Reviewed')):tr('Awaiting review')}</span></header>
+  <header className="bor-head"><div><span className="bor-rev">{tr('Revision')} #{offer.revision}</span></div><span className={`bor-state${offer.resolvedAt?' is-done':''}`}>{offer.resolvedAt?(offer.refused?tr('Refused'):offer.withdrawn?tr('Withdrawn'):tr('Reviewed')):tr('Awaiting review')}</span></header>
   {offer.message&&<blockquote className="booking-offer-message">{offer.message}</blockquote>}
   {offer.reply?.message&&<blockquote className="booking-offer-reply"><b>{tr('Team reply')}</b>{offer.reply.message}{offer.reply.at&&<small>{new Date(offer.reply.at).toLocaleString(bookingLocale(ar))}</small>}</blockquote>}
   <div className="bor-table" role="table">
@@ -82,7 +82,7 @@ export function OfferRevisionTabs({request,ar=false,...latestProps}) {
  const isNewest=offer.revision===newest;
  const state=item=>item.refused?tr('Refused'):item.resolvedAt?(item.withdrawn?tr('Withdrawn'):tr('Answered')):tr('Awaiting review');
  return <div className="bor-revisions">
-  <div className="bor-tabs" role="tablist" aria-label={tr('Offer revisions')}>{history.map(item=><button key={item.revision} type="button" role="tab" id={`bor-tab-${item.revision}`} aria-selected={item.revision===offer.revision} aria-controls="bor-panel" className={`bor-tab${item.revision===offer.revision?' is-active':''}${item.resolvedAt?'':' is-open'}`} onClick={()=>setPicked(item.revision)}><b>{tr('Revision')} {item.revision}</b><small>{state(item)}</small></button>)}</div>
+  <div className="bor-tabs" role="tablist" aria-label={tr('Offer revisions')}>{history.map(item=><button key={item.revision} type="button" role="tab" id={`bor-tab-${item.revision}`} aria-selected={item.revision===offer.revision} aria-controls="bor-panel" className={`bor-tab${item.revision===offer.revision?' is-active':''}${item.resolvedAt?'':' is-open'}`} onClick={()=>setPicked(item.revision)}><b>{tr('Revision')} #{item.revision}</b><small>{state(item)}</small></button>)}</div>
   <div id="bor-panel" role="tabpanel" aria-labelledby={`bor-tab-${offer.revision}`}><OfferReview key={offer.revision} ar={ar} request={{...request,negotiation:offer}} latest={isNewest} {...(isNewest?latestProps:{})}/></div>
  </div>;
 }
@@ -99,7 +99,7 @@ export function OfferReviewButton({request,onAdopt,onRefuse,onEditOffer,onModify
  const modify=async items=>{if(busy||!window.confirm(tr('Modify this offer? Your reply prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onModify(items);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
  const refuse=async()=>{if(busy||!window.confirm(tr('Refuse this offer? The published quote stays as it is and the client can send a new offer.')))return;setBusy(true);setError('');try{await onRefuse('');setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
  return <>
-  <button type="button" className={`bor-open${pending?' is-pending':''}`} onClick={()=>setOpen(true)}><Tag size={16} aria-hidden="true"/><span className="bor-open-text"><b>{pending?tr('Client’s offer'):tr('Previous offer')}</b><small>{tr('Revision')} {request.negotiation.revision}{pending?` · ${tr('Awaiting review')}`:''}{request.negotiation.reply?` · ${tr('Replied')}`:''}</small></span><span className="bor-open-go" aria-hidden="true">›</span></button>
+  <button type="button" className={`bor-open${pending?' is-pending':''}`} onClick={()=>setOpen(true)}><Tag size={16} aria-hidden="true"/><span className="bor-open-text"><b>{pending?tr('Client’s offer'):tr('Previous offer')}</b><small>{tr('Revision')} #{request.negotiation.revision}{pending?` · ${tr('Awaiting review')}`:''}{request.negotiation.reply?` · ${tr('Replied')}`:''}</small></span><span className="bor-open-go" aria-hidden="true">›</span></button>
   {open&&<Popup title={tr('Client’s offer')} closeLabel={tr('Close')} onClose={()=>setOpen(false)}><OfferRevisionTabs ar={ar} request={request} onRefuse={pending&&onRefuse?refuse:undefined} onModify={pending&&onModify?modify:undefined} busy={busy} team={pending&&onEditOffer?{editable:true,draft:draftPrices,setDraft:setDraftPrices}:null} onAdopt={onAdopt&&(async offer=>{if(!window.confirm(tr('Accept this offer? Its prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onAdopt(offer);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}})}/>
    {error&&<p role="alert">{error}</p>}
   </Popup>}

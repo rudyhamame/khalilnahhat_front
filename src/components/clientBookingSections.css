@@ -406,3 +406,22 @@ html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section 
 html body :is(.client-workspace,.admin-workspace) .bdr.bdr-stepped .bdr-section .bdr-atoms .ea-data-row:not([data-category]):has(.mini-table)>.ea-data-value{grid-area:value!important;grid-column:1/-1!important;grid-row:2!important;min-width:0;width:100%!important;margin:0!important}
 /* Keep the final Event info row clear of the panel footer. */
 html body :is(.client-workspace,.admin-workspace) .bdr-section[data-goal=event]>.bdr-atoms{padding-bottom:24px}
+
+/* Booking fields: no padding under the sections and no extra gap above them (the column heading is gone). */
+html body :is(.client-workspace,.admin-workspace) .booking-detail-sections{padding-bottom:0!important;margin-bottom:0!important;margin-top:0!important;padding-top:0!important}
+html body :is(.client-workspace,.admin-workspace) .admin-service-request-card[role=tabpanel]{padding-top:0!important;row-gap:0}
+html body :is(.client-workspace,.admin-workspace) .admin-service-request-card>.booking-detail-sections>:first-child{margin-top:0!important}
+html body :is(.client-workspace,.admin-workspace) .booking-detail-sections .bdr-section{padding-top:0!important}
+
+/* The order badge (01.01.01) sits on the same line as its key: both are the same height and centred on the first row. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>b{display:flex;align-items:center;min-height:24px;line-height:1.25;align-self:center!important}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>i.ea-atom-code{display:inline-flex;align-items:center;align-self:center!important;min-height:24px;box-sizing:border-box;line-height:1}
+
+/* Even padding: the same space above and below every data row's content. */
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category]){padding-block:12px!important;align-items:center}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-atom-controls{margin-top:0!important;margin-bottom:0!important;align-self:start}
+html body :is(.client-workspace,.admin-workspace) .bdr-section .bdr-atoms .ea-data-row:not([data-category])>.ea-data-value{margin:0;padding:0}
+
+/* The Personal info link in the note under the contact fields. */
+.bdr-note .bdr-note-link{color:#8fb0f2;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.bdr-note .bdr-note-link:hover{color:#b9cdf7}

@@ -307,7 +307,6 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                   <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title"/>
                 </aside>
               <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
-                <header className="booking-column-heading"><h3>{tr("Booking details")}</h3></header>
 
               
                 <div id="booking-tab-panel">

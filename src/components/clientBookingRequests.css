@@ -49,7 +49,7 @@ html body :is(.admin-workspace,.client-workspace) .booking-status-band>ol>li.is-
 :is(.client-workspace[data-area=bookings],.admin-workspace[data-area=services]) .booking-status-band .dashboard-status-modifications>li.is-cancel::before{color:#e08a85}
 html body .client-workspace .admin-booking-detail-body .booking-brief-heading.booking-summary{padding-bottom:0!important;margin-bottom:0}
 /* Same layout as the admin Bookings tab: status summary aside | details | Meet Echo aside. */
-.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:280px minmax(0,1fr) 340px!important}
+.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:360px minmax(0,1fr) 340px!important}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>[role=tabpanel]{grid-column:2;grid-row:1}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>.client-booking-contact-aside{grid-column:3;grid-row:1}
 @media(max-width:1100px),(orientation:portrait){.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:minmax(0,1fr)!important}.client-workspace .admin-booking-detail-body[data-view]>.admin-booking-summary-aside,.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>:is([role=tabpanel],.client-booking-contact-aside){grid-column:1;grid-row:auto}}
@@ -302,3 +302,35 @@ html body .client-workspace .admin-booking-summary-aside>.booking-status-band{fl
 .booking-status-band .label .bsp-version{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;font-size:10.5px;font-style:normal;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
 .booking-status-band .label .bsp-version.is-original{background:#ffffff14;color:var(--aw-muted,#b9b9c2)}
 .booking-status-band .label .bsp-version.is-modified{background:#e08f3a2e;color:#f0b872}
+
+/* The step title and its badges (Original / Modified / Revision) share one line; the column is wider. */
+.booking-status-band .label .bsp-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;line-height:1.35}
+.booking-status-band .label .bsp-title .bsp-version,.booking-status-band .label .bsp-title .bsp-revision{margin:0}
+
+/* The Booking status fills the whole column: the aside is the full height of the page and the status takes all the room under the summary. */
+html body :is(.client-workspace,.admin-workspace) .admin-booking-detail-body[data-view]>.admin-booking-summary-aside{align-self:stretch;height:100%;min-height:0;display:flex;flex-direction:column}
+html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside>.booking-status-band{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box;overflow-y:auto}
+
+/* The booking summary column is full height. */
+html body :is(.client-workspace,.admin-workspace) .booking-brief-heading.booking-summary.admin-booking-summary-aside{height:100%!important;min-height:100%!important;max-height:none!important;align-self:stretch!important;grid-row:1!important;box-sizing:border-box}
+html body :is(.client-workspace,.admin-workspace) .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){height:100%;min-height:0;grid-template-rows:minmax(0,1fr)!important}
+
+/* Space under the last step of the booking summary column. */
+html body :is(.client-workspace,.admin-workspace) .booking-brief-heading.booking-summary.admin-booking-summary-aside{padding-bottom:24px!important}
+html body :is(.client-workspace,.admin-workspace) .admin-booking-summary-aside>.booking-status-band{padding-bottom:12px}
+
+/* Booking page tabs (Booking fields / Quote / Shared files): the active tab is marked with a bottom border, the others are quiet text. */
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]{position:relative;background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--aw-muted,#9a9aa3);padding-block:10px!important;transition:color .15s,border-color .15s}
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]:hover:not(:disabled){color:var(--aw-text,#eee)}
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab][aria-selected=true]{color:var(--aw-text,#fff)!important;border-bottom-color:#6f93e6!important;font-weight:650}
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]:disabled{opacity:.4}
+
+/* The active tab's bottom border, drawn inside the tab itself so no container can clip it. */
+html body :is(.client-workspace,.admin-workspace) .booking-page-heading{height:auto!important;min-height:44px;overflow:visible!important}
+html body :is(.client-workspace,.admin-workspace) .booking-page-heading>.booking-page-tabs{overflow:visible!important;align-items:stretch!important;align-self:stretch}
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]{align-self:stretch;margin:0!important;border-bottom:0!important;box-shadow:inset 0 -2px 0 transparent!important}
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab][aria-selected=true]{box-shadow:inset 0 -2px 0 #6f93e6!important;border-bottom:0!important}
+
+/* The active tab also has a background. */
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab][aria-selected=true]{background:color-mix(in srgb,#6f93e6 14%,transparent)!important}
+html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]:not([aria-selected=true]):hover:not(:disabled){background:color-mix(in srgb,var(--aw-text,#fff) 5%,transparent)!important}
