@@ -168,6 +168,11 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote, onQuoteAct
     if(modifications.count){setStatuses(current=>({...current,[request.id]:ar?'حدّث الحجز أولاً لحفظ التعديلات المعلّقة.':'Update the booking first to save your pending changes.'}));return;}
     if(!isAvailable(request)){setStatuses(current=>({...current,[request.id]:tr('Inform availability before publishing the quote.')}));return;}
     const draft = drafts[request.id] || buildDraft(request, undefined, termsDefaults);
+    const controls=[...document.querySelectorAll('#admin-booking-quote-panel input[required],#admin-booking-quote-panel textarea[required]')];
+    const invalid=controls.find(control=>!control.disabled&&!control.checkValidity());
+    if(invalid){invalid.reportValidity();invalid.focus();return;}
+    if(!draft.paymentInstructions?.trim()||!(draft.paymentOptions||[]).length){setStatuses(current=>({...current,[request.id]:ar?'أكمل تعليمات الدفع واختر طريقة دفع واحدة على الأقل.':'Enter payment instructions and select at least one payment option.'}));return;}
+
     if(!Number.isInteger(Number(draft.validDays))||Number(draft.validDays)<1||Number(draft.validDays)>60||!Number.isFinite(Number(draft.taxPercent))||Number(draft.taxPercent)<0||Number(draft.taxPercent)>30||!Number.isFinite(Number(draft.depositAmount))||Number(draft.depositAmount)<0||(draft.depositType==='percent'&&!(Number(draft.depositPercent)>=0&&Number(draft.depositPercent)<=100))){
       setStatuses(current=>({...current,[request.id]:'Check quote terms: validity 1–60 days, tax 0–30%, and a non-negative deposit.'}));return;
     }

@@ -112,3 +112,5 @@
 
 .bqe-voucher-status{display:block;margin-top:7px;font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:var(--aw-muted,#a8a8b3)}
 .bqe-voucher-status[role=alert]{color:#f0a8a3}
+
+.bqe-required{color:#f0a8a3;font-weight:700;white-space:nowrap}
