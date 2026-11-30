@@ -263,7 +263,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   };
 
   const nextPlan=bookingNextAction(selectedRequest,{admin:true,pending:modifications.count,tab:activeTab,ar});
-  const revealNext=(tab,selector)=>{setBookingTab(tab);requestAnimationFrame(()=>{const target=document.querySelector(selector);target?.scrollIntoView({behavior:'smooth',block:'center'});(target?.matches('textarea,input')?target:target?.querySelector('input,textarea,select'))?.focus({preventScroll:true});});};
+  const revealNext=(tab,selector)=>{setBookingTab(tab);requestAnimationFrame(()=>{const target=document.querySelector(selector);{let box=target?.parentElement;while(box&&box.scrollHeight<=box.clientHeight+1)box=box.parentElement;if(box&&box!==document.body&&box!==document.documentElement){const a=target.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollBy({top:a.top-b.top-(b.height-a.height)/2,behavior:'smooth'});}}(target?.matches('textarea,input')?target:target?.querySelector('input,textarea,select'))?.focus({preventScroll:true});});};
   const performNext=async action=>{
     const request=selectedRequest;if(!request)return;
     if(action==='confirmDate')return informAvailability(request,'accept');
