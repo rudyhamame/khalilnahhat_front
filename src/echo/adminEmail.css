@@ -1197,3 +1197,6 @@
 /* Polish buttons live in the footer, between the draft note and Review email. */
 .ae-composer footer .ae-ai-row{padding:0;margin-inline-start:auto;flex-wrap:nowrap}
 @media(max-width:700px){.ae-composer footer{flex-wrap:wrap}.ae-composer footer .ae-ai-row{flex-wrap:wrap;margin-inline-start:0}}
+
+/* Rows keep their own height: the list scrolls instead of squeezing the rows into each other. */
+.admin-email .ae-message-list > button { flex: 0 0 auto; min-height: max-content; height: auto; }

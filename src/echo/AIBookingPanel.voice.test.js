@@ -1,3 +1,5 @@
+import {withRentalAtoms} from './docs/bookingAtomTree.js';
+import {nextRequiredKey,nextOptionalKey,atomLabel} from '../lib/footerAtoms.js';
 import {bookingStage,optionalExtrasAnswered,declinesOptionalExtras} from '../lib/bookingStage.js';
 import {venueResultReply} from '../lib/venueResultReply.js';
 import {equipmentTable,equipmentStockProblems} from '../lib/equipmentReply.js';
@@ -22,7 +24,7 @@ import {formatAiDraftTask,resolveAiTaskChange,resolveAiTaskChanges,presentAiTask
 import {explicitEventChoice} from '../lib/explicitEventChoice.js';
 import {createVoiceDraftTools} from '../lib/voiceDraftTools.js';
 import {claimsDraftChange,voiceConversationContext} from '../lib/aiBookingStream.mjs';
-import {createBookingConversationRecorder} from '../lib/bookingConversationRecorder.js';
+import {bookingConversationKey,createBookingConversationRecorder} from '../lib/bookingConversationRecorder.js';
 import {voiceGreetingInstructions,voiceGreetingText,createEventOrder,isAiEditableField,futureEventPatch,preserveMusicLanguages,referenceLinkRequest,fieldName,aiFields,aiOrderContext,decodePatchValue,validValue,getPath,applyOrderPatch,missingOrderFields,hasEventDraftContent} from '../lib/eventOrderCore.mjs';
 
 // Run the component's real call handlers with in-memory media and provider
@@ -83,7 +85,7 @@ function harness(provider,{ar=false,orderDraft={cloudReady:true,signedIn:true,or
   }
   return {ok:true,json:async()=>({callId:'call-'+requests.length,sdp:'answer',wsTicket:'ticket',manualTurns:provider==='openai'})};
  };
- const context={useState:state,useRef:ref,useCallback:fn=>fn,useMemo:fn=>fn(),useEffect(){},useAiTaskNotification:()=>()=>{},useTree:()=>({equipment:[],catalog:[]}),useEventOrder:()=>orderDraft,
+ const context={withRentalAtoms,bookingConversationKey,nextRequiredKey,nextOptionalKey,atomLabel,useState:state,useRef:ref,useCallback:fn=>fn,useMemo:fn=>fn(),useEffect(){},useAiTaskNotification:()=>()=>{},useTree:()=>({equipment:[],catalog:[]}),useEventOrder:()=>orderDraft,
   venueResultReply,bookingStage,optionalExtrasAnswered,declinesOptionalExtras,equipmentTable,equipmentStockProblems,rejectedFieldsNote,goalProgress,BOOKING_GOALS,sameDraftValue,referenceLinkRequest,documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest,fieldName,musicPatchFields,claimsDraftChange,isAiEditableField,futureEventPatch,preserveMusicLanguages,apiRequest:async()=>({configured:true}),createAiTaskWriter,numberedRentalCatalog,fieldSubject,sameBookingSubject,subjectName,bookingTransitionIntent,bookingNextStep,bookingGoal,goalNextStep,aiMessageViewport,explicitEquipmentQuantities,handleAvatarVoiceEvent,applyOrderPatch,missingOrderFields,hasEventDraftContent,currentBookingSubject:()=>bookingSubject,APP_VIEWPORT_TARGETS:{availability:"#availability",setup:"#services",work:"#work",simulation:"#services"},
   resolveAiTaskChange,resolveAiTaskChanges,presentAiTask,formatAiTaskNote,aiTaskNoteText,formatAiDraftTask,aiTaskHistoryKey,readAiTaskHistory,saveAiTaskHistory,explicitEventChoice,createVoiceDraftTools,voiceConversationContext,voiceGreetingInstructions,voiceGreetingText,createBookingConversationRecorder,readBookingResponse:async()=>typeof replyData==='function'?replyData():replyData||({reply:'Happy to help.',orderPatch:[{path:'event.type',value:'party'}]}),apiBaseUrl:'https://unit.invalid/api',aiFields,aiOrderContext,decodePatchValue,validValue,getPath,performance,bookingFieldSection:()=> 'availability',scrollToAppSection:(section,options)=>{navigation.push({section,...options,eventType:orderDraft?.order?.event?.type});return {shown:navigationShown};},scrollToBookingField:(path,options)=>{navigation.push({path,...options});return {shown:true};},
   uuid,fetch,navigator:{mediaDevices:{getUserMedia:async constraints=>{captures.push(constraints);return microphone();}}},SpeechSynthesisUtterance:Utterance,window:{SpeechSynthesisUtterance:Utterance,SpeechRecognition:Recognition,speechSynthesis,isSecureContext:true,RTCPeerConnection:Peer,AudioContext:provider==='alibaba'?Context:provider==='openrouter'?CueContext:undefined,AudioWorkletNode:Worklet,location:{href:'https://unit.invalid/'},dispatchEvent(){}},
