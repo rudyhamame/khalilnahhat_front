@@ -16,7 +16,9 @@ try{
  await rejected.route('**/api/**',route=>{if(route.request().url().endsWith('/voucher'))return route.fulfill({status:400,json:{message:'You have already used this voucher.'}});return route.fulfill({json:route.request().url().includes('/admin/quote-terms')?{terms:{validDays:7,paymentOptions:[]}}:{items:[],messages:[],meetings:[],slots:[],catalog:[],equipment:[]}});});
  await rejected.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/admin-quote.html?voucher=1`,{waitUntil:'domcontentloaded'});
  await rejected.locator('.booking-status-band').getByRole('button',{name:'Prepare quote',exact:true}).click();
- await rejected.getByRole('alert').filter({hasText:'You have already used this voucher.'}).waitFor();
+ await rejected.locator('.bqe-discount').getByRole('alert').filter({hasText:'You have already used this voucher.'}).waitFor();
+ assert.equal(await rejected.locator('.bqe-discount .bqe-voucher-code').innerText(),'SAVE10');
+ await rejected.screenshot({path:'artifacts/booking-voucher/rejected.png'});
  assert.equal(await rejected.getByRole('spinbutton',{name:'Discount (CAD)',exact:true}).inputValue(),'0');
  assert.equal(await rejected.locator('.booking-quote-heading').getByRole('button',{name:'Send quote',exact:true}).isEnabled(),true);
  console.log('PASS: an ineligible voucher shows its rejection reason and never creates a discount');

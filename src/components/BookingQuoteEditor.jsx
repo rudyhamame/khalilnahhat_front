@@ -8,11 +8,12 @@ import {withRentalPrice} from '../lib/quoteTotals.mjs';
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import './bookingQuoteEditor.css';
 
-export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false,tabbed=false}){
+export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',voucherStatus=null,onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false,tabbed=false}){
  const [tab,setTab]=useState('services'),hide=name=>tabbed&&tab!==name;
  const id=useId(),tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const accepted=Boolean(request.acceptedAt||bookingWorkflowState(request).canRecordDeposit||bookingWorkflowState(request).isBooked);
  const paymentTotals=bookingPayments({...request,total:totals.total});
+ const voucherCode=request.voucher?.code||request.order?.additional?.voucherCode?.trim().toUpperCase();
  const lines=sortQuoteLines(draft.items,catalog,equipment);
  const summary=hide('total')?null:(<section className="bqe-summary" hidden={hide('total')} id={`${id}-total-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-total-tab`:`${id}-total`}>
     <header><h4 id={`${id}-total`}>{tr('Quote total')}</h4><span>CAD</span></header>
@@ -56,12 +57,13 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
      <h5 id={`${id}-adjustments`}>{ar?'تعديلات السعر':'Price adjustments'}</h5>
      <div className="bqe-adjustment-fields">
       <div className="bqe-discount">
-       <div className="bqe-discount-head"><span>{ar?'خصم الحجز':'Booking discount'}{request.voucher?.code&&<small className="bqe-voucher-code">{request.voucher.code}</small>}</span>
+       <div className="bqe-discount-head"><span>{ar?'خصم الحجز':'Booking discount'}{voucherCode&&<small className="bqe-voucher-code">{voucherCode}</small>}</span>
         <div className="bqe-mini-tabs" role="group" aria-label={ar?'نوع الخصم':'Discount type'}>
          {[['amount',tr('Amount')],['percent',ar?'نسبة':'Percent']].map(([kind,label])=><button key={kind} type="button" aria-pressed={draft.discountType===kind} className={draft.discountType===kind?'is-active':''} onClick={()=>onFieldChange('discountType',kind)}>{label}</button>)}
         </div>
        </div>
        <input type="number" min="0" max={draft.discountType==='percent'?100:totals.subtotal} step="0.01" inputMode="decimal" placeholder={draft.discountType==='percent'?'0 %':'0.00'} aria-label={draft.discountType==='percent'?tr('Discount (%)'):tr('Discount (CAD)')} value={draft.discountValue} onChange={event=>onFieldChange('discountValue',event.target.value)}/>
+       {voucherStatus&&<small className="bqe-voucher-status" role={voucherStatus.error?'alert':'status'}>{voucherStatus.message}</small>}
       </div>
       <label><span>{tr('Tax %')}</span><input type="number" min="0" max="30" step="0.01" inputMode="decimal" value={draft.taxPercent} onChange={event=>onFieldChange('taxPercent',event.target.value)}/></label>
       <div className="bqe-discount bqe-deposit">
