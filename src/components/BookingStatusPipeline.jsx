@@ -14,8 +14,8 @@ function ModifiedChanges({entry,ar}){
  return <span className="bsp-changes"><button type="button" className="bsp-changes-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?tr('Hide changes','إخفاء التعديلات'):`${tr('View changes','عرض التعديلات')} (${changes.length})`}</button>
   {open&&<span className="bsp-changes-list"><span className="bsp-changes-group">{changes.map(change=><span key={change.path} className="bsp-change"><b>{fieldName(change.path,ar)||change.path}</b><span className="bsp-change-from">{show(change.path,change.from)}</span><span className="bsp-change-arrow" aria-hidden="true">→</span><span className="bsp-change-to">{show(change.path,change.to)}</span></span>)}</span></span>}</span>;
 }
-export default function BookingStatusPipeline({request={},draft=false,ar=false,tr=text=>bookingText(text,ar),audience="admin",renderStepExtra,datePlacement='side'}){
-  const fmt=value=>value?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'';
+// The steps of a booking's status, oldest first: every event that happened, in the order it happened (also used for the current status in lists).
+export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='admin',tr=text=>bookingText(text,ar)}={}){
   const j=request.journey||{};
   const label=key=>{const own=journeyContract.clientStages[key]||{};return audience==="client"?(ar?own.labelAr||own.label:own.label):(ar?own.adminLabelAr||own.labelAr||own.label:own.adminLabel||own.label);}; // wording from the shared contract, not from a possibly older running server
   const baseStage=request.bookingStatus||j.clientStatus;
@@ -57,6 +57,12 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
    if(baseStage==='paid_in_full')events.push({key:'paid_in_full',label:label('paid_in_full'),at:paid.at(-1)});
    path=events.filter(event=>event.at).map((event,index)=>({event,index,time:new Date(event.at).getTime()})).filter(item=>Number.isFinite(item.time)).sort((x,y)=>x.time-y.time||x.index-y.index).map(item=>item.event);
   }
+  return {path,history,baseStage,label};
+}
+export default function BookingStatusPipeline({request={},draft=false,ar=false,tr=text=>bookingText(text,ar),audience="admin",renderStepExtra,datePlacement='side'}){
+  const fmt=value=>value?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'';
+  const j=request.journey||{};
+  const {path,history,baseStage,label}=bookingPipelineSteps(request,{draft,ar,audience,tr});
   const base=key=>key.replace(/-h?\d+$/,'');
   const lastOf=kind=>[...path].reverse().find(step=>base(step.key)===kind)?.key; // the latest step of a kind (a booking can have several quotes, date confirmations ...)
   const cancelled=null,stage=draft?'draft':path.at(-1)?.key; // a withdrawal is its own final step (below), not a branch
