@@ -277,7 +277,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
 
   const body=(
     <>
-      <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>{selectedRequest?.status==='cancelled'&&selectedRequest?.declinedBy==='client'&&selectedRequest?.journey?.branches?.cancelled?.canRestore&&<button type="button" className="booking-page-revive" onClick={async()=>{if(!window.confirm(tr('Revive this booking? It returns to the step it was withdrawn from.')))return;try{await onQuoteAction(selectedRequest.id,'revive',{});}catch(error){window.alert(error.message||tr('Action failed.'));}}}>{tr('Revive booking')}</button>}
+      <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>{selectedRequest?.journey?.branches?.cancelled?.canRestore&&<button type="button" className="booking-page-revive" onClick={async()=>{if(!window.confirm(tr('Revive this booking? It returns to the step it was withdrawn from.')))return;try{await onQuoteAction(selectedRequest.id,'revive',{});}catch(error){window.alert(error.message||tr('Action failed.'));}}}>{tr('Revive booking')}</button>}
         <BookingModificationActions modifications={modifications} ar={ar}/>
         {selectedRequest&&(()=>{
             // Header actions follow the booking's stage and the open tab: Booking info -> availability decisions, Quote -> publishing.

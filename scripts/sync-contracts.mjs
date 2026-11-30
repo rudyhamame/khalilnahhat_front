@@ -9,6 +9,8 @@ import {fileURLToPath} from 'node:url';
 const front=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const back=path.resolve(front,'..','khalil-back');
 export const CONTRACTS=[
+ ['src/booking-workflow-core.mjs','src/lib/bookingWorkflowCore.mjs'],
+ ['src/quote-totals-core.mjs','src/lib/quoteTotalsCore.mjs'],
  ['contracts/booking-atoms.json','src/lib/contracts/booking-atoms.json'],
  ['contracts/time-signatures.json','src/lib/contracts/time-signatures.json'],
  ['contracts/rhythm-patterns.json','src/lib/contracts/rhythm-patterns.json'],
