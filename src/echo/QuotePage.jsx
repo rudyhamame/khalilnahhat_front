@@ -1,4 +1,4 @@
-import {isPending,uploadStaged,unstageFile} from '../lib/pendingFiles';
+import {submitBooking} from '../lib/submitBooking';
 import BookingConfirmation,{BookingSendingState} from './BookingConfirmation';
 import {useTree} from '../lib/tree';
 import {formatCanadianPhone} from '../lib/canadianPhone';
@@ -20,12 +20,9 @@ import EventTimeColumn from './EventTimeColumn';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { useCart,readCart } from './cart';
-import { buildQuoteItems } from './quoteItems';
 import {apiRequest} from '../lib/api';
 import { useEventOrder } from './eventOrderContext';
-import { contract, aiFields, isAnswered, getPath, validValue, missingOrderFields, validateEventOrder, orderToLegacy, optionName, applyAccountProfile } from '../lib/eventOrderCore.mjs';
-import { getBookingSubmissionIdentity, bookingSubmissionReceipt, loadBookingSubmissionIdentity, storeBookingSubmissionIdentity } from './bookingSubmission';
+import { contract, aiFields, isAnswered, getPath, validValue, missingOrderFields, optionName } from '../lib/eventOrderCore.mjs';
 
 const labels={wedding_entrance:'Custom wedding entrance',ai_customization:'AI-assisted customization'};
 const labelsAr={arabic:'العربية',english:'الإنجليزية',kurdish:'الكردية',armenian:'الأرمنية',other:'أخرى',mixed:'مزيج'};
@@ -58,7 +55,8 @@ function OrderField({field,ar,user,optionNames={}}){
 }
 
 export default function QuotePage({lang,user,isSessionReady,onCreateServiceRequest,guided=false,submitSlot=null,autoSubmit=false,atomsConfirmed=false,embedded=false,onSubmissionStateChange,onOpenSmartCart}){
-  const ctx=useEventOrder(),cart=useCart(),ar=lang.lang==='ar';
+  const ctx=useEventOrder(),ar=lang.lang==='ar';
+  const cart=Object.fromEntries((ctx.order.equipment||[]).map(item=>[item.id,item]));
   const [state,setState]=useState({busy:false,error:'',done:null});
   useEffect(()=>{onSubmissionStateChange?.(state.done?'received':state.error?'error':state.busy||autoSubmit&&atomsConfirmed?'sending':'review');},[onSubmissionStateChange,state.done,state.error,state.busy,autoSubmit,atomsConfirmed]);
   const [tab,setTab]=useState(()=>firstIncompleteStep(ctx.order)),tabId=useId();
@@ -131,43 +129,12 @@ export default function QuotePage({lang,user,isSessionReady,onCreateServiceReque
     if(invalid){const section=invalid.closest('[data-draft-section]');if(guided&&section)selectTab(section.dataset.draftSection);requestAnimationFrame(()=>{invalid.focus();invalid.reportValidity();});setState({busy:false,error:tr('Please complete or correct the highlighted field.','يرجى إكمال أو تصحيح الحقل المحدد.'),done:null});return;}
     submitting.current=true;setState({busy:true,error:'',done:null});
     try{
-      // Finish current AI writes and persist the conversation before taking the submission snapshot.
-      const conversation=await ctx.flushConversation?.();
-      // Photos and documents stayed in this browser until now; upload them only at submission.
-      const uploadedFields={},stagedCopies=[];
-      for(const [field,kind] of [['photos','photo'],['files','file']]){const staged=ctx.getOrder().references?.[field]||[];if(staged.some(isPending)){const uploaded=await uploadStaged(staged,kind,ctx.token);uploadedFields[field]=uploaded;stagedCopies.push(...staged.filter(isPending));ctx.setField('references.'+field,uploaded);}}
-      // A signed-in client's name, email, phone and contact choices come from the account (the server uses it too); fill them in before checking, so a booking not yet imported is not rejected for them.
-      let current=ctx.getOrder();
-      // The signed-in session user may not carry the profile (name, phone, contact choices): import the account details, as the "Get from account" button does, before checking.
-      if(!current.accountDetailsImported){try{await ctx.importAccountDetails?.();}catch{/* the check below lists whatever is still missing */}current=ctx.getOrder();}
-      let order=applyAccountProfile(current,user);
-      // Use the uploaded addresses for this submission even if the draft refused the edit just above.
-      if(Object.keys(uploadedFields).length)order={...order,references:{...order.references,...uploadedFields}};
-      const issues=validateEventOrder(order,{submission:true});
-      if(issues.length){
-        if(guided)selectTab(bookingIssueStep(order,issues));
-        throw new Error(tr('Complete or correct: ','أكمل أو صحح: ')+issues.map(path=>contract.sections.flatMap(section=>section.fields).find(field=>field.key===path)?.[ar?'ar':'label']||path).join(', '));
-      }
       if(voucherInput.trim()&&(voucherState.busy||!voucher||voucher.code!==voucherInput.trim().toUpperCase()))throw new Error(tr('Wait for voucher validation or remove the invalid code.','انتظر التحقق من القسيمة أو أزل الرمز غير الصالح.'));
-      const payload={draftId:ctx.draftId,...(conversation?.messageIds?{conversationMessageIds:conversation.messageIds}:{}),order,event:orderToLegacy(order),items:buildQuoteItems(readCart(),order.services,{...lang.t.q.svcs,...serviceNames},order.event.name||order.event.type),...(voucher?{voucherCode:voucher.code}:{})};
-      submissionIdentity.current=getBookingSubmissionIdentity(payload,submissionIdentity.current||loadBookingSubmissionIdentity(submissionStorageKey));
-      storeBookingSubmissionIdentity(submissionStorageKey,submissionIdentity.current);
-      if(await ctx.save(order)!==true)throw new Error(tr('Your draft could not be saved. Please retry before submitting.','تعذر حفظ المسودة. يرجى إعادة المحاولة قبل الإرسال.'));
-      let supported=false;
-      try{const version=await apiRequest('/service-requests/order-contract');supported=version.canonicalOrder===true&&version.schemaVersion===contract.version&&version.idempotentSubmission===true&&version.draftConversation===true&&version.conversationReceipt===true;}catch{/* Never send a canonical order to an old server that would silently discard it. */}
-      if(!supported)throw new Error(tr('The booking server needs the event-order update before this request can be submitted. Nothing was submitted.','يحتاج خادم الحجز إلى تحديث طلبات الفعاليات الجديدة قبل الإرسال. لم يُرسل شيء.'));
-      const result=await onCreateServiceRequest({...payload,clientSubmissionId:submissionIdentity.current.id});
-      const receipt=bookingSubmissionReceipt(result);
-      if(!receipt)throw new Error(tr('The server did not return a booking reference. Check Client Workspace before retrying. Your form is still here.','لم يُرجع الخادم رقم الطلب. تحقق من مساحة العميل قبل المحاولة مجدداً. بقي النموذج هنا.'));
-      storeBookingSubmissionIdentity(submissionStorageKey,null);
-      for(const item of stagedCopies)await unstageFile(item.sha256);// sent: the browser copies of the uploaded files are no longer needed
-      setState({busy:true,error:'',done:receipt});
-      // Retire only after a durable receipt; the request keeps its own conversation snapshot.
-      const retired=await ctx.finish(receipt,result.item);
+      const {receipt,retired}=await submitBooking({draft:ctx,user,serviceNames:{...lang.t.q.svcs,...serviceNames},voucher,storageKey:submissionStorageKey,identity:submissionIdentity.current,onIdentity:value=>{submissionIdentity.current=value;},createRequest:onCreateServiceRequest,tr});
       setState({busy:false,error:retired?'':tr('Request sent. The old draft could not be cleared; please delete it before starting another.','تم إرسال الطلب. تعذر حذف المسودة السابقة؛ احذفها قبل البدء من جديد.'),done:receipt});
       // Sent from Echo AI: the client follows the request's status on the Booking tab of their dashboard (after the old draft is retired, so that call is never cut off).
       if(autoSubmit&&retired){try{localStorage.setItem('echo-booking-receipt',JSON.stringify({code:receipt,at:Date.now()}));}catch{/* the dashboard still lists the booking */}window.location.assign('/dashboard/bookings');}
-    }catch(error){setState({busy:false,error:error.message||tr('Could not submit your request.','تعذر إرسال الطلب.'),done:null});}
+    }catch(error){if(guided&&error.issues?.length)selectTab(bookingIssueStep(ctx.getOrder(),error.issues));setState({busy:false,error:error.message||tr('Could not submit your request.','تعذر إرسال الطلب.'),done:null});}
     finally{submitting.current=false;}
   };
   // Sent straight from Echo AI: once the signed-in client's draft is ready the booking goes out; the form only appears if something is missing and they ask to see it.
