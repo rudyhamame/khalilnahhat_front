@@ -5,6 +5,7 @@ const plan=(status,stage,journey={},options={})=>bookingNextAction({status,journ
 const ids=result=>result.actions.map(action=>action.id);
 test('admin next actions follow availability, quote, acceptance, payment and closed stages',()=>{
  assert.deepEqual(ids(plan('pending','requested',{repriceable:true},{admin:true})),['confirmDate','unavailable']);
+ assert.deepEqual(ids(plan('pending','modified',{repriceable:true},{admin:true})),['confirmDate','unavailable']);
  assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true})),['quote']);
  assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true,tab:'quote'})),['sendQuote']);
  assert.deepEqual(ids(plan('changes_requested','quote_ready',{repriceable:true},{admin:true,tab:'quote'})),['sendQuote']);
