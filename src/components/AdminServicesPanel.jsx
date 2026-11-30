@@ -1,4 +1,5 @@
 import {bookingNextAction} from '../lib/bookingNextAction';
+import {quoteForCurrentCycle} from '../lib/bookingQuoteCycle';
 import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
 import BookingNextAction from './BookingNextAction';
@@ -70,10 +71,14 @@ function bookingSections(request,ar=false) {
 }
 
 function buildDraft(request, currentDraft, defaults) {
+  const quoteCycleKey=`${request.modifiedAt||''}:${request.quotedAt||''}`;
+  if(currentDraft?.quoteCycleKey!==quoteCycleKey)currentDraft=null;
+  request=quoteForCurrentCycle(request);
   if(currentDraft?.quoteRevision!==(request.quoteRevision||0))currentDraft=null;
   // A quote that has not been published starts from the administrator's saved default terms; a published one keeps its own.
   const terms=!request.quotedAt&&defaults&&Object.keys(defaults).length?defaults:request;
   return {
+    quoteCycleKey,
     quoteRevision:request.quoteRevision||0,
     proposalRevision:currentDraft?.proposalRevision,
     items:currentDraft?.items||request.items,
@@ -107,7 +112,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const [selectedId,setSelectedId]=useState(null);
   const savedRequest=requests.find(request=>request.id===selectedId)||requests[0];
   const modifications=useBookingModifications(savedRequest,onQuoteAction,{admin:true,token,ar});
-  const selectedRequest=savedRequest?{...savedRequest,order:modifications.order}:undefined;
+  const selectedRequest=savedRequest?{...quoteForCurrentCycle(savedRequest),order:modifications.order}:undefined;
   const [bookingTab,setBookingTab]=useState('details');
   // Portrait / tablet: each column of the Booking tab is a full-size tab, the tab bar is the first row of the page (same as the client dashboard).
   const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';

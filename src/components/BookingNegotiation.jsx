@@ -2,6 +2,7 @@ import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Tag} from 'lucide-react';
+import {offerInCurrentCycle} from '../lib/bookingQuoteCycle';
 import {useTree} from '../lib/tree';
 import {sortQuoteLines,quoteLineName} from '../lib/quoteAtoms';
 import {withRentalPrice,quoteTotals} from '../lib/quoteTotals.mjs';
@@ -74,10 +75,11 @@ function Popup({title,onClose,closeLabel,children}){
 // The offer revisions as tabs: Revision 1 - Revision 2 - ... Each tab builds the table from its own revision; the newest opens first and older ones are read-only.
 export function OfferRevisionTabs({request,ar=false,...latestProps}) {
  const tr=text=>bookingText(text,ar);
- const history=[...(request.negotiationHistory?.length?request.negotiationHistory:[request.negotiation])].filter(Boolean).sort((a,b)=>a.revision-b.revision);
+ const history=[...(request.negotiationHistory?.length?request.negotiationHistory:[request.negotiation])].filter(offer=>offerInCurrentCycle(request,offer)).sort((a,b)=>a.revision-b.revision);
  const newest=history.at(-1)?.revision;
  const [picked,setPicked]=useState(newest);
  useEffect(()=>{setPicked(newest);},[newest]);
+ if(!history.length||!offerInCurrentCycle(request,request.negotiation))return null;
  const offer=picked===newest?request.negotiation:history.find(item=>item.revision===picked)||request.negotiation;
  const isNewest=offer.revision===newest;
  const state=item=>item.refused?tr('Refused'):item.resolvedAt?(item.withdrawn?tr('Withdrawn'):tr('Answered')):tr('Awaiting review');
@@ -90,10 +92,10 @@ export function OfferRevisionTabs({request,ar=false,...latestProps}) {
 export function OfferReviewButton({request,onAdopt,onRefuse,onEditOffer,onModify,ar=false}) {
  const [draftPrices,setDraftPrices]=useState({});
  const tr=text=>bookingText(text,ar),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- if(!request.negotiation)return null;
+ useEffect(()=>{setDraftPrices(Object.fromEntries(Object.entries(request.negotiation?.teamPrices||{})));},[request.negotiation?.revision,request.negotiation?.teamPrices]);
+ if(!offerInCurrentCycle(request,request.negotiation))return null;
  const pending=!request.negotiation.resolvedAt;
  const offerItems=request.negotiation.items||[];
- useEffect(()=>{setDraftPrices(Object.fromEntries(Object.entries(request.negotiation?.teamPrices||{})));},[request.negotiation?.revision,request.negotiation?.teamPrices]);
  // The reply prices stay in this form until Accept, Modify or Refuse is pressed: nothing is sent or saved on its own.
  const editPrices=withRentalPrice(offerItems,Object.fromEntries(offerItems.map(item=>[item.serviceId,draftPrices[item.serviceId]===''?0:draftPrices[item.serviceId]])));
  const modify=async items=>{if(busy||!window.confirm(tr('Modify this offer? Your reply prices become the quote and the client is notified.')))return;setBusy(true);setError('');try{await onModify(items);setOpen(false);}catch(failure){setError(failure.message||tr('Action failed.'));}finally{setBusy(false);}};
