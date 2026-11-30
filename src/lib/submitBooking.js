@@ -1,8 +1,7 @@
 import {contract,applyAccountProfile,validateEventOrder,orderToLegacy} from './eventOrderCore.mjs';
-import {isPending,withoutPending,uploadStaged,unstageFile} from './pendingFiles.js';
+import {isPending,withoutPending} from './bookingAttachments.js';
 import {buildQuoteItems} from './bookingQuoteItems.js';
 import {getBookingSubmissionIdentity,bookingSubmissionReceipt,loadBookingSubmissionIdentity,storeBookingSubmissionIdentity} from '../echo/bookingSubmission.js';
-import {apiRequest} from './api.js';
 
 export function bookingServerCompatible(version){return version?.canonicalOrder===true&&version.schemaVersion===contract.version&&version.idempotentSubmission===true&&version.draftConversation===true&&version.conversationReceipt===true;}
 export function bookingSubmissionPayload(order,{draftId,conversation,serviceNames={},voucher}={}){
@@ -12,13 +11,13 @@ export function bookingSubmissionPayload(order,{draftId,conversation,serviceName
 const failure=(message,code,issues=[])=>Object.assign(new Error(message),{code,issues});
 // One transaction for manual submission and the reviewed Echo AI smart cart.
 // Only a durable server receipt may retire a draft or its local attachments.
-export async function submitBooking({draft,user,serviceNames,voucher,storageKey,identity,onIdentity=()=>{},createRequest,tr=(en)=>en},{request=apiRequest,upload=uploadStaged,unstage=unstageFile}={}){
+export async function submitBooking({draft,user,serviceNames,voucher,storageKey,identity,onIdentity=()=>{},createRequest,tr=(en)=>en,fieldLabel=path=>contract.sections.flatMap(section=>section.fields).find(field=>field.key===path)?.label||path},{request,upload,unstage}){
  const conversation=await draft.flushConversation?.();
  if(!draft.getOrder().accountDetailsImported)await draft.importAccountDetails?.();
  let order=applyAccountProfile(draft.getOrder(),user);
  const validate=input=>{
   const issues=validateEventOrder(input,{submission:true});
-  if(issues.length)throw failure(tr('Complete or correct: ','أكمل أو صحح: ')+issues.map(path=>contract.sections.flatMap(section=>section.fields).find(field=>field.key===path)?.label||path).join(', '),'BOOKING_DETAILS_REQUIRED',issues);
+  if(issues.length)throw failure(tr('Complete or correct: ','أكمل أو صحح: ')+issues.map(fieldLabel).join(', '),'BOOKING_DETAILS_REQUIRED',issues);
  };
  validate(withoutPending(order));
  let compatible=false;try{compatible=bookingServerCompatible(await request('/service-requests/order-contract'));}catch{/* An old/unavailable server must not discard the canonical order. */}

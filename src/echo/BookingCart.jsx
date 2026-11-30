@@ -2,18 +2,14 @@ import {useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ClipboardList} from 'lucide-react';
 import {useEventOrder} from './eventOrderContext';
-import {createEventOrder} from '../lib/eventOrderCore.mjs';
+import {treeAtomProgress} from '../lib/treeAtoms';
 import {PUBLIC_PAGE_PATHS} from '../lib/publicPages';
 import './bookingCart.css';
 
-const leaves=value=>value&&typeof value==='object'?Object.entries(value).reduce((sum,[key,child])=>sum+(key==='timezone'?0:leaves(child)),0):1;
-const BLANK_EVENT=createEventOrder().event;
-
-// Anything entered counts: event type, date, times, guests, venue and the rest, as well as services and equipment.
-const filled=value=>value&&typeof value==='object'?Object.entries(value).reduce((total,[key,child])=>total+(key==='timezone'?0:filled(child)),0):(value===null||value===undefined||value===''||value===false?0:1);
+// Header, review and footer count the same applicable Booking Tree atoms.
 export function bookingProgress(order){
- const services=order?.services||[],items=order?.equipment||[],count=services.length+items.length+filled(order?.event);
- return {count,total:Math.max(count,leaves(BLANK_EVENT)+services.length+items.length)};
+ const atoms=treeAtomProgress(order);
+ return {count:atoms.filter(atom=>atom.done).length,total:atoms.length};
 }
 
 // Header "Booking n/total" button. The data atoms live in one place only: the Booking review column on the Echo AI page.

@@ -1,3 +1,4 @@
+import {bookingProcessAuditGuide,bookingProcessAuditGuideRoute} from './bookingProcessAuditGuide.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ import {eventAtomAuditGuide,eventAtomAuditGuideRoute} from './eventAtomAuditGuid
 import {servicesAuditGuide,servicesAuditGuideRoute} from './servicesAuditGuide.js';
 import {liveStudioAuditGuide,liveStudioAuditGuideRoute} from './liveStudioAuditGuide.js';
 
-const guides=[['liveStreamGuide',liveStreamGuide,operationsGuideRoute],['catalogBookingGuide',catalogBookingGuide,catalogBookingGuideRoute],['echoBrainGuide',echoBrainGuide,echoBrainGuideRoute],['bookingDataAtomsGuide',bookingDataAtomsGuide,bookingDataAtomsGuideRoute],['eventAtomAuditGuide',eventAtomAuditGuide,eventAtomAuditGuideRoute],['servicesAuditGuide',servicesAuditGuide,servicesAuditGuideRoute],['liveStudioAuditGuide',liveStudioAuditGuide,liveStudioAuditGuideRoute]];
+const guides=[['bookingProcessAuditGuide',bookingProcessAuditGuide,bookingProcessAuditGuideRoute],['liveStreamGuide',liveStreamGuide,operationsGuideRoute],['catalogBookingGuide',catalogBookingGuide,catalogBookingGuideRoute],['echoBrainGuide',echoBrainGuide,echoBrainGuideRoute],['bookingDataAtomsGuide',bookingDataAtomsGuide,bookingDataAtomsGuideRoute],['eventAtomAuditGuide',eventAtomAuditGuide,eventAtomAuditGuideRoute],['servicesAuditGuide',servicesAuditGuide,servicesAuditGuideRoute],['liveStudioAuditGuide',liveStudioAuditGuide,liveStudioAuditGuideRoute]];
 test('every admin guide is listed on the guide page, has a unique id, a valid review date and the route of its own id',()=>{
  const page=readFileSync(new URL('../ServiceOperationsGuide.jsx',import.meta.url),'utf8');
  assert.equal(new Set(guides.map(([,guide])=>guide.id)).size,guides.length);

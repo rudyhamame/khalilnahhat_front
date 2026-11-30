@@ -23,3 +23,6 @@ test('settled booking prices remain intact',()=>{
  assert.equal(quoteForCurrentCycle({...request,journey:{isBooked:true}}).items[0].unitPrice,120);
  assert.equal(quoteForCurrentCycle({...request,payments:[{amountCents:100,voided:false}]}).deposit,948.97);
 });
+test('reported deposits protect the current quote during contact-only profile synchronization',()=>{
+ assert.equal(quoteForCurrentCycle({...request,depositSentAt:'2026-11-29T20:30:00Z'}).items[0].unitPrice,120);
+});

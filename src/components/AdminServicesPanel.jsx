@@ -20,7 +20,7 @@ import BookingFiles from './BookingFiles';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
 import {OfferReviewButton} from './BookingNegotiation';
 import {quoteTotals,withRentalPrice} from '../lib/quoteTotals.mjs';
-import {quoteDiscountDefaults} from '../lib/bookingVoucher';
+import {buildQuoteDraft as buildDraft,patchQuoteDraft,quoteDraftTotals} from '../lib/bookingQuoteDraft';
 import {useTree} from '../lib/tree';
 import {quoteLineName} from '../lib/quoteAtoms';
 import {mapsLink} from '../lib/mapsLink';
@@ -70,38 +70,6 @@ function bookingSections(request,ar=false) {
   return sections.map(section=>({...section,rows:section.rows.filter(([,value])=>hasDetail(value))})).filter(section=>section.required||section.rows.length);
 }
 
-function buildDraft(request, currentDraft, defaults) {
-  const quoteCycleKey=`${request.modifiedAt||''}:${request.quotedAt||''}`;
-  if(currentDraft?.quoteCycleKey!==quoteCycleKey)currentDraft=null;
-  request=quoteForCurrentCycle(request);
-  if(currentDraft?.quoteRevision!==(request.quoteRevision||0))currentDraft=null;
-  // A quote that has not been published starts from the administrator's saved default terms; a published one keeps its own.
-  const terms=!request.quotedAt&&defaults&&Object.keys(defaults).length?defaults:request;
-  return {
-    quoteCycleKey,
-    quoteRevision:request.quoteRevision||0,
-    proposalRevision:currentDraft?.proposalRevision,
-    items:currentDraft?.items||request.items,
-    adminNote: currentDraft?.adminNote ?? request.adminNote ?? '',
-    validDays: currentDraft?.validDays ?? terms.validDays ?? 7,
-    taxPercent: currentDraft?.taxPercent ?? request.taxPercent ?? 13,
-    ...quoteDiscountDefaults(request,currentDraft),
-    depositAmount: currentDraft?.depositAmount ?? request.deposit ?? 0,
-    depositType: currentDraft?.depositType ?? 'amount',
-    depositPercent: currentDraft?.depositPercent ?? '',
-    paymentInstructions: currentDraft?.paymentInstructions ?? terms.paymentInstructions ?? '',
-    paymentOptions: currentDraft?.paymentOptions ?? terms.paymentOptions ?? [],
-    etransferEmail: currentDraft?.etransferEmail ?? terms.etransferEmail ?? '',
-    prices: Object.fromEntries(
-      (currentDraft?.items||request.items).map((item) => [
-        item.serviceId,
-        currentDraft?.prices?.[item.serviceId] ?? (item.unitPrice ?? item.defaultUnitPrice ?? ''),
-      ]),
-    ),
-  };
-}
-
-
 function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar=false }) {
   const {catalog:treeCatalog,equipment:treeEquipment}=useTree(); // the same live catalogue the Booking page numbers its equipment from
   const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
@@ -118,7 +86,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';
   const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia(MQ).matches),[col,setCol]=useState('list');
   useEffect(()=>{const query=window.matchMedia(MQ),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
-  const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','quote_accepted','deposit_paid','booked'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
+  const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','quote_accepted','deposit_sent','deposit_paid','booked','paid_in_full'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
   const activeTab=bookingTab==='files'&&selectedRequest?'files':bookingTab==='quote'&&hasQuote?'quote':'details';
   const [drafts, setDrafts] = useState({});
   const [publishingId, setPublishingId] = useState('');
@@ -163,28 +131,12 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     [requests.length,ar],
   );
 
-  const updatePrice = (requestId, serviceId, value) => {
-    setDrafts((current) => ({
-      ...current,
-      [requestId]: {
-        ...current[requestId],
-        prices: {
-          ...current[requestId]?.prices,
-          [serviceId]: value,
-        },
-      },
-    }));
-  };
-
-  const updateNote = (requestId, value) => {
-    setDrafts((current) => ({
-      ...current,
-      [requestId]: {
-        ...current[requestId],
-        adminNote: value,
-      },
-    }));
-  };
+  const patchDraft=(id,patch)=>setDrafts(current=>{
+    const request=requests.find(item=>item.id===id);if(!request)return current;
+    return {...current,[id]:patchQuoteDraft(request,current[id],patch,termsDefaults)};
+  });
+  const updatePrice=(id,serviceId,value)=>patchDraft(id,base=>({prices:{...base.prices,[serviceId]:value}}));
+  const updateNote=(id,value)=>patchDraft(id,{adminNote:value});
 
   const runAction = async (request, action, body) => {
     setStatuses((current) => ({ ...current, [request.id]: '' }));
@@ -197,8 +149,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     }
   };
 
-  const setField = (id, field, value) =>
-    setDrafts((current) => ({ ...current, [id]: { ...current[id], [field]: value } }));
+  const setField=(id,field,value)=>patchDraft(id,{[field]:value});
 
   const publishQuote = async (request) => {
     if(modifications.count){setStatuses(current=>({...current,[request.id]:ar?'حدّث الحجز أولاً لحفظ التعديلات المعلّقة.':'Update the booking first to save your pending changes.'}));return;}
@@ -298,7 +249,7 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
             // The Quote column appears only once the date is confirmed (Booking date available or later), or when a quote already exists.
             const showQuote=hasQuote;
             const feedback=statuses[request.id]===tr('Availability saved and emailed to the customer.')?'':statuses[request.id];
-            const totals=quoteTotals({...draft,items:draft.items.map(item=>({...item,unitPrice:Number(withRentalPrice(draft.items,draft.prices)?.[item.serviceId]||0)}))});
+            const totals=quoteDraftTotals(draft);
 
             return (
               <div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={showQuote?'on':'off'}>

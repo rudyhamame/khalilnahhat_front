@@ -1,3 +1,4 @@
+import {uploadStaged,unstageFile} from '../lib/pendingFiles';
 import {submitBooking} from '../lib/submitBooking';
 import BookingConfirmation,{BookingSendingState} from './BookingConfirmation';
 import {useTree} from '../lib/tree';
@@ -22,13 +23,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import {apiRequest} from '../lib/api';
 import { useEventOrder } from './eventOrderContext';
-import { contract, aiFields, isAnswered, getPath, validValue, missingOrderFields, optionName } from '../lib/eventOrderCore.mjs';
+import {fieldName, aiFields, isAnswered, getPath, validValue, missingOrderFields, optionName } from '../lib/eventOrderCore.mjs';
 
 const labels={wedding_entrance:'Custom wedding entrance',ai_customization:'AI-assisted customization'};
 const labelsAr={arabic:'العربية',english:'الإنجليزية',kurdish:'الكردية',armenian:'الأرمنية',other:'أخرى',mixed:'مزيج'};
 const optionLabel=(value,ar)=>(ar&&labelsAr[value])||(value==='mixed'?'Mix':labels[value])||(optionName('services',value,ar)!==value?optionName('services',value,ar):null)||value.replaceAll('_',' ').replace(/^./,letter=>letter.toUpperCase());
 
-function OrderField({field,ar,user,optionNames={}}){
+function OrderField({field,ar,optionNames={}}){
   const ctx=useEventOrder(),value=getPath(ctx.order,field.key);
   const format=v=>Array.isArray(v)?v.join('\n'):v===null||v===undefined?'':String(v);
   const [raw,setRaw]=useState(()=>format(value));
@@ -130,7 +131,7 @@ export default function QuotePage({lang,user,isSessionReady,onCreateServiceReque
     submitting.current=true;setState({busy:true,error:'',done:null});
     try{
       if(voucherInput.trim()&&(voucherState.busy||!voucher||voucher.code!==voucherInput.trim().toUpperCase()))throw new Error(tr('Wait for voucher validation or remove the invalid code.','انتظر التحقق من القسيمة أو أزل الرمز غير الصالح.'));
-      const {receipt,retired}=await submitBooking({draft:ctx,user,serviceNames:{...lang.t.q.svcs,...serviceNames},voucher,storageKey:submissionStorageKey,identity:submissionIdentity.current,onIdentity:value=>{submissionIdentity.current=value;},createRequest:onCreateServiceRequest,tr});
+      const {receipt,retired}=await submitBooking({draft:ctx,user,serviceNames:{...lang.t.q.svcs,...serviceNames},voucher,storageKey:submissionStorageKey,identity:submissionIdentity.current,onIdentity:value=>{submissionIdentity.current=value;},createRequest:onCreateServiceRequest,tr,fieldLabel:path=>fieldName(path,ar)},{request:apiRequest,upload:uploadStaged,unstage:unstageFile});
       setState({busy:false,error:retired?'':tr('Request sent. The old draft could not be cleared; please delete it before starting another.','تم إرسال الطلب. تعذر حذف المسودة السابقة؛ احذفها قبل البدء من جديد.'),done:receipt});
       // Sent from Echo AI: the client follows the request's status on the Booking tab of their dashboard (after the old draft is retired, so that call is never cut off).
       if(autoSubmit&&retired){try{localStorage.setItem('echo-booking-receipt',JSON.stringify({code:receipt,at:Date.now()}));}catch{/* the dashboard still lists the booking */}window.location.assign('/dashboard/bookings');}

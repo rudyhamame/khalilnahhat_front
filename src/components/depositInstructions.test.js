@@ -45,3 +45,13 @@ test('client can report a sent deposit and sees pending verification instead of 
  assert.match(html,/data-step="deposit_sent"/);assert.match(html,/You sent the deposit/);
  assert.doesNotMatch(html,/data-step="deposit_paid"/);
 });
+
+test('withdrawal disappears after reported or recorded deposits even with an older server permission',async()=>{
+ const {default:Actions}=await vite.ssrLoadModule('/src/components/ClientBookingHeaderActions.jsx');
+ const unpaid={...request,journey:{...request.journey,clientCancellable:true}};
+ assert.match(renderToStaticMarkup(createElement(Actions,{request:unpaid})),/Withdraw booking/);
+ for(const patch of [{depositSentAt:'2099-01-04T12:00:00Z'},{payments:[{amountCents:1000,voided:false}]},{status:'confirmed',journey:{...unpaid.journey,isBooked:true}}]){
+  const html=renderToStaticMarkup(createElement(Actions,{request:{...unpaid,...patch}}));
+  assert.doesNotMatch(html,/Withdraw booking/);assert.match(html,/Download as PDF/);
+ }
+});
