@@ -48,6 +48,8 @@ function RecordPayment({ row, onRecord, onDone }) {
 
 function AdminTransactionsPanel({ requests = [], onRefresh, onRecord }) {
   const [busy, setBusy] = useState(false), [status, setStatus] = useState('');
+  const focusId = new URLSearchParams(window.location.search).get('booking');
+  const focusRow = (node) => node?.scrollIntoView({ block: 'center' });
   const rows = useMemo(() => bookingEarnings(requests), [requests]);
   const totals = useMemo(() => sumBookings(rows), [rows]);
   const currency = rows[0]?.currency || 'CAD';
@@ -70,7 +72,7 @@ function AdminTransactionsPanel({ requests = [], onRefresh, onRecord }) {
       <table className="at-table">
         <thead><tr><th scope="col">Booking</th><th scope="col">Event date</th><th scope="col">Quote total</th><th scope="col">Tax</th><th scope="col">Earning</th><th scope="col">Received</th><th scope="col">Outstanding</th><th scope="col">Status</th><th scope="col">Payment</th></tr></thead>
         <tbody>
-          {rows.map((row) => <tr key={row.id}>
+          {rows.map((row) => <tr key={row.id} ref={row.id===focusId?focusRow:undefined} className={row.id===focusId?'at-attention':undefined}>
             <th scope="row"><strong>{row.code}</strong><small>{row.customer}{row.email && row.email !== row.customer ? ` · ${row.email}` : ''}</small></th>
             <td>{day(row.date)}</td>
             <td>{money(row.total, row.currency)}</td>

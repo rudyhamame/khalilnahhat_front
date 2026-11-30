@@ -7,6 +7,22 @@ SHA=${1:?commit sha}
 ROOT=/srv/rh/projects/khalil-front
 NEW=$ROOT/ci-dist/$SHA
 [ -f "$NEW/index.html" ] || { echo "missing upload $NEW"; exit 1; }
+# Include only growth: old hashed assets remain in the deployed website.
+GROWTH=$(python3 - "$NEW" "$ROOT/dist" <<'PYUSAGE'
+import os,sys
+new,current=sys.argv[1:];growth=0
+for folder,_,files in os.walk(new):
+ for name in files:
+  source=os.path.join(folder,name);target=os.path.join(current,os.path.relpath(source,new))
+  if os.path.islink(source): continue
+  growth+=os.path.getsize(source)-(os.path.getsize(target) if os.path.isfile(target) else 0)
+print(max(0,growth))
+PYUSAGE
+)
+if [ "$(docker exec deploy-rh-khalil-api-1 node -e 'console.log(Number(process.env.ECHO_STORAGE_LIMIT_BYTES)>0)')" = true ]; then
+ STORAGE_LEASE=$(docker exec deploy-rh-khalil-api-1 node scripts/storage-deployment.cjs reserve "$GROWTH")
+ trap 'docker exec deploy-rh-khalil-api-1 node scripts/storage-deployment.cjs release "$STORAGE_LEASE" >/dev/null 2>&1 || true' EXIT
+fi
 REL=$ROOT/releases/$(date -u +%Y%m%d-%H%M%S)-${SHA:0:8}
 mkdir -p "$REL"; cp -p "$ROOT/dist/index.html" "$REL/previous-index.html"
 rsync -a --exclude index.html "$NEW/" "$ROOT/dist/"

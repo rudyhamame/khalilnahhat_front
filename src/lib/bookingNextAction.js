@@ -5,7 +5,7 @@ export function bookingNextAction(request,{admin=false,pending=0,tab='details',a
  if(status==='cancelled')return result('Booking closed','الحجز مغلق');
  if(pending)return result('Submit your changes','إرسال تعديلاتك');
  if(status==='expired')return admin?result('Reactivate the quote','إعادة تفعيل العرض',j.extendable?[['reactivate','Reactivate quote','إعادة تفعيل العرض',true]]:[]):result('Contact the team','التواصل مع الفريق',[['contact','Chat with Echo','محادثة إيكو',true]]);
- if(j.isBooked||stage==='booked')return result(admin?'Prepare the event':'Plan your event',admin?'تجهيز المناسبة':'تخطيط مناسبتك',[['planning',admin?'Event planning':'Plan event','تخطيط المناسبة',true]]);
+ if(j.isBooked||stage==='booked')return result('','',[]);
  if(admin){
   if(stage==='deposit_sent')return result('Verify and record the deposit','التحقق من العربون وتسجيله',[['deposit','Record deposit','تسجيل العربون',true]]);
   if(j.canRecordDeposit||status==='accepted'||stage==='deposit_paid')return result('Record or review the deposit','تسجيل العربون أو مراجعته',[['deposit','Record deposit','تسجيل العربون',true]]);

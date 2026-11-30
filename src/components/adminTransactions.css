@@ -34,3 +34,15 @@
 .at-record select{padding:6px 8px;border:1px solid #363947;border-radius:8px;background:#16171d;color:inherit;font:inherit;font-size:12.5px}
 .at-record .secondary-button{min-height:32px;padding:0 12px;font-size:12.5px}
 .at-record small{color:#e8a29d}
+
+/* The booking that sent you here blinks until it is dealt with. */
+@keyframes at-blink{0%,100%{background:transparent}50%{background:color-mix(in srgb,#f5b942 30%,transparent)}}
+.at-table tr.at-attention{animation:at-blink 1s ease-in-out 6}
+
+/* Payment cell fits the row: amount, method and button on one line. */
+.at-table td:last-child{padding:8px 12px;vertical-align:middle}
+.at-record{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.at-record>span{flex:1 1 100%;text-align:right}
+.at-record select{flex:0 1 110px;min-width:0}
+.at-record .secondary-button{flex:0 0 auto;white-space:nowrap}
+.at-record small{flex:1 1 100%;text-align:right}

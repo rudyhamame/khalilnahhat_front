@@ -270,9 +270,8 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
     if(action==='unavailable'){setUnavailableRequest(request);return;}
     if(action==='quote'){setBookingTab('quote');return;}
     if(action==='sendQuote')return publishQuote(request);
-    if(action==='deposit'){revealNext('quote','#booking-payment-form');return;}
+    if(action==='deposit'){window.history.pushState({},'',`/admin/transactions?booking=${encodeURIComponent(request.id)}`);window.dispatchEvent(new PopStateEvent('popstate'));return;}
     if(action==='reactivate')return runAction(request,'extend',{days:Number(drafts[request.id]?.validDays)||7});
-    if(action==='planning'){revealNext('details','#admin-booking-planning');return;}
     if(action==='contact')revealNext(activeTab,'.meeting-room-chat textarea,.meeting-room-chat input');
   };
 
@@ -343,35 +342,6 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                 {draft.proposalRevision&&<p role="status">Editing client offer {draft.proposalRevision}. Publishing sends a new quote for the client to accept or decline.</p>}
                 <BookingQuoteEditor overview termsExtra={request.journey.extendable && request.quotedAt ? <div className="bqe-extend"><button type="button" className="secondary-button" onClick={() => runAction(request, 'extend', { days: Number(draft.validDays) || 7 })}>{request.journey.adminNext === 'reactivate_or_close' ? tr("Reactivate") : tr("Extend")} {Number(draft.validDays) || 7} {ar?'أيام':'days'}</button></div> : null} termsDefaults={termsDefaults} onApplyTerms={()=>{for(const key of ['validDays','paymentInstructions','paymentOptions','etransferEmail'])setField(request.id,key,termsDefaults[key]??(key==='paymentOptions'?[]:''));}} onSaveTerms={()=>saveTerms(request)} request={request} draft={draft} totals={totals} catalog={treeCatalog} equipment={treeEquipment} ar={ar} editable={request.journey.repriceable&&!publishingId} rateFeedback={rateFeedback[request.id]}
                   onPriceChange={(id,value)=>updatePrice(request.id,id,value)} onFieldChange={(key,value)=>setField(request.id,key,value)} onNoteChange={value=>updateNote(request.id,value)} onFillRates={()=>fillFromEngine(request,draft)}/>
-                {(request.journey.canRecordDeposit||request.journey.isBooked||(request.payments||[]).length>0)&&<h4 className="booking-section-title">{tr("Payments")}</h4>}
-                {request.journey.canRecordDeposit||request.journey.isBooked ? (
-                  <form id="booking-payment-form" className="admin-service-request-terms" onSubmit={(e) => {
-                    e.preventDefault();
-                    const f = Object.fromEntries(new FormData(e.target));
-                    runAction(request, 'payments', { kind: f.kind, amount: Number(f.amount), method: f.method, reference: f.reference });
-                    e.target.reset();
-                  }}>
-                    <AdminSelect name="kind" defaultValue={request.journey.canRecordDeposit ? 'deposit' : 'balance'}>
-                      {request.journey.canRecordDeposit ? <option value="deposit">{tr("Deposit")}</option> : <><option value="balance">{tr("Balance")}</option><option value="refund">{tr("Refund")}</option></>}
-                    </AdminSelect>
-                    <input name="amount" type="number" min="0.01" step="0.01" required placeholder={tr("Amount (CAD)")} />
-                    <AdminSelect name="method" defaultValue="etransfer">
-                      <option value="etransfer">{tr("E-transfer")}</option><option value="cheque">{tr("Cheque")}</option><option value="bank_transfer">{tr("Bank transfer")}</option><option value="other">{tr("Other")}</option>
-                    </AdminSelect>
-                    <input name="reference" placeholder={tr("Reference (optional)")} />
-                    <button type="submit" className="primary-button">{tr("RECORD PAYMENT")}</button>
-                  </form>
-                ) : null}
-                {(request.payments || []).length ? (
-                  <ul className="admin-service-request-terms">
-                    {request.payments.map((p) => (
-                      <li key={p.id} style={p.voided ? { textDecoration: 'line-through' } : undefined}>
-                        {`${new Date(p.paidAt).toLocaleDateString(bookingLocale(ar))} · ${p.kind} · ${p.method} · ${money(p.amountCents / 100)}${p.reference ? ` · ${p.reference}` : ''} `}
-                        {p.voided ? null : <button type="button" className="secondary-button" onClick={() => window.confirm(tr("Void this payment entry?")) && runAction(request, `payments/${p.id}/void`)}>{tr("Void")}</button>}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
                 </div>
               </aside>}
               <aside className="admin-booking-contact-aside" aria-label={ar?'الدردشة والمكالمات مع العميل':'Chat and calls with client'}><CallChatPanel key={request.id} bookingId={request.id} token={token} ar={ar}/></aside>
