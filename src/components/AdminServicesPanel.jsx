@@ -1,3 +1,4 @@
+import {revealBookingStatus} from '../lib/bookingStatusNavigation';
 import {bookingNextAction} from '../lib/bookingNextAction';
 import {quoteForCurrentCycle} from '../lib/bookingQuoteCycle';
 import useBookingModifications from './useBookingModifications';
@@ -70,7 +71,10 @@ function bookingSections(request,ar=false) {
   return sections.map(section=>({...section,rows:section.rows.filter(([,value])=>hasDetail(value))})).filter(section=>section.required||section.rows.length);
 }
 
-function AdminServicesPanel({ requests:inputRequests, onPublishQuote, onQuoteAction, token, ar=false }) {
+function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPublishQuote, onQuoteAction:performQuoteAction, token, ar=false }) {
+  const showBookingStatus=()=>{setBookingTab('details');setCol('status');revealBookingStatus('.admin-booking-layout');};
+  async function onQuoteAction(...args){const result=await performQuoteAction(...args);if(result!==false)showBookingStatus();return result;}
+  async function onPublishQuote(...args){const result=await performPublishQuote(...args);if(result!==false)showBookingStatus();return result;}
   const [voucherLoads,setVoucherLoads]=useState({});
   const requests=useMemo(()=>inputRequests.map(request=>{const loaded=voucherLoads[request.id],code=request.order?.additional?.voucherCode?.trim().toUpperCase();return !request.voucher&&loaded?.code===code&&loaded?.voucher?{...request,voucher:loaded.voucher}:request;}),[inputRequests,voucherLoads]);
   const {catalog:treeCatalog,equipment:treeEquipment}=useTree(); // the same live catalogue the Booking page numbers its equipment from
@@ -79,7 +83,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote, onQuoteAct
   const mailApi=useMemo(()=>createMailApi(token),[token]);
   const composer=useMailboxDraft({owner:'admin-booking-requests',api:mailApi,onSent:()=>{}});
   const composeTo=address=>{if(!composer.draft){composer.compose();composer.edit('to',address);}else composer.compose();};
-  const [selectedId,setSelectedId]=useState(null);
+  const [selectedId,setSelectedId]=useState(()=>typeof window==='undefined'?null:new URLSearchParams(window.location.search).get('booking'));
   const savedRequest=requests.find(request=>request.id===selectedId)||requests[0];
   const modifications=useBookingModifications(savedRequest,onQuoteAction,{admin:true,token,ar});
   const selectedRequest=savedRequest?{...quoteForCurrentCycle(savedRequest),order:modifications.order}:undefined;
@@ -97,7 +101,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote, onQuoteAct
   const [bookingTab,setBookingTab]=useState('details');
   // Portrait / tablet: each column of the Booking tab is a full-size tab, the tab bar is the first row of the page (same as the client dashboard).
   const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';
-  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia(MQ).matches),[col,setCol]=useState('list');
+  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia(MQ).matches),[col,setCol]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('booking')?'status':'list');
   useEffect(()=>{const query=window.matchMedia(MQ),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
   const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','quote_accepted','deposit_sent','deposit_paid','booked','paid_in_full'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
   const activeTab=bookingTab==='files'&&selectedRequest?'files':bookingTab==='quote'&&hasQuote?'quote':'details';

@@ -37,7 +37,7 @@ test('opening the Quote tab never turns a pipeline action into publication',()=>
  for(const [status,stage,journey] of [['pending','available',{repriceable:true}],['changes_requested','quote_ready',{repriceable:true}],['quoted','quote_ready',{repriceable:true,awaitingClient:true}]]){
   for(const tab of ['details','quote']){
    const next=plan(status,stage,journey,{admin:true,tab});
-   assert.deepEqual(ids(next),['quote']);assert.equal(next.actions[0].label,'Prepare quote');
+   assert.deepEqual(ids(next),['quote']);assert.equal(next.actions[0].label,status==='quoted'?'Edit quote':'Prepare quote');
   }
  }
 });

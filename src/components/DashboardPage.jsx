@@ -1,3 +1,4 @@
+import {revealBookingStatus} from '../lib/bookingStatusNavigation';
 import BookingPaymentsPanel from './BookingPaymentsPanel';
 import {moveBookingTab} from '../lib/bookingTabNavigation';
 import BookingHistory from './BookingHistory';
@@ -45,7 +46,8 @@ function StatusSteps({ journey, request, ar=false, onUndo, onClientStep, onQuote
   return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" renderStepExtra={(key,i,now)=>key.startsWith('quote_accepted-')&&i===now&&journey.canRecordDeposit?<DepositInstructions request={request} ar={ar} compact onQuoteAction={onQuoteAction}/>:null} onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
-function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
+function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,ar=false}){
+ async function onQuoteAction(...args){const result=await performQuoteAction(...args);if(result!==false){setBookingTab('details');setCol('status');revealBookingStatus('.client-booking-requests');}return result;}
  const tr=text=>bookingText(text,ar);
  const [selectedId]=useState(()=>typeof window==='undefined'?'':new URLSearchParams(window.location.search).get('booking')||'');
  const savedRequest=requests.find(request=>request.id===selectedId)||requests[0];

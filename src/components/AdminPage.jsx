@@ -993,7 +993,7 @@ function AdminPage({
             <AdminTransactionsPanel
               requests={serviceRequests}
               onRefresh={onRefreshTransactions}
-              onRecord={(id, body) => onQuoteAction(id, 'payments', body)}
+              onRecord={async(id,body)=>{const result=await onQuoteAction(id,'payments',body);if(new URLSearchParams(window.location.search).get('booking')===id){window.history.pushState({},'',`/admin/services?booking=${encodeURIComponent(id)}`);window.dispatchEvent(new PopStateEvent('popstate'));}return result;}}
             />
           ) : null}
           {activePanel === 'services' ? (

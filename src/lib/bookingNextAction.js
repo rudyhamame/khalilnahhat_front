@@ -14,7 +14,7 @@ export function bookingNextAction(request,{admin=false,pending=0,ar=false}={}){
   if(stage==='unavailable')return result('Discuss another date','مناقشة تاريخ آخر',[...(j.repriceable?[['confirmDate','Confirm date','تأكيد التاريخ',true]]:[]),['contact','Chat with client','محادثة العميل']]);
   if(j.needsRevision)return result('Prepare the revised quote','إعداد عرض محدّث',j.repriceable?[['quote','Prepare quote','إعداد العرض',true]]:[]);
   if(stage==='available')return result('Prepare the quote','إعداد عرض السعر',j.repriceable?[['quote','Prepare quote','إعداد العرض',true]]:[]);
-  if(j.awaitingClient||stage==='quote_ready')return result('Await the client’s decision','انتظار قرار العميل',[['quote',j.repriceable?'Prepare quote':'View quote',j.repriceable?'إعداد العرض':'عرض السعر']]);
+  if(j.awaitingClient||stage==='quote_ready')return result('Await the client’s decision','انتظار قرار العميل',[['quote',j.repriceable?'Edit quote':'View quote',j.repriceable?'تعديل العرض':'عرض السعر']]);
  }else{
   if(stage==='deposit_sent')return result('Await deposit verification','انتظار التحقق من العربون');
   if(stage==='unavailable'&&j.canDiscussAvailability)return result('Choose another date or meet','اختيار تاريخ آخر أو اجتماع',[['reschedule','Suggest another date','اقتراح تاريخ آخر',true],['meeting','Book a meeting','حجز اجتماع']]);

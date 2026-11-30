@@ -14,7 +14,9 @@ try{for(const width of [1440,390]){
  assert.equal(await page.getByRole('spinbutton',{name:'Deposit (CAD)',exact:true}).inputValue(),'');
  await page.locator('.bqe-rate input').first().fill('1000');await send.click();assert.equal(await page.evaluate(()=>window.quoteTest.published.length),0);
  await page.getByRole('spinbutton',{name:'Deposit (CAD)',exact:true}).fill('100');
- await page.locator('.bqe-payment-note textarea').fill('Send payment by bank transfer.');await page.locator('.bqe-payment-options').getByRole('checkbox',{name:'Bank transfer',exact:true}).check();await send.click();
+ await page.locator('.bqe-payment-note textarea').fill('Send payment by bank transfer.');await page.locator('.bqe-payment-options').getByRole('checkbox',{name:'Bank transfer',exact:true}).check();await page.evaluate(()=>window.quoteTest.fail=true);await send.click();await page.locator('#admin-booking-quote-panel').getByText('Send failed',{exact:true}).waitFor();assert.equal(await page.locator('#admin-booking-quote-panel').isVisible(),true);await page.evaluate(()=>window.quoteTest.fail=false);await send.click();
  await page.waitForFunction(()=>window.quoteTest.published.length===1);assert.deepEqual(errors,[]);
+ if(width<1000)assert.equal(await page.getByRole('tab',{name:'Booking status',exact:true}).getAttribute('aria-selected'),'true');
+ assert.equal(await page.locator('#admin-booking-quote-panel').isVisible(),false);await pipeline.getByText('Booking quote sent',{exact:true}).waitFor();await pipeline.getByRole('button',{name:'Edit quote',exact:true}).waitFor();assert.equal(await pipeline.getByRole('button',{name:'Prepare quote',exact:true}).count(),0);
  await mkdir('artifacts/booking-quote-actions',{recursive:true});await page.screenshot({path:`artifacts/booking-quote-actions/admin-${width}.png`});console.log(`PASS ${width}px: Prepare quote only navigates; Send quote is in the Quote heading and publishes once`);await page.close();
 }}finally{await browser.close();await server.close();}
