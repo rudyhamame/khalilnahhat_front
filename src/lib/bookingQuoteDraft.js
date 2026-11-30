@@ -14,7 +14,7 @@ export function buildQuoteDraft(input,current,defaults,{editable=true}={}){
   adminNote:current?.adminNote??request.adminNote??'',
   validDays:term('validDays',terms.validDays??7),taxPercent:current?.taxPercent??request.taxPercent??(editable?13:0),
   ...quoteDiscountDefaults(request,current),
-  depositAmount:current?.depositAmount??request.deposit??request.depositAmount??0,
+  depositAmount:current?.depositAmount??(request.quotedAt||!editable?(request.deposit??request.depositAmount??0):''),
   depositType:current?.depositType??'amount',depositPercent:current?.depositPercent??'',
   paymentInstructions:term('paymentInstructions',terms.paymentInstructions??''),paymentOptions:term('paymentOptions',terms.paymentOptions??[]),etransferEmail:term('etransferEmail',terms.etransferEmail??''),
   prices:Object.fromEntries(items.map(item=>[item.serviceId,current?.prices?.[item.serviceId]??item.unitPrice??(editable?item.defaultUnitPrice??'':0)])),

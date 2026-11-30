@@ -74,8 +74,8 @@ export default function BookingQuoteEditor({request,draft,totals,catalog=[],equi
         </div>
        </div>
        {draft.depositType==='percent'
-        ?<input type="number" required min="0" max="100" step="0.01" inputMode="decimal" placeholder="0 %" aria-label={tr('Deposit (%)')} value={draft.depositPercent} onChange={event=>onFieldChange('depositPercent',event.target.value)}/>
-        :<input type="number" required min="0" step="0.01" inputMode="decimal" placeholder="0.00" aria-label={tr('Deposit (CAD)')} value={draft.depositAmount} onChange={event=>onFieldChange('depositAmount',event.target.value)}/>}
+        ?<input type="number" required min="0" max="100" step="0.01" inputMode="decimal" placeholder={ar?'أدخل النسبة':'Enter percentage'} aria-label={tr('Deposit (%)')} value={draft.depositPercent} onChange={event=>onFieldChange('depositPercent',event.target.value)}/>
+        :<input type="number" required min="0" step="0.01" inputMode="decimal" placeholder={ar?'أدخل المبلغ':'Enter amount'} aria-label={tr('Deposit (CAD)')} value={draft.depositAmount} onChange={event=>onFieldChange('depositAmount',event.target.value)}/>}
        {draft.depositType==='percent'&&<small className="bqe-deposit-amount">{tr('Deposit')}: <bdi>{money(totals.deposit)}</bdi></small>}
       </div>
      </div>
