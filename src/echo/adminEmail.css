@@ -368,6 +368,8 @@
   padding: 18px 16px 14px;
   border-bottom: 1px solid var(--mail-line);
 }
+.admin-email .ae-bulk-actions{display:flex;justify-content:flex-end;padding:8px 16px;border-bottom:1px solid var(--mail-line);flex:none}
+.admin-email .ae-bulk-actions>button{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:12px}
 .ae-list-head > div {
   display: flex;
   align-items: center;

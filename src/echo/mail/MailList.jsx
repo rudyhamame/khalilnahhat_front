@@ -5,6 +5,7 @@ import {
   Paperclip,
   Search,
   X,
+  Trash2,
 } from "lucide-react";
 import { dateLabel, listDate, PAGE_SIZE } from "./mailPresentation";
 export default function MailList({ mail }) {
@@ -61,6 +62,7 @@ export default function MailList({ mail }) {
           )}
         </label>
       </div>
+      {mail.status?.capabilities?.bulkDelete&&<div className="ae-bulk-actions"><button type="button" className="ae-secondary" aria-label={folder==='3'?'Permanently empty Trash':`Delete all emails in ${name}`} disabled={loading||Boolean(mail.busy)||!(currentFolder?.total>0)} onClick={mail.deleteAll}><Trash2 size={14} aria-hidden="true"/>{mail.busy==='bulk'?'Deleting…':folder==='3'?'Empty Trash':'Delete all'}</button></div>}
       {folder === "4" && (
         <p className="ae-folder-note">
           Delivery was not confirmed for these messages. Check Sent first; only

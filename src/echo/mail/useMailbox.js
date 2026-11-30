@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createMailApi } from "./mailApi";
+import {confirmDeletion} from '../../lib/confirmDeletion';
 
 export function useMailbox(token) {
   const api = useMemo(() => createMailApi(token), [token]);
@@ -28,6 +29,7 @@ export function useMailbox(token) {
     actionRequest = useRef(null),
     epoch = useRef(0),
     actionLock = useRef(false);
+  const currentFolder=useRef(folder);currentFolder.current=folder;
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -225,6 +227,26 @@ export function useMailbox(token) {
       if (mounted.current) setBusy("");
     }
   };
+  const deleteAll=async()=>{
+    if(actionLock.current||loading||!status?.capabilities?.bulkDelete)return;
+    const source=folder,trash=source==='3',name=folders.find(item=>item.id===source)?.name||'this folder';
+    actionLock.current=true;
+    let confirmed;
+    try{confirmed=await confirmDeletion(trash?'Permanently delete every email and attachment currently in Trash? Messages still sending are kept.':`Move all emails in ${name} to Trash, across all pages?${query.trim()?' This includes emails outside these search results.':''} You can restore them from Trash. Messages still sending are kept.`,{title:trash?'Empty Trash?':`Delete all emails in ${name}?`,confirmLabel:trash?'Empty Trash':'Move all to Trash',irreversible:trash});}
+    catch(error){actionLock.current=false;if(mounted.current)setListError(error.message);return;}
+    if(!confirmed||!mounted.current){actionLock.current=false;return;}
+    const controller=new AbortController();actionRequest.current=controller;
+    setBusy('bulk');setListError('');
+    try{
+      const result=trash?await api.emptyTrash(controller.signal):await api.trashAll(source,controller.signal);
+      if(!mounted.current||controller.signal.aborted)return;
+      if(!result.confirmed)throw new Error('The change was not confirmed. Refresh before trying again.');
+      if(currentFolder.current===source){close();setItems([]);setStart(1);}
+      setNotice(trash?`${result.removed} emails permanently removed from Trash.`:`${result.moved} emails moved to Trash.`);
+      refresh();await metadata(controller.signal);
+    }catch(error){if(mounted.current&&!controller.signal.aborted)setListError(error.message);}
+    finally{actionLock.current=false;if(mounted.current)setBusy('');}
+  };
   const download = async (file) => {
     if (!detail || actionLock.current) return;
     const controller = new AbortController();
@@ -273,6 +295,7 @@ export function useMailbox(token) {
     open,
     close,
     act,
+    deleteAll,
     download,
     refresh,
     sent: () => {

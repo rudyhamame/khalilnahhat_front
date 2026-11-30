@@ -45,6 +45,8 @@ export function createMailApi(token) {
       }),
     remove: (item, signal) =>
       request(`/messages/${item.id}`, { method: "DELETE", signal }),
+    trashAll:(folder,signal)=>request(`/folders/${encodeURIComponent(folder)}/trash`,{method:'POST',body:{confirmation:'MOVE_ALL_TO_TRASH'},signal}),
+    emptyTrash:signal=>request('/trash',{method:'DELETE',body:{confirmation:'EMPTY_TRASH'},confirmedDelete:true,signal}),
     send: (draft, signal) =>
       request("/send", { method: "POST", body: draft, signal }),
     sendStatus:(requestId,signal)=>request('/send/'+encodeURIComponent(requestId),{signal}),
