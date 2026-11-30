@@ -4,7 +4,7 @@ function fallbackStage(request,definition){
  if(!definition?.facts.length)return null;
  if(definition.facts.includes('isBooked'))return 'booked';
  if((request.payments||[]).some(payment=>!payment.voided&&payment.amountCents>0))return 'deposit_paid';
- if(definition.facts.includes('canRecordDeposit'))return 'quote_accepted';
+ if(definition.facts.includes('canRecordDeposit'))return request.depositSentAt?'deposit_sent':'quote_accepted';
  if(definition.facts.includes('showsPrices'))return 'quote_ready';
  if(request.availability?.status==='unavailable')return 'unavailable';
  if(request.availability?.status==='available'||request.availabilityAcceptedAt)return 'available';

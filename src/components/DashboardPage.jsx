@@ -39,14 +39,7 @@ function QuoteActions({ request, onQuoteAction, ar=false, pill=false }) {
   const tr=text=>bookingText(text,ar);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (!request.journey.awaitingClient) {
-    // The pill stays split after the client has decided: the right half says what they did (no button, there is nothing left to accept).
-    if (!pill || request.journey.isBooked) return null;
-    const done = request.journey.branches?.decisions?.filter((item) => item.reached) || [];
-    if (done.some((item) => item.canUndo && item.status === 'quote_accepted') || done.some((item) => item.status === 'quote_accepted')) return <span className="booking-heading-accept is-done">✓ {tr("QUOTE ACCEPTED")}</span>;
-    if (done.length) return <span className="booking-heading-accept is-wait">{tr("OFFER SENT")}</span>;
-    return null;
-  }
+  if (!request.journey.awaitingClient) return null;
   const accept = async () => {
     setBusy(true);
     setError('');
@@ -79,7 +72,10 @@ function QuoteActions({ request, onQuoteAction, ar=false, pill=false }) {
   );
 }
 
-export function DepositInstructions({request,ar=false,compact=false}) {
+export function DepositInstructions({request,ar=false,compact=false,onQuoteAction}) {
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),[reported,setReported]=useState(false);
+ const sent=Boolean(request.depositSentAt||reported);
+ const report=async()=>{if(busy||sent)return;setBusy(true);setError('');try{await onQuoteAction(request.id,'deposit-sent',{quoteRevision:request.quoteRevision||0,confirmation:'DEPOSIT_SENT'});setReported(true);}catch(failure){setError(failure.message||'Could not notify the team. Please retry.');}finally{setBusy(false);}};
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const hasTransfer=request.paymentOptions?.includes('etransfer')&&request.etransferEmail;
  return <section className={`booking-deposit-card${compact?' is-compact':''}`} aria-label={ar?'تعليمات دفع العربون':'Deposit instructions'} dir={ar?'rtl':'ltr'}>
@@ -91,15 +87,17 @@ export function DepositInstructions({request,ar=false,compact=false}) {
    {request.paymentInstructions&&<div><dt>{tr('How to pay')}</dt><dd>{request.paymentInstructions}</dd></div>}
   </dl>
   {!request.paymentInstructions&&!hasTransfer&&<p>{tr('We will send you the payment details shortly.')}</p>}
+  {sent?<p className="booking-deposit-reported" role="status">{ar?'أبلغتَ الفريق بإرسال العربون. بانتظار التحقق من الاستلام وتسجيل الدفع.':'You reported the deposit sent. Waiting for the admin to verify receipt and record it.'}</p>:onQuoteAction&&request.deposit>0?<button type="button" className="primary-button booking-deposit-report" disabled={busy} onClick={report}>{busy?(ar?'جارٍ إبلاغ الفريق…':'Notifying the team…'):(ar?'أرسلتُ العربون':'I sent the deposit')}</button>:null}
+  {error&&<p role="alert">{error}</p>}
   <footer>{tr('Your date is confirmed once we record your deposit.')}</footer>
  </section>;
 }
 
 // Where a request is on its way. The labels, order and current step all come from the server's journey (booking-journey.js).
 // When each status was reached, from the booking's own timestamps.
-function StatusSteps({ journey, request, ar=false, onUndo, onClientStep }) {
+function StatusSteps({ journey, request, ar=false, onUndo, onClientStep, onQuoteAction }) {
   if (journey.step === null && !journey.branches?.cancelled) return <p className={`dashboard-status-end is-${journey.status}`}>{journey.label}</p>;
-  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" renderStepExtra={(key,i,now)=>key.startsWith('quote_accepted-')&&i===now&&journey.canRecordDeposit?<DepositInstructions request={request} ar={ar} compact/>:null} onUndo={onUndo} onClientStep={onClientStep}/>;
+  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" renderStepExtra={(key,i,now)=>key.startsWith('quote_accepted-')&&i===now&&journey.canRecordDeposit?<DepositInstructions request={request} ar={ar} compact onQuoteAction={onQuoteAction}/>:null} onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
 function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
@@ -130,7 +128,7 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
        <ClientAvailabilityNotice request={request} onQuoteAction={onQuoteAction} token={authToken} ar={ar}/>
        {!request.journey.showsPrices&&['wait_for_revised_quote','none'].includes(request.journey.clientNext)&&<p>{request.journey.clientNext==='wait_for_revised_quote'?(ar?'استلمنا طلب التعديل. سيصلك عرض سعر محدّث.':'We received your change request. An updated quote will follow.'):request.journey.clientNext==='none'?(request.declinedBy?tr('This request was declined. Thank you for considering Echo Event Entertainment.'):tr('This request was cancelled.')):null}</p>}
       </div>
-      <StatusSteps request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
+      <StatusSteps onQuoteAction={onQuoteAction} request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
      </aside>
     {activeTab==='details'&&<article className="admin-service-request-card" role="tabpanel" id="client-booking-details-panel" aria-labelledby="client-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'}>
      <div className="booking-detail-sections">{request.order?<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName||request.customerName}),email:request.order.customer?.email||request.customerEmail}}} snapshot ar={ar} edit={request.journey.step!==null?modifications.edit:null}/>:<section className="booking-detail-section is-wide"><h4>{tr('Booking details')}</h4><BookingCardFallback request={request} ar={ar}/></section>}</div>
@@ -141,7 +139,7 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
     <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null?modifications.edit:null}/>}</section>
     {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside booking-quote-panel" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-quote-head"><div className="booking-quote-head-actions" id={`quote-head-actions-${request.id}`}><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar} pill/></div></header><BookingQuoteEditor tabbed request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</aside>}
     {hasDeposit&&<section className="booking-deposit-panel" role="tabpanel" id="client-booking-deposit-panel" aria-labelledby="client-booking-deposit-tab" tabIndex={0} hidden={activeTab!=='deposit'}>
-     {request.journey.canRecordDeposit?<DepositInstructions request={request} ar={ar}/>:<><h3>{tr('Deposit')}</h3><p>{ar?'تم تسجيل العربون.':'Your deposit has been recorded.'}</p><PaymentsBlock request={request} token={authToken} ar={ar}/></>}
+     {request.journey.canRecordDeposit?<DepositInstructions request={request} ar={ar} onQuoteAction={onQuoteAction}/>:<><h3>{tr('Deposit')}</h3><p>{ar?'تم تسجيل العربون.':'Your deposit has been recorded.'}</p><PaymentsBlock request={request} token={authToken} ar={ar}/></>}
     </section>}
     {<aside className="client-booking-contact-aside" dir={ar?'rtl':'ltr'} aria-label={ar?'التواصل مع خليل':'Chat and calls with Khalil'}><CallChatPanel key={request.id} bookingId={request.id} request={request} token={authToken} ar={ar}/></aside>}
    </div>:<div className="admin-services-empty client-booking-empty"><span className="client-booking-empty-mark"><PackageCheck size={30} aria-hidden="true"/></span><h3>{tr('No service requests yet')}</h3><p>{tr('Build an event package, then submit it for a personalized quote.')}</p><a className="primary-button" href="/booking">{tr('EXPLORE SERVICES')}</a></div>}

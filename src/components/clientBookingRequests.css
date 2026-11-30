@@ -502,3 +502,7 @@ html body .client-workspace #client-booking-quote-panel .booking-quote-head-acti
  html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button{padding-inline:8px!important;font-size:11px!important}
 }
 @media(prefers-reduced-motion:reduce){html body .client-workspace #client-booking-quote-panel .booking-quote-head-actions>button{transition:none}}
+html body .client-workspace #client-booking-quote-panel>.booking-quote-head:has(>.booking-quote-head-actions:empty){display:none!important}
+html body .client-workspace .booking-deposit-card .booking-deposit-report{margin-top:4px;min-height:36px;padding:8px 14px;border:1px solid #789ad8;border-radius:7px;background:#789ad8;color:#111827;font:600 12px/1.4 Manrope,sans-serif;cursor:pointer}
+html body .client-workspace .booking-deposit-card .booking-deposit-report:disabled{opacity:.5;cursor:default}
+html body .client-workspace .booking-deposit-card .booking-deposit-reported{padding:10px 12px;border-radius:6px;background:color-mix(in srgb,#789ad8 10%,transparent);color:var(--aw-text)}

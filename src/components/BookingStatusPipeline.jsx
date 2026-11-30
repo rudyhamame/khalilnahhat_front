@@ -47,6 +47,8 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
    if(request.offerDeclinedAt)events.push({key:'declined-offer',label:audience==='client'?(ar?'رفضتَ العرض':'Offer declined'):(ar?'رفض العميل العرض':'Client declined the offer'),at:request.offerDeclinedAt});
    const acceptances=[...(request.quoteHistory||[]).map(quote=>quote.acceptedAt),request.acceptedAt].filter(Boolean);
    [...new Set(acceptances.map(at=>new Date(at).getTime()).filter(Number.isFinite).map(time=>new Date(time).toISOString()))].forEach((at,index)=>events.push({key:`quote_accepted-${index}`,label:label('quote_accepted'),at}));
+   const sentReports=[...(request.quoteHistory||[]).map(quote=>quote.depositSentAt),request.depositSentAt].filter(Boolean);
+   [...new Set(sentReports.map(at=>new Date(at).getTime()).filter(Number.isFinite))].forEach((time,index)=>events.push({key:`deposit_sent-${index}`,label:label('deposit_sent'),at:new Date(time).toISOString()}));
    if(request.changeRequestedAt&&!history.length)events.push({key:'offer-legacy',label:audience==='client'?(ar?'أرسلتَ عرضاً':'You sent an offer'):(ar?'أرسل العميل عرضاً':'Client sent an offer'),at:request.changeRequestedAt});
    (request.withdrawalHistory||[]).forEach((entry,n)=>{events.push({key:`withdrawn-h${n}`,label:label('cancelled_by_client'),at:entry.at});events.push({key:`revived-${n}`,label:audience==='client'?(ar?'أعاد الفريق فتح حجزك':'The team reopened your booking'):(ar?'أعدتَ فتح الحجز':'You reopened the booking'),at:entry.revivedAt});});
    if(j.branches?.cancelled&&request.cancelledAt)events.push({key:'withdrawn',label:label('cancelled_by_client'),at:request.cancelledAt});
@@ -80,6 +82,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     available:tr('Booking date availability confirmed. You can now prepare and send the quote.'),
     quote_ready:tr('Booking quote sent. Waiting for the client to accept it or ask for changes.'),
     quote_accepted:tr('Quote accepted by the client. Record the deposit once you receive it.'),
+    deposit_sent:ar?'أبلغ العميل بإرسال العربون. تحقق من استلامه ثم سجّل الدفعة.':'The client reported sending the deposit. Verify receipt, then record the payment.',
     deposit_paid:tr('Deposit received. The booking is confirmed once the required deposit is covered and the date and equipment checks pass.'),
     booked:tr('Booked. The client can now plan the event.'),
     paid_in_full:tr('Paid in full. The whole quote has been received.'),
@@ -99,6 +102,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     unavailable:request.availability?.reason||'',
     quote_ready:ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.',
     quote_accepted:ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.',
+    deposit_sent:ar?'أبلغتَ الفريق بإرسال العربون. بانتظار تحقق المشرف من استلامه وتسجيله.':'You reported sending the deposit. Waiting for the admin to verify receipt and record it.',
     deposit_paid:ar?'تم تسجيل دفع عربونك. سيؤكد الفريق الحجز بعد التحقق من التاريخ والمعدات.':'Your deposit payment has been recorded. The team will confirm your booking after checking the date and equipment.',
     booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.',
     paid_in_full:ar?'تم دفع المبلغ بالكامل. شكراً لك!':'Your booking is paid in full. Thank you!',
