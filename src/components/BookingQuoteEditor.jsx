@@ -1,3 +1,4 @@
+import {bookingWorkflowState} from '../lib/clientBookingJourney';
 import {bookingPayments} from '../lib/bookingPayments';
 import {moveBookingTab} from '../lib/bookingTabNavigation';
 import {useId,useState} from 'react';
@@ -10,7 +11,7 @@ import './bookingQuoteEditor.css';
 export default function BookingQuoteEditor({request,draft,totals,catalog=[],equipment=[],ar=false,editable=true,rateFeedback='',onPriceChange,onFieldChange,onNoteChange,onFillRates,onSaveTerms,termsDefaults,onApplyTerms,termsExtra=null,overview=false,tabbed=false}){
  const [tab,setTab]=useState('services'),hide=name=>tabbed&&tab!==name;
  const id=useId(),tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
- const accepted=Boolean(request.acceptedAt||request.status==='accepted'||request.status==='confirmed'||request.journey?.isBooked);
+ const accepted=Boolean(request.acceptedAt||bookingWorkflowState(request).canRecordDeposit||bookingWorkflowState(request).isBooked);
  const paymentTotals=bookingPayments({...request,total:totals.total});
  const lines=sortQuoteLines(draft.items,catalog,equipment);
  const summary=hide('total')?null:(<section className="bqe-summary" hidden={hide('total')} id={`${id}-total-panel`} role={tabbed?'tabpanel':undefined} aria-labelledby={tabbed?`${id}-total-tab`:`${id}-total`}>

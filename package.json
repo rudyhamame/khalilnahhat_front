@@ -24,7 +24,8 @@
     "check:booking-tree": "node scripts/check-booking-tree.mjs",
     "prebuild": "npm run check:booking-tree",
     "test:booking-journey": "node scripts/test-booking-journey.mjs",
-    "test:booking-responsive": "node scripts/test-booking-responsive.mjs"
+    "test:booking-responsive": "node scripts/test-booking-responsive.mjs",
+    "test:booking-payment-print": "node scripts/test-booking-payment-print.mjs"
   },
   "dependencies": {
     "@anam-ai/js-sdk": "^4.23.1",
