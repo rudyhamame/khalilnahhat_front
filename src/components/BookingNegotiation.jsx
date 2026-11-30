@@ -58,7 +58,7 @@ export function OfferReview({request,onAdopt,onRefuse,onModify,onEdit,onDelete,b
 }
 function OfferHistory({request,ar=false}) {
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
- const history=request.negotiationHistory||[];
+ const history=(request.negotiationHistory||[]).filter(offer=>offerInCurrentCycle(request,offer));
  if(history.length<2)return null;
  return <section className="booking-offer-history"><h4>{tr('Previous client offers')} ({history.length-1})</h4>{history.slice(0,-1).slice().reverse().map(offer=><section key={offer.revision}><h5>{tr('Offer')} {offer.revision} · {new Date(offer.submittedAt).toLocaleString(bookingLocale(ar))}</h5>{offer.message&&<p>{offer.message}</p>}{offer.items.map(item=><p key={item.serviceId}>{item.name} · {item.quantity} × {money(item.unitPrice)}</p>)}</section>)}</section>;
 }
@@ -108,6 +108,7 @@ export function OfferReviewButton({request,onAdopt,onRefuse,onEditOffer,onModify
  </>;
 }
 export default function BookingNegotiation({request,token,onQuoteAction,ar=false}) {
+ request={...request,negotiation:offerInCurrentCycle(request,request.negotiation)?request.negotiation:null};
  const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
  const {catalog,equipment}=useTree();
  const [open,setOpen]=useState(false),[reviewOpen,setReviewOpen]=useState(false),[slot,setSlot]=useState(null),[rows,setRows]=useState([]),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
