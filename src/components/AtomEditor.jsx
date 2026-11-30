@@ -47,7 +47,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
 
  const locked=!field||ELSEWHERE.has(path)||path.startsWith('customer.');
  const list=field&&field.type in LISTS,canAdd=list&&LISTS[field.type],move=(index,by)=>setValue(items=>{const next=[...items],to=index+by;if(to<0||to>=next.length)return items;[next[index],next[to]]=[next[to],next[index]];return next;});
- const clean=()=>list?value.filter(item=>typeof item==='string'?item.trim():Object.values(item).some(text=>String(text).trim())):typeof value==='string'&&!value.trim()?null:value;
+ const clean=()=>path==='event.venue.postalCode'&&typeof value==='string'&&value.trim()?value.replace(/\s+/g,'').toUpperCase().replace(/^([A-Z]\d[A-Z])(\d[A-Z]\d)$/,'$1 $2'):list?value.filter(item=>typeof item==='string'?item.trim():Object.values(item).some(text=>String(text).trim())):typeof value==='string'&&!value.trim()?null:value;
  const isTime=TIME_PATHS.includes(path);
  const save=async(next,acknowledgeReset=false)=>{setBusy(true);setError('');try{if(isTime){const cleared=next===null||range.start===null;await onSave('event.startTime',cleared?null:toText(range.start),acknowledgeReset);await onSave('event.endTime',cleared||range.end===null?null:toText(range.end),acknowledgeReset);onClose();return;}await onSave(path,next,acknowledgeReset,place||undefined);if(path==='event.type'&&next==='other')await onSave('event.title',title.trim(),false);onClose();}catch(e){
   if(e.payload?.code==='RESET_REQUIRED'){if(await confirmBookingChange(e.message,{ar})){setBusy(false);return save(next,true);}setBusy(false);return;}

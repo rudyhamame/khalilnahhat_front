@@ -160,3 +160,11 @@ html body .booking-field-dialog .event-type-column{display:flex;flex-direction:c
 .atom-editor-venue-picked{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px}
 .atom-editor-venue-picked>svg{flex:none;margin-top:2px;color:#a3b9e8}
 .atom-editor-venue-note{padding:10px 12px;border:1px dashed #ffffff26;border-radius:10px;text-align:center}
+
+/* Chips in the edit dialog: the remove button always shows its x; long song titles wrap instead of pushing the layout sideways. */
+.atom-editor .tag-input-chip>button{color:inherit;background:color-mix(in srgb,currentColor 14%,transparent)}
+.atom-editor .tag-input-chip>button svg{display:block;width:12px;height:12px;stroke:currentColor;fill:none;opacity:1}
+.atom-editor{overflow-x:hidden}
+.atom-editor :is(.djf,.favourite-song,.favourite-song-copy,.youtube-result)>*{min-width:0}
+.atom-editor :is(.favourite-song-copy,.favourite-song-copy>*,.djf-song-title){overflow-wrap:anywhere;word-break:break-word}
+.atom-editor a{overflow-wrap:anywhere}

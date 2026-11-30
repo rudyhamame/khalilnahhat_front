@@ -19,6 +19,10 @@ export default function useBookingModifications(request,onQuoteAction,{admin=fal
  };
  const submit=async()=>{
   const draft=request&&registry.current[request.id];if(!draft||lock.current)return;
+  const final=applyBookingPatches(draft.baseOrder,Object.values(draft.patches));
+  // A booking must keep at least one service; turning rental off also removes its equipment, so say so first.
+  if(final.music?.djRequested!==true&&final.music?.mcRequested!==true&&final.rental?.requested!==true&&!final.equipment?.length){setError(ar?'اختر خدمة واحدة على الأقل: دي جي، تقديم، أو تأجير معدات.':'Keep at least one service: DJ, MC hosting or Equipment rental.');return;}
+  if(draft.baseOrder?.equipment?.length&&!final.equipment?.length&&!await confirmBookingChange(ar?'ستُزال المعدات المختارة وخدمات التأجير من حجزك. هل تريد المتابعة؟':'Your selected equipment and rental services will be removed from this booking. Continue?',{ar}))return;
   lock.current=true;setBusy(true);setError('');
   const body={patches:Object.values(draft.patches),quoteRevision:draft.quoteRevision};
   try{
