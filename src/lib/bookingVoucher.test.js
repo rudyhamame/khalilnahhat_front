@@ -24,7 +24,7 @@ test('voucher defaults preserve manual zero, existing discounts and published qu
  assert.deepEqual(quoteDiscountDefaults(request,{discountType:'amount',discountValue:0}),{discountType:'amount',discountValue:0});
  assert.deepEqual(quoteDiscountDefaults({...request,discountValue:35}),{discountType:'amount',discountValue:35});
  assert.deepEqual(quoteDiscountDefaults({...request,quotedAt:'2026-11-28T15:00:00Z'}),{discountType:'amount',discountValue:0});
- assert.deepEqual(quoteDiscountDefaults({...request,modifiedAt:'2026-11-29T15:00:00Z'}),{discountType:'amount',discountValue:0});
+ assert.deepEqual(quoteDiscountDefaults({...request,modifiedAt:'2026-11-29T15:00:00Z'}),{discountType:'percent',discountValue:20});
 });
 test('a typed code without a validated voucher never creates a discount',()=>{
  for(const voucher of [null,{code:'INVALID',kind:'percent',percent:150},{code:'INVALID',kind:'amount',amountCents:-100}])assert.deepEqual(quoteDiscountDefaults({order:{additional:{voucherCode:'SAVE99'}},voucher}),{discountType:'amount',discountValue:0});

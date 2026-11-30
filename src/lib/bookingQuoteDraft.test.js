@@ -22,3 +22,18 @@ test('client and admin use identical quote arithmetic, rental rollup and deposit
  assert.deepEqual(quoteDraftTotals(admin),quoteDraftTotals(client));assert.equal(quoteDraftTotals(client).subtotal,300);
  const percentage={...admin,depositType:'percent',depositPercent:20};assert.equal(quoteDraftTotals(percentage).deposit,67.8);
 });
+
+test('a modified booking retains its validated voucher while starting a clean quote',()=>{
+ const source={...request(),modifiedAt:'2099-01-02',quotedAt:'2099-01-01',voucher:{code:'SAVE20',kind:'percent',percent:20},discountType:'amount',discountValue:50,items:[{serviceId:'svc-dj',quantity:1,unitPrice:900}]};
+ const clean=buildQuoteDraft(source,null,{});assert.equal(clean.prices['svc-dj'],'');assert.equal(clean.discountType,'percent');assert.equal(clean.discountValue,20);
+ const priced=patchQuoteDraft(source,clean,{prices:{'svc-dj':'1000'}},{});assert.equal(quoteDraftTotals(priced).discount,200);
+ const manual=patchQuoteDraft(source,priced,{discountType:'amount',discountValue:0},{});assert.equal(buildQuoteDraft({...source},manual,{}).discountValue,0);
+ const amount=buildQuoteDraft({...source,voucher:{code:'SAVE50',kind:'amount',amountCents:5000}},null,{});assert.equal(amount.discountValue,50);assert.equal(amount.discountType,'amount');
+});
+test('a late validated voucher updates untouched defaults without losing entered prices or a manual discount',()=>{
+ const source={...request(),modifiedAt:'2099-01-02',order:{additional:{voucherCode:'SAVE10'}}};
+ const typed=patchQuoteDraft(source,null,{prices:{'svc-dj':'1000'}},{});
+ const loaded={...source,voucher:{code:'SAVE10',kind:'percent',percent:10}};
+ const updated=buildQuoteDraft(loaded,typed,{});assert.equal(updated.prices['svc-dj'],'1000');assert.equal(updated.discountType,'percent');assert.equal(updated.discountValue,10);
+ const manual=patchQuoteDraft(source,typed,{discountType:'amount',discountValue:0},{});assert.equal(buildQuoteDraft(loaded,manual,{}).discountValue,0);
+});

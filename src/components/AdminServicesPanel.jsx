@@ -70,7 +70,9 @@ function bookingSections(request,ar=false) {
   return sections.map(section=>({...section,rows:section.rows.filter(([,value])=>hasDetail(value))})).filter(section=>section.required||section.rows.length);
 }
 
-function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar=false }) {
+function AdminServicesPanel({ requests:inputRequests, onPublishQuote, onQuoteAction, token, ar=false }) {
+  const [voucherLoads,setVoucherLoads]=useState({});
+  const requests=useMemo(()=>inputRequests.map(request=>{const loaded=voucherLoads[request.id],code=request.order?.additional?.voucherCode?.trim().toUpperCase();return !request.voucher&&loaded?.code===code&&loaded?.voucher?{...request,voucher:loaded.voucher}:request;}),[inputRequests,voucherLoads]);
   const {catalog:treeCatalog,equipment:treeEquipment}=useTree(); // the same live catalogue the Booking page numbers its equipment from
   const tr=text=>bookingText(text,ar),money=value=>bookingMoney(value,ar);
   // The same compose popup as the Email area: clicking a client's address opens it addressed to them (no native mail app).
@@ -81,6 +83,17 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
   const savedRequest=requests.find(request=>request.id===selectedId)||requests[0];
   const modifications=useBookingModifications(savedRequest,onQuoteAction,{admin:true,token,ar});
   const selectedRequest=savedRequest?{...quoteForCurrentCycle(savedRequest),order:modifications.order}:undefined;
+  const voucherCode=selectedRequest?.order?.additional?.voucherCode?.trim().toUpperCase()||'';
+  const voucherLoad=voucherLoads[selectedRequest?.id];
+  const needsVoucher=Boolean(voucherCode&&!selectedRequest?.voucher&&!selectedRequest?.quotedAt&&selectedRequest?.journey?.repriceable&&modifications.count===0);
+  const voucherPending=needsVoucher&&!(voucherLoad?.code===voucherCode&&voucherLoad.error);
+  useEffect(()=>{
+    if(!needsVoucher)return;
+    let active=true;const id=selectedRequest.id;
+    setVoucherLoads(current=>({...current,[id]:{code:voucherCode}}));
+    apiRequest(`/admin/service-requests/${id}/voucher`,{method:'POST',token,body:{quoteRevision:selectedRequest.quoteRevision||0}}).then(result=>{if(active)setVoucherLoads(current=>({...current,[id]:{code:voucherCode,voucher:result.voucher}}));}).catch(error=>{if(active)setVoucherLoads(current=>({...current,[id]:{code:voucherCode,error:error.message||'The voucher could not be loaded.'}}));});
+    return()=>{active=false;};
+  },[needsVoucher,selectedRequest?.id,selectedRequest?.quoteRevision,voucherCode,token]);
   const [bookingTab,setBookingTab]=useState('details');
   // Portrait / tablet: each column of the Booking tab is a full-size tab, the tab bar is the first row of the page (same as the client dashboard).
   const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';
@@ -285,8 +298,9 @@ function AdminServicesPanel({ requests, onPublishQuote, onQuoteAction, token, ar
                 ) : null}
               </article>
               <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={modifications.edit}/>}</section>
-              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{request.journey.repriceable&&<button type="button" className="booking-quote-publish primary-button" disabled={Boolean(publishingId)||termsDefaults===null||modifications.count>0} onClick={()=>publishQuote(request)}>{publishingId===request.id?(ar?'جارٍ الإرسال…':'Sending…'):tr("Send quote")}</button>}</header>
+              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{request.journey.repriceable&&<button type="button" className="booking-quote-publish primary-button" disabled={Boolean(publishingId)||termsDefaults===null||modifications.count>0||voucherPending} onClick={()=>publishQuote(request)}>{publishingId===request.id?(ar?'جارٍ الإرسال…':'Sending…'):tr("Send quote")}</button>}</header>
                 <div className="booking-quote-panel">
+                {needsVoucher&&(voucherPending?<p role="status">{ar?'جارٍ تحميل القسيمة…':'Loading voucher…'}</p>:<p role="alert">{voucherLoad.error}</p>)}
                 {feedback&&<p className="admin-service-request-feedback" role="status">{feedback}</p>}
                 <OfferReviewButton ar={ar} request={request} onRefuse={message=>onQuoteAction(request.id,'negotiation/refuse',{message})} onEditOffer={items=>onQuoteAction(request.id,'negotiation/edit',{items})} onModify={items=>onQuoteAction(request.id,'negotiation/modify',{items})} onAdopt={request.journey.repriceable ? offer=>onQuoteAction(request.id,'negotiation/accept',{}) : undefined}/>
                 {draft.proposalRevision&&<p role="status">Editing client offer {draft.proposalRevision}. Publishing sends a new quote for the client to accept or decline.</p>}
