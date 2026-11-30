@@ -44,7 +44,7 @@ test('offer, team reply and revised quote remain separate milestones for both au
   negotiationHistory:[{revision:1,submittedAt:'2026-11-29T14:00:00Z',resolvedAt:'2026-11-29T15:00:00Z',reply:{message:'Updated prices',at:'2026-11-29T14:59:59Z'}}]};
  for(const audience of ['client','admin']){
   const path=bookingPipelineSteps(updated,{audience}).path;
-  assert.deepEqual(path.slice(-3).map(step=>step.key),['offer-1','reply-1','quote_ready-1']);
+  assert.deepEqual(path.slice(-3).map(step=>step.key),['offer-1','reply-1','quote_modified-1']);
   assert.notEqual(path.at(-1).label,path.at(-2).label);
  }
 });
@@ -55,4 +55,17 @@ test('every main milestone has explicit client and admin labels in English and A
  const client=bookingPipelineSteps(request,{audience:'client',ar:true}).path.at(-1);
  const admin=bookingPipelineSteps(request,{audience:'admin',ar:true}).path.at(-1);
  assert.notEqual(client.label,admin.label);
+});
+
+test('quote edits have their own milestone and audience wording; a new booking version starts with quote sent',()=>{
+ const changed={...request,acceptedAt:null,quoteHistory:[{at:'2026-11-29T13:00:00Z'},{at:'2026-11-29T15:00:00Z'}]};
+ for(const audience of ['client','admin'])for(const ar of [false,true]){
+  const path=bookingPipelineSteps(changed,{audience,ar}).path;
+  assert.equal(path.at(-1).key,'quote_modified-1');assert.equal(path.at(-1).label,ar?'تم تعديل عرض سعر الحجز':'Booking quote modified');
+  const html=renderToStaticMarkup(createElement(Pipeline,{request:changed,audience,ar}));
+  assert.match(html,/data-step="quote_modified"/);
+  if(!ar)assert.ok(html.includes(audience==='client'?'The team modified your booking quote.':'You sent the modified quote.'));
+  const fresh=bookingPipelineSteps({...changed,modifiedAt:'2026-11-29T14:00:00Z'},{audience,ar}).path;
+  assert.equal(fresh.at(-1).key,'quote_ready-1');
+ }
 });

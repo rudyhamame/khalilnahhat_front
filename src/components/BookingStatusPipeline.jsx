@@ -41,8 +41,12 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
    // Publishing a quote and replying to an offer are separate milestones, even when they happen together.
    const first=history[0];
    const quotes=request.quoteHistory?.length?request.quoteHistory.map(item=>({at:item.at})):first?[{at:first.quotedAt||new Date(new Date(first.submittedAt).getTime()-1).toISOString(),noDate:!first.quotedAt},...(request.quotedAt&&new Date(request.quotedAt)>new Date(first.resolvedAt||first.submittedAt)?[{at:request.quotedAt}]:[])]:request.quotedAt?[{at:request.quotedAt}]:[];
-   quotes.forEach((quote,n)=>events.push({key:`quote_ready-${n}`,label:label('quote_ready'),at:quote.at,noDate:quote.noDate,
-    info:n===0&&first?.quotedItems?.length?`${ar?'عرض السعر الأول':'Initial quote'}: ${bookingMoney(quoteTotals({items:first.quotedItems}).subtotal,ar)} ${ar?'قبل الضريبة':'before tax'}`:''}));
+   quotes.sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach((quote,n)=>{
+    const previous=quotes[n-1],resetBetween=previous&&(mods.length?mods:request.modifiedAt?[{at:request.modifiedAt}]:[]).some(change=>new Date(change.at)>new Date(previous.at)&&new Date(change.at)<=new Date(quote.at));
+    const edited=Boolean(previous&&!resetBetween);
+    events.push({key:`${edited?'quote_modified':'quote_ready'}-${n}`,label:edited?(ar?'تم تعديل عرض سعر الحجز':'Booking quote modified'):label('quote_ready'),at:quote.at,noDate:quote.noDate,
+     info:n===0&&first?.quotedItems?.length?`${ar?'عرض السعر الأول':'Initial quote'}: ${bookingMoney(quoteTotals({items:first.quotedItems}).subtotal,ar)} ${ar?'قبل الضريبة':'before tax'}`:''});
+   });
    history.forEach((offer,n)=>{events.push(offerStep(offer,n));if(replied(offer))events.push(replyStep(offer,n));});
    if(request.offerDeclinedAt)events.push({key:'declined-offer',label:audience==='client'?(ar?'رفضتَ العرض':'Offer declined'):(ar?'رفض العميل العرض':'Client declined the offer'),at:request.offerDeclinedAt});
    const acceptances=[...(request.quoteHistory||[]).map(quote=>quote.acceptedAt),request.acceptedAt].filter(Boolean);
@@ -81,6 +85,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     unavailable:[tr('Booking date unavailable. The client is invited to book an optional meeting to discuss date and time options.'),request.availability?.reason].filter(Boolean).join(' '),
     available:tr('Booking date availability confirmed. You can now prepare and send the quote.'),
     quote_ready:tr('Booking quote sent. Waiting for the client to accept it or ask for changes.'),
+    quote_modified:ar?'أرسلتَ عرض السعر المعدّل. بانتظار أن يراجعه العميل ويقبله أو يطلب تغييرات.':'You sent the modified quote. Waiting for the client to review it, accept it or ask for changes.',
     quote_accepted:tr('Quote accepted by the client. Record the deposit once you receive it.'),
     deposit_sent:ar?'أبلغ العميل بإرسال العربون. تحقق من استلامه ثم سجّل الدفعة.':'The client reported sending the deposit. Verify receipt, then record the payment.',
     deposit_paid:tr('Deposit received. The booking is confirmed once the required deposit is covered and the date and equipment checks pass.'),
@@ -101,6 +106,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     available:ar?'تم تأكيد توافر التاريخ. يجري إعداد عرض السعر.':'Your date is available. Your quote is being prepared.',
     unavailable:request.availability?.reason||'',
     quote_ready:ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.',
+    quote_modified:ar?'عدّل الفريق عرض سعر حجزك. راجع الأسعار والشروط المحدّثة قبل القبول.':'The team modified your booking quote. Review the updated prices and terms before accepting.',
     quote_accepted:ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.',
     deposit_sent:ar?'أبلغتَ الفريق بإرسال العربون. بانتظار تحقق المشرف من استلامه وتسجيله.':'You reported sending the deposit. Waiting for the admin to verify receipt and record it.',
     deposit_paid:ar?'تم تسجيل دفع عربونك. سيؤكد الفريق الحجز بعد التحقق من التاريخ والمعدات.':'Your deposit payment has been recorded. The team will confirm your booking after checking the date and equipment.',
