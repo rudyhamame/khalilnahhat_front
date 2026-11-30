@@ -10,7 +10,7 @@ test('meeting workspace stays behind the admin gate and shows schedule tools alo
  const props={search:'?tab=meetings',isSessionReady:true};
  assert.match(renderToStaticMarkup(createElement(Admin,props)),/Admin sign-in required/);
  const html=renderToStaticMarkup(createElement(Admin,{...props,user:{isAdmin:true,email:'admin@example.test'}}));
- for(const text of ['Meeting schedule','Publish availability','Times to publish','Toronto time','Browser voice / video','Upcoming booked','Search clients and topics'])assert.ok(html.includes(text),text);
+ for(const text of ['Meeting schedule','Publish availability','Times to publish','Toronto time','Meet Echo','Upcoming booked','Search clients and topics'])assert.ok(html.includes(text),text);
  assert.match(html,/Loading meetings/);assert.match(html,/aria-pressed="true">30 min/);
  assert.doesNotMatch(html,/meeting-slot-form/);
  assert.match(html,/aria-label="Hour, 1 to 12"/);assert.match(html,/aria-label="Minute, 0 to 59"/);

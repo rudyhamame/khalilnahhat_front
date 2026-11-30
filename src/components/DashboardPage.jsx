@@ -1,3 +1,4 @@
+import {moveBookingTab} from '../lib/bookingTabNavigation';
 import BookingHistory from './BookingHistory';
 import {QuoteActions,DepositInstructions} from './ClientBookingQuoteActions';
 export {DepositInstructions} from './ClientBookingQuoteActions';
@@ -51,7 +52,7 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
  const request=savedRequest?{...savedRequest,order:modifications.order}:undefined;
  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(orientation: portrait), (pointer: coarse) and (max-width: 1366px)').matches);
  useEffect(()=>{const query=window.matchMedia('(orientation: portrait), (pointer: coarse) and (max-width: 1366px)'),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
- const [bookingTab,setBookingTab]=useState('details'),[drilled,setDrilled]=useState(false);
+ const [bookingTab,setBookingTab]=useState('details');
  // Portrait: each column of the Booking tab is a full-size tab, and the tabs sit in the dashboard header.
  const [col,setCol]=useState('status'),[topbar,setTopbar]=useState(null);
  useEffect(()=>{setTopbar(document.querySelector('.aw-topbar'));},[]);
@@ -61,7 +62,7 @@ function RequestedServices({requests,onQuoteAction,authToken,ar=false}){
  const draft=request?buildQuoteDraft(request,null,null,{editable:false}):null;
  // Equipment is counted once (through the Equipment Rental line); computed here from the quote lines so the numbers stay right whichever server version answered.
  const totals=draft?quoteDraftTotals(draft):null;
- return <><section className="client-booking-requests" data-col={portrait?col:undefined} data-drilled={portrait&&col==='details'&&drilled?'':undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} disabled={!request} onClick={()=>{setCol(id);setDrilled(false);}}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={id=>{setBookingTab(id);setDrilled(true);}} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
+ return <><section className="client-booking-requests" data-col={portrait?col:undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')} onKeyDown={event=>moveBookingTab(event,ar)}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} tabIndex={col===id?0:-1} disabled={!request} onClick={()=>setCol(id)}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={setBookingTab} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
   
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
@@ -102,7 +103,7 @@ export default function DashboardPage({ user, serviceRequests = [], onQuoteActio
   const confirmed = serviceRequests.filter(request => request.journey.isBooked);
   // Booking history (every booking as a card, no tabs) opens from the side menu; a card opens that booking in the tabbed Booking view.
   const showHistory=activeView==='bookings'&&typeof window!=='undefined'&&!bookingId&&!new URLSearchParams(window.location.search).get('booking');
-  return <ClientWorkspace ar={ar} activeKey={['planning','payments','contact'].includes(activeView)?'bookings':activeView} user={user} onLogout={onLogout}>
+  return <ClientWorkspace ar={ar} activeKey={['planning','payments','contact','meetings'].includes(activeView)?'bookings':activeView} user={user} onLogout={onLogout}>
     {activeView === 'planning' && <section className="cw-panel"><h1>{tr("Event planning")}</h1>{confirmed.length?confirmed.map(request=><article key={request.id}><h2>{request.requestNumber||tr("Your event")}</h2><PlanningForm ar={ar} request={request} onQuoteAction={onQuoteAction}/></article>):<p>{tr("Planning opens after confirmation.")}</p>}</section>}
     {activeView === 'payments' && <section className="cw-panel"><h1>{tr("Payments")}</h1>{confirmed.length?confirmed.map(request=><article key={request.id}><h2>{request.requestNumber||tr("Your event")}</h2><PaymentsBlock ar={ar} request={request} token={authToken}/></article>):<p>{tr("No payments to arrange yet.")}</p>}</section>}
     {activeView === 'contact' && <BookingContactPage requests={serviceRequests} bookingId={bookingId} token={authToken} ar={ar}/> }

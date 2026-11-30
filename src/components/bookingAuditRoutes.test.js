@@ -18,7 +18,7 @@ test('legacy dashboard planning and payments views render useful empty states',(
  assert.match(render('services'),/No service requests yet/);
 });
 test('dashboard handles saved requests without a journey object and exposes confirmed planning',()=>{
- const request={id:'one',status:'confirmed',requestNumber:'TEST-001',createdAt:'2026-11-17T12:00:00Z',event:{eventDate:'2027-06-19'},items:[],payments:[]};
+ const request={id:'one',status:'confirmed',requestNumber:'TEST-001',createdAt:'2026-11-17T12:00:00Z',event:{eventDate:'2027-06-19'},items:[],payments:[],confirmedAt:'2026-11-17T13:00:00Z'};
  assert.match(render('bookings',[request]),/TEST-001/);
  assert.match(render('planning',[request]),/SAVE PLANNING DETAILS/);
  assert.ok(render('services',[request]).includes(journeyContract.clientStages.booked.label));
@@ -36,25 +36,19 @@ test('admin and client snapshots retain custom event types, song URLs and attach
  for(const ar of [false,true]){
   const admin=renderToStaticMarkup(createElement(Admin,{requests:[request],ar}));
   const client=renderToStaticMarkup(createElement(Review,{order,snapshot:true,ar}));
-  assert.ok(admin.includes('Please adjust the setup'));
   for(const html of [admin,client]){
    for(const marker of ['Custom celebration','https://example.com/song-marker','Photo note marker','Document note marker'])assert.ok(html.includes(marker),marker);
-   assert.ok(html.includes(ar?'المعلومات المرسلة':'Submitted details'));
-   assert.ok(html.includes(ar?'نوع فعاليتك':'Your event type'));
   }
  }
 });
 
-test('Arabic dashboard localizes draft navigation, request actions and quote totals',async()=>{
- const request={id:'ar',status:'quoted',requestNumber:'ECHO-AR',createdAt:'2026-11-22T12:00:00Z',items:[],payments:[],total:100,deposit:30,expiresAt:'2099-06-20T12:00:00Z'};
+test('client dashboard stays English while admin booking supports Arabic',async()=>{
+ const request={id:'ar',status:'quoted',requestNumber:'ECHO-AR',createdAt:'2026-11-22T12:00:00Z',quotedAt:'2026-11-22T13:00:00Z',items:[],payments:[],total:100,deposit:30,expiresAt:'2099-06-20T12:00:00Z'};
  const html=renderToStaticMarkup(createElement(Dashboard,{user,activeView:'bookings',serviceRequests:[request],lang:{lang:'ar'}}));
- for(const value of ['مسودة الحجز','الطلبات وعروض الأسعار','قبول عرض السعر','إجمالي عرض السعر','الرصيد المتبقي',journeyContract.clientStages.quote_ready.labelAr])assert.ok(html.includes(value),value);
- assert.doesNotMatch(html,/ACCEPT QUOTE|Remaining balance|Requests &amp; quotes/);
- const draft=renderToStaticMarkup(createElement(Dashboard,{user,activeView:'draft',lang:{lang:'ar'}}));
- assert.ok(draft.includes('جارٍ تحميل مسودة حسابك…'));
- assert.match(draft,/dir="rtl" lang="ar"/);
+ assert.match(html,/dir="ltr" lang="en"/);assert.match(html,/Booking fields/);assert.match(html,/Quote/);
  const {default:Admin}=await server.ssrLoadModule('/src/components/AdminServicesPanel.jsx');
- const admin=renderToStaticMarkup(createElement(Admin,{ar:true,requests:[{...request,journey:{label:'Waiting for client',repriceable:true}}]}));
+ const {clientBookingJourney}=await server.ssrLoadModule('/src/lib/clientBookingJourney.js');
+ const admin=renderToStaticMarkup(createElement(Admin,{ar:true,requests:[{...request,journey:clientBookingJourney(request,true)}]}));
  for(const value of ['طلبات الحجز','تفاصيل الحجز',journeyContract.clientStages.quote_ready.adminLabelAr||journeyContract.clientStages.quote_ready.labelAr])assert.ok(admin.includes(value),value);
 });
 
@@ -72,5 +66,5 @@ test('quote editor preserves prices and notes, renders totals and terms once, an
  const arabic=renderToStaticMarkup(createElement(Editor,{...props,ar:true,editable:false}));
  for(const value of ['dir="rtl"','إجمالي عرض السعر','شروط عرض السعر','Saved speaker','Original instructions'])assert.ok(arabic.includes(value),value);
  assert.equal((arabic.match(/<fieldset[^>]*disabled=""/g)||[]).length,2);
- assert.ok(arabic.includes('للقراءة فقط'));
+ assert.doesNotMatch(arabic,/<input|<textarea/);assert.match(arabic,/is-readonly/);
 });

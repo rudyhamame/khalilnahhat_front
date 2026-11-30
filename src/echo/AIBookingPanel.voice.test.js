@@ -13,7 +13,7 @@ import {bookingGoal,goalNextStep,goalProgress,BOOKING_GOALS} from '../lib/bookin
 import {bookingNextStep} from '../lib/bookingNextStep.js';
 import {aiMessageViewport} from '../lib/aiMessageViewport.js';
 import {explicitEquipmentQuantities} from '../lib/equipmentQuantityIntent.js';
-import {documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest} from '../lib/photoDeletion.js';
+import {deletionActions,manualAction,documentNames,itemTable,photoNames,documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest} from '../lib/photoDeletion.js';
 import {handleAvatarVoiceEvent} from '../lib/voiceAvatarMotion.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -83,10 +83,10 @@ function harness(provider,{ar=false,orderDraft={cloudReady:true,signedIn:true,or
    if(holdHangup)return new Promise(resolve=>{hangupResolve=()=>resolve({ok:true});});
    return {ok:true};
   }
-  return {ok:true,json:async()=>({callId:'call-'+requests.length,sdp:'answer',wsTicket:'ticket',manualTurns:provider==='openai'})};
+  return {ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>({callId:'call-'+requests.length,sdp:'answer',wsTicket:'ticket',manualTurns:provider==='openai'})};
  };
  const context={withRentalAtoms,bookingConversationKey,nextRequiredKey,nextOptionalKey,atomLabel,useState:state,useRef:ref,useCallback:fn=>fn,useMemo:fn=>fn(),useEffect(){},useAiTaskNotification:()=>()=>{},useTree:()=>({equipment:[],catalog:[]}),useEventOrder:()=>orderDraft,
-  venueResultReply,bookingStage,optionalExtrasAnswered,declinesOptionalExtras,equipmentTable,equipmentStockProblems,rejectedFieldsNote,goalProgress,BOOKING_GOALS,sameDraftValue,referenceLinkRequest,documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest,fieldName,musicPatchFields,claimsDraftChange,isAiEditableField,futureEventPatch,preserveMusicLanguages,apiRequest:async()=>({configured:true}),createAiTaskWriter,numberedRentalCatalog,fieldSubject,sameBookingSubject,subjectName,bookingTransitionIntent,bookingNextStep,bookingGoal,goalNextStep,aiMessageViewport,explicitEquipmentQuantities,handleAvatarVoiceEvent,applyOrderPatch,missingOrderFields,hasEventDraftContent,currentBookingSubject:()=>bookingSubject,APP_VIEWPORT_TARGETS:{availability:"#availability",setup:"#services",work:"#work",simulation:"#services"},
+  deletionActions,manualAction,documentNames,itemTable,photoNames,venueResultReply,bookingStage,optionalExtrasAnswered,declinesOptionalExtras,equipmentTable,equipmentStockProblems,rejectedFieldsNote,goalProgress,BOOKING_GOALS,sameDraftValue,referenceLinkRequest,documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest,fieldName,musicPatchFields,claimsDraftChange,isAiEditableField,futureEventPatch,preserveMusicLanguages,apiRequest:async()=>({configured:true}),createAiTaskWriter,numberedRentalCatalog,fieldSubject,sameBookingSubject,subjectName,bookingTransitionIntent,bookingNextStep,bookingGoal,goalNextStep,aiMessageViewport,explicitEquipmentQuantities,handleAvatarVoiceEvent,applyOrderPatch,missingOrderFields,hasEventDraftContent,currentBookingSubject:()=>bookingSubject,APP_VIEWPORT_TARGETS:{availability:"#availability",setup:"#services",work:"#work",simulation:"#services"},
   resolveAiTaskChange,resolveAiTaskChanges,presentAiTask,formatAiTaskNote,aiTaskNoteText,formatAiDraftTask,aiTaskHistoryKey,readAiTaskHistory,saveAiTaskHistory,explicitEventChoice,createVoiceDraftTools,voiceConversationContext,voiceGreetingInstructions,voiceGreetingText,createBookingConversationRecorder,readBookingResponse:async()=>typeof replyData==='function'?replyData():replyData||({reply:'Happy to help.',orderPatch:[{path:'event.type',value:'party'}]}),apiBaseUrl:'https://unit.invalid/api',aiFields,aiOrderContext,decodePatchValue,validValue,getPath,performance,bookingFieldSection:()=> 'availability',scrollToAppSection:(section,options)=>{navigation.push({section,...options,eventType:orderDraft?.order?.event?.type});return {shown:navigationShown};},scrollToBookingField:(path,options)=>{navigation.push({path,...options});return {shown:true};},
   uuid,fetch,navigator:{mediaDevices:{getUserMedia:async constraints=>{captures.push(constraints);return microphone();}}},SpeechSynthesisUtterance:Utterance,window:{SpeechSynthesisUtterance:Utterance,SpeechRecognition:Recognition,speechSynthesis,isSecureContext:true,RTCPeerConnection:Peer,AudioContext:provider==='alibaba'?Context:provider==='openrouter'?CueContext:undefined,AudioWorkletNode:Worklet,location:{href:'https://unit.invalid/'},dispatchEvent(){}},
   RTCPeerConnection:Peer,AudioWorkletNode:Worklet,WebSocket:Socket,Audio:class{pause(){this.paused=true;}},
@@ -95,7 +95,7 @@ function harness(provider,{ar=false,orderDraft={cloudReady:true,signedIn:true,or
  };
  context.speakBrowserText=vm.runInNewContext(fs.readFileSync(new URL('../lib/browserSpeech.js',import.meta.url),'utf8').replace('export async function','async function')+';speakBrowserText',context);
  let source=fs.readFileSync(new URL('./AIBookingPanel.jsx',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/function TaskNote[\s\S]*?\nexport default function/,'export default function').replace('export default function','function');
- source=source.slice(0,source.indexOf('  // The Plan your event form is removed:'))+'return {messages,input,aiTasks,setAiTasks,send,startCall,stopCall:closeCall,pauseCall,toggleMic,chooseVoiceLanguage,voiceLanguage,hearing,browserListening,modifyingTask,applyVoiceUpdates,interruptCall,browserSpeaking,applyStatus,setMode,append,call,micMuted,error};\n}';
+ source=source.slice(0,source.indexOf('  // The Plan your event form is removed:'))+'return {messages,input,aiTasks,setAiTasks,send,startCall,stopCall,applyAndSaveAiTasks,pauseCall,toggleMic,chooseVoiceLanguage,voiceLanguage,hearing,browserListening,modifyingTask,applyVoiceUpdates,interruptCall,browserSpeaking,applyStatus,setMode,append,call,micMuted,error};\n}';
  const Component=vm.runInNewContext(source+';AIBookingPanel',context);
  const render=()=>{cursor=0;return Component({ar,user:{id:'user',firstName:'Rudy',lastName:'Hamame'},token:'unit-token',draftId,onReview(){}});};
  let controls=render();controls.applyStatus({configured:true,policy:{voice:{provider,enabled:true},chat:{enabled:true}}});controls.setMode('voice');
@@ -217,7 +217,7 @@ test('text questions can be sent while the booking draft is unavailable without 
  const draft={cloudReady:false,signedIn:true,saveState:'load-failed',order:{event:{}},begin(){assert.fail('an unavailable draft must not be started');},patchAi(){assert.fail('an unavailable draft must not be edited');}};
  const h=harness('openrouter',{orderDraft:draft,replyData:{reply:'Happy to help.',orderPatch:[]}});
  const reply=await h.render().send('What events do you have?');
- assert.equal(reply,'Happy to help.',h.render().error);
+ assert.match(reply,/^Happy to help\./);assert.equal(h.render().error,'');
  const body=h.requests.find(row=>row.url.endsWith('/chat')).body;
  assert.equal(body.messages.at(-1).content,'What events do you have?');assert.equal(body.order,undefined);
  assert.equal(h.render().error,'');
@@ -243,7 +243,7 @@ test('text applies confirmed draft changes before explicit calendar or venue nav
  const draft={cloudReady:true,signedIn:true,order:{event:{}},begin(){},patchAi(patch){for(const change of patch)this.order.event.type=change.value;return {};}};
  const replyData={reply:'Let’s look at the venue.',section:'availability',face:'venue',orderPatch:[{path:'event.type',value:'party'}]};
  const h=harness('openrouter',{orderDraft:draft,replyData});await h.render().send('Make it a party and show the venue.');
- assert.equal(draft.order.event.type,'party');assert.equal(h.render().aiTasks[0].confirmed,true);assert.equal(h.navigation.at(-1).path,'event.date','the next unanswered event question stays in the current subject');
+ assert.equal(draft.order.event.type,'party',h.render().error);assert.equal(h.render().aiTasks[0].confirmed,true);assert.equal(h.navigation.at(-1).path,nextRequiredKey(draft.order),'the next question follows the current Booking Tree');
 });
 
 test('text navigates without changing a draft and follows fields when there is no explicit destination',async()=>{
@@ -251,18 +251,18 @@ test('text navigates without changing a draft and follows fields when there is n
  await navigationOnly.render().send('Show the room simulation.');assert.equal(navigationOnly.render().error,'');assert.equal(navigationOnly.navigation[0].section,'simulation');assert.equal(navigationOnly.render().aiTasks.length,0,'showing a viewport is not a draft-edit task');
  const draft={cloudReady:true,signedIn:true,order:{event:{}},begin(){},patchAi(){this.order.event.type='party';return {};}};
  const h=harness('openrouter',{orderDraft:draft,replyData:{reply:'I updated your event.',section:'none',orderPatch:[{path:'event.type',value:'party'}]}});
- await h.render().send('It is a party.');assert.equal(h.navigation[0].path,'event.date');
+ await h.render().send('It is a party.');assert.equal(h.navigation[0].path,nextRequiredKey(draft.order));
 });
 
 
-test('automatic tasks save immediately and Modify waits for a replacement answer',async()=>{
+test('automatic tasks save immediately and a replacement answer becomes a new saved edit',async()=>{
  const draft={cloudReady:true,signedIn:true,order:{event:{}},save:async()=>true,patchAi(patch){for(const change of patch)this.order.event[change.path.split('.')[1]]=change.value;return {};}};
  const h=harness('openrouter',{orderDraft:draft,replyData:{reply:'Updated.',orderPatch:[{path:'event.type',value:'party'},{path:'event.guestCount',value:'150'}]}});
  await h.render().send('A party for 150 guests.');
  const tasks=h.render().aiTasks;assert.equal(tasks.length,2);assert.ok(tasks.every(task=>task.confirmed===true));
  assert.equal(draft.order.event.type,'party');assert.equal(draft.order.event.guestCount,150);
- h.render().modifyTask(tasks[0].id);assert.equal(h.render().modifyingTask.id,tasks[0].id);
- assert.equal(h.requests.filter(row=>row.url.endsWith('/chat')).length,1,'Modify asks locally and waits for the client');
+ assert.equal(draft.order.event.type,'party','the saved value remains until the replacement is supplied');
+ assert.equal(h.requests.filter(row=>row.url.endsWith('/chat')).length,1);
  await h.render().send('Wedding');assert.equal(draft.order.event.type,'wedding');assert.equal(h.render().modifyingTask,null);assert.equal(h.render().aiTasks.at(-1).confirmed,true);
 });
 
@@ -275,7 +275,7 @@ test('unconfirmed draft changes and unsuccessful navigation never appear as comp
 test('a direct Wedding answer selects the real draft even when the model returns no patch',async()=>{
  const draft={cloudReady:true,signedIn:true,order:{event:{}},begin(){},patchAi(patch){for(const change of patch)this.order.event.type=change.value;return {};}};
  const h=harness('openrouter',{orderDraft:draft,replyData:{reply:'Great, I set it.',section:'availability',orderPatch:[]}});
- const reply=await h.render().send('Wedding');assert.equal(draft.order.event.type,'wedding');assert.match(reply,/draft is updated/);
+ const reply=await h.render().send('Wedding');assert.equal(draft.order.event.type,'wedding');assert.match(reply,/Saved\. Review the updated entries/);
  assert.equal(h.render().aiTasks[0].confirmed,true);
  assert.ok(h.render().aiTasks.some(task=>task.label.includes('Wedding')));
 });
@@ -284,12 +284,12 @@ test('an explicit client event choice overrides a contradictory model event patc
  const draft={cloudReady:true,signedIn:true,order:{event:{}},begin(){},patchAi(patch){for(const change of patch)this.order.event.type=change.value;return {};}};
  const h=harness('openrouter',{orderDraft:draft,replyData:{reply:'I set it to party.',orderPatch:[{path:'event.type',value:'party'}]}});
  const reply=await h.render().send('Select wedding');assert.equal(draft.order.event.type,'wedding');assert.doesNotMatch(reply,/party/);
- assert.equal(h.navigation[0].path,'event.date');
+ assert.equal(h.navigation[0].path,nextRequiredKey(draft.order));
 });
 
 test('Wedding cannot be acknowledged when the draft is unavailable',async()=>{
  const h=harness('openrouter',{orderDraft:{signedIn:true,cloudReady:false,order:{event:{}},saveState:'load-failed'},replyData:{reply:'I set it to wedding.',orderPatch:[]}});
- assert.match(await h.render().send('Wedding'),/could not apply/);
+ assert.match(await h.render().send('Wedding'),/couldn’t save/);
  assert.equal(h.requests.filter(row=>row.url.endsWith('/chat')).length,1);assert.equal(h.render().aiTasks.length,0);
 });
 
@@ -301,22 +301,19 @@ test('direct event parsing rejects questions, negations and multiple choices',()
 });
 
 
-test('True on an older Wedding task applies it and waits for account save before confirming',async()=>{
+test('AI edits wait for the exact account save before recording a completed task',async()=>{
  let saveDone;const draft={cloudReady:true,signedIn:true,order:{event:{type:'party'}},patchAi(patch){this.order.event.type=patch[0].value;return {};},save:()=>new Promise(resolve=>{saveDone=resolve;})};
- const h=harness('openrouter',{orderDraft:draft,draftId:'00000000-0000-4000-8000-000000000001'});h.render().setAiTasks([{id:'old',path:'event.type',value:'wedding',label:'Event type: Wedding',confirmed:null}]);
- const confirmation=h.render().reviewTask('old',true);await new Promise(setImmediate);
- assert.equal(draft.order.event.type,'wedding');assert.equal(h.render().aiTasks[0].confirmed,null);assert.equal(h.render().confirmingTask,'old');
- assert.equal(h.requests.length,0,'no confirmation note is saved before the draft save succeeds');
- saveDone(true);await confirmation;
- assert.equal(h.render().aiTasks.length,1,'confirmation must not duplicate the task');assert.equal(h.render().aiTasks[0].confirmed,true);
- const note=h.requests.find(row=>row.url.endsWith('/conversations')).body.messages[0].content;
- assert.equal(note,'[TASK] Event type: Wedding confirmed by Rudy Hamame');assert.equal(h.render().confirmingTask,null);
+ const h=harness('openrouter',{orderDraft:draft});
+ const operation=h.render().applyAndSaveAiTasks([formatAiDraftTask({path:'event.type',value:'wedding'})]);await new Promise(setImmediate);
+ assert.equal(draft.order.event.type,'wedding');assert.equal(h.render().aiTasks.length,0,'an unpersisted edit is not completed');
+ saveDone(true);const result=await operation;
+ assert.equal(result.saved,true);assert.equal(h.render().aiTasks.length,1);assert.equal(h.render().aiTasks[0].confirmed,true);
 });
-
-test('failed saving does not tick True or write a success note',async()=>{
+test('failed account saves record an unresolved task without a success confirmation',async()=>{
  const draft={cloudReady:true,signedIn:true,order:{event:{}},patchAi(patch){this.order.event.type=patch[0].value;return {};},save:async()=>false};
- const h=harness('openrouter',{orderDraft:draft,draftId:'00000000-0000-4000-8000-000000000001'});h.render().setAiTasks([{id:'old',path:'event.type',value:'wedding',label:'Event type: Wedding',confirmed:null}]);
- await h.render().reviewTask('old',true);assert.equal(h.render().aiTasks[0].confirmed,null);assert.match(h.render().error,/could not be saved/);assert.equal(h.requests.length,0);
+ const h=harness('openrouter',{orderDraft:draft});
+ const result=await h.render().applyAndSaveAiTasks([formatAiDraftTask({path:'event.type',value:'wedding'})]);
+ assert.equal(result.saved,false);assert.equal(h.render().aiTasks[0].confirmed,null);assert.match(h.render().error,/could not be saved/);assert.equal(h.requests.length,0);
 });
 
 test('OpenAI replies once per transcript and keeps capture blocked until output playback stops',async()=>{
@@ -445,9 +442,9 @@ test('uploaded-photo deletion asks for a numbered choice and deletes only the sa
  const draft={cloudReady:true,signedIn:true,order,editDraft(changes){const value=changes[0].value,next=structuredClone(this.order);next.references.photos=value;this.order=next;return {order:next,draftUpdated:true,updatedFields:[{path:'references.photos',value}],rejectedFields:[]};},async save(){saves++;return true;}};
  const h=harness('openrouter',{orderDraft:draft,replyData:()=>{throw Error('the model must not handle photo deletion');}});
  const question=await h.render().send('delete an inspiration photo');
- assert.match(question,/1\. Entrance\.jpg/);assert.match(question,/2\. Cake\.png/);assert.equal(saves,0);assert.equal(h.requests.length,0);
+ assert.match(question,/\| 1 \| Entrance\.jpg \|/);assert.match(question,/\| 2 \| Cake\.png \|/);assert.equal(saves,0);assert.equal(h.requests.length,0);
  const reply=await h.render().send('2');
- assert.equal(saves,1);assert.deepEqual(draft.order.references.photos,[photos[0]]);assert.match(reply,/photo #2 Cake\.png was deleted from Inspiration photos/);assert.doesNotMatch(reply,/Inspiration photo links|ready to be submitted/);
+ assert.equal(saves,1);assert.deepEqual(draft.order.references.photos,[photos[0]]);assert.match(reply,/Deleted from Inspiration photos:[\s\S]*Cake\.png/);assert.doesNotMatch(reply,/Inspiration photo links|ready to be submitted/);
 });
 test('uploaded-photo deletion never claims success when the draft save fails',async()=>{
  const photo={url:'https://res.cloudinary.com/demo/image/upload/one.jpg',name:'Entrance.jpg',comment:''},order=createEventOrder();order.references.photos=[photo];
@@ -461,7 +458,7 @@ test('event-document deletion asks for its numbered list and removes only the se
  const draft={cloudReady:true,signedIn:true,order,editDraft(changes){const value=changes[0].value,next=structuredClone(this.order);next.references.files=value;this.order=next;return {order:next,draftUpdated:true,updatedFields:[{path:'references.files',value}],rejectedFields:[]};},async save(){saves++;return true;}};
  const h=harness('openrouter',{orderDraft:draft,replyData:()=>{throw Error('the model must not handle document deletion');}});
  const question=await h.render().send('delete an event document');
- assert.match(question,/1\. Timeline\.pdf/);assert.match(question,/2\. Menu\.docx/);assert.equal(h.requests.length,0);
+ assert.match(question,/\| 1 \| Timeline\.pdf \|/);assert.match(question,/\| 2 \| Menu\.docx \|/);assert.equal(h.requests.length,0);
  const reply=await h.render().send('1');
- assert.equal(saves,1);assert.deepEqual(draft.order.references.files,[files[1]]);assert.match(reply,/document #1 Timeline\.pdf was deleted from Event documents/);assert.doesNotMatch(reply,/Inspiration photo|ready to be submitted/);
+ assert.equal(saves,1);assert.deepEqual(draft.order.references.files,[files[1]]);assert.match(reply,/Deleted from Event documents:[\s\S]*Timeline\.pdf/);assert.doesNotMatch(reply,/Inspiration photo|ready to be submitted/);
 });

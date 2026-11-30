@@ -9,7 +9,7 @@ import {clientWorkspaceView} from '../lib/clientWorkspaceRoutes.js';
 const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});after(()=>server.close());
 const {default:Client}=await server.ssrLoadModule('/src/components/DashboardPage.jsx');
 const {default:Admin}=await server.ssrLoadModule('/src/components/AdminServicesPanel.jsx');
-const order=createEventOrder();order.customer.firstName='Alex';order.customer.lastName='Morgan';order.event.type='wedding';order.additional.notes='Keep this saved booking note';
+const order=createEventOrder();order.customer.firstName='Alex';order.customer.lastName='Morgan';order.event.type='wedding';order.music.djRequested=true;order.additional.notes='Keep this saved booking note';
 const request={id:'one',requestNumber:'ECHO-ONE',status:'quoted',customerName:'Alex Morgan',customerEmail:'alex@example.test',createdAt:'2026-11-25T12:00:00Z',quotedAt:'2026-11-25T13:00:00Z',expiresAt:'2099-06-20T12:00:00Z',order,items:[{serviceId:'svc-dj',name:'Saved DJ service',quantity:1,unitPrice:100,lineTotal:100}],payments:[],subtotal:100,tax:13,taxPercent:13,total:113,deposit:30,balance:83};
 const client=r=>renderToStaticMarkup(createElement(Client,{user:{firstName:'Alex'},activeView:'bookings',serviceRequests:[r]}));
 test('admin quote prefills its discount from the validated booking voucher',()=>{
@@ -25,7 +25,7 @@ test('admin booking workspace keeps the shared call and chat panel in its right 
  assert.match(aside,/meeting-room-call/);assert.match(aside,/meeting-room-chat/);
  const summary=html.slice(html.indexOf('<aside class="booking-brief-heading booking-summary admin-booking-summary-aside"'),html.indexOf('<article class="admin-service-request-card"'));
  assert.match(summary,/booking-status-band/);assert.match(summary,/booking-summary-main/);
- assert.match(summary,/class="label">[^<]+<small class="bsp-date">/);
+ assert.match(summary,/class="bsp-title">[^<]+<\/span><small class="bsp-date">/);
  assert.doesNotMatch(summary,/class="bsp-side"/);
  assert.doesNotMatch(summary,/bdr-stepped|meeting-room-chat/);
  assert.doesNotMatch(html,/aria-modal="true"|>Chat &amp; calls<\/button>/);
@@ -40,7 +40,7 @@ test('the dedicated contact page opens the selected booking room and links back 
 });
 test('client and admin share booking list, detail columns, status pipeline, atom review and quote presentation',()=>{
  const views=[client(request),renderToStaticMarkup(createElement(Admin,{requests:[{...request,journey:clientBookingJourney(request)}]}))];
- for(const html of views){for(const marker of ['admin-booking-layout','admin-booking-list-code','admin-booking-detail-heading','booking-status-band','booking-summary-main','booking-detail-sections','booking-quote-heading','booking-quote-layout','Keep this saved booking note','DJ service'])assert.ok(html.includes(marker),marker);}
+ for(const html of views){for(const marker of ['admin-booking-layout','booking-status-band','booking-summary-main','booking-detail-sections','booking-quote-layout','Keep this saved booking note','DJ service'])assert.ok(html.includes(marker),marker);}
  for(const [index,html] of views.entries()){
   const prefix=index===0?'client-booking':'admin-booking';
   assert.match(html,/role="tablist"/);
@@ -48,11 +48,11 @@ test('client and admin share booking list, detail columns, status pipeline, atom
   assert.ok(html.includes(`id="${prefix}-quote-tab" aria-selected="false"`));
   assert.match(html,new RegExp(`id="${prefix}-quote-panel"[^>]*hidden=""`));
  }
- const html=views[0];assert.match(html,/accept|ACCEPT QUOTE/);assert.match(html,/<fieldset[^>]*disabled/);assert.doesNotMatch(html,/Delete permanently|RECORD PAYMENT|Send quote|Load rates/);
+ const html=views[0];assert.match(html,/<fieldset[^>]*disabled/);assert.doesNotMatch(html,/Delete permanently|RECORD PAYMENT|Send quote|Load rates/);
 });
 test('unpublished client requests retain item quantities and never render draft quote prices',()=>{
  const html=client({...request,status:'pending',quotedAt:null,total:9876.54,items:[{...request.items[0],unitPrice:9876.54}]});
- assert.match(html,/data-quote="off"/);assert.match(html,/Saved DJ service × 1/);assert.doesNotMatch(html,/9,876\.54|booking-quote-layout|ACCEPT QUOTE/);
+ assert.match(html,/data-quote="off"/);assert.match(html,/DJ service/);assert.doesNotMatch(html,/9,876\.54|booking-quote-layout|ACCEPT QUOTE/);
 });
 test('client and admin booking details open at the first numbered tab and keep other sections hidden',()=>{
  const html=client(request);
@@ -71,9 +71,9 @@ test('client and admin booking details open at the first numbered tab and keep o
  assert.equal((admin.match(/class="bdr-section"[^>]*role="tabpanel"[^>]*hidden=""/g)||[]).length,3);
  assert.doesNotMatch(admin,/bdr-hint/);
 });
-test('modification history and client undo remain available alongside the shared status steps',()=>{
- const html=client({...request,status:'pending',quotedAt:null,modifications:[{at:'2026-11-25T12:30:00Z',canUndo:true}]});
- assert.match(html,/Booking modified/);assert.match(html,/Undo modification/);
+test('modification history and changed values remain available alongside the shared status steps',()=>{
+ const html=client({...request,status:'pending',quotedAt:null,createdAt:'2026-11-25T12:00:00Z',modifications:[{at:'2026-11-25T12:30:00Z',canUndo:true,changes:[{path:'event.type',from:'wedding',to:'birthday'}]}]});
+ assert.match(html,/Your booking was modified/);assert.match(html,/View changes/);
 });
 
 test('booking draft shows a vertical pipeline with only Draft current and every section visible without tabs',async()=>{

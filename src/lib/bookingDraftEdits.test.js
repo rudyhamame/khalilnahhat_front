@@ -66,7 +66,7 @@ test('one atomic receipt covers dates, venue, DJ/MC decisions and equipment',()=
  const result=prepareBookingDraftEdit(before,patch,{equipment,catalog});
  assert.deepEqual(result.rejectedFields,[]);assert.equal(result.updatedFields.length,patch.length);
  assert.equal(result.order.event.type,'wedding');assert.equal(result.order.event.endTime,'01:00');
- assert.ok(result.order.services.includes('dj'));assert.ok(result.order.services.includes('sound'));
+ assert.ok(result.order.services.includes('dj'));assert.ok(result.order.services.includes('rental'));assert.ok(!result.order.services.includes('sound'));
  assert.deepEqual(result.order.equipment,[{id:'speaker',quantity:2}]);assert.equal(before.event.type,null);
 });
 test('modifications preserve unrelated fields and invalid equipment cannot enter the draft',()=>{

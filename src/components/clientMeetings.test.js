@@ -7,14 +7,14 @@ import {clientWorkspaceView} from '../lib/clientWorkspaceRoutes.js';
 const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});after(()=>server.close());
 const {default:Dashboard}=await server.ssrLoadModule('/src/components/DashboardPage.jsx');
 const {MeetingRoomJoinButton}=await server.ssrLoadModule('/src/echo/MeetingPage.jsx');
-test('meeting route and sidebar open the existing browser meeting feature inside the client workspace in both languages',()=>{
+test('legacy meeting route opens the browser meeting within the English client workspace',()=>{
  assert.equal(clientWorkspaceView('/dashboard/meetings'),'meetings');
  for(const ar of [false,true]){
   const html=renderToStaticMarkup(createElement(Dashboard,{user:{firstName:'Client'},authToken:'example-token',activeView:'meetings',lang:{lang:ar?'ar':'en'}}));
-  assert.match(html,/href="\/dashboard\/meetings"[^>]*aria-current="page"/);
+  assert.match(html,/href="\/dashboard\/bookings"[^>]*aria-current="page"/);
   assert.match(html,/class="client-meetings"/);
-  assert.ok(html.includes(ar?'لقاء إيكو':'Meet Echo'));
-  assert.ok(html.includes(ar?'جارٍ تحميل الاجتماعات':'Loading meetings'));
+  assert.ok(html.includes('Meet Echo'));
+  assert.ok(html.includes('Loading meetings'));
   assert.doesNotMatch(html,/No times are open|href="\/admin/);
  }
 });
@@ -52,5 +52,5 @@ test('Personal info offers and retains Meet Echo as the preferred contact method
  const html=renderToStaticMarkup(createElement(Dashboard,{user:{firstName:'Ana',lastName:'Client',email:'ana@example.test',phoneNumber:'4165550100',phoneContact:'call',preferredContact:'meet-echo'},activeView:'profile',lang:{lang:'en'}}));
  const option=html.match(/<option[^>]*value="meet-echo"[^>]*>/)?.[0];
  assert.ok(option);assert.match(option,/selected/);assert.doesNotMatch(option,/disabled/);assert.ok(html.includes('>Meet Echo</option>'));
- assert.match(html,/href="\/dashboard\/meetings"[^>]*title="Meet Echo"/);
+ assert.match(html,/href="\/dashboard\/bookings"/);
 });

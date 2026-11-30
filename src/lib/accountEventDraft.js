@@ -33,9 +33,9 @@ export function accountEventDraft(request,onState=()=>{}){
     remove:({draftId}={})=>enqueue(async()=>{
       let deletingId=draftId||loadedDraftId;
       // Emptying the draft removes the account's active draft, even when its id changed since this page loaded (a guest draft merged into the account after the email was verified).
-      const refresh=async()=>{const {item}=await request('/ai-booking/event-draft');if(item?.draftId)deletingId=item.draftId;version=item?.version||0;};
+      const refresh=async({initial=false}={})=>{const {item}=await request('/ai-booking/event-draft');if(!initial&&item?.draftId&&item.draftId!==deletingId)throw Object.assign(Error('A different draft replaced this one. Reload before deleting it.'),{status:409});if(item?.draftId)deletingId=item.draftId;version=item?.version||0;};
       // A conflicting save must not disable the client's explicit delete action.
-      await refresh();
+      await refresh({initial:true});
       for(let attempt=0;attempt<3;attempt++){
         if(disposed)return;
         try{if(version>0||deletingId){const result=await request(`/ai-booking/event-draft?version=${version}${deletingId?`&draftId=${encodeURIComponent(deletingId)}`:''}`,{method:'DELETE',confirmedDelete:true});if(result.removed!==true||(deletingId&&result.conversationRemoved!==true))throw Error('Draft and conversation deletion was not confirmed.');}version=0;loadedDraftId=null;blocked=false;if(deletingId)retired.add(deletingId);if(draftId)retired.add(draftId);return;}

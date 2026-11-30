@@ -14,7 +14,7 @@ test('tree has every numbered atom once in contract order, ',()=>{
 });
 test('search finds atom keys, codes, parents and options while retaining ancestors',()=>{
  const voucher=filterAtomTree('voucherCode');assert.equal(voucher.steps[0].id,'additional');assert.equal(voucher.steps[0].sections[0].atoms[0].key,'additional.voucherCode');
- assert.equal(filterAtomTree('02.04').steps[0].sections[0].atoms.length,7);
+ assert.equal(filterAtomTree('02.04').steps[0].sections[0].atoms.length,8);
  assert.ok(filterAtomTree('wedding').steps[0].sections[0].atoms.some(atom=>atom.key==='event.type'));
  assert.deepEqual(filterAtomTree('no-match-at-all'),{steps:[]});
 });

@@ -3,7 +3,7 @@ import {aiFields,validValue,decodePatchValue,fieldName,optionName} from './event
 // Labels that earlier versions wrote into saved task rows. Kept ONLY so those rows still match; current names come from fieldName().
 const legacyLabels={
  'music.djRequested':['DJ service','خدمة الدي جي'],'music.mcRequested':['MC service','تقديم الحفل'],'rental.requested':['Services','الخدمات'],
- 'event.type':['Event','الفعالية'],'event.date':['Date','التاريخ'],'event.startTime':['Start time','وقت البدء'],'event.endTime':['End time','وقت الانتهاء'],'event.guestCount':['Guests','الضيوف'],
+ 'event.type':['Event','الفعالية','What kind of event is it?'],'event.date':['Date','التاريخ'],'event.startTime':['Start time','وقت البدء'],'event.endTime':['End time','وقت الانتهاء'],'event.guestCount':['Guests','الضيوف'],
  'customer.firstName':['First name','الاسم الأول'],'customer.lastName':['Last name','اسم العائلة'],'customer.email':['Email','البريد الإلكتروني'],'customer.phone':['Phone','الهاتف'],'customer.contactMethod':['Contact method','طريقة التواصل'],'customer.company':['Company','الشركة'],
  'event.venue.name':['Venue name','اسم المكان'],'event.venue.address':['Address','العنوان'],'event.venue.city':['City','المدينة'],'event.venue.postalCode':['Postal code','الرمز البريدي'],'event.venue.country':['Country','الدولة'],'event.venue.setting':['Setting','الموقع'],
  'event.setup.requirements':['Setup notes','ملاحظات التجهيز'],'services':['Services','الخدمات'],'equipment':['Equipment','المعدات'],'music.styles':['Music','الموسيقى'],'additional.notes':['Notes','ملاحظات'],

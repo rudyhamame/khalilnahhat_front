@@ -1091,6 +1091,7 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
       current.timer=setTimeout(()=>{closeCall();if(alive.current){setCall('idle');setError(tr('The call time limit has been reached. Review your request or continue in chat.','انتهت مدة المكالمة المسموحة. راجع الطلب أو تابع بالدردشة.'));}},Math.min(data.maxCallSeconds||maxCallSeconds,900)*1000);
     }catch(problem){if([402,409,503].includes(problem.status)){setPricingAccepted(false);refreshPolicy();}if(resources.current===current){closeCall();if(alive.current){setCall('idle');setError(problem.name==='NotAllowedError'?tr('Microphone permission was not granted. Chat is still available.','لم يُمنح إذن الميكروفون. يمكنك استخدام الدردشة.'):problem.name==='AbortError'?'':problem.message);}}}
   };
+  const stopCall=()=>{const ended=closeCall();setCall('idle');setMicMuted(false);return ended;};
   const pauseCall=async()=>{
     if(call!=='active')return;
     const ended=closeCall();setCall('paused');
@@ -1125,7 +1126,7 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
     if(current.recognition){clearTimeout(current.speechTimer);current.pendingSpeech=[];current.readyCue=false;setBrowserListening(false);current.recognition.abort();}
   };
   const completeReview=()=>{
-    closeCall();setCall('idle');
+    stopCall();
     onReview();
   };
   const showTranscript=mode==='chat'||transcriptOpen;
@@ -1148,13 +1149,13 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
   const assistantHeader=<header className="ai-booking-heading" data-call-state={call} role="group" aria-label={tr('Conversation mode','طريقة المحادثة')}>
         <div className="ai-booking-side is-start">{!workspace&&guided&&orderDraft?.active&&!orderDraft?.clearing&&<button type="button" className="ai-booking-form-toggle" onClick={()=>flipFace(false)} aria-label={tr('Back to Plan your event','العودة إلى تخطيط فعاليتك')} data-tooltip={tr('Back to event form','العودة لنموذج الفعالية')} aria-controls="booking-form-face"><ClipboardList size={18}/></button>}</div>
         <div className="ai-booking-title">{mode==='voice'&&call!=='idle'&&<span className={`ai-booking-call-orb${call==='paused'?' is-paused':''}`} role="img" aria-label={call==='paused'?tr('AI call paused','المكالمة متوقفة مؤقتاً'):tr('AI call is on','مكالمة إيكو قيد التشغيل')}/>} {!workspace&&<span className="ai-booking-brand">Echo AI</span>}<h3 className="ai-booking-sr">{tr('AI event planner','مساعد تخطيط الفعاليات')}</h3></div><div className="ai-booking-call-actions" role="group" aria-label={tr('AI call controls','التحكم بمكالمة المساعد')}>
-          {call!=='idle'&&<div className="ai-booking-call-secondary">
+          {call!=='idle'&&<div className="ai-booking-call-secondary"><button type="button" className="ai-booking-mode ai-booking-voice-icon" aria-label={tr('End AI call','إنهاء المكالمة')} onClick={stopCall}><X size={18}/></button>
             {call==='active'&&resources.current.nativeVoice&&browserSpeaking&&<button className="ai-booking-mode ai-booking-voice-icon" type="button" aria-label={tr('Interrupt Echo and speak','مقاطعة إيكو والتحدث')} data-tooltip={tr('Interrupt Echo and speak','مقاطعة إيكو والتحدث')} onClick={interruptCall}><Hand size={19}/></button>}
             <button className="ai-booking-mode ai-booking-voice-icon ai-booking-pause" type="button" aria-label={call==='paused'?tr('Resume AI call','استئناف المكالمة'):tr('Pause AI call','إيقاف المكالمة مؤقتاً')} data-tooltip={call==='paused'?tr('Resume AI call','استئناف المكالمة'):tr('Pause AI call','إيقاف المكالمة مؤقتاً')} aria-pressed={call==='paused'} disabled={call==='connecting'||(call==='paused'&&!permitted)} onClick={call==='paused'?startCall:pauseCall}>{call==='paused'?<Play size={18}/>:<Pause size={18}/>}</button>
             <button className="ai-booking-mode ai-booking-voice-icon ai-booking-mute" type="button" aria-label={micMuted?tr('Unmute microphone','إلغاء كتم الميكروفون'):tr('Mute microphone','كتم الميكروفون')} data-tooltip={micMuted?tr('Unmute microphone','إلغاء كتم الميكروفون'):tr('Mute microphone','كتم الميكروفون')} aria-pressed={micMuted} disabled={call!=='active'} onClick={toggleMic}>{micMuted?<MicOff size={19}/>:<Mic size={19}/>}</button>
           </div>}
         </div>
-        {onClose&&<button type="button" className="ai-booking-close" onClick={onClose} aria-label={tr('Close Echo AI','إغلاق إيكو')} data-tooltip={tr('Close','إغلاق')}><X size={16}/></button>}
+        {onClose&&<button type="button" className="ai-booking-close" onClick={()=>{stopCall();onClose();}} aria-label={tr('Close Echo AI','إغلاق إيكو')} data-tooltip={tr('Close','إغلاق')}><X size={16}/></button>}
       </header>;
   const chatPanel=<div className="ai-booking-panel">
     <dialog ref={draftChoice} className="ai-booking-language-dialog ai-booking-draft-choice" aria-labelledby="echo-draft-choice-title" onCancel={event=>{event.preventDefault();if(!startingFresh)continueDraft();}}>

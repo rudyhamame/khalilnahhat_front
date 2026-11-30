@@ -30,7 +30,7 @@ test('blank atoms are excluded from review and cannot be confirmed',()=>{
 test('editing a confirmed atom removes confirmation without marking it incorrect or changing its value',()=>{
  const confirmed=reviewBookingAtom({},entry,true);
  const editing=editBookingAtom(confirmed,entry);
- assert.equal(atomReviewState(editing,entry),null);
+ assert.equal(atomReviewState(editing,entry),'editing');
  assert.equal(unconfirmedReviewAtoms(editing,[entry]).length,1);
  assert.equal(entry.reviewValue,'wedding');
 });
@@ -40,12 +40,12 @@ test('unselected catalog options do not block submission; selected equipment doe
 });
 test('rejected entries get a replacement question and a real manual-edit destination',()=>{
  const reply=bookingAtomCorrectionReply('event.type','Event type');
- assert.match(reply.content,/What would you like to use instead/);
- assert.equal(reply.actions[0].goto,'event.type');
+ assert.match(reply.content,/How would you like to edit/);
+ assert.equal(reply.actions.find(action=>action.goto).goto,'event.type');
  assert.equal(manualBookingFieldHref('event.type'),'/booking?field=event.type#booking-date');
  assert.equal(manualBookingFieldHref('additional.voucherCode'),'/booking?field=additional.voucherCode#voucher');
  assert.equal(manualBookingFieldHref('references.photos'),'/booking?field=references.photos#references');
  assert.equal(manualBookingFieldHref('customer.email'),'/dashboard/profile');
  const arabic=bookingAtomCorrectionReply('additional.notes','ملاحظات',true);
- assert.match(arabic.content,/القيمة البديلة/);assert.doesNotMatch(arabic.content,/[a-z]/i);
+ assert.match(arabic.content,/كيف تريد تعديل/);assert.doesNotMatch(arabic.content,/[a-z]/i);
 });

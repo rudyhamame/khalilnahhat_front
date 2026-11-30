@@ -6,15 +6,13 @@ import {renderToStaticMarkup} from 'react-dom/server';
 const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});
 after(()=>server.close());
 const {default:Admin}=await server.ssrLoadModule('/src/components/AdminServicesPanel.jsx');
-test('booking status and availability stay inside the booking reading surface alongside the conversation',()=>{
- const path=['requested','available','quote_ready','booked'].map(status=>({status,label:status==='available'?'Booking date available':status}));
+test('booking status, field review and conversation remain in their own reachable columns',()=>{
  for(const ar of [false,true]){
-  const request={id:'one',status:'pending',customerName:'Client',customerEmail:'client@example.com',items:[],event:{},journey:{repriceable:true,clientStatus:'available',path},availability:{status:'available'}};
+  const request={id:'one',status:'pending',createdAt:'2099-01-01T10:00:00Z',availabilityConfirmedAt:'2099-01-01T11:00:00Z',customerName:'Client',customerEmail:'client@example.com',items:[],event:{},journey:{repriceable:true,clientStatus:'available',path:[]},availability:{status:'available',informedAt:'2099-01-01T11:00:00Z'}};
   const html=renderToStaticMarkup(createElement(Admin,{requests:[request],ar}));
-  assert.match(html,/class="admin-booking-detail-body"><article /);
-  const article=html.slice(html.indexOf('<article class="admin-service-request-card'),html.indexOf('</article>'));
-  assert.match(article,/class="booking-status-band"/);assert.match(article,/class="booking-availability-step"/);
-  assert.ok(article.indexOf('booking-summary')<article.indexOf('booking-status-band'));
-  assert.match(article,/aria-current="step"/);assert.match(html,/<\/article><aside class="booking-conversation-aside"/);
+  const summary=html.slice(html.indexOf('<aside class="booking-brief-heading'),html.indexOf('<article class="admin-service-request-card'));
+  assert.match(summary,/booking-status-band/);assert.match(summary,/booking-summary-main/);assert.match(summary,/aria-current="step"/);
+  assert.match(html,/id="admin-booking-details-panel"/);assert.match(html,/class="admin-booking-contact-aside"/);assert.match(html,/meeting-room-chat/);
+  assert.doesNotMatch(summary,/meeting-room-chat/);
  }
 });
