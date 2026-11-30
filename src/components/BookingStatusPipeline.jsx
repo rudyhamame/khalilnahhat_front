@@ -50,6 +50,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
    });
    history.forEach((offer,n)=>{events.push(offerStep(offer,n));if(replied(offer)&&!quotes.some(quote=>near(offer.resolvedAt,quote.at)))events.push(replyStep(offer,n));});
    if(request.offerDeclinedAt)events.push({key:'declined-offer',label:audience==='client'?(ar?'رفضتَ العرض':'Offer declined'):(ar?'رفض العميل العرض':'Client declined the offer'),at:request.offerDeclinedAt});
+   if(j.branches?.cancelled&&request.cancelledAt)events.push({key:'withdrawn',label:label('cancelled_by_client'),at:request.cancelledAt});
    const paid=(request.payments||[]).filter(p=>!p.voided&&p.paidAt).map(p=>p.paidAt).sort();
    if(['deposit_paid','booked','paid_in_full'].includes(baseStage)&&paid.length)events.push({key:'deposit_paid',label:label('deposit_paid'),at:paid[0]});
    if(['booked','paid_in_full'].includes(baseStage))events.push({key:'booked',label:label('booked'),at:request.acceptedAt||paid[0]});
@@ -58,7 +59,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   }
   const base=key=>key.replace(/-h?\d+$/,'');
   const lastOf=kind=>[...path].reverse().find(step=>base(step.key)===kind)?.key; // the latest step of a kind (a booking can have several quotes, date confirmations ...)
-  const cancelled=j.branches?.cancelled,stage=draft?'draft':cancelled?(lastOf(cancelled.afterStage)||path.at(-1)?.key):path.at(-1)?.key;
+  const cancelled=null,stage=draft?'draft':path.at(-1)?.key; // a withdrawal is its own final step (below), not a branch
   const now=path.findIndex(step=>step.key===stage);
   if(!path.length)return null;
   const group=key=>key.startsWith('offer-')?'offer':key.startsWith('reply-')||key.startsWith('quote-')?'reply':key==='declined-offer'?'declined':base(key);
@@ -77,6 +78,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     deposit_paid:tr('Deposit received. The booking is confirmed once the required deposit is covered and the date and equipment checks pass.'),
     booked:tr('Booked. The client can now plan the event.'),
     paid_in_full:tr('Paid in full. The whole quote has been received.'),
+    withdrawn:tr('The client withdrew this booking. It is closed: only an administrator can revive it.'),
   }
   const clientHints={
     draft:ar?'لم يتم إرسال هذه المسودة بعد. أكمل بياناتك وأرسل طلب الحجز للانتقال إلى الخطوة التالية.':'This draft has not been submitted. Complete your details and send your booking request to move to the next stage.',
@@ -90,7 +92,8 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     quote_ready:ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.',
     quote_accepted:ar?'تم قبول العرض. اتبع تعليمات دفع العربون لتأكيد الحجز.':'Your quote is accepted. Follow the deposit instructions to confirm your booking.',
     booked:ar?'تم تأكيد حجزك. يمكنك الآن التخطيط لفعاليتك.':'Your booking is confirmed. You can now plan your event.',
-    paid_in_full:ar?'تم دفع المبلغ بالكامل. شكراً لك!':'Your booking is paid in full. Thank you!'
+    paid_in_full:ar?'تم دفع المبلغ بالكامل. شكراً لك!':'Your booking is paid in full. Thank you!',
+    withdrawn:ar?'سحبتَ هذا الحجز وهو مغلق. يستطيع المشرف فقط إعادة فتحه.':'You withdrew this booking. It is closed: only an administrator can revive it.'
   };
   // Every step keeps its own sub text, current or not.
   const hintOf=step=>{const kind=group(step.key),table=audience==='admin'?adminHints:clientHints;return kind==='quote_ready'&&step.key===stage&&j.canRecordDeposit?table.quote_accepted:table[kind]||'';};
@@ -98,8 +101,8 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   const modifiedTimes=draft?[]:path.filter(step=>group(step.key)==='modified').map(step=>new Date(step.at).getTime()).sort((a,b)=>a-b);
   const versionOf=step=>{if(!modifiedTimes.length)return null;const time=new Date(step.at).getTime(),n=modifiedTimes.filter(item=>item<=time).length;return n?{kind:'modified',n}:{kind:'original'};};
   const quoteStepKey=lastOf(j.branches?.after),cancelStepKey=cancelled?lastOf(cancelled.afterStage):null;
-  return <section className="booking-status-band" aria-label={tr('Booking status')}>{audience!=="client"&&<h4>{tr('Booking status')}</h4>}
-    <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const final=step.key==='paid_in_full',done=i<now||(i===now&&(draft?i===path.length-1:final)),here=i===now&&!done,timestamp=i<=now&&!step.noDate?fmt(step.at):'';
+  return <section className="booking-status-band" aria-label={tr('Booking status')}>
+    <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const final=step.key==='paid_in_full'||step.key==='withdrawn',done=i<now||(i===now&&(draft?i===path.length-1:final)),here=i===now&&!done,timestamp=i<=now&&!step.noDate?fmt(step.at):'';
       const isModified=group(step.key)==='modified';
       return <li key={step.key} data-step={isModified?'modified':['offer','reply','declined'].includes(group(step.key))?'offer':group(step.key)} className={`${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&!final?' is-open-end':''}`} aria-current={here?'step':undefined}>
         <span className="node" aria-hidden="true">{done?<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:here?<i/>:null}</span>

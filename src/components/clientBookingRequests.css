@@ -49,7 +49,7 @@ html body :is(.admin-workspace,.client-workspace) .booking-status-band>ol>li.is-
 :is(.client-workspace[data-area=bookings],.admin-workspace[data-area=services]) .booking-status-band .dashboard-status-modifications>li.is-cancel::before{color:#e08a85}
 html body .client-workspace .admin-booking-detail-body .booking-brief-heading.booking-summary{padding-bottom:0!important;margin-bottom:0}
 /* Same layout as the admin Bookings tab: status summary aside | details | Meet Echo aside. */
-.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:360px minmax(0,1fr) 340px!important}
+.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:clamp(440px,34vw,540px) minmax(0,1fr) 340px!important}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>[role=tabpanel]{grid-column:2;grid-row:1}
 .client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>.client-booking-contact-aside{grid-column:3;grid-row:1}
 @media(max-width:1100px),(orientation:portrait){.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside){grid-template-columns:minmax(0,1fr)!important}.client-workspace .admin-booking-detail-body[data-view]>.admin-booking-summary-aside,.client-workspace .admin-booking-detail-body[data-view]:has(>.admin-booking-summary-aside)>:is([role=tabpanel],.client-booking-contact-aside){grid-column:1;grid-row:auto}}
@@ -334,3 +334,15 @@ html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab][
 /* The active tab also has a background. */
 html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab][aria-selected=true]{background:color-mix(in srgb,#6f93e6 14%,transparent)!important}
 html body :is(.client-workspace,.admin-workspace) .booking-page-tabs>[role=tab]:not([aria-selected=true]):hover:not(:disabled){background:color-mix(in srgb,var(--aw-text,#fff) 5%,transparent)!important}
+
+/* The withdrawal is a dead end: a final step in red. */
+.booking-status-band li[data-step=withdrawn] .node{background:#b3453f;border-color:#b3453f;color:#fff}
+.booking-status-band li[data-step=withdrawn] .label{color:#f0a8a3}
+
+.booking-page-actions .booking-page-revive{display:inline-flex;align-items:center;min-height:30px;padding:0 14px;border:1px solid #5fd3a077;border-radius:8px;background:transparent;color:#7fe0b8;font:600 12.5px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.booking-page-actions .booking-page-revive:hover{background:#5fd3a01a;border-color:#5fd3a0}
+
+/* No step line wraps: the title and its badges stay on one line (the column is wide enough for the longest step). */
+.booking-status-band .label .bsp-title{flex-wrap:nowrap!important;white-space:nowrap}
+.booking-status-band .label .bsp-title .bsp-version,.booking-status-band .label .bsp-title .bsp-revision{flex:0 0 auto}
+.booking-status-band li .label>small.bsp-date{white-space:nowrap}
