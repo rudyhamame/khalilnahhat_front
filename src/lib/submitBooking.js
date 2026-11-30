@@ -3,7 +3,7 @@ import {isPending,withoutPending} from './bookingAttachments.js';
 import {buildQuoteItems} from './bookingQuoteItems.js';
 import {getBookingSubmissionIdentity,bookingSubmissionReceipt,loadBookingSubmissionIdentity,storeBookingSubmissionIdentity} from '../echo/bookingSubmission.js';
 
-export function bookingServerCompatible(version){return version?.canonicalOrder===true&&version.schemaVersion===contract.version&&version.idempotentSubmission===true&&version.draftConversation===true&&version.conversationReceipt===true;}
+export function bookingServerCompatible(version){return version?.canonicalOrder===true&&version.schemaVersion===contract.version&&version.idempotentSubmission===true;}
 export function bookingSubmissionPayload(order,{draftId,conversation,serviceNames={},voucher}={}){
  const cart=Object.fromEntries((order.equipment||[]).map(item=>[item.id,item]));
  return {draftId,...(conversation?.messageIds?{conversationMessageIds:conversation.messageIds}:{}),order,event:orderToLegacy(order),items:buildQuoteItems(cart,order.services,serviceNames,order.event.name||order.event.type),...(voucher?{voucherCode:voucher.code}:{})};
@@ -12,7 +12,6 @@ const failure=(message,code,issues=[])=>Object.assign(new Error(message),{code,i
 // One transaction for manual submission and the reviewed Echo AI smart cart.
 // Only a durable server receipt may retire a draft or its local attachments.
 export async function submitBooking({draft,user,serviceNames,voucher,storageKey,identity,onIdentity=()=>{},createRequest,tr=(en)=>en,fieldLabel=path=>contract.sections.flatMap(section=>section.fields).find(field=>field.key===path)?.label||path},{request,upload,unstage}){
- const conversation=await draft.flushConversation?.();
  if(!draft.getOrder().accountDetailsImported)await draft.importAccountDetails?.();
  let order=applyAccountProfile(draft.getOrder(),user);
  const validate=input=>{
@@ -31,7 +30,7 @@ export async function submitBooking({draft,user,serviceNames,voucher,storageKey,
   draft.setField('references.'+field,uploaded);
  }
  validate(order);
- const payload=bookingSubmissionPayload(order,{draftId:draft.draftId,conversation,serviceNames,voucher});
+ const payload=bookingSubmissionPayload(order,{draftId:draft.draftId,serviceNames,voucher});
  const nextIdentity=getBookingSubmissionIdentity(payload,identity||loadBookingSubmissionIdentity(storageKey));
  onIdentity(nextIdentity);storeBookingSubmissionIdentity(storageKey,nextIdentity);
  if(await draft.save(order)!==true)throw failure(tr('Your draft could not be saved. Please retry before submitting.','تعذر حفظ المسودة. يرجى إعادة المحاولة قبل الإرسال.'),'BOOKING_DRAFT_NOT_SAVED');

@@ -16,7 +16,7 @@ test('submission is built exclusively from the reviewed canonical equipment and 
  assert.equal(result.receipt,'ECHO-TEST');assert.equal(result.retired,true);
  assert.deepEqual(f.actions,['save','submit','finish']);
  assert.equal(result.item.payload.items.find(line=>line.serviceId==='speaker').quantity,2);
- assert.deepEqual(result.item.payload.conversationMessageIds,['message-one']);
+ assert.equal(result.item.payload.conversationMessageIds,undefined);
  const payload=bookingSubmissionPayload({...f.order,equipment:[]});assert.equal(payload.items.some(line=>line.serviceId==='speaker'),false);
 });
 test('unsupported server and invalid draft do not upload or submit anything',async()=>{
@@ -39,4 +39,10 @@ test('attachments upload only after compatibility and stay staged when receipt i
  const result=await submitBooking(f.args,f.deps);assert.equal(result.retired,true);assert.deepEqual(f.actions,['upload','save','submit','unstage','finish']);
  const retry=fixture();retry.args.createRequest=async()=>({});
  await assert.rejects(submitBooking(retry.args,retry.deps),error=>error.code==='BOOKING_RECEIPT_MISSING');assert.deepEqual(retry.actions,['save']);
+});
+
+test('booking submission has no dependency on conversation saving or AI capabilities',async()=>{
+ const f=fixture();f.args.draft.flushConversation=()=>{throw new Error("AI service unavailable");};
+ const result=await submitBooking(f.args,{...f.deps,request:async()=>({canonicalOrder:true,schemaVersion:contract.version,idempotentSubmission:true})});
+ assert.equal(result.receipt,"ECHO-TEST");assert.equal(result.item.payload.conversationMessageIds,undefined);
 });

@@ -6,7 +6,7 @@ import {equipmentTable,equipmentStockProblems} from '../lib/equipmentReply.js';
 import {rejectedFieldsNote} from '../lib/rejectedFieldsNote.js';
 import {musicPatchFields} from '../lib/musicMessageFields.js';
 import {uuid} from '../lib/uuid.js';
-import {createAiTaskWriter,sameDraftValue} from '../lib/bookingDraftEdits.js';
+import {createAiTaskWriter,sameDraftValue,protectDraftPatch} from '../lib/bookingDraftEdits.js';
 import {numberedRentalCatalog} from '../lib/numberedRentalCatalog.js';
 import {fieldSubject,sameBookingSubject,subjectName,bookingTransitionIntent} from '../lib/bookingSubject.js';
 import {bookingGoal,goalNextStep,goalProgress,BOOKING_GOALS} from '../lib/bookingGoals.js';
@@ -85,8 +85,8 @@ function harness(provider,{ar=false,orderDraft={cloudReady:true,signedIn:true,or
   }
   return {ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>({callId:'call-'+requests.length,sdp:'answer',wsTicket:'ticket',manualTurns:provider==='openai'})};
  };
- const context={withRentalAtoms,bookingConversationKey,nextRequiredKey,nextOptionalKey,atomLabel,useState:state,useRef:ref,useCallback:fn=>fn,useMemo:fn=>fn(),useEffect(){},useAiTaskNotification:()=>()=>{},useTree:()=>({equipment:[],catalog:[]}),useEventOrder:()=>orderDraft,
-  deletionActions,manualAction,documentNames,itemTable,photoNames,venueResultReply,bookingStage,optionalExtrasAnswered,declinesOptionalExtras,equipmentTable,equipmentStockProblems,rejectedFieldsNote,goalProgress,BOOKING_GOALS,sameDraftValue,referenceLinkRequest,documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest,fieldName,musicPatchFields,claimsDraftChange,isAiEditableField,futureEventPatch,preserveMusicLanguages,apiRequest:async()=>({configured:true}),createAiTaskWriter,numberedRentalCatalog,fieldSubject,sameBookingSubject,subjectName,bookingTransitionIntent,bookingNextStep,bookingGoal,goalNextStep,aiMessageViewport,explicitEquipmentQuantities,handleAvatarVoiceEvent,applyOrderPatch,missingOrderFields,hasEventDraftContent,currentBookingSubject:()=>bookingSubject,APP_VIEWPORT_TARGETS:{availability:"#availability",setup:"#services",work:"#work",simulation:"#services"},
+ const context={structuredClone,withRentalAtoms,bookingConversationKey,nextRequiredKey,nextOptionalKey,atomLabel,useState:state,useRef:ref,useCallback:fn=>fn,useMemo:fn=>fn(),useEffect(){},useAiTaskNotification:()=>()=>{},useTree:()=>({equipment:[],catalog:[]}),useEventOrder:()=>orderDraft,
+  deletionActions,manualAction,documentNames,itemTable,photoNames,venueResultReply,bookingStage,optionalExtrasAnswered,declinesOptionalExtras,equipmentTable,equipmentStockProblems,rejectedFieldsNote,goalProgress,BOOKING_GOALS,sameDraftValue,referenceLinkRequest,documentDeletionRequest,numberedDocumentChoices,numberedPhotoChoices,photoDeletionRequest,fieldName,musicPatchFields,claimsDraftChange,isAiEditableField,futureEventPatch,preserveMusicLanguages,apiRequest:async()=>({configured:true}),createAiTaskWriter,protectDraftPatch,numberedRentalCatalog,fieldSubject,sameBookingSubject,subjectName,bookingTransitionIntent,bookingNextStep,bookingGoal,goalNextStep,aiMessageViewport,explicitEquipmentQuantities,handleAvatarVoiceEvent,applyOrderPatch,missingOrderFields,hasEventDraftContent,currentBookingSubject:()=>bookingSubject,APP_VIEWPORT_TARGETS:{availability:"#availability",setup:"#services",work:"#work",simulation:"#services"},
   resolveAiTaskChange,resolveAiTaskChanges,presentAiTask,formatAiTaskNote,aiTaskNoteText,formatAiDraftTask,aiTaskHistoryKey,readAiTaskHistory,saveAiTaskHistory,explicitEventChoice,createVoiceDraftTools,voiceConversationContext,voiceGreetingInstructions,voiceGreetingText,createBookingConversationRecorder,readBookingResponse:async()=>typeof replyData==='function'?replyData():replyData||({reply:'Happy to help.',orderPatch:[{path:'event.type',value:'party'}]}),apiBaseUrl:'https://unit.invalid/api',aiFields,aiOrderContext,decodePatchValue,validValue,getPath,performance,bookingFieldSection:()=> 'availability',scrollToAppSection:(section,options)=>{navigation.push({section,...options,eventType:orderDraft?.order?.event?.type});return {shown:navigationShown};},scrollToBookingField:(path,options)=>{navigation.push({path,...options});return {shown:true};},
   uuid,fetch,navigator:{mediaDevices:{getUserMedia:async constraints=>{captures.push(constraints);return microphone();}}},SpeechSynthesisUtterance:Utterance,window:{SpeechSynthesisUtterance:Utterance,SpeechRecognition:Recognition,speechSynthesis,isSecureContext:true,RTCPeerConnection:Peer,AudioContext:provider==='alibaba'?Context:provider==='openrouter'?CueContext:undefined,AudioWorkletNode:Worklet,location:{href:'https://unit.invalid/'},dispatchEvent(){}},
   RTCPeerConnection:Peer,AudioWorkletNode:Worklet,WebSocket:Socket,Audio:class{pause(){this.paused=true;}},
@@ -461,4 +461,15 @@ test('event-document deletion asks for its numbered list and removes only the se
  assert.match(question,/\| 1 \| Timeline\.pdf \|/);assert.match(question,/\| 2 \| Menu\.docx \|/);assert.equal(h.requests.length,0);
  const reply=await h.render().send('1');
  assert.equal(saves,1);assert.deepEqual(draft.order.references.files,[files[1]]);assert.match(reply,/Deleted from Event documents:[\s\S]*Timeline\.pdf/);assert.doesNotMatch(reply,/Inspiration photo|ready to be submitted/);
+});
+
+
+test('typing in the cart while Echo thinks preserves manual edits and applies only unrelated reply fields',async()=>{
+ let reply;
+ const draft={cloudReady:true,order:createEventOrder(),async commitAi(changes){this.order=applyOrderPatch(this.order,changes);return {order:this.order,saved:true,draftUpdated:true,updatedFields:changes,rejectedFields:[]};}};
+ const h=harness('openrouter',{orderDraft:draft,replyData:()=>new Promise(resolve=>reply=resolve)});
+ const pending=h.render().send('Suggest a note for my event');await new Promise(setImmediate);assert.equal(typeof reply,'function');
+ draft.order={...draft.order,event:{...draft.order.event,guestCount:250}};
+ reply({reply:'Saved the details.',orderPatch:[{path:'event.guestCount',value:90},{path:'additional.notes',value:'Keep the entrance clear'}]});
+ const text=await pending;assert.equal(draft.order.event.guestCount,250);assert.equal(draft.order.additional.notes,'Keep the entrance clear');assert.match(text,/latest entries have been kept/);assert.ok(h.render().aiTasks.every(task=>task.path!=='event.guestCount'));
 });

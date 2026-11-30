@@ -2,7 +2,7 @@ import {nextRequiredKey,nextOptionalKey,atomLabel} from '../lib/footerAtoms';
 import {musicPatchFields} from '../lib/musicMessageFields';
 import {useTree} from '../lib/tree';
 import {withRentalAtoms} from './docs/bookingAtomTree';
-import {createAiTaskWriter,sameDraftValue} from '../lib/bookingDraftEdits';
+import {createAiTaskWriter,sameDraftValue,protectDraftPatch} from '../lib/bookingDraftEdits';
 import {findVenues} from '../lib/venueSearch';
 import {venueResultReply} from '../lib/venueResultReply';
 import {bookingAtomCorrectionReply,bookingAtomEditRequest} from '../lib/bookingAtomReview';
@@ -173,11 +173,11 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
   const noteTasks=labels=>{if(labels.length){setAiTasks(current=>[...current,...labels.map(task=>({id:uuid(),...(typeof task==='string'?{label:task}:task),confirmed:typeof task==='object'&&task.confirmed===true?true:null,createdAt:new Date().toISOString(),sessionId:taskSession.current.id}))]);notifyTaskReady();}};
   const aiTaskWriter=useRef(null);
   if(!aiTaskWriter.current)aiTaskWriter.current=createAiTaskWriter();
-  const applyAndSaveAiTasks=(tasks,{venueSelection=false}={})=>{
+  const applyAndSaveAiTasks=(tasks,{venueSelection=false,baseOrder}={})=>{
     const scope=taskKey;
     return aiTaskWriter.current.enqueue(tasks.map(task=>({task,changes:resolveAiTaskChanges(task)})),{
       isCurrent:()=>taskSession.current.key===scope,
-      commit:changes=>{const applied=applyVoiceUpdates(changes,{confirmed:true,venueSelection});Promise.resolve(applied).then(result=>{const paths=(result?.updatedFields?.length?result.updatedFields.map(field=>field.path):changes.map(change=>change.path)).filter(Boolean);if(paths.length)window.dispatchEvent(new CustomEvent('echo:draft-updated',{detail:{paths}}));}).catch(()=>{});return applied;},
+      commit:changes=>{const applied=applyVoiceUpdates(changes,{confirmed:true,venueSelection,baseOrder});Promise.resolve(applied).then(result=>{const paths=(result?.updatedFields?.length?result.updatedFields.map(field=>field.path):changes.map(change=>change.path)).filter(Boolean);if(paths.length)window.dispatchEvent(new CustomEvent('echo:draft-updated',{detail:{paths}}));}).catch(()=>{});return applied;},
       record:noteTasks,
       onError:problem=>setError(problem.message),
     }).then(result=>{
@@ -623,10 +623,11 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
         const id=waitingQuantity.items[0];
         directFields.push({path:'equipment',value:[...waitingQuantity.base.filter(row=>row.id!==id),{id,quantity:counts[0]}]});
       }
+      const replyOrder=structuredClone(draftContextRef.current?.getOrder?.()||orderRef.current);
       let data;
       if(reference?.kind==='images')data={reply:'Inspiration links received.',orderPatch:reference.patch,section:'booking'};
       else{
-      const callChat=()=>fetch(`${apiBaseUrl}/ai-booking/chat`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson',...(token?{Authorization:`Bearer ${token}`}:{})},body:JSON.stringify({responseFormat:'patch',language:ar?'ar':'en',requestId,...pricingFields,messages:next,context:assistantContext(),consent:true,bookingStage:stageOf(orderRef.current),...(draftAvailable()&&orderRef.current?{order:aiOrderContext(orderRef.current)}:{})}),signal:controller.signal});
+      const callChat=()=>fetch(`${apiBaseUrl}/ai-booking/chat`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson',...(token?{Authorization:`Bearer ${token}`}:{})},body:JSON.stringify({responseFormat:'patch',language:ar?'ar':'en',requestId,...pricingFields,messages:next,context:assistantContext(),consent:true,bookingStage:stageOf(replyOrder),...(draftAvailable()&&replyOrder?{order:aiOrderContext(replyOrder)}:{})}),signal:controller.signal});
       // A gateway error page (HTML, or a 502/503/504) is a short outage, not an answer: retry twice, then say so plainly. The requestId keeps the retry safe.
       let response;
       for(let attempt=0;;attempt++){
@@ -642,10 +643,12 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
       if(!alive.current)return;
       let proposedFields=[],rejectedFields=[],quantityQuestion=null,venueQuestion=null,changesSaved=false,noChange=false;
       const responsePatch=Array.isArray(data.orderPatch)?data.orderPatch.filter(change=>!directFields.some(field=>field.path===change.path)):[];
-      const changes=[...directFields,...responsePatch];
+      const concurrent=protectDraftPatch(replyOrder,draftContextRef.current?.getOrder?.()||draftContextRef.current?.order||orderRef.current,[...directFields,...responsePatch]);
+      const changes=concurrent.patch;
+      if(concurrent.conflicts.length&&!changes.length)noChange=true;
       if(changes.length){
         draftUpdateAttempted=true;
-        const result=await applyVoiceUpdates(changes,{userText:text});
+        const result=await applyVoiceUpdates(changes,{userText:text,baseOrder:replyOrder});
         proposedFields=result.proposedFields||[];rejectedFields=result.rejectedFields;quantityQuestion=result.quantityQuestion;venueQuestion=result.venueQuestion;noChange=result.noChange===true;
         changesSaved=result.saved===true&&result.draftUpdated===true&&proposedFields.length>0&&proposedFields.every(change=>(result.updatedFields||[]).some(saved=>saved.path===change.path&&sameDraftValue(change.path,saved.value,change.value)));
       }
@@ -657,6 +660,7 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
       // Rejected values are explained in plain words, never as raw field names, and the conversation always moves on to the next step.
       const rejectedNote=rejectedFieldsNote(rejectedFields,ar);
       let replyText=rejectedFields.length?[savedText,rejectedNote].filter(Boolean).join('\n\n'):noChange?tr('These details are already in your draft. What would you like to add or change?','هذه التفاصيل موجودة بالفعل في مسودتك. ماذا تريد إضافته أو تغييره؟'):savedText||data.reply;
+      if(concurrent.changed)replyText=[concurrent.conflicts.length?savedText:replyText,tr('Your cart changed while Echo was thinking. Your latest entries have been kept.','تغيّرت سلتك أثناء تفكير إيكو. تم الاحتفاظ بأحدث معلوماتك.')].filter(Boolean).join('\n\n');
       const pending=(sharedContext.current.tasks||[]).filter(task=>task.confirmed===null).flatMap(resolveAiTaskChanges);
       let nextStep=orderRef.current&&changesSaved&&proposedFields.length?nextBookingStep(applyOrderPatch(orderRef.current,[...pending,...proposedFields]),ar):null;
       if(reference?.kind==='images'){nextStep={path:'references.images',section:'booking'};replyText=changesSaved?reference.pending.length?tr('Your inspiration links are saved. What are the other links for?','تم حفظ روابط الإلهام. ما الغرض من الروابط الأخرى؟'):tr('Your links are saved in Inspiration photo links. Would you like to add another?','تم حفظ الروابط في روابط صور ملهمة. هل تريد إضافة رابط آخر؟'):replyText;}
@@ -689,7 +693,7 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
     finally{if(alive.current&&request.current===controller){setBusy(false);setStreamReply('');request.current=null;}}
   };
   // Validate client-provided edits, apply and save them, then record completed AI tasks.
-  const applyVoiceUpdates=async(updates,{confirmed=false,userText='',venueSelection=false}={})=>{
+  const applyVoiceUpdates=async(updates,{confirmed=false,userText='',venueSelection=false,baseOrder}={})=>{
     const context=draftContextRef.current;
     const rejectedFields=[],accepted=new Map();
     if(!draftAvailable()||!Array.isArray(updates))return {draftUpdated:false,updatedFields:[],rejectedFields:Array.isArray(updates)?updates.map(change=>String(change?.path||'unknown')):[],proposedFields:[],reason:'draft_unavailable',submitted:false,reviewRequiredForSubmission:true};
@@ -734,7 +738,7 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
         }else pendingEquipmentQuantity.current=null;
         }
       }
-      const applied=patch.length?await applyAndSaveAiTasks(patch.map(change=>formatAiDraftTask(change,{ar,equipment:activeEquipment}))):{draftUpdated:false,updatedFields:[],rejectedFields:[],saved:false};
+      const applied=patch.length?await applyAndSaveAiTasks(patch.map(change=>formatAiDraftTask(change,{ar,equipment:activeEquipment})),{baseOrder}):{draftUpdated:false,updatedFields:[],rejectedFields:[],saved:false};
       rejectedFields.push(...applied.rejectedFields);
       const modification=taskModification.current;
       if(modification?.key===taskKey&&patch.some(change=>change.path===modification.path)){
@@ -743,7 +747,7 @@ export default function AIBookingPanel({ar,user,token,draftId,onReview,onClose,a
       if(rejectedFields.length)setError(tr('Some proposed values were invalid: ','بعض القيم المقترحة غير صالحة: ')+[...new Set(rejectedFields)].join(', '));
       return {...applied,noChange:!patch.length&&unchanged.length>0&&!rejectedFields.length,proposedFields:patch,rejectedFields,quantityQuestion,venueQuestion,awaitingVenueSelection:Boolean(venueQuestion),awaitingQuantity:Boolean(quantityQuestion),awaitingConfirmation:patch.length>0&&!applied.saved,message:venueQuestion||quantityQuestion||(applied.saved?'Changes have been applied and saved to the draft automatically. Completed tasks can be modified at any time.':'The changes could not be saved. Explain the error and retry the pending task; do not claim success.'),submitted:false,reviewRequiredForSubmission:true};
     }
-    const result=await context.commitAi(patch,{venueSelection});
+    const result=await context.commitAi(patch,{venueSelection,baseOrder});
     if(result.reason==='past_event_schedule'){
       const message=tr('That date or start time has already passed in Toronto. Your event schedule was not changed. Please choose a future date and start time.','التاريخ أو وقت البدء قد مضى بتوقيت تورونتو. لم يتغيّر موعد فعاليتك. اختر تاريخاً ووقت بدء مستقبليين.');
       setError(message);return {...result,message,submitted:false,reviewRequiredForSubmission:true};

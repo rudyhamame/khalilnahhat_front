@@ -7,6 +7,18 @@ export function sameDraftValue(path,left,right){
  return JSON.stringify(path==='equipment'?value(left):left)===JSON.stringify(path==='equipment'?value(right):right);
 }
 
+// A reply is based on an earlier order. Keep newer edits, including linked fields
+// such as venue metadata, the schedule, and service/equipment decisions.
+// A reply belongs to the snapshot it was requested against. Keep newer cart edits,
+// including related venue, schedule and service fields, when that reply arrives.
+export function protectDraftPatch(base,current,patch){
+ if(!base||!current)return {patch,conflicts:[],changed:false};
+ const changed=aiFields.filter(field=>!sameDraftValue(field.key,getPath(base,field.key),getPath(current,field.key))).map(field=>field.key);
+ const group=path=>path.startsWith('event.venue.')?'venue':['event.date','event.startTime','event.endTime'].includes(path)?'schedule':['services','equipment','rental.requested','music.djRequested','music.mcRequested'].includes(path)?'services':path;
+ const conflicts=patch.filter(change=>changed.some(path=>group(path)===group(change.path)));
+ return {patch:patch.filter(change=>!conflicts.includes(change)),conflicts:conflicts.map(change=>change.path),changed:changed.length>0};
+}
+
 // Manual controls and both AI transports commit through the same canonical order.
 // The returned order is the exact snapshot to persist, without waiting for a render.
 export function prepareBookingDraftEdit(order,patch,{catalog=[],equipment=[],source='ai',now=new Date()}={}){

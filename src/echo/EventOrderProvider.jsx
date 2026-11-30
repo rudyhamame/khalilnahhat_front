@@ -3,7 +3,7 @@ import {useTree} from '../lib/tree';
 import {createBookingConversationRecorder,bookingConversationKey} from '../lib/bookingConversationRecorder';
 import {confirmDeletion} from '../lib/confirmDeletion';
 import {scrollToAppSection} from '../lib/bookingViewport';
-import {prepareBookingDraftEdit} from '../lib/bookingDraftEdits';
+import {prepareBookingDraftEdit,protectDraftPatch} from '../lib/bookingDraftEdits';
 import {resolveDraftEquipment} from '../lib/draftEquipment';
 import {equipmentBookingServiceId,equipmentBelongsToService} from '../lib/rentalCatalog';
 import {equipmentQuantity} from './simulationLayout';
@@ -302,10 +302,11 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     return editDraft(changes);
   };
   const patchAi=patch=>editDraft(patch,{source:'ai'});
-  const commitAi=async (patch,{venueSelection=false}={})=>{
+  const commitAi=async (patch,{venueSelection=false,baseOrder}={})=>{
+    const guarded=protectDraftPatch(baseOrder,getOrder(),patch);patch=guarded.patch;
     const result=venueSelection?editDraft(patch,{source:'manual'}):patchAi(patch);
     const saved=result.order&&result.updatedFields.length?await persistOrder(result.order):false;
-    return {...result,saved:Boolean(saved)};
+    return {...result,saved:Boolean(saved),conflictedFields:guarded.conflicts};
   };
   const applyLegacy=(draft,options)=>{
     const snapshot=getOrder();

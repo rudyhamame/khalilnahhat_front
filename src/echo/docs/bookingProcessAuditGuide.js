@@ -11,7 +11,7 @@ export const bookingProcessAuditGuide={
  table(['Surface','Responsibility','Authority'],[
  ['Booking page (/booking)','Personal information and event details; selecting date, time and venue.','Canonical order and account-owned profile fields.'],
  ['Services (/rentals) and 3D room (/room)','DJ/MC choices, rental equipment, quantities, references and setup.','Catalog IDs, Booking Tree gates and shared draft edits.'],
- ['Echo AI Smart Cart (/echo-ai)','Conversation, saved draft updates, concept map, atom review and submission.','Saved structured values; chat text alone never books an event.'],
+ ['Echo AI Smart Cart (/echo-ai)','Saved draft updates, concept map, atom review and submission.','Saved structured values; chat text alone never books an event.'],
  ['Client Booking (/dashboard/bookings)','Own request, history, quote decisions, deposit report, files and planning.','Owner-scoped API serializer and shared journey facts.'],
  ['Admin Booking (/admin/services)','Availability, quote prices and terms, revisions, client conversation.','Admin-authorized API transitions with revision checks.'],
  ['Transactions (/admin/transactions)','Record or correct actual manual payments; date and inventory confirmation.','Payment ledger and database concurrency controls.'],
@@ -19,16 +19,17 @@ export const bookingProcessAuditGuide={
  {type:'links',items:[['Booking page','/booking'],['Echo AI Smart Cart','/echo-ai'],['Client bookings','/dashboard/bookings'],['Admin bookings','/admin/services'],['Transactions','/admin/transactions'],['Booking Data Atoms','/admin/echo?tab=service-overview-operations-guide&guide=booking-data-atoms']]},
  ]},
  {id:'draft',title:'Draft, AI and review',blocks:[
+ p('The cart contains the concept map and Booking review, without an AI conversation. Review starts immediately. Editing and correction open the matching Booking field directly; submission depends on saved, complete and confirmed entries, not assistant availability or thinking state.'),
  p('Guest drafts remain in the browser. Signed-in drafts use the account draft ID and version. Manual and AI changes pass through the same field validation, service/equipment reconciliation and save path. A failed save must not be announced as completed. Ending an AI call returns its controls to idle. Legacy saved task labels remain readable. Deleting an account draft cannot delete a different replacement draft during a retry. Loading the rental catalog must not hide saved DJ preferences. Account details are imported from the authenticated profile; AI cannot change account identity or record payments.'),
  p('Review confirmation applies to the exact field value. Editing a field invalidates its old confirmation. Required details and every applicable entered atom must be reviewed before submitting. Selecting equipment does not reserve the event date. Venue selection must split the venue name from its street address, city and postal code.'),
  p('AI booking summaries are owner-scoped and use the dashboard serializer. They include the separate deposit-sent state and deposit lock so the assistant cannot imply a reported transfer is a received payment. The client dashboard remains English-only by the existing product decision; shared labels and the admin support English and Arabic.'),
  ]},
  {id:'submission',title:'Submission and durable receipt',blocks:[
  {type:'steps',items:[
- 'Finish the conversation/draft save work and read the current canonical order.',
+ 'Read the current canonical order; no AI reply or conversation save is required.',
  'Apply account identity; validate the draft and require the supported server contract before uploading staged attachments.',
  'Upload pending photos/documents; build service and equipment lines from that same reviewed order, without rereading a separate browser cart.',
- 'Save the draft, retain a stable idempotency key for unchanged retries, and submit the canonical order and conversation receipt.',
+ 'Save the draft, retain a stable idempotency key for unchanged retries, and submit the canonical order.',
  'Require a server booking ID and reference before clearing local staged copies or retiring the draft.',
  'Preserve a successful booking receipt even if local cleanup or draft retirement fails; show the cleanup issue instead of reporting that the booking was never sent.',
  ]},

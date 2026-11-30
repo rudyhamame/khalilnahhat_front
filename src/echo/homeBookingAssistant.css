@@ -497,3 +497,7 @@ html body .echo .ea-review .ea-steps{padding-bottom:8px}
 html body .echo .ea-actions>small .ea-reload-draft{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin-top:8px;padding:0 18px;border:1px solid #e2c77980;border-radius:999px;background:#e2c7791a;color:#e2c779;font:700 13px/1 Manrope,'Noto Sans Arabic',sans-serif;cursor:pointer}
 html body .echo .ea-actions>small .ea-reload-draft:hover{background:#e2c77933}
 html body .echo .ea-actions>small .ea-reload-draft:focus-visible{outline:2px solid #e2c779;outline-offset:3px}
+
+/* The cart contains the map and review; no conversation column or empty track. */
+.ea .ea-board{grid-template-areas:"tool tool" "map review" "map review"}
+.ea.ea-overlay .ea-board{grid-template-areas:"tool tool" "map review" "map review"}

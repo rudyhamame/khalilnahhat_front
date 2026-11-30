@@ -3,8 +3,7 @@ import {useTree} from '../lib/tree';
 import useBookingAtomReview from './useBookingAtomReview';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {eventTypeLabel} from '../lib/eventTypeLabel';
-import {ArrowDownToLine,LoaderCircle,Sparkles,MessageCircle,CalendarDays,Disc3,Boxes,UserRound,Images,StickyNote,Check,ArrowUpRight,ClipboardList,Trash2,X,Minimize2,Maximize2,Network} from 'lucide-react';
-import {EventOrderAside} from './EventOrderProvider';
+import {ArrowDownToLine,LoaderCircle,Sparkles,CalendarDays,Disc3,Boxes,UserRound,Images,StickyNote,Check,ArrowUpRight,ClipboardList,Trash2,X,Minimize2,Maximize2,Network} from 'lucide-react';
 import {useEventOrder} from './eventOrderContext';
 import useEquipmentChanges from './useEquipmentChanges';
 import useChangeHighlight from './useChangeHighlight';
@@ -113,30 +112,28 @@ function useMissingStagedFiles(order){
  useEffect(()=>{let alive=true;Promise.all(staged.map(async item=>(await stagedFile(item.sha256))?null:item.name||'file')).then(names=>{if(alive)setMissing(names.filter(Boolean));});return()=>{alive=false;};},[key]);// eslint-disable-line react-hooks/exhaustive-deps
  return missing;
 }
-// Arriving from creating the account (/echo-ai?send=1): the booking is sent straight away, so Echo's opening summary request is skipped once (it would only keep Echo busy and cost an AI call).
-if(typeof window!=='undefined')window.__echoSendFlow=new URLSearchParams(window.location.search).has('send');
-export default function HomeBookingAssistant({lang,user,token,auth,overlay=false}){
+export default function HomeBookingAssistant({lang,overlay=false}){
  const changed=useEquipmentChanges();
  const ctx=useEventOrder(),ar=lang.lang==='ar',tr=(en,arabic)=>ar?arabic:en;
  const {catalog,equipment:catalogEquipment,loading:catalogLoading}=useTree();
  const goals=activeGoals();
- const [tab,setTab]=useState('chat'),[narrow,setNarrow]=useState(()=>window.matchMedia?.('(max-width:1000px)').matches||false); // narrow screens show one card at a time, picked by tabs
+ const [tab,setTab]=useState('review'),[narrow,setNarrow]=useState(()=>window.matchMedia?.('(max-width:1000px)').matches||false); // narrow screens show one card at a time, picked by tabs
  useEffect(()=>{const query=window.matchMedia('(max-width:1000px)'),change=()=>setNarrow(query.matches);query.addEventListener('change',change);return()=>query.removeEventListener('change',change);},[]);
- const [min,setMin]=useState({chat:false,map:false,review:false}),flip=key=>setMin(current=>({...current,[key]:!current[key]})),[goal,setGoal]=useState('event'),[view,setView]=useState('conversation'),[busy,setBusy]=useState(false);
+ const [min,setMin]=useState({map:false,review:false}),flip=key=>setMin(current=>({...current,[key]:!current[key]})),[goal,setGoal]=useState('event'),[view,setView]=useState('review');
  const overlayRoot=useRef(null),[closing,setClosing]=useState(false),[closeError,setCloseError]=useState('');
  useEffect(()=>{if(overlay)overlayRoot.current?.querySelector('.ea-overlay-close')?.focus({preventScroll:true});},[overlay]);
  const closeOverlay=async()=>{
   if(closing)return;setClosing(true);setCloseError('');
-  try{await ctx.flushConversation?.({waitForEcho:true});window.location.assign('/booking');}
-  catch(problem){setCloseError(problem.message||tr('The conversation could not be saved. Retry before closing.','تعذر حفظ المحادثة. أعد المحاولة قبل الإغلاق.'));setClosing(false);}
+  try{await ctx.save?.(ctx.getOrder());window.location.assign('/booking');}
+  catch(problem){setCloseError(problem.message||tr('Your draft could not be saved. Retry before closing.','تعذر حفظ المسودة. أعد المحاولة قبل الإغلاق.'));setClosing(false);}
  };
 
  useEffect(()=>{
-  const review=()=>setView('conversation'),conversation=()=>setView('conversation');
-  window.addEventListener('echo:booking-review',review);window.addEventListener('echo:booking-form-show',review);window.addEventListener('echo:assistant-conversation',conversation);
-  return()=>{window.removeEventListener('echo:booking-review',review);window.removeEventListener('echo:booking-form-show',review);window.removeEventListener('echo:assistant-conversation',conversation);};
+  const review=()=>setView('review');
+  window.addEventListener('echo:booking-review',review);window.addEventListener('echo:booking-form-show',review);
+  return()=>{window.removeEventListener('echo:booking-review',review);window.removeEventListener('echo:booking-form-show',review);};
  },[]);
- // When Echo updates the draft, scroll Booking review to the changed values and make them glow.
+ // Changed draft values remain highlighted in Booking review.
  // Back from creating the account (/echo-ai?send=1): the signed-in client lands on the review & send dialog once the draft is ready.
  useEffect(()=>{if(!ctx.user||!ctx.token||!ctx.draftEditable||!new URLSearchParams(window.location.search).has('send'))return;window.history.replaceState(null,'',window.location.pathname+window.location.hash);/* the account was created from the personal info entered before verification: bring it into the booking first, so nothing is lost or asked again */setResumedSend(true);(async()=>{if(!ctx.getOrder?.().accountDetailsImported){try{await ctx.importAccountDetails?.();}catch{/* the review lists whatever is still missing */}}setView('details');})();},[ctx.user,ctx.token,ctx.draftEditable]);
  const steps=useRef(null);
@@ -144,20 +141,14 @@ export default function HomeBookingAssistant({lang,user,token,auth,overlay=false
   const box=list.getBoundingClientRect(),first=rows[0].getBoundingClientRect();
   list.scrollTo({top:Math.max(0,list.scrollTop+first.top-box.top-box.height/3),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }});
- const [silent,setSilent]=useState(false);
- const select=(id,quiet=false)=>{if(busy)return;setSilent(quiet);setGoal(id);setView('conversation');ctx.openAssistant({source:'goal'});};
+ const select=id=>{setGoal(id);setTab('review');requestAnimationFrame(()=>steps.current?.querySelector(`[data-goal="${id}"]`)?.scrollIntoView({block:'start',behavior:'smooth'}));};
  const selected=goals.find(item=>item.id===goal);
  const missing=missingOrderFields(ctx.order).length;
  const rentals=numberedRentalCatalog(catalog,catalogEquipment);
  const sections=goals.map(item=>({item,...sectionLines(ctx.order,item,ar,rentals,catalogLoading)}));
  const allAtoms=sections.flatMap(section=>section.lines.flatMap(line=>[line,...(line.items||[])]));
  const atomReview=useBookingAtomReview(ctx.user?.id||ctx.user?._id,ctx.draftId,allAtoms,!catalogLoading);
- const askForAlternative=line=>{
-  setTab('chat'); // the answer arrives in the conversation
-  const section=sections.find(section=>section.lines.some(row=>row.key===line.key||row.items?.some(item=>item.key===line.key)));
-  if(section)select(section.item.id,true);
-  window.dispatchEvent(new CustomEvent('echo:booking-atom-correction',{detail:{path:line.reviewPath||line.key,label:line.label,atomKey:line.key}}));
- };
+ const editEntry=line=>window.location.assign(manualBookingFieldHref(line.reviewPath||line.key,ctx.signedIn));
  const missingFiles=useMissingStagedFiles(ctx.order);
  const [resumedSend,setResumedSend]=useState(false);// set when the client comes back from creating the account: the entries were already confirmed before the account step
  // A signed-in client's account details come into the booking by themselves (once per draft), so Personal info is never left "Not set yet".
@@ -174,52 +165,46 @@ export default function HomeBookingAssistant({lang,user,token,auth,overlay=false
   catch(error){setAccountImportError(error.message);}
   finally{setImportingAccount(false);}
  };
- const review={stateFor:atomReview.stateFor,disabled:busy||!ctx.draftEditable,onReview:(line,confirmed)=>{
-  if(busy||!ctx.draftEditable||line.empty)return;
+ const review={stateFor:atomReview.stateFor,disabled:!ctx.draftEditable,onReview:(line,confirmed)=>{
+  if(!ctx.draftEditable||line.empty)return;
   atomReview.review(line,confirmed);
-  if(!confirmed)askForAlternative(line);
+  if(!confirmed)editEntry(line);
  },onEdit:line=>{
-  if(busy||!ctx.draftEditable)return;
+  if(!ctx.draftEditable)return;
   atomReview.edit(line);
-  // Echo asks in the conversation first (with an "Edit manually" link), even when the AI is off; empty atoms still open the Booking page.
-  if(line.empty)window.location.assign(manualBookingFieldHref(line.reviewPath||line.key,ctx.signedIn));
-  else askForAlternative(line);
+  editEntry(line);
  }};
  const unconfirmed=applicableReviewAtoms(allAtoms).filter(line=>atomReview.stateFor(line)!=='confirmed').length;
  const atomsConfirmed=missing===0&&unconfirmed===0&&!catalogLoading;
  const saveText=ctx.saveState==='account-saved'?tr('Saved to your account','محفوظ في حسابك'):ctx.saveState==='pending'?tr('Saving changes…','جارٍ الحفظ…'):tr('Draft in progress','المسودة قيد الإعداد');
  return <section ref={overlayRoot} id="echo-ai" className={`echo-section home-booking-assistant ea${overlay?' ea-overlay':''}`} aria-label="Echo AI" dir={ar?'rtl':'ltr'} onKeyDown={event=>{if(overlay&&event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();void closeOverlay();}}}>
-  <div className="ea-board" data-tab={tab} style={{gridTemplateColumns:[['chat','1.15fr'],['map','1.1fr'],['review','1.4fr']].map(([key,size])=>min[key]?'minmax(56px,0fr)':`minmax(0,${size})`).join(' ')}}>
-   {view==='details'&&<BookingDetailsDialog autoSubmit atomsConfirmed={atomsConfirmed||resumedSend} lang={lang} user={ctx.user} isSessionReady={ctx.isSessionReady} onCreateServiceRequest={ctx.onCreateServiceRequest} initialEvent={{eventDate:ctx.order.event?.date||'',startTime:ctx.order.event?.startTime||'',endTime:ctx.order.event?.endTime||''}} onClose={()=>setView('conversation')}/>}
+  <div className="ea-board" data-tab={tab} style={{gridTemplateColumns:[['map','1.1fr'],['review','1.4fr']].map(([key,size])=>min[key]?'minmax(56px,0fr)':`minmax(0,${size})`).join(' ')}}>
+   {view==='details'&&<BookingDetailsDialog autoSubmit atomsConfirmed={atomsConfirmed||resumedSend} lang={lang} user={ctx.user} isSessionReady={ctx.isSessionReady} onCreateServiceRequest={ctx.onCreateServiceRequest} initialEvent={{eventDate:ctx.order.event?.date||'',startTime:ctx.order.event?.startTime||'',endTime:ctx.order.event?.endTime||''}} onClose={()=>setView('review')}/>}
    <article className="ea-card ea-card--toolbar" data-tone="0" aria-label={tr('Toolbar','شريط الأدوات')}>
     <div className="ea-brand"><span className="ea-vinyl" aria-hidden="true"/><strong>ECHO <span>AI</span></strong><small>{saveText}</small></div>
     <p className="ea-working"><span>{tr('Working on','نعمل على')}</span><strong>{ar?selected.ar:selected.title}</strong></p>
     {overlay&&<button type="button" className="ea-overlay-close" aria-label={tr('Close Echo AI','إغلاق إيكو AI')} title={tr('Close Echo AI','إغلاق إيكو AI')} disabled={closing} onClick={closeOverlay}><X size={20} aria-hidden="true"/></button>}
     {closeError&&<p className="ea-overlay-error" role="alert">{closeError}</p>}
    </article>
-   <div className="ea-tabs" role="tablist" aria-label={tr('Echo AI sections','أقسام إيكو AI')}>{[['chat',MessageCircle,tr('Conversation','المحادثة')],['map',Network,tr('Concept map','خريطة المفاهيم')],['review',ClipboardList,tr('Booking review','مراجعة الحجز')]].map(([key,Icon,label])=><button type="button" role="tab" key={key} id={`ea-tab-${key}`} aria-selected={tab===key} onClick={()=>setTab(key)}><Icon size={15} aria-hidden="true"/><span>{label}</span></button>)}</div>
-   <article className={`ea-card ea-card--chat${min.chat&&!narrow?' is-min':''}`} data-tone="3" aria-label={tr('Conversation','المحادثة')}>
-    <header className="ea-card-head"><MessageCircle className="ea-card-icon" aria-hidden="true"/><div><h3>{tr('Conversation','المحادثة')}</h3><p>{tr('Tell Echo about your event','أخبر إيكو عن فعاليتك')}</p></div><button type="button" className="ea-min" aria-expanded={!min.chat} aria-label={min.chat?tr('Expand Conversation','توسيع المحادثة'):tr('Minimize Conversation','تصغير المحادثة')} title={min.chat?tr('Expand','توسيع'):tr('Minimize','تصغير')} onClick={()=>flip('chat')}>{min.chat?<Maximize2 size={15} aria-hidden="true"/>:<Minimize2 size={15} aria-hidden="true"/>}</button></header>
-    <div className="ea-card-body"><div className="echo-ai-conversation-host"><EventOrderAside ar={ar} user={user} token={token} auth={auth} workspace selectedGoal={goal} silentGoal={silent} view={view} onConversation={()=>setView('conversation')} onBusyChange={setBusy}/></div></div>
-   </article>
+   <div className="ea-tabs" role="tablist" aria-label={tr('Echo AI sections','أقسام إيكو AI')}>{[['map',Network,tr('Concept map','خريطة المفاهيم')],['review',ClipboardList,tr('Booking review','مراجعة الحجز')]].map(([key,Icon,label])=><button type="button" role="tab" key={key} id={`ea-tab-${key}`} aria-selected={tab===key} onClick={()=>setTab(key)}><Icon size={15} aria-hidden="true"/><span>{label}</span></button>)}</div>
    <article className={`ea-card ea-card--map${min.map&&!narrow?' is-min':''}`} data-tone="2" aria-label={tr('Concept map','خريطة المفاهيم')}>
     <div className="ea-card-body"><BookingConceptMap order={ctx.order} ar={ar} onSelect={select} review={{stateFor:atomReview.stateFor}} toolbarExtra={<button type="button" className="ea-min" aria-expanded={!min.map} aria-label={min.map?tr('Expand Concept map','توسيع خريطة المفاهيم'):tr('Minimize Concept map','تصغير خريطة المفاهيم')} title={min.map?tr('Expand','توسيع'):tr('Minimize','تصغير')} onClick={()=>flip('map')}>{min.map?<Maximize2 size={15} aria-hidden="true"/>:<Minimize2 size={15} aria-hidden="true"/>}</button>}/></div>
    </article>
    <article className={`ea-card ea-card--review${min.review&&!narrow?' is-min':''}`} data-tone="4" aria-label={tr('Booking review','مراجعة الحجز')}>
     <header className="ea-card-head"><ClipboardList className="ea-card-icon" aria-hidden="true"/><div><h3>{tr('Booking review','مراجعة الحجز')}</h3><p>{eventTypeLabel(ctx.order.event?.type,ar)||tr('Let’s plan your event','لنخطط لفعاليتك')}</p></div><button type="button" className="ea-delete" aria-label={tr('Delete draft','حذف المسودة')} title={tr('Delete draft','حذف المسودة')} disabled={ctx.clearing||(ctx.signedIn&&!ctx.cloudReady)} onClick={()=>{if(window.confirm(tr('Delete this draft? This cannot be undone.','حذف هذه المسودة؟ لا يمكن التراجع.')))void ctx.clear(true);}}><Trash2 size={16} aria-hidden="true"/></button><button type="button" className="ea-min" aria-expanded={!min.review} aria-label={min.review?tr('Expand Booking review','توسيع مراجعة الحجز'):tr('Minimize Booking review','تصغير مراجعة الحجز')} title={min.review?tr('Expand','توسيع'):tr('Minimize','تصغير')} onClick={()=>flip('review')}>{min.review?<Maximize2 size={15} aria-hidden="true"/>:<Minimize2 size={15} aria-hidden="true"/>}</button></header>
     <div className="ea-card-body ea-review">
-     <ol className="ea-steps" ref={steps}>{sections.map(({item,progress,lines},index)=>{const Icon=icons[goal.id]||ClipboardList;return <li key={item.id}>
-      <button type="button" aria-current={goal===item.id?'step':undefined} disabled={busy} onClick={()=>select(item.id,true)}>
+     <ol className="ea-steps" ref={steps}>{sections.map(({item,progress,lines},index)=>{const Icon=icons[goal.id]||ClipboardList;return <li key={item.id} data-goal={item.id}>
+      <button type="button" aria-current={goal===item.id?'step':undefined} disabled={!ctx.draftEditable} onClick={()=>select(item.id)}>
        <span className="ea-step-icon" data-done={progress.complete?'':undefined}>{progress.complete?<Check size={15} aria-hidden="true"/>:<Icon size={15} aria-hidden="true"/>}</span>
        <span className="ea-step-text"><strong><i className="ea-step-no" aria-hidden="true">{String(index+1).padStart(2,'0')}</i>{ar?item.ar:item.title}</strong>
        </span>
       </button>
-      {item.id==='contact'&&ctx.signedIn&&!ctx.pendingRequest&&<section className="ea-account-import" aria-label={tr('Import personal information','استيراد المعلومات الشخصية')} aria-busy={importingAccount} data-imported={ctx.order.accountDetailsImported||undefined}><div className="ea-account-import-copy"><span className="ea-account-import-icon"><UserRound size={18} aria-hidden="true"/></span><div><strong>{tr('Your account details','معلومات حسابك')}</strong><small>{ctx.order.accountDetailsImported?tr('Added from Personal info. Import again to refresh.','أُضيفت من المعلومات الشخصية. أعد الاستيراد للتحديث.'):tr('Fill this section from Personal info in your dashboard.','املأ هذا القسم من المعلومات الشخصية في لوحة حسابك.')}</small></div></div><button type="button" disabled={importingAccount||busy||!ctx.draftEditable} onClick={getAccountDetails}>{importingAccount?<LoaderCircle size={15} className="ea-account-import-spinner" aria-hidden="true"/>:<ArrowDownToLine size={12} aria-hidden="true"/>}{importingAccount?tr('Getting details…','جارٍ جلب المعلومات…'):ctx.order.accountDetailsImported?tr('Refresh details','تحديث المعلومات'):tr('Get from account','جلب من الحساب')}</button>{accountImportError&&<p role="alert">{accountImportError} <a href="/dashboard/profile">{tr('Edit Personal info','تعديل المعلومات الشخصية')}</a></p>}</section>}
+      {item.id==='contact'&&ctx.signedIn&&!ctx.pendingRequest&&<section className="ea-account-import" aria-label={tr('Import personal information','استيراد المعلومات الشخصية')} aria-busy={importingAccount} data-imported={ctx.order.accountDetailsImported||undefined}><div className="ea-account-import-copy"><span className="ea-account-import-icon"><UserRound size={18} aria-hidden="true"/></span><div><strong>{tr('Your account details','معلومات حسابك')}</strong><small>{ctx.order.accountDetailsImported?tr('Added from Personal info. Import again to refresh.','أُضيفت من المعلومات الشخصية. أعد الاستيراد للتحديث.'):tr('Fill this section from Personal info in your dashboard.','املأ هذا القسم من المعلومات الشخصية في لوحة حسابك.')}</small></div></div><button type="button" disabled={importingAccount||!ctx.draftEditable} onClick={getAccountDetails}>{importingAccount?<LoaderCircle size={15} className="ea-account-import-spinner" aria-hidden="true"/>:<ArrowDownToLine size={12} aria-hidden="true"/>}{importingAccount?tr('Getting details…','جارٍ جلب المعلومات…'):ctx.order.accountDetailsImported?tr('Refresh details','تحديث المعلومات'):tr('Get from account','جلب من الحساب')}</button>{accountImportError&&<p role="alert">{accountImportError} <a href="/dashboard/profile">{tr('Edit Personal info','تعديل المعلومات الشخصية')}</a></p>}</section>}
       <span className="ea-step-text ea-step-details"><AtomGroups lines={lines} progress={progress} tr={tr} review={review}/></span>
      </li>;})}</ol>
      <div className="ea-actions">
-      <button type="button" className="ea-primary" disabled={!atomsConfirmed||busy||!ctx.draftEditable||missingFiles.length>0} onClick={async()=>{if(!atomsConfirmed||missingFiles.length)return;if(!ctx.user||!ctx.token){/* a visitor creates the account on the login page's special form, with the draft saved first */try{await ctx.save?.(ctx.getOrder());}catch{/* the draft is also autosaved */}try{localStorage.setItem('khalil-auth-return','/echo-ai?send=1');}catch{/* optional */}window.location.assign('/login?booking=1');return;}ctx.reviewDraft();/* reviewDraft fires "booking-review" next frame, which resets the view to the conversation; show the review screen after it */requestAnimationFrame(()=>requestAnimationFrame(()=>setView('details')));}}>{ctx.user&&ctx.token?tr('Submit booking','إرسال الحجز'):tr('Create account & submit','أنشئ حسابك وأرسل')}<ArrowUpRight size={16} aria-hidden="true"/></button>
-      <small role="status">{ctx.pendingRequest?<>{tr('Your booking request is already sent and being handled. ','طلب حجزك أُرسل بالفعل وهو قيد المعالجة. ')}<a href="/dashboard/bookings">{tr('Follow it in your dashboard','تابعه في لوحة التحكم')}</a></>:missingFiles.length?tr(`“${missingFiles[0]}”${missingFiles.length>1?` and ${missingFiles.length-1} more`:''} is no longer stored in this browser. Remove it and add it again in Inspiration photos or Event documents.`,`«${missingFiles[0]}»${missingFiles.length>1?` و${missingFiles.length-1} أخرى`:''} لم يعد محفوظاً في هذا المتصفح. احذفه وأضفه من جديد في صور الإلهام أو مستندات الفعالية.`):['conflict','delete-conflict'].includes(ctx.saveState)?<>{tr('This draft was changed in another tab or device. ','تم تغيير هذه المسودة في تبويب أو جهاز آخر. ')}<button type="button" className="ea-reload-draft" onClick={()=>window.location.reload()}>{tr('Reload to continue','أعد التحميل للمتابعة')}</button></>:missing?tr(`${missing} required details left`,`${missing} تفاصيل مطلوبة متبقية`):unconfirmed?tr(`Confirm ${unconfirmed} entered entries before submitting.`,`أكّد ${unconfirmed} معلومة مُدخلة قبل الإرسال.`):busy?tr('Echo is still working. You can submit in a moment.','إيكو لا يزال يعمل. يمكنك الإرسال بعد لحظات.'):!ctx.draftEditable?tr('Saving your draft. You can submit in a moment.','جارٍ حفظ مسودتك. يمكنك الإرسال بعد لحظات.'):tr('All entries confirmed. Ready to submit.','تم تأكيد جميع المعلومات. الحجز جاهز للإرسال.')}</small>
+      <button type="button" className="ea-primary" disabled={!atomsConfirmed||!ctx.draftEditable||missingFiles.length>0} onClick={async()=>{if(!atomsConfirmed||missingFiles.length)return;if(!ctx.user||!ctx.token){/* a visitor creates the account on the login page's special form, with the draft saved first */try{await ctx.save?.(ctx.getOrder());}catch{/* the draft is also autosaved */}try{localStorage.setItem('khalil-auth-return','/echo-ai?send=1');}catch{/* optional */}window.location.assign('/login?booking=1');return;}ctx.reviewDraft();/* reviewDraft fires "booking-review" next frame, which resets the view to review; show the review screen after it */requestAnimationFrame(()=>requestAnimationFrame(()=>setView('details')));}}>{ctx.user&&ctx.token?tr('Submit booking','إرسال الحجز'):tr('Create account & submit','أنشئ حسابك وأرسل')}<ArrowUpRight size={16} aria-hidden="true"/></button>
+      <small role="status">{ctx.pendingRequest?<>{tr('Your booking request is already sent and being handled. ','طلب حجزك أُرسل بالفعل وهو قيد المعالجة. ')}<a href="/dashboard/bookings">{tr('Follow it in your dashboard','تابعه في لوحة التحكم')}</a></>:missingFiles.length?tr(`“${missingFiles[0]}”${missingFiles.length>1?` and ${missingFiles.length-1} more`:''} is no longer stored in this browser. Remove it and add it again in Inspiration photos or Event documents.`,`«${missingFiles[0]}»${missingFiles.length>1?` و${missingFiles.length-1} أخرى`:''} لم يعد محفوظاً في هذا المتصفح. احذفه وأضفه من جديد في صور الإلهام أو مستندات الفعالية.`):['conflict','delete-conflict'].includes(ctx.saveState)?<>{tr('This draft was changed in another tab or device. ','تم تغيير هذه المسودة في تبويب أو جهاز آخر. ')}<button type="button" className="ea-reload-draft" onClick={()=>window.location.reload()}>{tr('Reload to continue','أعد التحميل للمتابعة')}</button></>:missing?tr(`${missing} required details left`,`${missing} تفاصيل مطلوبة متبقية`):unconfirmed?tr(`Confirm ${unconfirmed} entered entries before submitting.`,`أكّد ${unconfirmed} معلومة مُدخلة قبل الإرسال.`):!ctx.draftEditable?tr('Saving your draft. You can submit in a moment.','جارٍ حفظ مسودتك. يمكنك الإرسال بعد لحظات.'):tr('All entries confirmed. Ready to submit.','تم تأكيد جميع المعلومات. الحجز جاهز للإرسال.')}</small>
      </div>
     </div>
    </article>

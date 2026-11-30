@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createEventOrder,getPath} from './eventOrderCore.mjs';
-import {prepareBookingDraftEdit,createAiTaskWriter} from './bookingDraftEdits.js';
+import {prepareBookingDraftEdit,createAiTaskWriter,protectDraftPatch} from './bookingDraftEdits.js';
 import {resolveDraftEquipment} from './draftEquipment.js';
 import {normalizeEventOrder} from './eventOrderCore.mjs';
 import {sectionLines} from './bookingReviewModel.js';
@@ -105,4 +105,12 @@ test('manual and AI edits reject every account contact including reset attempts'
   const result=prepareBookingDraftEdit(before,paths.map(path=>({path,value})),{source});
   assert.deepEqual(result.order.customer,before.customer);assert.deepEqual(result.rejectedFields,paths);assert.deepEqual(result.updatedFields,[]);assert.equal(result.draftUpdated,false);
  }
+});
+
+
+test('delayed AI replies preserve newer manual fields and linked venue, schedule and cart edits',()=>{
+ const base=createEventOrder(),current=structuredClone(base);current.event.guestCount=200;current.event.venue.name='My chosen venue';current.event.startTime='18:00';current.equipment=[{id:'speaker',quantity:2}];
+ const result=protectDraftPatch(base,current,[{path:'event.guestCount',value:100},{path:'event.venue.address',value:'Old address'},{path:'event.endTime',value:'22:00'},{path:'services',value:[]},{path:'additional.notes',value:'Unrelated AI note'}]);
+ assert.deepEqual(result.patch,[{path:'additional.notes',value:'Unrelated AI note'}]);assert.deepEqual(result.conflicts,['event.guestCount','event.venue.address','event.endTime','services']);assert.equal(result.changed,true);
+ assert.equal(protectDraftPatch(base,base,result.patch).changed,false);
 });
