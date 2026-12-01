@@ -87,7 +87,7 @@ export default function BookingSignupPage({lang,onVerified}){
      <button type="button" className="access-text-link" disabled={busy||wait>0} onClick={resend}>{wait>0?tr(`Send a new code in ${wait}s`,`إرسال رمز جديد خلال ${wait} ث`):tr('Send a new code','إرسال رمز جديد')}</button>
     </form>
    </>}
-   {exists&&<p className="access-footnote"><a href="/login" onClick={()=>{try{localStorage.setItem(RETURN_KEY,SEND_PATH);}catch{/* Optional return path. */}}}>{tr('You already have an account. Sign in','لديك حساب بالفعل. سجّل الدخول')}</a></p>}
+   {exists&&<p className="access-footnote"><a href="/login?bookingReturn=1" onClick={()=>{try{localStorage.setItem(RETURN_KEY,SEND_PATH);}catch{/* Optional return path. */}}}>{tr('You already have an account. Sign in','لديك حساب بالفعل. سجّل الدخول')}</a></p>}
    <div className="access-reassurance"><LockKeyhole size={13} aria-hidden="true"/><span>{tr('Nothing is sent until you confirm your email.','لا يُرسل شيء قبل تأكيد بريدك الإلكتروني.')}</span></div>
   </div></div>
  </section></EchoShell>;

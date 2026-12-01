@@ -31,7 +31,7 @@ try{
   assert.equal(await review.locator('.ea-primary').isEnabled(),true,await review.locator('.ea-actions').innerText());
   assert.deepEqual(aiRequests,[]);assert.deepEqual(errors,[]);
   await mkdir('artifacts/booking-cart',{recursive:true});await page.screenshot({path:`artifacts/booking-cart/${width}x${height}.png`});
-  await review.locator('.ea-primary').click();await page.waitForURL('**/login?booking=1');
+  await review.locator('.ea-primary').click();await page.waitForURL('**/login?booking=1');assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('echo-booking-submit-intent:v1')||'null')?.email),'alex@example.test');
   console.log(`PASS ${width}×${height}: no conversation or AI requests; review, map navigation and account/submission handoff work`);await page.close();
  }
 }finally{await browser?.close();await server.close();}

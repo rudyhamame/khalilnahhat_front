@@ -13,7 +13,8 @@ const initial=createEventOrder();Object.assign(initial.customer,{firstName:'Alex
 function Fixture(){
  const [order,setOrder]=useState(initial),ref=useRef(order);ref.current=order;
  const editDraft=(patch,{source='manual'}={})=>{const result=prepareBookingDraftEdit(ref.current,patch,{source});ref.current=result.order;setOrder(result.order);return result;};
- const ctx={order,getOrder:()=>ref.current,editDraft,setField:(path,value)=>editDraft([{path,value}]),commitAi:async(patch,{baseOrder}={})=>{const guarded=protectDraftPatch(baseOrder,ref.current,patch);return {...editDraft(guarded.patch,{source:'ai'}),saved:guarded.patch.length>0};},draftId:'cart-test',revision:0,assistantRequest:0,draftEditable:true,cloudReady:true,signedIn:false,saveState:'guest-saved',isSessionReady:true,openAssistant(){},reviewDraft(){},save:async()=>true};
+ const signedIn=new URLSearchParams(location.search).has('signedIn');
+ const ctx={user:signedIn?{id:'test',email:'alex@example.test'}:null,token:signedIn?'fixture':null,order,getOrder:()=>ref.current,editDraft,setField:(path,value)=>editDraft([{path,value}]),commitAi:async(patch,{baseOrder}={})=>{const guarded=protectDraftPatch(baseOrder,ref.current,patch);return {...editDraft(guarded.patch,{source:'ai'}),saved:guarded.patch.length>0};},draftId:'cart-test',revision:0,assistantRequest:0,draftEditable:true,cloudReady:true,signedIn,saveState:'guest-saved',isSessionReady:true,openAssistant(){},reviewDraft(){},save:async()=>true};
  window.cartFixture={edit:editDraft,getOrder:ctx.getOrder};
  return <div className="echo" data-page="home" data-theme="dark"><main id="echo-main"><EventOrderContext.Provider value={ctx}><HomeBookingAssistant lang={{lang:'en'}} overlay/></EventOrderContext.Provider></main></div>;
 }

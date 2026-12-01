@@ -1,3 +1,4 @@
+import {hasBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import BookingConfirmation from './BookingConfirmation';
 import {useTree} from '../lib/tree';
 import {createBookingConversationRecorder,bookingConversationKey} from '../lib/bookingConversationRecorder';
@@ -119,8 +120,8 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     client.load().then(item=>{
       if(!alive)return;
       if(item&&edited.current){if(item.draftId)setDraftId(item.draftId);client.block();setCloudReady(true);return;}
-      // Details entered as a guest before signing in or signing up are merged into the account draft.
-      let guestDraft=null;try{const raw=localStorage.getItem(ownerKey(null));if(raw){const parsed=normalizeEventOrder(JSON.parse(raw));if(hasEventDraftContent(parsed)||parsed.equipment?.length)guestDraft=parsed;}}catch{/* An unreadable guest draft is ignored. */}
+      // Claim a guest draft only for an explicit, fresh submission handoff to this account.
+      let guestDraft=null;try{const raw=localStorage.getItem(ownerKey(null));if(raw){const parsed=normalizeEventOrder(JSON.parse(raw));if((hasEventDraftContent(parsed)||parsed.equipment?.length)&&hasBookingSubmitIntent({order:parsed,email:user.email}))guestDraft=parsed;}}catch{/* An unreadable guest draft is ignored. */}
       // The browser's guest copy is kept until the booking is SUBMITTED (see finish), never deleted just because an account now exists.
       const accountHasBooking=Boolean(item&&(hasEventDraftContent(normalizeEventOrder(item.order))||normalizeEventOrder(item.order).equipment?.length));
       if(item&&(accountHasBooking||!guestDraft)){

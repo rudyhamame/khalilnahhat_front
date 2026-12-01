@@ -1,3 +1,4 @@
+import {beginBookingSubmitIntent,consumeBookingSubmitIntent,clearBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import {applicableReviewAtoms,manualBookingFieldHref} from '../lib/bookingAtomReview';
 import {useTree} from '../lib/tree';
 import useBookingAtomReview from './useBookingAtomReview';
@@ -124,7 +125,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
  useEffect(()=>{if(overlay)overlayRoot.current?.querySelector('.ea-overlay-close')?.focus({preventScroll:true});},[overlay]);
  const closeOverlay=async()=>{
   if(closing)return;setClosing(true);setCloseError('');
-  try{await ctx.save?.(ctx.getOrder());window.location.assign('/booking');}
+  try{clearBookingSubmitIntent();await ctx.save?.(ctx.getOrder());window.location.assign('/booking');}
   catch(problem){setCloseError(problem.message||tr('Your draft could not be saved. Retry before closing.','تعذر حفظ المسودة. أعد المحاولة قبل الإغلاق.'));setClosing(false);}
  };
 
@@ -135,7 +136,18 @@ export default function HomeBookingAssistant({lang,overlay=false}){
  },[]);
  // Changed draft values remain highlighted in Booking review.
  // Back from creating the account (/echo-ai?send=1): the signed-in client lands on the review & send dialog once the draft is ready.
- useEffect(()=>{if(!ctx.user||!ctx.token||!ctx.draftEditable||!new URLSearchParams(window.location.search).has('send'))return;window.history.replaceState(null,'',window.location.pathname+window.location.hash);/* the account was created from the personal info entered before verification: bring it into the booking first, so nothing is lost or asked again */setResumedSend(true);(async()=>{if(!ctx.getOrder?.().accountDetailsImported){try{await ctx.importAccountDetails?.();}catch{/* the review lists whatever is still missing */}}setView('details');})();},[ctx.user,ctx.token,ctx.draftEditable]);
+ useEffect(()=>{
+  if(!ctx.user||!ctx.token||!ctx.draftEditable||!new URLSearchParams(window.location.search).has('send'))return;
+  window.history.replaceState(null,'',window.location.pathname+window.location.hash);
+  const order=ctx.getOrder?.()||ctx.order;
+  if(!consumeBookingSubmitIntent({order,email:ctx.user.email}))return;
+  (async()=>{
+   if(!ctx.getOrder?.().accountDetailsImported){try{await ctx.importAccountDetails?.();}catch{return;}}
+   if(missingOrderFields(ctx.getOrder?.()||ctx.order).length)return;
+   setResumedSend(true);setView('details');
+  })();
+ },[ctx.user,ctx.token,ctx.draftEditable]);
+
  const steps=useRef(null);
  useChangeHighlight({rootRef:steps,changed,flashClass:'ea-flash',delay:150,reveal:(rows,list)=>{
   const box=list.getBoundingClientRect(),first=rows[0].getBoundingClientRect();
@@ -203,7 +215,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
       <span className="ea-step-text ea-step-details"><AtomGroups lines={lines} progress={progress} tr={tr} review={review}/></span>
      </li>;})}</ol>
      <div className="ea-actions">
-      <button type="button" className="ea-primary" disabled={!atomsConfirmed||!ctx.draftEditable||missingFiles.length>0} onClick={async()=>{if(!atomsConfirmed||missingFiles.length)return;if(!ctx.user||!ctx.token){/* a visitor creates the account on the login page's special form, with the draft saved first */try{await ctx.save?.(ctx.getOrder());}catch{/* the draft is also autosaved */}try{localStorage.setItem('khalil-auth-return','/echo-ai?send=1');}catch{/* optional */}window.location.assign('/login?booking=1');return;}ctx.reviewDraft();/* reviewDraft fires "booking-review" next frame, which resets the view to review; show the review screen after it */requestAnimationFrame(()=>requestAnimationFrame(()=>setView('details')));}}>{ctx.user&&ctx.token?tr('Submit booking','إرسال الحجز'):tr('Create account & submit','أنشئ حسابك وأرسل')}<ArrowUpRight size={16} aria-hidden="true"/></button>
+      <button type="button" className="ea-primary" disabled={!atomsConfirmed||!ctx.draftEditable||missingFiles.length>0} onClick={async()=>{if(!atomsConfirmed||missingFiles.length)return;if(!ctx.user||!ctx.token){/* a visitor creates the account on the login page's special form, with the draft saved first */try{await ctx.save?.(ctx.getOrder());}catch{/* the draft is also autosaved */}beginBookingSubmitIntent(ctx.getOrder());try{localStorage.setItem('khalil-auth-return','/echo-ai?send=1');}catch{/* optional */}window.location.assign('/login?booking=1');return;}ctx.reviewDraft();/* reviewDraft fires "booking-review" next frame, which resets the view to review; show the review screen after it */requestAnimationFrame(()=>requestAnimationFrame(()=>setView('details')));}}>{ctx.user&&ctx.token?tr('Submit booking','إرسال الحجز'):tr('Create account & submit','أنشئ حسابك وأرسل')}<ArrowUpRight size={16} aria-hidden="true"/></button>
       <small role="status">{ctx.pendingRequest?<>{tr('Your booking request is already sent and being handled. ','طلب حجزك أُرسل بالفعل وهو قيد المعالجة. ')}<a href="/dashboard/bookings">{tr('Follow it in your dashboard','تابعه في لوحة التحكم')}</a></>:missingFiles.length?tr(`“${missingFiles[0]}”${missingFiles.length>1?` and ${missingFiles.length-1} more`:''} is no longer stored in this browser. Remove it and add it again in Inspiration photos or Event documents.`,`«${missingFiles[0]}»${missingFiles.length>1?` و${missingFiles.length-1} أخرى`:''} لم يعد محفوظاً في هذا المتصفح. احذفه وأضفه من جديد في صور الإلهام أو مستندات الفعالية.`):['conflict','delete-conflict'].includes(ctx.saveState)?<>{tr('This draft was changed in another tab or device. ','تم تغيير هذه المسودة في تبويب أو جهاز آخر. ')}<button type="button" className="ea-reload-draft" onClick={()=>window.location.reload()}>{tr('Reload to continue','أعد التحميل للمتابعة')}</button></>:missing?tr(`${missing} required details left`,`${missing} تفاصيل مطلوبة متبقية`):unconfirmed?tr(`Confirm ${unconfirmed} entered entries before submitting.`,`أكّد ${unconfirmed} معلومة مُدخلة قبل الإرسال.`):!ctx.draftEditable?tr('Saving your draft. You can submit in a moment.','جارٍ حفظ مسودتك. يمكنك الإرسال بعد لحظات.'):tr('All entries confirmed. Ready to submit.','تم تأكيد جميع المعلومات. الحجز جاهز للإرسال.')}</small>
      </div>
     </div>

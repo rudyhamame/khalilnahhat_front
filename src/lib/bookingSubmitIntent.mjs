@@ -1,0 +1,11 @@
+import {normalizeEventOrder} from './eventOrderCore.mjs';
+const KEY='echo-booking-submit-intent:v1',MAX_AGE=15*60*1000;
+const storageOf=storage=>storage||globalThis.sessionStorage;
+const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
+const signature=order=>{const {event,music,rental,equipment,services,additional,references}=normalizeEventOrder(order);return JSON.stringify(stable({event,music,rental,equipment,services,additional,references}));};
+export function clearBookingSubmitIntent(storage){try{storageOf(storage)?.removeItem(KEY);}catch{/* No stored intent means no automatic submission. */}}
+export function beginBookingSubmitIntent(order,{storage,now=Date.now()}={}){try{storageOf(storage)?.setItem(KEY,JSON.stringify({at:now,email:String(order.customer?.email||'').trim().toLowerCase(),signature:signature(order)}));}catch{/* Booking review remains available if storage is blocked. */}}
+export function hasBookingSubmitIntent({order,email,storage,now=Date.now()}={}){
+ try{const saved=JSON.parse(storageOf(storage)?.getItem(KEY)||'null');return Boolean(saved&&Number.isFinite(saved.at)&&now>=saved.at&&now-saved.at<MAX_AGE&&saved.email&&(!email||saved.email===String(email).trim().toLowerCase())&&(!order||saved.signature===signature(order)));}catch{return false;}
+}
+export function consumeBookingSubmitIntent(options={}){const valid=hasBookingSubmitIntent(options);clearBookingSubmitIntent(options.storage);return valid;}

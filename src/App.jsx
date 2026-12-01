@@ -1,3 +1,4 @@
+import {hasBookingSubmitIntent,clearBookingSubmitIntent} from './lib/bookingSubmitIntent.mjs';
 import { trackOnce } from './lib/analytics';
 import {startBookingRequestRefresh} from './lib/bookingRequestRefresh';
 import {signInDestination} from './lib/signInDestination.mjs';
@@ -350,10 +351,12 @@ function App() {
       setLoginError('');
       setSignupError('');
       const returnPath = window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+      const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
+      if(!resumeBooking)clearBookingSubmitIntent();
       window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
       await leaveLoginScene();
       setAuthUser(result.user);
-      window.location.href = signInDestination(result.user,returnPath);
+      window.location.href = signInDestination(result.user,returnPath,{resumeBooking});
     } catch (error) {
       setLoginError(error.status === 429 ? '' : error.message || 'Incorrect email address or password.');
       throw error;
@@ -367,10 +370,12 @@ function App() {
     setLoginError('');
     setSignupError('');
     const returnPath = window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+      const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
+      if(!resumeBooking)clearBookingSubmitIntent();
     window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
     await leaveLoginScene();
     setAuthUser(result.user);
-    window.location.href = signInDestination(result.user,returnPath);
+    window.location.href = signInDestination(result.user,returnPath,{resumeBooking});
   };
 
   const handleSignup = async (payload) => {
@@ -384,8 +389,10 @@ function App() {
       setSignupError('');
       setLoginError('');
       const returnPath = window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+      const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
+      if(!resumeBooking)clearBookingSubmitIntent();
       window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
-      window.location.href = signInDestination(result.user,returnPath);
+      window.location.href = signInDestination(result.user,returnPath,{resumeBooking});
     } catch (error) {
       setSignupError(error.status === 429 ? '' : error.message || 'Unable to create account.');
       throw error;
@@ -401,6 +408,7 @@ function App() {
       }
     }
 
+    clearBookingSubmitIntent();window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
     setAuthToken('');
     setAuthUser(null);
     setLoginError('');
