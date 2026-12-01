@@ -2,17 +2,31 @@ import journeyContract from '../lib/bookingJourneyContract.json' with {type:'jso
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import {quoteTotals} from '../lib/quoteTotals.mjs';
 import {useState} from 'react';
+import {FileText,Image as ImageIcon,ChevronDown} from 'lucide-react';
 import {fieldName} from '../lib/eventOrderCore.mjs';
 import {bookingFieldValue} from '../lib/bookingPresentation';
 import './clientBookingRequests.css';
 
-// The data atoms one saved modification changed (before → after), under its own "Booking modified" step.
+// Keep customer file names and comments readable without exposing storage URLs in history.
+function ChangedValue({path,value,ar}){
+ const empty=value==null||value===''||Array.isArray(value)&&!value.length;
+ if(empty)return <span className="bsp-change-empty">{ar?'لا يوجد':'None'}</span>;
+ if(['references.photos','references.files'].includes(path)&&Array.isArray(value)){
+  const Icon=path==='references.photos'?ImageIcon:FileText;
+  return <span className="bsp-change-files" role="list">{value.map((file,index)=>{
+   let name=file&&typeof file==='object'?file.name:'';
+   if(!name)name=`${path==='references.photos'?(ar?'صورة':'Photo'):(ar?'مستند':'Document')} ${index+1}`;
+   return <span className="bsp-change-file" role="listitem" key={index}><Icon size={15} aria-hidden="true"/><span><strong>{name||(ar?'ملف مرفق':'Attachment')}</strong>{file?.comment&&<small>{file.comment}</small>}</span></span>;
+  })}</span>;
+ }
+ return <span>{bookingFieldValue({},path,ar,value)||'—'}</span>;
+}
+// Each changed field has explicit before/after values under its own timeline step.
 function ModifiedChanges({entry,ar}){
  const [open,setOpen]=useState(false),tr=(en,arabic)=>ar?arabic:en,changes=entry?.changes||[];
- const show=(path,value)=>{const text=value===null||value===undefined||(Array.isArray(value)&&!value.length)?'—':bookingFieldValue({},path,ar,value);return typeof text==='string'&&text?text:'—';};
  if(!changes.length)return null;
- return <span className="bsp-changes"><button type="button" className="bsp-changes-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?tr('Hide changes','إخفاء التعديلات'):`${tr('View changes','عرض التعديلات')} (${changes.length})`}</button>
-  {open&&<span className="bsp-changes-list"><span className="bsp-changes-group">{changes.map(change=><span key={change.path} className="bsp-change"><b>{fieldName(change.path,ar)||change.path}</b><span className="bsp-change-from">{show(change.path,change.from)}</span><span className="bsp-change-arrow" aria-hidden="true">→</span><span className="bsp-change-to">{show(change.path,change.to)}</span></span>)}</span></span>}</span>;
+ return <span className="bsp-changes"><button type="button" className="bsp-changes-toggle" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?tr('Hide changes','إخفاء التعديلات'):`${tr('View changes','عرض التعديلات')} (${changes.length})`}<ChevronDown size={14} aria-hidden="true"/></button>
+  {open&&<span className="bsp-changes-list" role="list" aria-label={tr('Booking changes','تعديلات الحجز')}>{changes.map(change=><span key={change.path} className={`bsp-change${[change.from,change.to].every(value=>value==null||['string','number','boolean'].includes(typeof value)&&String(value).length<80)?' is-compact':''}`} role="listitem"><b>{fieldName(change.path,ar)||change.path}</b><span className="bsp-change-values">{[['from',tr('Before','قبل')],['to',tr('After','بعد')]].map(([side,label])=><span key={side} className={`bsp-change-${side}`}><small className="bsp-change-caption">{label}</small><ChangedValue path={change.path} value={change[side]} ar={ar}/></span>)}</span></span>)}</span>}</span>;
 }
 // The steps of a booking's status, oldest first: every event that happened, in the order it happened (also used for the current status in lists).
 export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='admin',tr=text=>bookingText(text,ar)}={}){
