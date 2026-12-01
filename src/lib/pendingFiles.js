@@ -1,6 +1,6 @@
 import {isPending} from './bookingAttachments.js';
 export {isPending,withoutPending} from './bookingAttachments.js';
-// Booking photos/documents stay in THIS browser (IndexedDB, with a memory fallback) until the booking is submitted; only then are they uploaded.
+// Booking photos/documents stay in THIS browser until an explicit account migration or booking submission uploads them.
 // A staged file appears in the order as {url:'pending:<sha256>',name,comment,sha256,size}; the server draft never receives it.
 const mem=new Map();let opened;
 const open=()=>opened||(opened=new Promise((resolve,reject)=>{const request=indexedDB.open('echo-pending-files',1);request.onupgradeneeded=()=>request.result.createObjectStore('f');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);}));
@@ -21,7 +21,7 @@ export async function uploadStaged(items,kind,token){
   const {url,name,sha256}=await uploadEventFile(new File([blob],item.name,{type:blob.type}),kind,token);
   if(sha256&&sha256!==item.sha256)throw new Error(`“${item.name}” could not be verified. Please try again.`);
   next.push({url,name,comment:item.comment||'',sha256:item.sha256,size:item.size});
-  // The staged copy stays until the booking is really sent (the caller removes it then): a failed or refused step after the upload must not leave the order pointing at a file that is gone.
+  // The caller removes the staged copy only after a confirmed account migration or submission: failed uploads/saves retain the recovery copy.
  }
  return next;
 }

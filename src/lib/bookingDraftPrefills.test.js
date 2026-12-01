@@ -1,7 +1,21 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {createEventOrder,applyAccountProfile} from './eventOrderCore.mjs';import {restoreBookingProfile,rememberAccountImport,bookingReviewOrder} from './bookingDraftPrefills.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {createEventOrder,applyAccountProfile,normalizeEventOrder,updateOrderField} from './eventOrderCore.mjs';import {restoreBookingProfile,rememberAccountImport} from './bookingDraftPrefills.js';
 const user={id:'account',firstName:'Alex',lastName:'Guest',email:'alex@example.test',phoneNumber:'4165551234'};
 const storage=()=>{const values=new Map();return {getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};};
 const prefilled=()=>applyAccountProfile({...createEventOrder(),accountDetailsImported:true},user);
-test('empty carts do not restore old automatic account prefills or show default regions as entered answers',()=>{const next=restoreBookingProfile(prefilled(),user,'one',storage());assert.equal(next.customer.firstName,null);assert.equal(next.customer.email,null);assert.equal(next.accountDetailsImported,false);const review=bookingReviewOrder(next);assert.equal(review.event.venue.country,null);assert.equal(review.event.venue.province,null);assert.equal(next.event.venue.country,'Canada');});
+test('empty carts do not restore old automatic account prefills or show default regions as entered answers',()=>{const next=restoreBookingProfile(prefilled(),user,'one',storage());assert.equal(next.customer.firstName,null);assert.equal(next.customer.email,null);assert.equal(next.accountDetailsImported,false);const review=next;assert.equal(review.event.venue.country,null);assert.equal(review.event.venue.province,null);assert.equal(next.event.venue.country,null);});
 test('an explicit account import survives reload for its own draft and owner only',()=>{const s=storage();rememberAccountImport(user,'one',s);assert.equal(restoreBookingProfile(prefilled(),user,'one',s).customer.firstName,'Alex');assert.equal(restoreBookingProfile(prefilled(),user,'two',s).customer.firstName,null);});
-test('event drafts keep their event details but cannot import account information without consent',()=>{const order=prefilled();order.event.type='wedding';order.event.venue.city='Toronto';const next=restoreBookingProfile(order,user,'one',storage());assert.equal(next.customer.email,null);assert.equal(bookingReviewOrder(next).event.venue.country,'Canada');assert.equal(next.event.venue.city,'Toronto');});
+test('event drafts keep their event details but cannot import account information without consent',()=>{const order=prefilled();order.event.type='wedding';order.event.venue.city='Toronto';const next=restoreBookingProfile(normalizeEventOrder(order),user,'one',storage());assert.equal(next.customer.email,null);assert.equal(next.event.venue.country,'Canada');assert.equal(next.event.venue.city,'Toronto');});
+
+test('region defaults require another venue answer and disappear when the last one is cleared',()=>{
+ for(const [key,value] of Object.entries({name:'Hall',address:'1 Main Street',addressDetails:'Unit 2',city:'Toronto',postalCode:'M1M 1M1',setting:'indoor'})){
+  const entered=updateOrderField(createEventOrder(),'event.venue.'+key,value);
+  assert.equal(entered.event.venue.province,'Ontario',key);assert.equal(entered.event.venue.country,'Canada',key);
+  const cleared=updateOrderField(entered,'event.venue.'+key,null);
+  assert.equal(cleared.event.venue.province,null,key);assert.equal(cleared.event.venue.country,null,key);
+ }
+});
+test('event answers, region defaults and location metadata alone do not start a venue',()=>{
+ const old=createEventOrder();old.event.type='wedding';Object.assign(old.event.venue,{province:'Ontario',country:'Canada',source:'google',latitude:43,longitude:-79});
+ const cleaned=normalizeEventOrder(old);assert.equal(cleaned.event.venue.country,null);assert.equal(cleaned.event.venue.province,null);
+ const spaced=createEventOrder();spaced.event.venue.name='   ';assert.equal(normalizeEventOrder(spaced).event.venue.country,null);
+});

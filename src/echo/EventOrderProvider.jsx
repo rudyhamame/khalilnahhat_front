@@ -1,5 +1,5 @@
 import {restoreBookingProfile,rememberAccountImport} from '../lib/bookingDraftPrefills';
-import {hasBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
+import {hasBookingSubmitIntent,beginBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import BookingConfirmation from './BookingConfirmation';
 import {useTree} from '../lib/tree';
 import {createBookingConversationRecorder,bookingConversationKey} from '../lib/bookingConversationRecorder';
@@ -14,6 +14,8 @@ import { useCart,restoreOrderCart,readCart } from './cart';
 import {apiRequest,apiBaseUrl,fetchMyServiceRequests} from '../lib/api';
 import {accountEventDraft} from '../lib/accountEventDraft';
 import {mergeGuestDraft} from '../lib/mergeGuestDraft.mjs';
+import {migrateGuestDraft} from '../lib/guestDraftMigration';
+import {uploadStaged,unstageFile} from '../lib/pendingFiles';
 import {aiTaskHistoryKey} from '../lib/aiTaskHistory';
 import { trackOnce, setFunnelStep, installDropOffTracking } from '../lib/analytics';
 import { useBookingRules } from '../lib/bookingRules';
@@ -118,23 +120,28 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     if(!user||!token){setCloudReady(true);setSaveState('');return;}
     let alive=true;edited.current=false;setSaveState('loading');setCloudReady(false);
     const client=accountEventDraft((path,options)=>apiRequest(path,{...options,token}),setSaveState);cloud.current=client;
-    client.load().then(item=>{
+    client.load().then(async item=>{
       if(!alive)return;
       if(item&&edited.current){if(item.draftId)setDraftId(item.draftId);client.block();setCloudReady(true);return;}
       // Claim a guest draft only for an explicit, fresh submission handoff to this account.
       let guestDraft=null;try{const raw=localStorage.getItem(ownerKey(null));if(raw){const parsed=normalizeEventOrder(JSON.parse(raw));if((hasEventDraftContent(parsed)||parsed.equipment?.length)&&hasBookingSubmitIntent({order:parsed,email:user.email}))guestDraft=parsed;}}catch{/* An unreadable guest draft is ignored. */}
-      // The browser's guest copy is kept until the booking is SUBMITTED (see finish), never deleted just because an account now exists.
       const accountHasBooking=Boolean(item&&(hasEventDraftContent(normalizeEventOrder(item.order))||normalizeEventOrder(item.order).equipment?.length));
-      if(item&&(accountHasBooking||!guestDraft)){
+      if(guestDraft&&(!accountHasBooking||hasBookingSubmitIntent({order:item.order,email:user.email}))){
+        const migratedId=item?.draftId||initialDraftId(null);
+        // This is the explicit guest signup/submission handoff, not ordinary login.
+        const merged=applyAccountProfile({...mergeGuestDraft(blankProfile(),guestDraft),accountDetailsImported:true},user);
+        const migrated=await migrateGuestDraft({client,order:merged,draftId:migratedId,upload:(items,kind)=>uploadStaged(items,kind,token),unstage:unstageFile,isCurrent:()=>alive,clearGuest:savedOrder=>{
+          rememberAccountImport(user,migratedId);
+          beginBookingSubmitIntent(savedOrder);
+          purgeGuestBookingStorage();
+        }});
+        if(!migrated)return;
+        setDraftId(migratedId);setStored(migrated);restoreOrderCart(migrated.equipment||[]);setActive(true);setSaveState('account-saved');
+      }
+      else if(item){
         if(item.draftId)setDraftId(item.draftId);
         const merged=restoreBookingProfile(normalizeEventOrder(item.order),user,item.draftId||draftId);
         setStored(merged);restoreOrderCart(merged.equipment||[]);setActive(true);setSaveState('account-saved');
-      }
-      else if(guestDraft){
-        // A new account, or an account whose draft is still empty: the booking entered as a guest becomes the account draft.
-        if(item?.draftId)setDraftId(item.draftId);
-        const merged=mergeGuestDraft(blankProfile(),guestDraft);
-        setStored(merged);restoreOrderCart(merged.equipment||[]);setActive(true);setSaveState('pending');
       }
       else {
         if(!edited.current){setStored(blankProfile());restoreOrderCart([]);setActive(false);setDraftId(crypto.randomUUID());try{localStorage.removeItem(ownerKey(user));localStorage.removeItem(bookingConversationKey(user?.id||user?._id||user?.username,draftId));localStorage.removeItem(`echo-quote-draft:${user?.id||user?._id||'guest'}`);}catch{}}

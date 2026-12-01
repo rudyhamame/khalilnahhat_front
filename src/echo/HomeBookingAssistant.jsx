@@ -1,4 +1,3 @@
-import {bookingReviewOrder} from '../lib/bookingDraftPrefills';
 import {beginBookingSubmitIntent,consumeBookingSubmitIntent,clearBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import {applicableReviewAtoms,manualBookingFieldHref} from '../lib/bookingAtomReview';
 import {useTree} from '../lib/tree';
@@ -158,7 +157,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
  const selected=goals.find(item=>item.id===goal);
  const missing=missingOrderFields(ctx.order).length;
  const rentals=numberedRentalCatalog(catalog,catalogEquipment);
- const reviewOrder=bookingReviewOrder(ctx.order);
+ const reviewOrder=ctx.order;
  const sections=goals.map(item=>({item,...sectionLines(reviewOrder,item,ar,rentals,catalogLoading)}));
  const allAtoms=sections.flatMap(section=>section.lines.flatMap(line=>[line,...(line.items||[])]));
  const atomReview=useBookingAtomReview(ctx.user?.id||ctx.user?._id,ctx.draftId,allAtoms,!catalogLoading);
