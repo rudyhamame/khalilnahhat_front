@@ -27,16 +27,15 @@ const blink=el=>{el.classList.remove('is-blinking');void el.offsetWidth;el.class
 const go=event=>{const link=event.currentTarget,href=link.getAttribute('href'),hash=href.split('#')[1],target=document.querySelector(`[data-booking-field="${link.dataset.field}"]`)||(hash&&document.getElementById(hash));if(!target||href.startsWith('/dashboard'))return;event.preventDefault();let done=false;const run=()=>{if(done)return;done=true;blink(target);};target.scrollIntoView({behavior:'smooth',block:'center'});window.addEventListener('scrollend',run,{once:true});setTimeout(run,900);};
 
 // App-container footer of the Booking page: the booking status and the way into the Echo AI Smart Cart.
-// It is always shown, even before any data atom is set.
+// It becomes available after the opening viewport, even before any data atom is set.
 export default function BookingFooter({ar=false}){
   const ctx=useEventOrder(),tr=(en,arabic)=>ar?arabic:en,treeData=useTree(),avail=useTreeSteps();
   // Closed for this browser session; the floating cart icon comes back with it.
   const [closed,setClosed]=useState(()=>{try{return sessionStorage.getItem('echo-booking-footer')==='closed';}catch{return false;}});
   const close=()=>{setClosed(true);try{sessionStorage.setItem('echo-booking-footer','closed');}catch{/* private mode: closes for this view only */}};
-  // Visible while scrolling down, hidden while scrolling up.
-  // It also stays hidden in the first viewport: it appears once step 1 has scrolled into view (no step 1 on the page = no wait).
+  // Appear after the opening viewport while scrolling down; hide when scrolling up.
   const [shown,setShown]=useState(false),[emptyFailed,setEmptyFailed]=useState(false);
-  useEffect(()=>{let last=window.scrollY,up=false;const reached=()=>{const top=document.getElementById('booking-phase-1')?.getBoundingClientRect().top;return top===undefined||top<window.innerHeight*.6;};const apply=()=>setShown(reached()&&!up);apply();const onScroll=()=>{const y=window.scrollY,delta=y-last;if(Math.abs(delta)>=6){up=delta<0;last=y;}apply();};window.addEventListener('scroll',onScroll,{passive:true});return()=>window.removeEventListener('scroll',onScroll);},[]);
+  useEffect(()=>{let last=window.scrollY,up=false;const positions=new WeakMap();const reached=()=>{const top=document.getElementById('booking-phase-1')?.getBoundingClientRect().top;return top!==undefined&&top<window.innerHeight*.6;};const apply=()=>setShown(reached()&&!up);apply();const onScroll=event=>{const target=event.target,documentScroll=target===document||target===window, y=documentScroll?window.scrollY:target.scrollTop||0,previous=documentScroll?last:positions.get(target)??y,delta=y-previous;if(Math.abs(delta)>=2)up=delta<0;if(documentScroll)last=y;else positions.set(target,y);apply();};window.addEventListener('scroll',onScroll,{passive:true,capture:true});window.addEventListener('resize',apply);const timer=setInterval(apply,1000);return()=>{clearInterval(timer);window.removeEventListener('scroll',onScroll,true);window.removeEventListener('resize',apply);};},[]);
   const open=()=>{setClosed(false);try{sessionStorage.removeItem('echo-booking-footer');}catch{/* ignore */}};
   if(!ctx?.order)return null;
   if(closed)return <button type="button" className={`booking-footer-tab${shown?'':' is-hidden'}`} dir={ar?'rtl':'ltr'} onClick={open} aria-label={tr('Open booking status','فتح حالة الحجز')}><ChevronUp size={16} aria-hidden="true"/>{tr('Booking status','حالة الحجز')}</button>;
@@ -73,7 +72,7 @@ export default function BookingFooter({ar=false}){
     <dl className="booking-footer-next"><div><dt>{tr('Next required:','المطلوب التالي:')}</dt><dd>{link(required)}</dd></div><div><dt>{tr('Next optional:','الاختياري التالي:')}</dt><dd>{link(optional)}</dd></div></dl>
     </div>
     <div className="booking-footer-actions">
-      <button type="button" className="booking-footer-delete" disabled={ctx.clearing} onClick={emptyDraft}><Trash2 size={16} strokeWidth={1.8} aria-hidden="true"/>{tr('Empty Booking Draft','إفراغ مسودة الحجز')}</button>
+      <button type="button" className="booking-footer-delete" aria-label={tr('Empty Booking Draft','إفراغ مسودة الحجز')} title={tr('Empty Booking Draft','إفراغ مسودة الحجز')} disabled={ctx.clearing} onClick={emptyDraft}><Trash2 size={16} strokeWidth={1.8} aria-hidden="true"/><span>{tr('Empty Booking Draft','إفراغ مسودة الحجز')}</span></button>
       {emptyFailed&&<small className="booking-footer-error" role="alert">{tr('The draft could not be emptied. Check your connection and try again.','تعذر إفراغ المسودة. تحقق من الاتصال وحاول مجدداً.')}</small>}
       <a className="booking-footer-button" href={PUBLIC_PAGE_PATHS.assistant}><SmartCartIcon size={18} strokeWidth={1.8} aria-hidden="true"/>{tr('Review and submit booking','راجع الحجز وأرسله')}</a>
     </div>

@@ -152,6 +152,27 @@ html body .echo .booking-footer .booking-footer-delete:hover:not(:disabled){back
 html body .echo .booking-footer :is(.booking-footer-button,.booking-footer-delete):focus-visible{outline:2px solid #e3d3a3;outline-offset:3px}
 html body .echo .booking-footer .booking-footer-button svg{color:#1a2a22}
 
-@media(max-width:600px){.echo .booking-footer .booking-footer-steps,.echo .booking-footer .step-counts{display:none}.echo .booking-footer{padding:10px 14px}.echo .booking-footer-tab{position:fixed;bottom:12px;inset-inline-end:12px;inset-inline-start:auto;top:auto}}
-
-@media(max-width:600px){html body .echo .booking-footer{padding:8px 14px;gap:6px}html body .echo .booking-footer .booking-footer-next{display:none}html body .echo .booking-footer .booking-footer-close{top:4px;inset-inline-start:auto;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;background:transparent}html body .echo .booking-footer .booking-footer-close::before{display:none}html body .echo .booking-footer .booking-footer-close svg{display:block}.echo .booking-footer-status{padding-inline-end:24px}}
+/* Compact progress remains visible, rather than removing the step summaries. */
+@media(max-width:600px),(max-width:1100px) and (orientation:portrait){
+ html body .echo .booking-footer{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;flex-wrap:wrap}
+ html body .echo .booking-footer-main{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:1 1 100%}
+ html body .echo .booking-footer-status{order:-1;display:flex;justify-content:space-between;padding-inline-end:28px;gap:8px}
+ html body .echo .booking-footer-status>span{display:block;font-size:10px;letter-spacing:.04em}
+ html body .echo .booking-footer-status>strong{font-size:11px}
+ html body .echo .booking-footer-status>.booking-footer-bar{display:none}
+ html body .echo .booking-footer-main .booking-footer-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:8px;order:0;flex-basis:auto;padding:0;margin:0;width:100%}
+ html body .echo .booking-footer-steps .step-line{display:block;min-width:0}
+ html body .echo .booking-footer-steps .step-line>b,html body .echo .booking-footer-steps .step-total,html body .echo .booking-footer-steps .step-line>i,html body .echo .booking-footer-steps .step-counts{display:none}
+ html body .echo .booking-footer-steps em{display:block;font-size:10px;line-height:1.3;letter-spacing:0;white-space:nowrap}
+ html body .echo .booking-footer-steps .step-bar{height:3px;margin-top:5px}
+ html body .echo .booking-footer-next{display:none}
+ html body .echo .booking-footer-actions{display:flex;flex:1 1 100%;flex-wrap:nowrap;gap:8px;margin:0}
+ html body .echo .booking-footer .booking-footer-delete{flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;justify-content:center;border-radius:10px}
+ html body .echo .booking-footer-delete>span{display:none}
+ html body .echo .booking-footer .booking-footer-button{flex:1;min-width:0;min-height:38px;justify-content:center;padding:0 10px;border-radius:10px;font-size:12px}
+ html body .echo .booking-footer .booking-footer-close{top:4px;z-index:3;inset-inline-start:auto;inset-inline-end:8px;translate:none;width:24px;height:24px;border-radius:50%;background:transparent}
+ html body .echo .booking-footer .booking-footer-close::before{display:none}
+ html body .echo .booking-footer .booking-footer-close svg{display:block}
+ html body .echo .booking-footer-tab{inset-inline-start:auto;inset-inline-end:12px;translate:none;bottom:12px;border:1px solid #c3dfcd33;border-radius:10px}
+ html body .echo .booking-footer-spacer{height:120px}
+}

@@ -212,4 +212,17 @@ html body .echo .booking-phase[dir=rtl] .booking-phase-sub{font-family:'Amiri','
 
 /* Gold subtitle (the site's gold, like the "STEP n OF 4" label). */
 html body .echo .booking-phase .booking-phase-sub{color:#e3c184}
-@media(max-width:600px){.echo .phase-bar{position:relative;top:auto;inset:auto;display:flex;flex-wrap:wrap;margin:14px 0;opacity:1;visibility:visible;transform:none;pointer-events:auto}.echo .phase-bar button{pointer-events:auto}}
+/* A floating, fully labelled navigator on phones and portrait tablets. */
+@media(max-width:600px),(max-width:1100px) and (orientation:portrait){
+ html body .echo .phase-bar{position:fixed;top:var(--booking-steps-top,8px);inset-inline:12px;z-index:35;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;box-sizing:border-box;max-width:720px;margin:0 auto;padding:6px;border:1px solid #b5d4c52e;border-radius:14px;background:#0c191bed;box-shadow:0 4px 18px #0003;backdrop-filter:blur(14px);pointer-events:auto}
+ html body .echo .phase-bar.phase-bar button{display:flex;min-width:0;min-height:42px;justify-content:center;gap:4px;padding:4px;border-radius:9px;font-size:11px;line-height:1.25;pointer-events:auto;box-sizing:border-box}
+ html body .echo .phase-bar button span,html body .echo .phase-bar button:not(.is-active) span{display:block;min-width:0;white-space:nowrap;text-align:start}
+ html body .echo .phase-bar.phase-bar button b{flex:0 0 16px;width:16px;height:16px;font-size:10px}
+}
+
+
+html body .echo .phase-bar:not(.is-shown){opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none}html body .echo .phase-bar:not(.is-shown) button{pointer-events:none}
+
+html body .echo .phase-bar .phase-label-short{display:none!important}
+@media(max-width:600px){html body .echo .phase-bar button .phase-label-full{display:none!important}html body .echo .phase-bar button .phase-label-short{display:block!important;white-space:nowrap}}
+@media(max-width:360px){html body .echo .phase-bar.phase-bar button{gap:3px;padding:4px 3px;font-size:10px}html body .echo .phase-bar.phase-bar button b{flex-basis:14px;width:14px;height:14px;font-size:9px}}
