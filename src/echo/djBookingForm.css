@@ -297,3 +297,12 @@ html body .echo .djf .djf-pair{grid-template-columns:minmax(clamp(70px,8vw + 40p
 html body .echo .djf .djf-card-action,html body .echo .dj-prefs-section .djf-card-action{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;margin-inline:0;gap:clamp(6px,.6vw + 3px,8px)}
 html body .echo .djf .djf-card-action :is(.djf-add,button){align-self:center;min-height:clamp(28px,.8vw + 22px,32px);padding:0 clamp(10px,.6vw + 6px,13px);border-radius:10px;font-size:clamp(10.5px,.4vw + 8.5px,12px)}
 html body .echo .djf .djf-card-action :is(.djf-add,button) svg{width:clamp(12px,.3vw + 10px,14px);height:clamp(12px,.3vw + 10px,14px)}
+/* Long client answers stay readable without squeezing adjacent row controls. */
+html body .djf .tag-input-chip{min-width:0;box-sizing:border-box}
+html body .djf .tag-input-chip>span{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+html body .djf .tag-input-chip>button{flex:none}
+html body .djf .djf-lang>header{flex-wrap:wrap}
+html body .djf .djf-lang>header>strong{flex:1 1 100px;overflow-wrap:anywhere}
+html body .djf .djf-lang>header>:is(.djf-main-badge,.djf-link,.djf-lang-x){flex:none}
+html body .djf .djf-chips button{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding-block:6px}
+@media(max-width:600px){html body .djf .djf-lang>header>strong{flex-basis:100%}html body .djf .djf-lang>header>.djf-lang-x{margin-inline-start:auto}}

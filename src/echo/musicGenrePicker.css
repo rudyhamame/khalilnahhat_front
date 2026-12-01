@@ -25,3 +25,7 @@ html body .music-genre-picker .music-genre-selected>button{height:auto!important
 html body .music-genre-picker .music-genre-selected>button>span{min-width:0;overflow-wrap:anywhere;text-align:start}
 html body .music-genre-picker .music-genre-selected>button>svg{flex:none}
 html body .music-genre-picker .music-genre-search>button{flex:none;width:auto;height:auto;white-space:nowrap}
+/* Selected genres are text chips, not the editor's fixed-width remove icons. */
+html body .music-genre-picker .music-genre-selected{min-width:0;align-items:flex-start;align-content:flex-start}
+html body .music-genre-picker .music-genre-selected>button{flex:0 0 auto;width:auto;min-width:0;max-width:100%;min-height:32px;padding:6px 10px;box-sizing:border-box;justify-content:flex-start;gap:6px;border-radius:999px}
+html body .music-genre-picker .music-genre-selected>button>span{flex:0 1 auto;min-width:0;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.4}
