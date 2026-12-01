@@ -560,3 +560,5 @@ html body .client-workspace .booking-payment-entry>button{justify-self:start}
 }
 html body .client-workspace .booking-files-panel>.booking-fields-footer{position:sticky;bottom:0;z-index:5;background:var(--aw-main,#17191d)}
 @media(max-width:600px){html body .client-workspace .client-booking-requests[data-col=status] .admin-booking-summary-aside .client-booking-identity{display:flex!important}}
+
+@media(max-width:600px){html body .client-workspace .client-booking-requests[data-col=details] .bdr-stepped>.bdr-steps{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;gap:6px!important}html body .client-workspace .bdr-stepped>.bdr-steps>[role=tab]{min-width:0!important;width:100%;white-space:normal;justify-content:center;padding:8px 5px!important}}

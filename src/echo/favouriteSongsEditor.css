@@ -197,3 +197,11 @@ html body .echo .favourite-song-list .favourite-song-row-actions svg{width:clamp
 
 /* No margin under the song-entry mode buttons. */
 html body .echo .djf .song-entry-modes,html body .echo .favourite-songs-editor .song-entry-modes{margin-bottom:0}
+
+@media(max-width:600px){
+ html body .djf .djf-moment-head{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+ html body .djf .djf-moment-head>.djf-num{margin-top:8px}
+ html body .djf .djf-moment-head>.djf-moment-pick{width:100%;min-width:0}
+ html body .djf .djf-moment-head>.djf-row-actions{grid-column:2;justify-self:end}
+ html body .djf .djf-moment-pick select.djf-input{width:100%;font-size:12px}
+}

@@ -153,3 +153,5 @@ html body .echo .booking-footer :is(.booking-footer-button,.booking-footer-delet
 html body .echo .booking-footer .booking-footer-button svg{color:#1a2a22}
 
 @media(max-width:600px){.echo .booking-footer .booking-footer-steps,.echo .booking-footer .step-counts{display:none}.echo .booking-footer{padding:10px 14px}.echo .booking-footer-tab{position:fixed;bottom:12px;inset-inline-end:12px;inset-inline-start:auto;top:auto}}
+
+@media(max-width:600px){html body .echo .booking-footer{padding:8px 14px;gap:6px}html body .echo .booking-footer .booking-footer-next{display:none}html body .echo .booking-footer .booking-footer-close{top:4px;inset-inline-start:auto;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;background:transparent}html body .echo .booking-footer .booking-footer-close::before{display:none}html body .echo .booking-footer .booking-footer-close svg{display:block}.echo .booking-footer-status{padding-inline-end:24px}}

@@ -48,6 +48,9 @@ try{
   assert.ok(await page.evaluate(()=>window.bookingFixture.actions.includes('deposit-sent')));
   assert.equal(await page.getByRole('button',{name:'I sent the deposit',exact:true}).count(),0);
   assert.equal(await page.getByRole('button',{name:'Withdraw booking',exact:true}).count(),0);
+  if(portrait)assert.equal(await columns.getByRole('tab',{name:'Booking status',exact:true}).getAttribute('aria-selected'),'true');
+  if(portrait)await columns.getByRole('tab',{name:'Booking details',exact:true}).click();
+  await tabs.getByRole('tab',{name:'Payments',exact:true}).click();
   await page.screenshot({path:`artifacts/booking-responsive/${width}x${height}-payments.png`});
   await page.locator('#client-booking-deposit-panel').evaluate(el=>{el.scrollTop=el.scrollHeight;});
   await contained(page.locator('.booking-payment-history'));await contained(tabs);if(portrait)await contained(columns);
