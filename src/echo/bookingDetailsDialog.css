@@ -118,3 +118,12 @@ html body .echo .booking-auto-send-actions>.booking-auto-send-secondary:hover{ba
 html body .echo .booking-auto-send-actions>button:focus-visible{outline:2px solid #e2c779;outline-offset:3px}
 html body .echo .booking-auto-send-actions{justify-content:center}
 html body .echo .booking-submit-error:has(.booking-auto-send-actions) :is(h2,p){text-align:center}
+/* Sending is a compact progress card, including while the saved draft retires. */
+html body dialog.echo.booking-details-dialog.is-submission[open]{display:block;block-size:fit-content!important;min-block-size:0!important;max-block-size:calc(100dvh - 32px);overflow-y:auto}
+html body .echo.booking-details-dialog.is-submission .booking-details-content{flex:none;min-height:0;max-height:none}
+html body .echo.booking-details-dialog.is-submission .booking-details-heading{padding:22px 24px 18px;background:transparent}
+html body .echo.booking-details-dialog.is-submission .booking-sending{align-items:center;gap:18px;padding:30px 24px 34px;text-align:center}
+html body .echo.booking-details-dialog.is-submission .booking-sending h2{display:none}
+html body .echo.booking-details-dialog.is-submission .booking-sending .booking-receipt-mark{width:54px;height:54px;border-color:#9fdfce4d;background:#9fdfce0c;color:#a5e3d6}
+html body .echo.booking-details-dialog.is-submission .booking-sending p{max-width:38ch;font-size:13px;line-height:1.65;color:#b9c9c2}
+@media(max-width:600px){html body .echo.booking-details-dialog.is-submission .booking-details-heading{padding:18px 20px 16px}html body .echo.booking-details-dialog.is-submission .booking-sending{padding:26px 20px 30px}}

@@ -30,5 +30,5 @@ export default function BookingConfirmation({code,ar=false,heading=true,cleaning
 
 export function BookingSendingState({ar=false}){
  const tr=(en,arabic)=>ar?arabic:en;
- return <section className="booking-sending" role="status" aria-live="polite" dir={ar?'rtl':'ltr'}><span className="booking-receipt-mark"><LoaderCircle size={27} className="booking-receipt-spinner"/></span><h2>{tr('A moment for your event.','لحظة من أجل فعاليتك.')}</h2><p>{tr('We’re sending your reviewed details to Echo. Your Booking ID will appear here once your request is saved.','نرسل تفاصيلك المُراجَعة إلى إيكو. سيظهر رقم حجزك هنا بعد حفظ الطلب.')}</p></section>;
+ return <section className="booking-sending" role="status" aria-live="polite" dir={ar?'rtl':'ltr'}><span className="booking-receipt-mark"><LoaderCircle size={27} className="booking-receipt-spinner"/></span><h2>{tr('Sending your booking…','جارٍ إرسال حجزك…')}</h2><p>{tr('We’ll open your bookings once your request is saved. Please keep this window open.','سنفتح حجوزاتك بعد حفظ طلبك. يرجى إبقاء هذه النافذة مفتوحة.')}</p></section>;
 }

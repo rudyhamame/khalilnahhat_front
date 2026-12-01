@@ -28,7 +28,8 @@
     "test:booking-payment-print": "node scripts/test-booking-payment-print.mjs",
     "test:booking-moments": "node scripts/test-booking-moments.mjs",
     "test:booking-cart": "node scripts/test-booking-cart.mjs",
-    "test:booking-completion": "node scripts/test-booking-signup-handoff.mjs"
+    "test:booking-completion": "node scripts/test-booking-signup-handoff.mjs",
+    "test:booking-submission-transition": "node scripts/test-booking-submission-transition.mjs"
   },
   "dependencies": {
     "@anam-ai/js-sdk": "^4.23.1",
