@@ -501,3 +501,16 @@ html body .echo .ea-actions>small .ea-reload-draft:focus-visible{outline:2px sol
 /* The cart contains the map and review; no conversation column or empty track. */
 .ea .ea-board{grid-template-areas:"tool tool" "map review" "map review"}
 .ea.ea-overlay .ea-board{grid-template-areas:"tool tool" "map review" "map review"}
+
+/* Draft recovery belongs with the review, leaving the cart toolbar compact. */
+.ea-draft-notice{flex:none;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:14px;border:1px solid #a5e3d62b;border-radius:14px;background:#a5e3d609;color:var(--ea-mint)}
+.ea-draft-notice-copy{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.ea-draft-notice-copy>svg{flex:none;margin-top:2px}
+.ea-draft-notice-copy>div{min-width:0}
+.echo .ea-draft-notice strong{display:block;margin:0;font:inherit;font-weight:600;font-size:13px;line-height:1.4;color:#e4eee9}
+.echo .ea-draft-notice p{margin:3px 0 0;font-size:12px;line-height:1.5;color:var(--ea-muted);overflow-wrap:anywhere}
+.echo .ea-draft-notice button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:40px;padding:9px 14px;box-sizing:border-box;border:1px solid #b7e3cf38;border-radius:10px;background:#b4d8be;color:#10271f;font:inherit;font-weight:600;font-size:12px;line-height:1.35;cursor:pointer;transition:background .15s}
+.echo .ea-draft-notice button:hover{background:#c5e5ce}
+.echo .ea-draft-notice button:focus-visible{outline:2px solid var(--ea-mint);outline-offset:3px}
+.ea-draft-notice button>svg{flex:none}.ea-draft-notice[data-error]{border-color:#eac27a40;background:#eac27a09;color:var(--ea-gold)}
+.ea-card--review.is-min>.ea-draft-notice{display:none}
