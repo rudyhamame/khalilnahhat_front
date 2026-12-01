@@ -13,6 +13,9 @@ import {fieldCode} from '../lib/eventPageModel';
 import {manualBookingFieldHref} from '../lib/bookingAtomReview';
 import SmartCartIcon from './SmartCartIcon';
 import './bookingFooter.css';
+import {sectionLines} from '../lib/bookingReviewModel';
+import {activeGoals} from '../lib/bookingGoals';
+import {numberedRentalCatalog} from '../lib/numberedRentalCatalog';
 
 // The five steps. Required atoms come from the contract; every other atom of the step is optional.
 const STEPS=BOOKING_TREE_STEPS.map(step=>[step.short,step.shortAr]); // the step names come from the Booking Tree
@@ -49,7 +52,8 @@ export default function BookingFooter({ar=false}){
   const goStep=n=>{const el=document.getElementById(`booking-phase-${n}`);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else window.location.assign(`/booking#booking-phase-${n}`);}; // off the steps tab: open it at that step
   // Every data atom of the booking contract counts: total = the contract's atoms.
   // Every piece of catalogue equipment is its own atom, replacing the single `equipment` entry.
-  const total=atoms.length,count=atoms.filter(atom=>atom.done).length,percent=total?Math.min(100,Math.round(count/total*100)):0;
+  const reviewLines=activeGoals().flatMap(goal=>sectionLines(ctx.order,goal,ar,numberedRentalCatalog(treeData.catalog||[],treeData.equipment||[])).lines.flatMap(line=>[line,...(line.items||[])])).filter(line=>!line.category);
+  const total=reviewLines.length,count=reviewLines.filter(line=>!line.empty).length,percent=total?Math.min(100,Math.round(count/total*100)):0;
   // Empties the whole draft (details, equipment, conversation), then reloads the page so every form starts blank.
   const emptyDraft=async()=>{
     setEmptyFailed(false);
@@ -71,7 +75,7 @@ export default function BookingFooter({ar=false}){
     <div className="booking-footer-actions">
       <button type="button" className="booking-footer-delete" disabled={ctx.clearing} onClick={emptyDraft}><Trash2 size={16} strokeWidth={1.8} aria-hidden="true"/>{tr('Empty Booking Draft','إفراغ مسودة الحجز')}</button>
       {emptyFailed&&<small className="booking-footer-error" role="alert">{tr('The draft could not be emptied. Check your connection and try again.','تعذر إفراغ المسودة. تحقق من الاتصال وحاول مجدداً.')}</small>}
-      <a className="booking-footer-button" href={PUBLIC_PAGE_PATHS.assistant}><SmartCartIcon size={18} strokeWidth={1.8} aria-hidden="true"/>{tr('Open Echo Smart Cart','افتح عربة إيكو الذكية')}</a>
+      <a className="booking-footer-button" href={PUBLIC_PAGE_PATHS.assistant}><SmartCartIcon size={18} strokeWidth={1.8} aria-hidden="true"/>{tr('Review and submit booking','راجع الحجز وأرسله')}</a>
     </div>
   </footer></>;
 }

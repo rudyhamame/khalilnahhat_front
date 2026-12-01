@@ -1,5 +1,6 @@
 import {uuid} from '../lib/uuid.js';
 function stableValue(value) {
+  if(typeof value==='string'&&value.includes('/khalil-media/')){try{const url=new URL(value);url.searchParams.delete('expires');url.searchParams.delete('signature');return url.href;}catch{}}
   if (Array.isArray(value)) return value.map(stableValue);
   if (value && typeof value === 'object') {
     return Object.fromEntries(Object.keys(value).sort().map(key => [key, stableValue(value[key])]));

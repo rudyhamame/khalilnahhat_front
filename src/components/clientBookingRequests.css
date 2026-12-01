@@ -555,7 +555,8 @@ html body .client-workspace .booking-payment-entry>button{justify-self:start}
 @media(max-width:600px){
  html body .client-workspace .booking-summary-main{display:block!important}
  html body .client-workspace .client-booking-identity{display:flex!important;flex-wrap:wrap;gap:12px;margin-bottom:18px}
- html body .client-workspace .bdr-step-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
- html body .client-workspace .bdr-step-tabs>button{min-width:0;white-space:normal}
+ html body .client-workspace .bdr-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ html body .client-workspace .bdr-steps>button{min-width:0;white-space:normal}
 }
 html body .client-workspace .booking-files-panel>.booking-fields-footer{position:sticky;bottom:0;z-index:5;background:var(--aw-main,#17191d)}
+@media(max-width:600px){html body .client-workspace .client-booking-requests[data-col=status] .admin-booking-summary-aside .client-booking-identity{display:flex!important}}

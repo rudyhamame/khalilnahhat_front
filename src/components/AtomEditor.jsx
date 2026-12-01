@@ -5,7 +5,7 @@ import BookingDatePicker from './BookingDatePicker';
 import EquipmentRentalPicker from './EquipmentRentalPicker';
 import {confirmBookingChange} from '../lib/confirmBookingChange';
 import {useEffect,useRef,useState} from 'react';
-import {fields,aiFields,getPath,optionName,validValue,validPostalCode,formatPostalCode} from '../lib/eventOrderCore.mjs';
+import {fields,aiFields,getPath,optionName,validValue,validPostalCode} from '../lib/eventOrderCore.mjs';
 import {FileText,MapPin,Search,Trash2,Upload,X} from 'lucide-react';
 import {uploadEventFile} from '../lib/api';
 import {findVenues} from '../lib/venueSearch';
@@ -105,7 +105,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
   return <input type={['date','time','tel','email'].includes(field.type)?field.type:'text'} value={value??''} maxLength={field.max||200} onChange={e=>setValue(e.target.value)}/>;
  };
  const next=locked?null:isTime?'range':clean(),needsTitle=path==='event.type'&&next==='other'&&!title.trim(),invalid=!locked&&(isTime?(range.start!==null)!==(range.end!==null):needsTitle||(next!==null&&!(list&&!next.length)&&(!validValue(field,next)||path==='event.venue.postalCode'&&!validPostalCode(next))));
- const applyLatest=useRef(null);applyLatest.current=()=>save(next);
+ const applyLatest=useRef(null);applyLatest.current=()=>{if(!invalid&&!busy&&!uploading)save(next);};
  return <dialog ref={dialog} className="atom-editor booking-field-dialog" data-field={path} onClose={onClose} dir={ar?'rtl':'ltr'} aria-labelledby="atom-editor-title">
   <div className="atom-editor-form">
    <header className="booking-field-heading"><div><small>{tr('Booking details','تفاصيل الحجز')}</small><h3 id="atom-editor-title">{line.label}</h3></div><button type="button" className="booking-field-close" onClick={onClose} aria-label={tr('Close','إغلاق')}><X size={18}/></button></header>
@@ -115,7 +115,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
    {invalid&&!needsTitle&&<p role="alert">{tr('That value is not valid for this detail.','هذه القيمة غير صالحة.')}</p>}
    {error&&<p role="alert">{error}</p>}
    <div className="atom-editor-actions">
-    {!locked&&<button type="button" className="atom-editor-apply" onClick={()=>{document.activeElement?.blur();setTimeout(()=>applyLatest.current?.(),0);}} disabled={busy||uploading||invalid}>{busy?tr('Saving…','جارٍ الحفظ…'):staged?tr('Apply change','تطبيق التعديل'):tr('Save','حفظ')}</button>}
+    {!locked&&<button type="button" className="atom-editor-apply" onPointerDown={event=>{event.preventDefault();document.activeElement?.blur();setTimeout(()=>applyLatest.current?.(),0);}} onClick={event=>{if(event.detail===0){document.activeElement?.blur();setTimeout(()=>applyLatest.current?.(),0);}}} disabled={busy||uploading||invalid}>{busy?tr('Saving…','جارٍ الحفظ…'):staged?tr('Apply change','تطبيق التعديل'):tr('Save','حفظ')}</button>}
     {!locked&&<button type="button" disabled={busy} onClick={()=>save(isTime?null:blank(field))}>{tr('Clear','مسح')}</button>}
     <button type="button" onClick={onClose}>{tr('Cancel','إلغاء')}</button>
    </div>

@@ -32,3 +32,8 @@ test('a typed word inside another word still matches, ranked last',()=>{
  assert.deepEqual(rankVenues(rows,'lar').map(v=>v.name),['Lara\'s Kitchen','Clarkson Village Motel']);
  assert.equal(rankVenues(rows,'zzz').length,0);
 });
+
+test('a museum search excludes unrelated royal hotels',()=>{
+ const rows=[{name:'Royal York Hotel',address:'Toronto'},{name:'Royal Inn',address:'Burlington'},{name:'Royal Ontario Museum',address:'100 Queens Park, Toronto'}];
+ assert.deepEqual(rankVenues(rows,'Royal Ontario Museum').map(row=>row.name),['Royal Ontario Museum']);
+});

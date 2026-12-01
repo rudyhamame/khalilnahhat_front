@@ -309,3 +309,5 @@ html body .djf .djf-chips button{max-width:100%;box-sizing:border-box;white-spac
 html body .djf .djf-moment-add{display:flex;flex-wrap:wrap;gap:8px}
 html body .djf :is(.djf-moment-add,.djf-moment-actions)>button{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.4;min-height:36px}
 @media(hover:none){html body .djf .djf-chips button:not([aria-pressed=true]):hover{background:transparent;color:var(--mute);border-color:var(--line)}}
+html body .djf .djf-more-songs{display:flex;flex-wrap:wrap;gap:8px}
+html body .djf .djf-more-songs>button{flex:1 1 140px;min-width:0;min-height:38px;white-space:normal;line-height:1.4;padding:8px 10px}

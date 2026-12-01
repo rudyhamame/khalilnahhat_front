@@ -85,7 +85,7 @@ html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>b{positi
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{margin-bottom:24px}
 /* Upload panel first, the added files listed under it. */
 .atom-editor>.atom-editor-form>h3{order:-2}
-.atom-editor>.atom-editor-form>.atom-editor-upload{order:-1}
+.atom-editor>.atom-editor-form>.atom-editor-upload{order:0}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:22px}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>svg{margin:0}
 html body .atom-editor .atom-editor-list.is-files>li>.atom-editor-thumb>b{position:static;display:block;color:var(--aw-text,#eee);font:600 11px/1.2 system-ui,sans-serif}

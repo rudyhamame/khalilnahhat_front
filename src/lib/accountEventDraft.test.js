@@ -73,3 +73,10 @@ test('a successful HTTP response with stale values cannot confirm a draft save',
  assert.equal(await client.save(order,'draft'),false);assert.equal(states.at(-1),'account-failed');
  correct=true;assert.equal(await client.save(order,'draft'),true);assert.equal(states.at(-1),'account-saved');
 });
+
+test('a renewed private file signature does not make a confirmed draft save fail',async()=>{
+ const url='https://media.example/khalil-media/private/file.pdf';
+ const order={references:{files:[{url:url+'?expires=10&signature=old',name:'file.pdf'}]}};
+ const client=accountEventDraft(async(_path,options)=>!options?{item:null}:{item:{version:1,draftId:options.body.draftId,order:{...order,references:{files:[{url:url+'?expires=20&signature=new',name:'file.pdf'}]}}}});
+ await client.load();assert.equal(await client.save(order),true);
+});

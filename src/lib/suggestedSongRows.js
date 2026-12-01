@@ -8,7 +8,7 @@ export function reconcileSuggestedSongRows(rows,previous,incoming){
  const next=incoming.map((song,index)=>{
   const at=remaining.findIndex(row=>songKey(row)===songKey(song));
   const local=at<0?null:remaining.splice(at,1)[0];
-  return {...local,...song,key:local?.key||`saved:${index}:${songKey(song)}`,legacy:!song.artist};
+  return {...local,...song,key:local?.key||`saved:${index}:${songKey(song)}`,legacy:!song.artist,done:local?local.done:true};
  });
  return [...next,...remaining.filter(row=>!saved.has(songKey(row))&&(row.mode==='manual'&&!row.done||!row.song?.trim()))];
 }

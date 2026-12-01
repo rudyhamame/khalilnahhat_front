@@ -1,10 +1,16 @@
 import {withoutPending} from './pendingFiles.js';
 import {aiFields,getPath,normalizeEventOrder} from './eventOrderCore.mjs';
+function fileIdentity(value){
+ if(typeof value==='string'&&value.includes('/khalil-media/')){try{const url=new URL(value);url.searchParams.delete('expires');url.searchParams.delete('signature');return url.href;}catch{}}
+ if(Array.isArray(value))return value.map(fileIdentity);
+ if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,fileIdentity(item)]));
+ return value;
+}
 function savedValuesMatch(order,saved){
  if(!saved||typeof saved!=='object')return false;
  const expected=normalizeEventOrder(order),actual=normalizeEventOrder(saved);
  const value=(source,path)=>path==='equipment'?(source.equipment||[]).map(({id,quantity})=>({id,quantity})):getPath(source,path);
- return aiFields.filter(field=>field.locked!=='account').every(field=>JSON.stringify(value(expected,field.key))===JSON.stringify(value(actual,field.key)));
+ return aiFields.filter(field=>field.locked!=='account').every(field=>JSON.stringify(fileIdentity(value(expected,field.key)))===JSON.stringify(fileIdentity(value(actual,field.key))));
 }
 // Serialized writes + optimistic versions prevent stale tabs overwriting a draft.
 export function accountEventDraft(request,onState=()=>{}){

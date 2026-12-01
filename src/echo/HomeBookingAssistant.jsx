@@ -92,7 +92,7 @@ export function BookingConceptMap({order,ar,onSelect,review,toolbarExtra=null}){
      {branchLines(shape,at.far,y,at.group,ys).map((line,key)=>line.dot?<circle key={key} cx={at.group} cy={line.dot} r="3"/>:<path key={key} d={line.d}/>)}
      {layout==='net'&&[1,2].map(step=>{const other=geometry.items[index+step];if(!other)return null;const to=anchors(other);return <path key={step} d={`M ${at.near} ${y} L ${to.near} ${other.y+56}`} style={{opacity:.3}}/>;})}
      <circle cx={at.near} cy={y} r="4"/></g>;})}</svg>
-   <div className="echo-map-root" style={{left:geometry.root.x,top:geometry.root.y}}><Sparkles size={23}/><span>ECHO / {tr('CURRENT DRAFT','المسودة الحالية')}</span><strong>{eventTypeLabel(order.event?.type,ar)||tr('Your event','فعاليتك')}</strong><small>{order.event?.date||tr('Date to be decided','الموعد لم يُحدّد بعد')}</small></div>
+   <div className="echo-map-root" style={{left:geometry.root.x,top:geometry.root.y}}><Sparkles size={23}/><span>ECHO / {tr('CURRENT DRAFT','المسودة الحالية')}</span><strong>{(order.event?.type==='other'&&order.event?.title?order.event.title:eventTypeLabel(order.event?.type,ar))||tr('Your event','فعاليتك')}</strong><small>{order.event?.date||tr('Date to be decided','الموعد لم يُحدّد بعد')}</small></div>
    {goals.map((goal,index)=>{
     const {progress,lines}=sectionLines(order,goal,ar,rentals,rentalData.loading),Icon=icons[goal.id]||ClipboardList;
     return <div key={goal.id} className="echo-map-branch" data-side={geometry.items[index]?.side} style={{left:geometry.items[index]?.x,top:geometry.items[index]?.y,'--goal-color':`var(--goal-${index})`}}>

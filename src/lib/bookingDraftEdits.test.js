@@ -114,3 +114,8 @@ test('delayed AI replies preserve newer manual fields and linked venue, schedule
  assert.deepEqual(result.patch,[{path:'additional.notes',value:'Unrelated AI note'}]);assert.deepEqual(result.conflicts,['event.guestCount','event.venue.address','event.endTime','services']);assert.equal(result.changed,true);
  assert.equal(protectDraftPatch(base,base,result.patch).changed,false);
 });
+
+ test('formatted postal codes and normalized vouchers are accepted as committed edits',()=>{
+ const result=prepareBookingDraftEdit(createEventOrder(),[{path:'event.venue.postalCode',value:'m5s2c6'},{path:'additional.voucherCode',value:' djkhalil50 '}],{source:'manual'});
+ assert.deepEqual(result.rejectedFields,[]);assert.equal(result.draftUpdated,true);assert.equal(result.order.event.venue.postalCode,'M5S 2C6');assert.equal(result.order.additional.voucherCode,'DJKHALIL50');assert.equal(result.updatedFields.length,2);
+ });
