@@ -71,6 +71,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
   const [aiVenueSearch,setAiVenueSearch]=useState(null),aiVenueChoice=useRef(null);
   const assistantSession=useRef({draftId:null,started:false,allowDraftChoice:false});
   const [cloudReady,setCloudReady]=useState(false);
+  const [recoverableGuest,setRecoverableGuest]=useState(false);
   // Resolve active submissions before showing the booking form again.
   const [pending,setPending]=useState(null),[pendingRequestLoading,setPendingRequestLoading]=useState(Boolean(user&&token&&!user.isAdmin));
   useEffect(()=>{
@@ -126,11 +127,13 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
       // Claim a guest draft only for an explicit, fresh submission handoff to this account.
       let guestDraft=null;try{const raw=localStorage.getItem(ownerKey(null));if(raw){const parsed=normalizeEventOrder(JSON.parse(raw));if((hasEventDraftContent(parsed)||parsed.equipment?.length)&&hasBookingSubmitIntent({order:parsed,email:user.email}))guestDraft=parsed;}}catch{/* An unreadable guest draft is ignored. */}
       const accountHasBooking=Boolean(item&&(hasEventDraftContent(normalizeEventOrder(item.order))||normalizeEventOrder(item.order).equipment?.length));
+      try{const saved=normalizeEventOrder(JSON.parse(localStorage.getItem(ownerKey(null))||'null'));setRecoverableGuest(!accountHasBooking&&String(saved.customer?.email||'').trim().toLowerCase()===String(user.email||'').trim().toLowerCase()&&hasEventDraftContent(saved));}catch{setRecoverableGuest(false);}
       if(guestDraft&&(!accountHasBooking||hasBookingSubmitIntent({order:item.order,email:user.email}))){
         const migratedId=item?.draftId||initialDraftId(null);
         // This is the explicit guest signup/submission handoff, not ordinary login.
         const merged=applyAccountProfile({...mergeGuestDraft(blankProfile(),guestDraft),accountDetailsImported:true},user);
         const migrated=await migrateGuestDraft({client,order:merged,draftId:migratedId,upload:(items,kind)=>uploadStaged(items,kind,token),unstage:unstageFile,isCurrent:()=>alive,clearGuest:savedOrder=>{
+          setRecoverableGuest(false);
           rememberAccountImport(user,migratedId);
           beginBookingSubmitIntent(savedOrder);
           purgeGuestBookingStorage();
@@ -353,9 +356,17 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     }
     return apiRequest(path,{method:'POST',token,body});
   };
+  const recoverGuestDraft=()=>{
+    if(!user||!token||!cloudReady||hasEventDraftContent(getOrder()))return;
+    try{
+      const saved=normalizeEventOrder(JSON.parse(localStorage.getItem(ownerKey(null))||'null'));
+      if(!hasEventDraftContent(saved)||String(saved.customer?.email||'').trim().toLowerCase()!==String(user.email||'').trim().toLowerCase())return;
+      beginBookingSubmitIntent(saved);setCloudReady(false);setRecoverableGuest(false);setLoadRetry(value=>value+1);
+    }catch{/* Keep the browser copy available if it cannot be read. */}
+  };
   const value={
     user,lang,auth,isSessionReady,onCreateServiceRequest,token,signedIn:Boolean(user&&token),draftEditable:!pending&&!deleting.current&&cloudReady&&!['conflict','delete-conflict'].includes(saveState),pendingRequest:pending,pendingRequestLoading,
-    order,getOrder,active,cloudReady,clearing,draftId,revision,resetVersion,recentEdits,
+    order,getOrder,active,cloudReady,recoverableGuest,recoverGuestDraft,clearing,draftId,revision,resetVersion,recentEdits,
     setField,setEquipment,importAccountDetails,removeService,editDraft,patchAi,commitAi,applyLegacy,
     save,saveState,clear,finish,retrySync:()=>setLoadRetry(value=>value+1),
     panelOpen,assistantAvailable,editorOpen,begin,openEditor,reviewDraft,closeEditor:()=>setEditorOpen(false),

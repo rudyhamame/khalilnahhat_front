@@ -69,5 +69,5 @@ function SectionContent({section,lang,user,token,liveStream,isSessionReady,auth}
  return <Suspense fallback={null}>{content[section]?.()||null}{section==='availability'&&!submitted&&!checkingSubmission&&<BookingFooter ar={lang.lang==='ar'}/>}</Suspense>;
 }
 export default function PublicSectionPage(props){
- return <EventOrderProvider frameless user={props.user} token={props.token} lang={props.lang} auth={props.auth} isSessionReady={props.isSessionReady} onCreateServiceRequest={props.onCreateServiceRequest}><SectionContent {...props}/></EventOrderProvider>;
+ return <EventOrderProvider key={props.user?.id||props.user?._id||props.user?.username||'guest'} frameless user={props.user} token={props.token} lang={props.lang} auth={props.auth} isSessionReady={props.isSessionReady} onCreateServiceRequest={props.onCreateServiceRequest}><SectionContent {...props}/></EventOrderProvider>;
 }

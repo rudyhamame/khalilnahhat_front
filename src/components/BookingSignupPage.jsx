@@ -4,6 +4,7 @@ import EchoShell from '../echo/EchoShell';
 import {useAccessViewport} from '../lib/useAccessViewport';
 import {usePageMeta} from '../echo/meta';
 import {apiRequest} from '../lib/api';
+import {beginBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import {normalizeEventOrder,customerNameParts} from '../lib/eventOrderCore.mjs';
 import './loginPage.css';
 import './bookingSignupPage.css';
@@ -13,7 +14,8 @@ const PENDING_KEY='echo-booking-signup:v1',CODE_MINUTES=10;
 // The code step survives a reload: the email, when the code was sent and when it can be sent again are kept in this browser until it is confirmed or expires.
 const readPending=email=>{try{const saved=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return saved&&saved.email===email&&Date.now()<saved.sentAt+CODE_MINUTES*60000?saved:null;}catch{return null;}};
 const writePending=value=>{try{if(value)localStorage.setItem(PENDING_KEY,JSON.stringify(value));else localStorage.removeItem(PENDING_KEY);}catch{/* Optional storage. */}};
-const readCustomer=()=>{try{return normalizeEventOrder(JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')||{}).customer||{};}catch{return {};}};
+const readDraft=()=>{try{return normalizeEventOrder(JSON.parse(localStorage.getItem(DRAFT_KEY)||'null')||{});}catch{return normalizeEventOrder({});}};
+const readCustomer=()=>readDraft().customer||{};
 
 // The login page's special form for a visitor who pressed "Submit booking": create the account from the Personal info already in the draft,
 // confirm the email with a code, then land back on the booking where it can be sent.
@@ -49,7 +51,7 @@ export default function BookingSignupPage({lang,onVerified}){
  const expire=()=>{writePending(null);setSentAt(0);setStep('account');setCode('');setNotice('');setError(tr('Your code expired. Enter your password again and we will send a new one.','انتهت صلاحية الرمز. أدخل كلمة المرور مرة أخرى وسنرسل رمزاً جديداً.'));};
  const resend=async()=>{if(sentAt&&Date.now()>sentAt+CODE_MINUTES*60000){expire();return;}setBusy(true);setError('');setNotice('');try{const result=await apiRequest('/booking-signup/resend',{method:'POST',body:{email}});if(result?.expired){expire();return;}const seconds=Number(result?.retryAfter)||60,really=result?.sent===true;if(really)setSentAt(Date.now());writePending({email,sentAt:really?Date.now():(sentAt||Date.now()),resendAt:Date.now()+seconds*1000});setWait(seconds);setCode('');setNotice(result?.sent===false?tr(`A code was sent a moment ago. You can ask for another in ${seconds}s.`,`أُرسل رمز قبل لحظات. يمكنك طلب رمز آخر خلال ${seconds} ث.`):tr(`We asked for a new code for ${email}. Check your inbox and spam folder. If nothing arrives within a minute, your sign-up may have expired: go back and start again.`,`طلبنا رمزاً جديداً لـ ${email}. تحقق من البريد الوارد والمزعج. إن لم يصل خلال دقيقة فقد تكون صلاحية التسجيل انتهت: ارجع وابدأ من جديد.`));}catch(problem){fail(problem);}finally{setBusy(false);}};
  const verify=async event=>{event.preventDefault();if(busy)return;setBusy(true);setError('');
-  try{const result=await apiRequest('/booking-signup/verify',{method:'POST',body:{email,code:code.trim()}});writePending(null);onVerified?.(result);setSending(true);window.location.assign(SEND_PATH);}catch(problem){fail(problem);setBusy(false);}};
+  try{const result=await apiRequest('/booking-signup/verify',{method:'POST',body:{email,code:code.trim()}});writePending(null);const saved=readDraft();if(email&&String(saved.customer?.email||'').trim().toLowerCase()===String(result.user?.email||'').trim().toLowerCase())beginBookingSubmitIntent(saved);onVerified?.(result);setSending(true);window.location.assign(SEND_PATH);}catch(problem){fail(problem);setBusy(false);}};
  const steps=[tr('Create account','إنشاء الحساب'),tr('Confirm email','تأكيد البريد'),tr('Send booking','إرسال الحجز')];
  const current=step==='account'?0:1;
  return <EchoShell lang={lang}>{sending&&<div className="booking-signup-sending" role="status" aria-live="assertive" dir={ar?'rtl':'ltr'}><LoaderCircle size={44} aria-hidden="true"/><h2>{tr('Sending your booking…','جارٍ إرسال حجزك…')}</h2><p>{tr('Your email is confirmed. Please keep this page open; you will land on your bookings in a moment.','تم تأكيد بريدك. أبقِ هذه الصفحة مفتوحة، وستصل إلى حجوزاتك بعد لحظات.')}</p></div>}<section className="echo-access access-booking" dir={ar?'rtl':'ltr'} aria-labelledby="booking-access-title">
