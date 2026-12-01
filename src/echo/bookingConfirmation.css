@@ -37,3 +37,26 @@ html body .booking-receipt-notice .booking-receipt-notice-done:hover{background:
  html body .booking-receipt-notice-card{max-height:calc(100dvh - 32px);padding-bottom:20px;border-radius:18px}
  html body .booking-receipt-notice .booking-receipt-notice-done{width:calc(100% - 40px);margin-inline:20px}
 }
+
+/* Compact confirmation with a clear success header and a practical reference card. */
+html body :is(.echo,.booking-receipt-notice) .booking-receipt{gap:18px;padding:28px}
+.booking-receipt-heading{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box}
+.booking-receipt-heading>div:last-child{min-width:0}
+.booking-receipt-heading .booking-receipt-mark{width:44px;height:44px;border-color:#a5e3d642;background:#a5e3d610;color:#a5e3d6}
+.booking-receipt-heading .booking-receipt-eyebrow{display:block;margin-bottom:6px;color:#a5d5c2;font-size:10px;letter-spacing:.12em}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt-heading h2{font-size:clamp(20px,3vw,25px);line-height:1.25;letter-spacing:-.025em}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt .booking-receipt-intro{font-size:13px;line-height:1.65;color:#b7c9c0}
+.booking-receipt-code{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:13px 12px;margin:0;padding:16px 18px;border:1px solid #e2c77940;border-radius:14px;background:#e2c77908;text-align:start}
+.booking-receipt-code>span{grid-column:1;grid-row:1;font-size:10px;letter-spacing:.12em;color:#cfc29d}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt-code code{grid-column:1/-1;grid-row:2;font-size:clamp(16px,2.4vw,20px);line-height:1.5;letter-spacing:.035em;color:#f4e9c9;text-align:start}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt-code button{grid-column:2;grid-row:1;min-height:36px;padding:7px 10px;border:1px solid #c6d6cc30;border-radius:9px;background:#ffffff06;color:#d2ded7;font-size:11px}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt-code button:hover{background:#ffffff10;border-color:#c6d6cc55}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt .booking-receipt-reminder{font-size:12px;line-height:1.6;color:#a9bcb1}
+html body :is(.echo,.booking-receipt-notice) .booking-receipt .booking-receipt-next{align-self:stretch;padding-top:16px;border-color:#ffffff12;line-height:1.6;color:#98afa2}
+html body .booking-receipt-notice-card{width:min(520px,100%);border-color:#a5e3d638;border-radius:22px;background:linear-gradient(155deg,#152528,#101b1f 65%);padding-bottom:24px}
+html body .booking-receipt-notice .booking-receipt-heading{padding-inline-end:22px}
+html body .booking-receipt-notice .booking-receipt{padding:28px}
+html body .booking-receipt-notice .booking-receipt-notice-done{margin:0 28px;width:calc(100% - 56px);min-height:44px;border-radius:12px;background:#b4d8be;color:#14291e;font-weight:650}
+html body .booking-receipt-notice .booking-receipt-notice-done:hover{background:#c5e5ce}
+@media(max-width:600px){html body :is(.echo,.booking-receipt-notice) .booking-receipt{padding:22px;gap:16px}.booking-receipt-heading{gap:11px}.booking-receipt-code{padding:14px}.booking-receipt-heading .booking-receipt-mark{width:40px;height:40px}html body .booking-receipt-notice .booking-receipt-notice-done{margin-inline:22px;width:calc(100% - 44px)}}
+html body .booking-receipt-notice .booking-receipt[dir=rtl] .booking-receipt-heading{padding-inline-end:0;padding-inline-start:28px}

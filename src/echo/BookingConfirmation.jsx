@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ArrowUpRight,Check,CheckCircle2,Copy,LoaderCircle} from 'lucide-react';
+import {ArrowUpRight,Check,Copy,LoaderCircle} from 'lucide-react';
 import './bookingConfirmation.css';
 
 export default function BookingConfirmation({code,ar=false,heading=true,cleaning=false,onPlanAnother,onRetryCleanup,cleanupError='',hideWorkspaceLink=false}){
@@ -10,9 +10,8 @@ export default function BookingConfirmation({code,ar=false,heading=true,cleaning
   catch{setCopyError(tr('Select the booking ID to copy it.','حدّد رقم الحجز لنسخه.'));}
  };
  return <section className="booking-receipt" dir={ar?'rtl':'ltr'} aria-label={tr('Booking request received','تم استلام طلب الحجز')}>
-  <div className="booking-receipt-mark" aria-hidden="true"><CheckCircle2 size={28} strokeWidth={1.5}/></div>
-  <span className="booking-receipt-eyebrow">{tr('SAFELY RECEIVED','تم الاستلام بنجاح')}</span>
-  {heading&&<h2>{tr('Booking request received','تم استلام طلب الحجز')}</h2>}
+  <header className="booking-receipt-heading"><div className="booking-receipt-mark" aria-hidden="true"><Check size={24} strokeWidth={2}/></div><div><span className="booking-receipt-eyebrow">{tr('SAFELY RECEIVED','تم الاستلام بنجاح')}</span>
+  {heading&&<h2>{tr('Booking request received','تم استلام طلب الحجز')}</h2>}</div></header>
   <p className="booking-receipt-intro">{tr('Your event details are with the Echo team. We’ll review your request and prepare your quotation.','وصلت تفاصيل فعاليتك إلى فريق إيكو. سنراجع طلبك ونُعدّ عرض السعر.')}</p>
   <div className="booking-receipt-code" role="group" aria-label={tr('Your booking ID','رقم حجزك')}>
    <span>{tr('YOUR BOOKING ID','رقم حجزك')}</span>
