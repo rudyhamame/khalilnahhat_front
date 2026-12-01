@@ -1,3 +1,4 @@
+import {restoreBookingProfile,rememberAccountImport} from '../lib/bookingDraftPrefills';
 import {hasBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import BookingConfirmation from './BookingConfirmation';
 import {useTree} from '../lib/tree';
@@ -53,7 +54,7 @@ function initialState(user){
     if(saved){order=normalizeEventOrder(JSON.parse(saved));active=true;}
     else {const legacy=JSON.parse(localStorage.getItem(`echo-quote-draft:${user?.id||user?._id||'guest'}`)||'null');if(legacy?.form){order=legacyToOrder(order,legacy.form);active=true;}}
   }catch{/* A corrupt or unavailable local draft must not block booking. */}
-  order=applyDraftAccountProfile(order,user);
+  order=restoreBookingProfile(order,user,initialDraftId(user));
   return {order,active};
 }
 
@@ -126,7 +127,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
       const accountHasBooking=Boolean(item&&(hasEventDraftContent(normalizeEventOrder(item.order))||normalizeEventOrder(item.order).equipment?.length));
       if(item&&(accountHasBooking||!guestDraft)){
         if(item.draftId)setDraftId(item.draftId);
-        const merged=normalizeEventOrder(item.order);
+        const merged=restoreBookingProfile(normalizeEventOrder(item.order),user,item.draftId||draftId);
         setStored(merged);restoreOrderCart(merged.equipment||[]);setActive(true);setSaveState('account-saved');
       }
       else if(guestDraft){
@@ -267,14 +268,15 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     }
     return result;
   };
-  const importAccountDetails=async()=>{
-    if(!user||!token||pending||deleting.current||!cloudReady||['conflict','delete-conflict'].includes(saveState))return false;
+  const importAccountDetails=async({manual=false}={})=>{
+    if(!manual||!user||!token||pending||deleting.current||!cloudReady||['conflict','delete-conflict'].includes(saveState))return false;
     const owner=draftOwner.current;
     const profile=await auth?.onRefreshAccount?.()||user;
     if(deleting.current||!cloudReady||draftOwner.current!==owner)return false;
     const next=applyAccountProfile({...getOrder(),accountDetailsImported:true},profile);
     const invalid=fields.filter(field=>field.locked==='account'&&getPath(next,field.key)!=null&&!validValue(field,getPath(next,field.key)));
     if(invalid.length)throw new Error(ar?`صحّح المعلومات الشخصية في لوحة حسابك قبل الاستيراد: ${invalid.map(field=>fieldName(field.key,true)).join('، ')}. الحد الأقصى للاسم الأول واسم العائلة 60 حرفاً.`:`Update Personal info in your dashboard before importing: ${invalid.map(field=>fieldName(field.key)).join(', ')}. First and last names must be at most 60 characters.`);
+    rememberAccountImport(user,draftId);
     edited.current=true;storedRef.current=next;setStoredState(next);setActive(true);setSaveState('pending');
     setRecentEdits(current=>[...current,...fields.filter(field=>field.locked==='account').map(({key})=>({path:key,source:'manual',at:new Date().toISOString()}))].slice(-16));
     return true;

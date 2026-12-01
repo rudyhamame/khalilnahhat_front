@@ -1,3 +1,4 @@
+import {bookingReviewOrder} from '../lib/bookingDraftPrefills';
 import {beginBookingSubmitIntent,consumeBookingSubmitIntent,clearBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import {applicableReviewAtoms,manualBookingFieldHref} from '../lib/bookingAtomReview';
 import {useTree} from '../lib/tree';
@@ -142,7 +143,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
   const order=ctx.getOrder?.()||ctx.order;
   if(!consumeBookingSubmitIntent({order,email:ctx.user.email}))return;
   (async()=>{
-   if(!ctx.getOrder?.().accountDetailsImported){try{await ctx.importAccountDetails?.();}catch{return;}}
+   if(!ctx.getOrder?.().accountDetailsImported)return;
    if(missingOrderFields(ctx.getOrder?.()||ctx.order).length)return;
    setResumedSend(true);setView('details');
   })();
@@ -157,23 +158,17 @@ export default function HomeBookingAssistant({lang,overlay=false}){
  const selected=goals.find(item=>item.id===goal);
  const missing=missingOrderFields(ctx.order).length;
  const rentals=numberedRentalCatalog(catalog,catalogEquipment);
- const sections=goals.map(item=>({item,...sectionLines(ctx.order,item,ar,rentals,catalogLoading)}));
+ const reviewOrder=bookingReviewOrder(ctx.order);
+ const sections=goals.map(item=>({item,...sectionLines(reviewOrder,item,ar,rentals,catalogLoading)}));
  const allAtoms=sections.flatMap(section=>section.lines.flatMap(line=>[line,...(line.items||[])]));
  const atomReview=useBookingAtomReview(ctx.user?.id||ctx.user?._id,ctx.draftId,allAtoms,!catalogLoading);
  const editEntry=line=>window.location.assign(manualBookingFieldHref(line.reviewPath||line.key,ctx.signedIn));
  const missingFiles=useMissingStagedFiles(ctx.order);
  const [resumedSend,setResumedSend]=useState(false);// set when the client comes back from creating the account: the entries were already confirmed before the account step
- // A signed-in client's account details come into the booking by themselves (once per draft), so Personal info is never left "Not set yet".
- const autoImported=useRef('');
- useEffect(()=>{
-  if(!ctx.user||!ctx.token||!ctx.draftEditable||!ctx.cloudReady||ctx.order.accountDetailsImported||autoImported.current===ctx.draftId)return;
-  autoImported.current=ctx.draftId;
-  Promise.resolve(ctx.importAccountDetails?.()).catch(()=>false).then(done=>{if(!done)autoImported.current='';});// retry on the next change if it could not run yet
- },[ctx.user,ctx.token,ctx.draftEditable,ctx.cloudReady,ctx.draftId,ctx.order.accountDetailsImported]);
  const [importingAccount,setImportingAccount]=useState(false),[accountImportError,setAccountImportError]=useState('');
  const getAccountDetails=async()=>{
   if(importingAccount)return;setImportingAccount(true);setAccountImportError('');
-  try{if(!await ctx.importAccountDetails?.())throw Error(tr('Account details could not be imported. Please try again.','تعذر استيراد معلومات الحساب. حاول مرة أخرى.'));}
+  try{if(!await ctx.importAccountDetails?.({manual:true}))throw Error(tr('Account details could not be imported. Please try again.','تعذر استيراد معلومات الحساب. حاول مرة أخرى.'));}
   catch(error){setAccountImportError(error.message);}
   finally{setImportingAccount(false);}
  };
@@ -200,7 +195,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
    </article>
    <div className="ea-tabs" role="tablist" aria-label={tr('Echo AI sections','أقسام إيكو AI')}>{[['map',Network,tr('Concept map','خريطة المفاهيم')],['review',ClipboardList,tr('Booking review','مراجعة الحجز')]].map(([key,Icon,label])=><button type="button" role="tab" key={key} id={`ea-tab-${key}`} aria-selected={tab===key} onClick={()=>setTab(key)}><Icon size={15} aria-hidden="true"/><span>{label}</span></button>)}</div>
    <article className={`ea-card ea-card--map${min.map&&!narrow?' is-min':''}`} data-tone="2" aria-label={tr('Concept map','خريطة المفاهيم')}>
-    <div className="ea-card-body"><BookingConceptMap order={ctx.order} ar={ar} onSelect={select} review={{stateFor:atomReview.stateFor}} toolbarExtra={<button type="button" className="ea-min" aria-expanded={!min.map} aria-label={min.map?tr('Expand Concept map','توسيع خريطة المفاهيم'):tr('Minimize Concept map','تصغير خريطة المفاهيم')} title={min.map?tr('Expand','توسيع'):tr('Minimize','تصغير')} onClick={()=>flip('map')}>{min.map?<Maximize2 size={15} aria-hidden="true"/>:<Minimize2 size={15} aria-hidden="true"/>}</button>}/></div>
+    <div className="ea-card-body"><BookingConceptMap order={reviewOrder} ar={ar} onSelect={select} review={{stateFor:atomReview.stateFor}} toolbarExtra={<button type="button" className="ea-min" aria-expanded={!min.map} aria-label={min.map?tr('Expand Concept map','توسيع خريطة المفاهيم'):tr('Minimize Concept map','تصغير خريطة المفاهيم')} title={min.map?tr('Expand','توسيع'):tr('Minimize','تصغير')} onClick={()=>flip('map')}>{min.map?<Maximize2 size={15} aria-hidden="true"/>:<Minimize2 size={15} aria-hidden="true"/>}</button>}/></div>
    </article>
    <article className={`ea-card ea-card--review${min.review&&!narrow?' is-min':''}`} data-tone="4" aria-label={tr('Booking review','مراجعة الحجز')}>
     <header className="ea-card-head"><ClipboardList className="ea-card-icon" aria-hidden="true"/><div><h3>{tr('Booking review','مراجعة الحجز')}</h3><p>{eventTypeLabel(ctx.order.event?.type,ar)||tr('Let’s plan your event','لنخطط لفعاليتك')}</p></div><button type="button" className="ea-delete" aria-label={tr('Delete draft','حذف المسودة')} title={tr('Delete draft','حذف المسودة')} disabled={ctx.clearing||(ctx.signedIn&&!ctx.cloudReady)} onClick={()=>{if(window.confirm(tr('Delete this draft? This cannot be undone.','حذف هذه المسودة؟ لا يمكن التراجع.')))void ctx.clear(true);}}><Trash2 size={16} aria-hidden="true"/></button><button type="button" className="ea-min" aria-expanded={!min.review} aria-label={min.review?tr('Expand Booking review','توسيع مراجعة الحجز'):tr('Minimize Booking review','تصغير مراجعة الحجز')} title={min.review?tr('Expand','توسيع'):tr('Minimize','تصغير')} onClick={()=>flip('review')}>{min.review?<Maximize2 size={15} aria-hidden="true"/>:<Minimize2 size={15} aria-hidden="true"/>}</button></header>
@@ -211,7 +206,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
        <span className="ea-step-text"><strong><i className="ea-step-no" aria-hidden="true">{String(index+1).padStart(2,'0')}</i>{ar?item.ar:item.title}</strong>
        </span>
       </button>
-      {item.id==='contact'&&ctx.signedIn&&!ctx.pendingRequest&&<section className="ea-account-import" aria-label={tr('Import personal information','استيراد المعلومات الشخصية')} aria-busy={importingAccount} data-imported={ctx.order.accountDetailsImported||undefined}><div className="ea-account-import-copy"><span className="ea-account-import-icon"><UserRound size={18} aria-hidden="true"/></span><div><strong>{tr('Your account details','معلومات حسابك')}</strong><small>{ctx.order.accountDetailsImported?tr('Added from Personal info. Import again to refresh.','أُضيفت من المعلومات الشخصية. أعد الاستيراد للتحديث.'):tr('Fill this section from Personal info in your dashboard.','املأ هذا القسم من المعلومات الشخصية في لوحة حسابك.')}</small></div></div><button type="button" disabled={importingAccount||!ctx.draftEditable} onClick={getAccountDetails}>{importingAccount?<LoaderCircle size={15} className="ea-account-import-spinner" aria-hidden="true"/>:<ArrowDownToLine size={12} aria-hidden="true"/>}{importingAccount?tr('Getting details…','جارٍ جلب المعلومات…'):ctx.order.accountDetailsImported?tr('Refresh details','تحديث المعلومات'):tr('Get from account','جلب من الحساب')}</button>{accountImportError&&<p role="alert">{accountImportError} <a href="/dashboard/profile">{tr('Edit Personal info','تعديل المعلومات الشخصية')}</a></p>}</section>}
+      {item.id==='contact'&&ctx.signedIn&&!ctx.pendingRequest&&<section className="ea-account-import" aria-label={tr('Import personal information','استيراد المعلومات الشخصية')} aria-busy={importingAccount} data-imported={ctx.order.accountDetailsImported||undefined}><div className="ea-account-import-copy"><span className="ea-account-import-icon"><UserRound size={18} aria-hidden="true"/></span><div><strong>{tr('Your account details','معلومات حسابك')}</strong><small>{ctx.order.accountDetailsImported?tr('Added from Personal info. Import again to refresh.','أُضيفت من المعلومات الشخصية. أعد الاستيراد للتحديث.'):tr('Fill this section from Personal info in your dashboard.','املأ هذا القسم من المعلومات الشخصية في لوحة حسابك.')}</small></div></div><button type="button" disabled={importingAccount||!ctx.draftEditable} onClick={getAccountDetails}>{importingAccount?<LoaderCircle size={15} className="ea-account-import-spinner" aria-hidden="true"/>:<ArrowDownToLine size={12} aria-hidden="true"/>}{importingAccount?tr('Getting details…','جارٍ جلب المعلومات…'):ctx.order.accountDetailsImported?tr('Refresh details','تحديث المعلومات'):tr('Get your info','جلب معلوماتك')}</button>{accountImportError&&<p role="alert">{accountImportError} <a href="/dashboard/profile">{tr('Edit Personal info','تعديل المعلومات الشخصية')}</a></p>}</section>}
       <span className="ea-step-text ea-step-details"><AtomGroups lines={lines} progress={progress} tr={tr} review={review}/></span>
      </li>;})}</ol>
      <div className="ea-actions">
