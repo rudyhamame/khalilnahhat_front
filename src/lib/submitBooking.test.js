@@ -46,3 +46,6 @@ test('booking submission has no dependency on conversation saving or AI capabili
  const result=await submitBooking(f.args,{...f.deps,request:async()=>({canonicalOrder:true,schemaVersion:contract.version,idempotentSubmission:true})});
  assert.equal(result.receipt,"ECHO-TEST");assert.equal(result.item.payload.conversationMessageIds,undefined);
 });
+test('a durable receipt is remembered before draft retirement so reload cannot resubmit a received booking',async()=>{
+ const f=fixture();f.args.onReceipt=receipt=>{assert.equal(receipt,'ECHO-TEST');f.actions.push('receipt');};await submitBooking(f.args,f.deps);assert.deepEqual(f.actions,['save','submit','receipt','finish']);
+});

@@ -12,6 +12,6 @@ test('after sign-in clients and admins land on the main page unless they asked f
 });
 
 test('ordinary login never resumes an old booking submission for clients or admins',()=>{
- for(const isAdmin of [false,true])for(const path of ['/echo-ai','/#event-order','/echo-ai?send=1','/echo-ai?send=1&old=1','/login?booking=1'])assert.equal(signInDestination({isAdmin},path),'/');
- assert.equal(signInDestination({isAdmin:false},'/echo-ai?send=1',{resumeBooking:true}),'/echo-ai?send=1');
+ for(const isAdmin of [false,true])for(const path of ['/booking/complete','/echo-ai','/#event-order','/echo-ai?send=1','/echo-ai?send=1&old=1','/login?booking=1'])assert.equal(signInDestination({isAdmin},path),'/');
+ assert.equal(signInDestination({isAdmin:false},'/echo-ai?send=1',{resumeBooking:true}),'/booking/complete');
 });

@@ -7,6 +7,7 @@ import SubmittedBookingNotice from './SubmittedBookingNotice';
 import {useSeasonalTheme} from './seasonalTheme';
 import './publicSectionPage.css';
 
+const BookingCompletionPage=lazy(()=>import('./BookingCompletionPage'));
 const HomeLiveConsole=lazy(()=>import('./HomeLiveConsole'));
 const HomeAvailability=lazy(()=>import('./HomeAvailability'));
 const BookHero=lazy(()=>import('./BookHero'));
@@ -55,6 +56,7 @@ function SectionContent({section,lang,user,token,liveStream,isSessionReady,auth}
  const submitted=Boolean(order.pendingRequest||order.lastSubmission),checkingSubmission=Boolean(order.pendingRequestLoading||token&&!isSessionReady);
  const bookAndServices=()=>submitted?<SubmittedBookingNotice ar={ar}/>:checkingSubmission?<section className="submitted-notice" role="status">{ar?'جارٍ التحقق من حجوزاتك…':'Checking your bookings…'}</section>: <><PhaseBar ar={ar}/><BookHero ar={ar}/><HomeAvailability lang={lang}/>{hasBookingServices(steps)&&<PhaseHeading id="dj" ar={ar}/>}{steps.dj&&<ServiceLine id="dj" kind="start" ar={ar}/>}{steps.dj&&<div className="booking-services" dir={ar?'rtl':'ltr'}><RentalsHero ar={ar}/></div>}{steps.dj&&<><MusicPreferencesStep ar={ar}/><ServiceLine id="dj" ar={ar}/></>}{hasBookingServices(steps)&&<ServiceLine id="mc" kind="start" ar={ar}/>}{hasBookingServices(steps)&&<div className="booking-services" dir={ar?'rtl':'ltr'}><McSection ar={ar}/></div>}{hasBookingServices(steps)&&<ServiceLine id="mc" ar={ar}/>}{steps.rental&&<><ServiceLine id="rental" kind="start" ar={ar}/><RentalQuestion ar={ar}/>{rentalOpen&&<Suspense fallback={null}><RentalSubstep ar={ar}><div className="booking-services rental-services-stack" dir={ar?'rtl':'ltr'}><Suspense fallback={null}><ServiceVinyl lang={lang} onPlan={onPlan}/></Suspense></div></RentalSubstep></Suspense>}<ServiceLine id="rental" ar={ar}/></>}<SetupNotes ar={ar}/><PhaseHeading id="additional" ar={ar}/><ReferencesSection ar={ar}/><AdditionalNotesSection ar={ar}/><VoucherSection ar={ar}/></>;
  const content={
+  completion:()=> <BookingCompletionPage lang={lang}/>,
   live:()=> <HomeLiveConsole overlay lang={lang} user={user} token={token} liveStream={liveStream} isSessionReady={isSessionReady}/>,
   availability:()=>bookAndServices(),
   work:()=> <HomeWorkArchive lang={lang}/>,

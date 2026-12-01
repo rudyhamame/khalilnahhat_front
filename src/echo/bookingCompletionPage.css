@@ -1,0 +1,15 @@
+.booking-completion{min-height:calc(100dvh - 90px);display:grid;place-items:center;padding:32px 20px;box-sizing:border-box}
+.booking-completion-card{box-sizing:border-box;width:100%;max-width:640px;padding:clamp(24px,5vw,44px);border:1px solid #5d7463;border-radius:24px;background:#102024;color:#e7eeea;box-shadow:0 20px 70px #0004;overflow-wrap:anywhere}
+.booking-completion-brand{font-size:11px;letter-spacing:.14em;color:#e4c27b}
+.booking-completion-card h1{font-size:clamp(25px,5vw,34px);line-height:1.2;margin:18px 0 12px}
+.booking-completion-card>p{color:#aebfba;line-height:1.6;margin:0 0 28px}
+.booking-completion-steps{display:grid;gap:14px;margin:0 0 30px;padding:0;list-style:none}
+.booking-completion-steps li{display:flex;align-items:center;gap:12px;color:#aebfba;font-size:14px}
+.booking-completion-steps li>span{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border:1px solid #6b7974;border-radius:50%}
+.booking-completion-steps li[data-done]{color:#b3ead3}.booking-completion-steps li[data-done]>span{border-color:#82bd9e;background:#173d32}
+.booking-completion-wait{display:flex;gap:12px;align-items:center;min-height:90px;color:#dfc58e}
+.booking-completion-wait svg{animation:booking-completion-spin 1.2s linear infinite}
+.booking-completion-card .booking-auto-send-actions{display:flex;flex-wrap:wrap;gap:12px}.booking-completion-card .echo-btn{min-height:44px;white-space:normal}
+.booking-completion-card .booking-submit-error{margin:0;padding:0;border:0;background:none}.booking-completion-error p{line-height:1.6;color:#f0bd95}
+@keyframes booking-completion-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.booking-completion-wait svg{animation:none}}

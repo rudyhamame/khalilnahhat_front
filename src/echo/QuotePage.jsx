@@ -55,7 +55,7 @@ function OrderField({field,ar,optionNames={}}){
   </label>;
 }
 
-export default function QuotePage({lang,user,isSessionReady,onCreateServiceRequest,guided=false,submitSlot=null,autoSubmit=false,atomsConfirmed=false,embedded=false,onSubmissionStateChange,onOpenSmartCart}){
+export default function QuotePage({lang,user,isSessionReady,onCreateServiceRequest,guided=false,submitSlot=null,autoSubmit=false,atomsConfirmed=false,embedded=false,onSubmissionStateChange,onOpenSmartCart,completion=false,onBookingReceived}){
   const ctx=useEventOrder(),ar=lang.lang==='ar';
   const cart=Object.fromEntries((ctx.order.equipment||[]).map(item=>[item.id,item]));
   const [state,setState]=useState({busy:false,error:'',done:null});
@@ -131,10 +131,10 @@ export default function QuotePage({lang,user,isSessionReady,onCreateServiceReque
     submitting.current=true;setState({busy:true,error:'',done:null});
     try{
       if(voucherInput.trim()&&(voucherState.busy||!voucher||voucher.code!==voucherInput.trim().toUpperCase()))throw new Error(tr('Wait for voucher validation or remove the invalid code.','انتظر التحقق من القسيمة أو أزل الرمز غير الصالح.'));
-      const {receipt,retired}=await submitBooking({draft:ctx,user,serviceNames:{...lang.t.q.svcs,...serviceNames},voucher,storageKey:submissionStorageKey,identity:submissionIdentity.current,onIdentity:value=>{submissionIdentity.current=value;},createRequest:onCreateServiceRequest,tr,fieldLabel:path=>fieldName(path,ar)},{request:apiRequest,upload:uploadStaged,unstage:unstageFile});
+      const {receipt,retired}=await submitBooking({draft:ctx,user,serviceNames:{...lang.t.q.svcs,...serviceNames},voucher,storageKey:submissionStorageKey,identity:submissionIdentity.current,onIdentity:value=>{submissionIdentity.current=value;},createRequest:onCreateServiceRequest,onReceipt:onBookingReceived,tr,fieldLabel:path=>fieldName(path,ar)},{request:apiRequest,upload:uploadStaged,unstage:unstageFile});
       setState({busy:false,error:retired?'':tr('Request sent. The old draft could not be cleared; please delete it before starting another.','تم إرسال الطلب. تعذر حذف المسودة السابقة؛ احذفها قبل البدء من جديد.'),done:receipt});
       // Sent from Echo AI: the client follows the request's status on the Booking tab of their dashboard (after the old draft is retired, so that call is never cut off).
-      if(autoSubmit&&retired){try{localStorage.setItem('echo-booking-receipt',JSON.stringify({code:receipt,at:Date.now()}));}catch{/* the dashboard still lists the booking */}window.location.assign('/dashboard/bookings');}
+      if(autoSubmit&&(retired||completion)){try{localStorage.setItem('echo-booking-receipt',JSON.stringify({code:receipt,at:Date.now()}));}catch{/* the dashboard still lists the booking */}window.location.assign('/dashboard/bookings');}
     }catch(error){if(guided&&error.issues?.length)selectTab(bookingIssueStep(ctx.getOrder(),error.issues));setState({busy:false,error:error.message||tr('Could not submit your request.','تعذر إرسال الطلب.'),done:null});}
     finally{submitting.current=false;}
   };
@@ -152,7 +152,7 @@ export default function QuotePage({lang,user,isSessionReady,onCreateServiceReque
   if(state.done&&autoSubmit&&!state.error)return <BookingSendingState ar={ar}/>;
   if(state.done)return <BookingConfirmation code={state.done} ar={ar} heading={!embedded} cleanupError={state.error}/>;
   if(autoSubmit&&!atomsConfirmed)return <section className="booking-submit-error" role="status"><p>{tr('Confirm every entry in Booking review before submitting.','أكّد جميع المعلومات في مراجعة الحجز قبل الإرسال.')}</p><a className="booking-submit-open" href="/echo-ai">{tr('Open Booking review','فتح مراجعة الحجز')}</a></section>;
-  if(autoSubmit&&!showForm)return state.error?<section className="booking-submit-error" role="status" aria-live="polite"><h2>{tr('We could not send it yet','تعذر الإرسال حتى الآن')}</h2><p role="alert">{state.error}</p><div className="booking-auto-send-actions"><button className="echo-btn" type="button" onClick={()=>{setState({busy:false,error:'',done:null});submit();}}>{tr('Try again','حاول مرة أخرى')}</button><button className="echo-btn booking-auto-send-secondary" type="button" onClick={()=>onOpenSmartCart?onOpenSmartCart():setShowForm(true)}>{onOpenSmartCart?tr('Open Echo AI Smart Cart','افتح عربة إيكو الذكية'):tr('Open the details to fix it','افتح التفاصيل لتصحيحها')}</button></div></section>:<BookingSendingState ar={ar}/>;
+  if(autoSubmit&&!showForm)return state.error?<section className="booking-submit-error" role="status" aria-live="polite"><h2>{tr('We could not send it yet','تعذر الإرسال حتى الآن')}</h2><p role="alert">{state.error}</p><div className="booking-auto-send-actions"><button className="echo-btn" type="button" onClick={()=>{setState({busy:false,error:'',done:null});submit();}}>{completion?tr('Retry','إعادة المحاولة'):tr('Try again','حاول مرة أخرى')}</button><button className="echo-btn booking-auto-send-secondary" type="button" onClick={()=>onOpenSmartCart?onOpenSmartCart():setShowForm(true)}>{onOpenSmartCart?(completion?tr('Edit booking','تعديل الحجز'):tr('Open Echo AI Smart Cart','افتح عربة إيكو الذكية')):tr('Open the details to fix it','افتح التفاصيل لتصحيحها')}</button></div></section>:<BookingSendingState ar={ar}/>;
   return <section className={guided?"egb-draft-form":"echo-section"}><p>{tr('One event brief, whether you plan manually or with AI. Review every detail before submitting. * Required for your quotation.','ملف موحد لفعاليتك سواء خططت يدوياً أو مع الذكاء الاصطناعي. راجع التفاصيل قبل الإرسال. * مطلوب لعرض السعر.')}</p>
     <div className="echo-draft-bar"><button className="echo-link" type="button" disabled={state.busy} onClick={ctx.save}>{tr('Save progress','حفظ التقدم')}</button></div>
     {['account-failed','conflict'].includes(ctx.saveState)&&<p role="alert">{ctx.saveState==='conflict'?tr('This draft changed in another tab. Reload this page before editing again.','تغيرت المسودة في تبويب آخر. أعد تحميل الصفحة قبل التعديل.'):tr('The draft could not be saved or deleted. Your details are kept; please retry.','تعذر حفظ المسودة أو حذفها. بقيت تفاصيلك محفوظة؛ أعد المحاولة.')}</p>}

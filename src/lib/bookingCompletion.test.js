@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {readBookingCompletion,storeBookingCompletion,clearBookingCompletion} from './bookingCompletion.js';
+const storage=()=>{const rows=new Map();return {getItem:key=>rows.get(key),setItem:(key,value)=>rows.set(key,value),removeItem:key=>rows.delete(key)};};
+test('completion permission is bound to the account and migrated draft',()=>{const s=storage(),user={id:'one'};storeBookingCompletion(user,'draft',null,s);assert.ok(readBookingCompletion(user,'draft',s));assert.equal(readBookingCompletion({id:'two'},'draft',s),null);assert.equal(readBookingCompletion(user,'other',s),null);assert.equal(readBookingCompletion(user,null,s),null);clearBookingCompletion(s);assert.equal(readBookingCompletion(user,'draft',s),null);});
+test('a confirmed receipt survives draft retirement and is never shared with another account',()=>{const s=storage(),user={id:'one'};storeBookingCompletion(user,'draft','ECHO-TEST',s);assert.equal(readBookingCompletion(user,null,s).receipt,'ECHO-TEST');assert.equal(readBookingCompletion({id:'two'},null,s),null);});

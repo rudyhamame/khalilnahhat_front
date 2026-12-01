@@ -9,7 +9,7 @@ import {normalizeEventOrder,customerNameParts} from '../lib/eventOrderCore.mjs';
 import './loginPage.css';
 import './bookingSignupPage.css';
 
-const DRAFT_KEY='echo-event-order:v1:guest',RETURN_KEY='khalil-auth-return',SEND_PATH='/echo-ai?send=1';
+const DRAFT_KEY='echo-event-order:v1:guest',RETURN_KEY='khalil-auth-return',SEND_PATH='/booking/complete';
 const PENDING_KEY='echo-booking-signup:v1',CODE_MINUTES=10;
 // The code step survives a reload: the email, when the code was sent and when it can be sent again are kept in this browser until it is confirmed or expires.
 const readPending=email=>{try{const saved=JSON.parse(localStorage.getItem(PENDING_KEY)||'null');return saved&&saved.email===email&&Date.now()<saved.sentAt+CODE_MINUTES*60000?saved:null;}catch{return null;}};
@@ -41,7 +41,7 @@ export default function BookingSignupPage({lang,onVerified}){
  const [customer]=useState(readCustomer),email=(customer.email||'').trim(),nameParts=customerNameParts(customer),firstName=(nameParts.firstName||'').trim(),lastName=(nameParts.lastName||'').trim();
  const [pending]=useState(()=>readPending(email));
  const [sending,setSending]=useState(false),[notice,setNotice]=useState('');
- const [sentAt,setSentAt]=useState(pending?.sentAt||0);// when the server last really sent a code; the details wait on the server only 10 minutes after that// after the code is confirmed the page becomes a full-screen "Sending your booking…" until the booking is sent
+ const [sentAt,setSentAt]=useState(pending?.sentAt||0);// when the server last really sent a code; the details wait on the server only 10 minutes after that// after the code is confirmed the page becomes a full-screen "Completing your booking…" until the booking is sent
  const [step,setStep]=useState(pending?'code':'account'),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[show,setShow]=useState(false),[code,setCode]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[wait,setWait]=useState(pending?Math.max(0,Math.ceil((pending.resendAt-Date.now())/1000)):0),[exists,setExists]=useState(false);
  useEffect(()=>{if(wait<=0)return undefined;const timer=setTimeout(()=>setWait(value=>value-1),1000);return()=>clearTimeout(timer);},[wait]);
  const ready=Boolean(email&&firstName&&lastName),mismatch=confirm.length>0&&password!==confirm;
@@ -54,7 +54,7 @@ export default function BookingSignupPage({lang,onVerified}){
   try{const result=await apiRequest('/booking-signup/verify',{method:'POST',body:{email,code:code.trim()}});writePending(null);const saved=readDraft();if(email&&String(saved.customer?.email||'').trim().toLowerCase()===String(result.user?.email||'').trim().toLowerCase())beginBookingSubmitIntent(saved);onVerified?.(result);setSending(true);window.location.assign(SEND_PATH);}catch(problem){fail(problem);setBusy(false);}};
  const steps=[tr('Create account','إنشاء الحساب'),tr('Confirm email','تأكيد البريد'),tr('Send booking','إرسال الحجز')];
  const current=step==='account'?0:1;
- return <EchoShell lang={lang}>{sending&&<div className="booking-signup-sending" role="status" aria-live="assertive" dir={ar?'rtl':'ltr'}><LoaderCircle size={44} aria-hidden="true"/><h2>{tr('Sending your booking…','جارٍ إرسال حجزك…')}</h2><p>{tr('Your email is confirmed. Please keep this page open; you will land on your bookings in a moment.','تم تأكيد بريدك. أبقِ هذه الصفحة مفتوحة، وستصل إلى حجوزاتك بعد لحظات.')}</p></div>}<section className="echo-access access-booking" dir={ar?'rtl':'ltr'} aria-labelledby="booking-access-title">
+ return <EchoShell lang={lang}>{sending&&<div className="booking-signup-sending" role="status" aria-live="assertive" dir={ar?'rtl':'ltr'}><LoaderCircle size={44} aria-hidden="true"/><h2>{tr('Completing your booking…','جارٍ إكمال حجزك…')}</h2><p>{tr('Your email is confirmed. Please keep this page open; you will land on your bookings in a moment.','تم تأكيد بريدك. أبقِ هذه الصفحة مفتوحة، وستصل إلى حجوزاتك بعد لحظات.')}</p></div>}<section className="echo-access access-booking" dir={ar?'rtl':'ltr'} aria-labelledby="booking-access-title">
   <div className="access-backdrop" aria-hidden="true"/>
   <img className="access-hero-photo" src="/echo/login-hero-khalil.webp" width="1016" height="1536" alt="" aria-hidden="true" fetchPriority="high"/>
   <div className="access-content"><div className="access-form-wrap" ref={wrap}>

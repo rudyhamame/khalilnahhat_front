@@ -11,7 +11,7 @@ export function bookingSubmissionPayload(order,{draftId,conversation,serviceName
 const failure=(message,code,issues=[])=>Object.assign(new Error(message),{code,issues});
 // One transaction for manual submission and the reviewed Echo AI smart cart.
 // Only a durable server receipt may retire a draft or its local attachments.
-export async function submitBooking({draft,user,serviceNames,voucher,storageKey,identity,onIdentity=()=>{},createRequest,tr=(en)=>en,fieldLabel=path=>contract.sections.flatMap(section=>section.fields).find(field=>field.key===path)?.label||path},{request,upload,unstage}){
+export async function submitBooking({draft,user,serviceNames,voucher,storageKey,identity,onIdentity=()=>{},onReceipt=()=>{},createRequest,tr=(en)=>en,fieldLabel=path=>contract.sections.flatMap(section=>section.fields).find(field=>field.key===path)?.label||path},{request,upload,unstage}){
  if(!draft.getOrder().accountDetailsImported)await draft.importAccountDetails?.();
  let order=applyAccountProfile(draft.getOrder(),user);
  const validate=input=>{
@@ -37,6 +37,7 @@ export async function submitBooking({draft,user,serviceNames,voucher,storageKey,
  const result=await createRequest({...payload,clientSubmissionId:nextIdentity.id});
  const receipt=bookingSubmissionReceipt(result);
  if(!receipt)throw failure(tr('The server did not return a booking reference. Check Client Workspace before retrying. Your form is still here.','لم يُرجع الخادم رقم الطلب. تحقق من مساحة العميل قبل المحاولة مجدداً. بقي النموذج هنا.'),'BOOKING_RECEIPT_MISSING');
+ try{onReceipt(receipt,result.item);}catch{/* A received booking must still finish cleanup. */}
  storeBookingSubmissionIdentity(storageKey,null);
  // Cleanup errors cannot turn an already received booking into a failed send.
  const cleanupErrors=[];
