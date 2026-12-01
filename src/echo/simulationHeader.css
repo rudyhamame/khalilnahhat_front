@@ -98,3 +98,62 @@ html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock>:is(.simula
 /* Zoom out / zoom in / fit room look like every other toolbar button (no extra border or tile). */
 html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock .simulation-zoom-controls button{border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#afbfca}
 html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock .simulation-zoom-controls button:hover:not(:disabled){background:#ffffff0e!important;color:#fff}
+
+/* Landscape: centre the side toolbar in the space below the (variable-height) header so it never hides behind it. */
+@media (orientation:landscape){
+html body .echo-room-3d .simulation-icon-dock,html body .echo-room-3d[dir=rtl] .simulation-icon-dock,html[dir=rtl] body .echo-room-3d .simulation-icon-dock{top:calc((100% + var(--sim-header-h,0px))/2)!important;max-height:calc(100% - var(--sim-header-h,0px) - 24px)}
+}
+
+/* Portrait: compact header (small pills, tight padding) and a one-row scrollable toolbar so neither eats the 3D view. */
+@media (orientation:portrait){
+html body .simulation-room>.simulation-header{gap:6px;padding:8px 52px 8px 10px}
+html body .simulation-header :is(.simulation-guests-badge,.simulation-dress-code,.simulation-seating-toggle,.simulation-extras button){min-height:32px;height:32px;padding:0 10px;gap:6px;font-size:12px}
+html body .simulation-header .simulation-dress-code select{min-height:24px;height:24px}
+html body .simulation-header .simulation-topbar .simulation-extras{gap:6px}
+.echo-room-3d .room-3d-close{top:8px;width:34px;height:34px}
+html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:6px!important;gap:6px!important;inset:auto 8px 8px 8px!important;border-radius:14px;scrollbar-width:none}
+html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock::-webkit-scrollbar{display:none}
+html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock>div{padding:2px!important;gap:2px!important}
+html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock button,html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock .simulation-zoom-controls button:not(.simulation-fit-room),html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock .simulation-fit-room{flex:0 0 38px!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important}
+}
+
+/* Portrait header, final: ONE slim scrollable row; the dress-code caption and extras text collapse to icons (names stay for screen readers). */
+@media (orientation:portrait){
+html body .simulation-room>.simulation-header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:6px 48px 6px 8px}
+html body .simulation-header::-webkit-scrollbar{display:none}
+html body .simulation-header>*,html body .simulation-header .simulation-topbar>*{flex:none}
+html body .simulation-header .simulation-topbar .simulation-extras{flex:none;order:3;flex-wrap:nowrap}
+html body .simulation-header .simulation-seating-toggle{order:4}
+html body .simulation-header .simulation-dress-code>span{display:none}
+html body .simulation-header .simulation-extras button{font-size:0;gap:0;width:32px;padding:0}
+}
+
+/* Portrait order: guests, seating chart, dress code, extras. */
+@media (orientation:portrait){
+html body .simulation-header .simulation-guests-badge{order:1}
+html body .simulation-header .simulation-seating-toggle{order:2}
+html body .simulation-header .simulation-dress-code{order:3}
+html body .simulation-header .simulation-topbar .simulation-extras{order:4}
+}
+
+/* Landscape phone (short screens): same slim one-row header as portrait, order included; toolbar shrinks and wraps into columns. */
+@media (orientation:landscape) and (max-height:520px){
+html body .simulation-room>.simulation-header{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px 52px 6px 8px}
+html body .simulation-header::-webkit-scrollbar{display:none}
+html body .simulation-header .simulation-topbar{display:contents}
+html body .simulation-header>*,html body .simulation-header .simulation-topbar>*{flex:none}
+html body .simulation-header .simulation-guests-badge{order:1}
+html body .simulation-header .simulation-seating-toggle{order:2}
+html body .simulation-header .simulation-dress-code{order:3}
+html body .simulation-header .simulation-topbar .simulation-extras{order:4;flex-wrap:nowrap;gap:6px}
+html body .simulation-header :is(.simulation-guests-badge,.simulation-dress-code,.simulation-seating-toggle,.simulation-extras button){min-height:32px;height:32px;padding:0 10px;gap:6px;font-size:12px}
+html body .simulation-header .simulation-dress-code select{min-height:24px;height:24px}
+html body .simulation-header .simulation-dress-code>span{display:none}
+html body .simulation-header .simulation-extras button{font-size:0;gap:0;width:32px;padding:0}
+.echo-room-3d .room-3d-close{top:6px;width:34px;height:34px}
+html body .echo-room-3d .simulation-camera-dock.simulation-icon-dock,html body .echo-room-3d[dir=rtl] .simulation-camera-dock.simulation-icon-dock,html[dir=rtl] body .echo-room-3d .simulation-camera-dock.simulation-icon-dock{top:calc(var(--sim-header-h,45px) + 8px)!important;bottom:8px!important;left:8px!important;right:auto!important;transform:none!important;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;width:52px!important;max-width:none!important;max-height:none!important;padding:6px;gap:6px;border-radius:14px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+html[dir=rtl] body .echo-room-3d .simulation-camera-dock.simulation-icon-dock,html body .echo-room-3d[dir=rtl] .simulation-camera-dock.simulation-icon-dock{left:auto!important;right:8px!important}
+html body .echo-room-3d .simulation-icon-dock>div{flex-direction:column!important;flex:none;padding:6px 0 0!important;border:0!important;border-top:1px solid #ffffff1a!important;gap:2px}
+html body .echo-room-3d .simulation-icon-dock>div:first-of-type{padding:0!important;border-top:0!important}
+html body .echo-room-3d .simulation-icon-dock button{flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px}
+}

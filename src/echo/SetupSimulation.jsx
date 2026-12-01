@@ -7,7 +7,8 @@ import './setupSimulation.css';
 import './simulationHeader.css';
 export default function SetupSimulation({items,cart,services=[],event,ar=false,active,draftId}){
  const tr=(en,arabic)=>ar?arabic:en,canvas=useRef(null),engine=useRef(null),positions=useRef({}),isActive=useRef(active);isActive.current=active;
- const ownedEngines=useRef(new Set());
+ const ownedEngines=useRef(new Set()),headerRef=useRef(null);
+ useEffect(()=>{const header=headerRef.current,room=header?.parentElement;if(!header||!room)return;const sync=()=>room.style.setProperty('--sim-header-h',header.offsetHeight+'px');sync();const observer=new ResizeObserver(sync);observer.observe(header);return()=>observer.disconnect();},[]);
  useEffect(()=>()=>{for(const release of [...ownedEngines.current])release();engine.current=null;},[]);
  const positionKey=`echo-room-positions:${draftId||'local'}`;
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(positionKey)||'{}');positions.current=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};}catch{positions.current={};}},[positionKey]);
@@ -90,7 +91,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
  const changeView=value=>{setCameraView(value);engine.current?.view(value);};
  const zoom=factor=>{engine.current?.zoom(factor);};
  return <div className="setup-simulation"><div className="simulation-room">
-  <header className="simulation-header">
+  <header className="simulation-header" ref={headerRef}>
   <div className="simulation-topbar">
   <div className="simulation-guests-badge" role="status"><Users size={16} aria-hidden="true"/><span><b>{guestCount}</b> {guestCount===1?tr('guest','ضيف'):tr('guests','ضيوف')}</span><a href="/booking#booking-guests">{tr('Change','تغيير')}</a></div>
   <label className="simulation-dress-code"><span>{tr('Guest dress code','ملابس الضيوف')}</span><select value={dressCode} onChange={event=>changeDressCode(event.target.value)}>{GUEST_DRESS_CODES.map(option=><option key={option.id} value={option.id}>{ar?option.ar:option.en}</option>)}</select></label>
