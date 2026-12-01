@@ -5,7 +5,7 @@ import BookingDatePicker from './BookingDatePicker';
 import EquipmentRentalPicker from './EquipmentRentalPicker';
 import {confirmBookingChange} from '../lib/confirmBookingChange';
 import {useEffect,useRef,useState} from 'react';
-import {fields,aiFields,getPath,optionName,validValue} from '../lib/eventOrderCore.mjs';
+import {fields,aiFields,getPath,optionName,validValue,validPostalCode,formatPostalCode} from '../lib/eventOrderCore.mjs';
 import {FileText,MapPin,Search,Trash2,Upload,X} from 'lucide-react';
 import {uploadEventFile} from '../lib/api';
 import {findVenues} from '../lib/venueSearch';
@@ -40,7 +40,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
   if(path!=='event.venue.name')return undefined;
   const text=venueQuery.trim();if(text.length<3||place){setVenueHits({busy:false,items:[],error:''});return undefined;}
   const controller=new AbortController();setVenueHits(current=>({...current,busy:true,error:''}));
-  const timer=setTimeout(async()=>{try{let found=await findVenues(text,{token,signal:controller.signal,scope:'gta'});if(!found.length&&!controller.signal.aborted)found=await findVenues(text,{token,signal:controller.signal});if(controller.signal.aborted)return;const ranked=rankVenues(found,text);setVenueHits({busy:false,items:(ranked.length?ranked:found).slice(0,8),error:''});}catch(failure){if(!controller.signal.aborted)setVenueHits({busy:false,items:[],error:failure.message||''});}},400);
+  const timer=setTimeout(async()=>{try{let found=await findVenues(text,{token,signal:controller.signal,scope:'gta'});if(!found.length&&!controller.signal.aborted)found=await findVenues(text,{token,signal:controller.signal});if(controller.signal.aborted)return;const ranked=rankVenues(found,text);setVenueHits({busy:false,items:ranked.slice(0,8),error:''});}catch(failure){if(!controller.signal.aborted)setVenueHits({busy:false,items:[],error:failure.message||''});}},400);
   return()=>{clearTimeout(timer);controller.abort();};
  },[venueQuery,place,path,token]);
  const pickVenue=item=>{const fields=Object.fromEntries(venueSelectionChanges(item).map(change=>[change.path.replace('event.venue.',''),change.value]));const parts=venueAddressParts(item);if(parts.street&&!fields.address)fields.address=parts.street;if(parts.city&&!fields.city)fields.city=parts.city;if(parts.postalCode&&!fields.postalCode)fields.postalCode=parts.postalCode;const {name,...rest}=fields;setPlace(rest);setValue(name||item.name||'');setVenueQuery(name||item.name||'');};
@@ -60,20 +60,20 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
   fetch(item.url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(buffer=>{if(!alive)return;made=URL.createObjectURL(new Blob([buffer],{type:'application/pdf'}));setBlobUrl(made);}).catch(()=>{if(alive){window.open(item.url,'_blank','noopener,noreferrer');setPreview(null);}});
   return()=>{alive=false;if(made)URL.revokeObjectURL(made);};
  },[preview]); // eslint-disable-line react-hooks/exhaustive-deps
- const MAX_FILE=1024*1024; // 1 MB per file
+ const MAX_FILE=10*1024*1024; // Matches booking uploads.
  const upload=async files=>{
   const allowed=path.endsWith('photos')?/\.(jpe?g|png|webp)$/i:/\.(pdf|docx?|txt)$/i,wrongType=files.filter(file=>!allowed.test(file.name));files=files.filter(file=>allowed.test(file.name));
   if(wrongType.length){setError(tr(`Not accepted: ${wrongType.map(file=>file.name).join(', ')}. Use ${path.endsWith('photos')?'JPG, PNG or WEBP':'PDF, DOC, DOCX or TXT'}.`,`غير مقبول: ${wrongType.map(file=>file.name).join('، ')}`));if(!files.length)return;}
   const tooBig=files.filter(file=>file.size>MAX_FILE);files=files.filter(file=>file.size<=MAX_FILE);
-  if(tooBig.length){setError(tr(`Files can be at most 1 MB: ${tooBig.map(file=>file.name).join(', ')}`,`الحد الأقصى للملف 1 ميغابايت: ${tooBig.map(file=>file.name).join('، ')}`));if(!files.length)return;}
+  if(tooBig.length){setError(tr(`Files can be at most 10 MB: ${tooBig.map(file=>file.name).join(', ')}`,`الحد الأقصى للملف 10 ميغابايت: ${tooBig.map(file=>file.name).join('، ')}`));if(!files.length)return;}
   const kind=path.endsWith('photos')?'photo':'file';setUploading(true);if(!tooBig.length&&!wrongType.length)setError('');
-  try{for(const file of files){const saved=await uploadEventFile(file,kind,token);setValue(items=>[...items,{url:saved.url,name:(saved.name||file.name).replace(/\.[^.]{1,5}$/,''),comment:'',size:saved.size||file.size,...(saved.sha256?{sha256:saved.sha256}:{})}]);}}
+  try{for(const file of files){const saved=await uploadEventFile(file,kind,token);setValue(items=>[...items,{url:saved.url,name:saved.name||file.name,comment:'',size:saved.size||file.size,...(saved.sha256?{sha256:saved.sha256}:{})}]);}}
   catch(e){setError(e.message);}finally{setUploading(false);}
  };
  const set=(index,patch)=>setValue(items=>items.map((item,at)=>at===index?(typeof item==='string'?patch:{...item,...patch}):item));
  const row=(item,index)=><li key={index}>
   {['tags','links'].includes(field.type)&&<input type={field.type==='links'?'url':'text'} placeholder={field.type==='links'?'https://':undefined} value={item} aria-label={line.label} maxLength={80} onChange={e=>set(index,e.target.value)}/>}
-  {field.type==='attachments'&&(()=>{const photo=path.endsWith('photos'),ext=(String(item.url||'').split('?')[0].match(/\.([a-z0-9]{2,5})$/i)?.[1]||(photo?'img':'file')).toUpperCase();return <span className="atom-editor-thumb" aria-hidden="true"><FileText size={28} strokeWidth={1.4}/><FileSize item={item}/><em>{ext}</em></span>;})()}
+  {field.type==='attachments'&&(()=>{const photo=path.endsWith('photos'),ext=(String(item.url||'').split('?')[0].match(/\.([a-z0-9]{2,5})$/i)?.[1]||(photo?'img':'file')).toUpperCase();return <span className="atom-editor-thumb" aria-hidden="true">{photo&&/^https:/.test(item.url||'')?<img src={item.url} alt="" loading="lazy"/>:<FileText size={28} strokeWidth={1.4}/>}<FileSize item={item}/><em>{ext}</em></span>;})()}
   {field.type==='attachments'&&<><input value={item.name||''} aria-label={tr('Name','الاسم')} placeholder={tr('Give it a name','أعطه اسماً')} maxLength={160} onChange={e=>set(index,{name:e.target.value})}/><input value={item.comment||''} aria-label={tr('Comment','التعليق')} placeholder={tr('Comment (optional)','تعليق (اختياري)')} maxLength={500} onChange={e=>set(index,{comment:e.target.value})}/></>}
   {field.type==='songs'&&<><input value={item.phase} aria-label={tr('Moment','اللحظة')} placeholder={tr('Moment','اللحظة')} maxLength={80} onChange={e=>set(index,{phase:e.target.value})}/><input value={item.song} aria-label={tr('Song','الأغنية')} placeholder={tr('Song','الأغنية')} maxLength={200} onChange={e=>set(index,{song:e.target.value})}/></>}
   {field.type==='pairs'&&<><input value={item.language} aria-label={tr('Language','اللغة')} placeholder={tr('Language','اللغة')} maxLength={80} onChange={e=>set(index,{language:e.target.value})}/><input value={item.dialect} aria-label={tr('Dialect','اللهجة')} placeholder={tr('Dialect','اللهجة')} maxLength={80} onChange={e=>set(index,{dialect:e.target.value})}/></>}
@@ -97,14 +97,15 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
     <label><span>{tr('End time','وقت الانتهاء')}</span><select value={range.end??''} disabled={range.start===null} onChange={event=>setRange(current=>({...current,end:event.target.value===''?null:Number(event.target.value)}))}><option value="">{tr('Choose end time','اختر وقت الانتهاء')}</option>{ends.map(slot=><option key={slot} value={slot}>{clock(slot,ar)}{slot>=1440?tr(' (next day)',' (اليوم التالي)'):''}</option>)}</select></label></div>;
   }
   if(list)return <><ul className={`atom-editor-list${field.type==='attachments'?' is-files':''}`}>{value.map(row)}</ul>{field.type==='attachments'&&preview!==null&&value[preview]&&<div className="atom-editor-preview"><header><b>{value[preview].name}</b><button type="button" aria-label={tr('Close preview','إغلاق المعاينة')} onClick={()=>setPreview(null)}>✕</button></header>{/\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(value[preview].url)||path.endsWith('photos')?<img src={value[preview].url} alt={value[preview].name}/>:blobUrl?<object data={`${blobUrl}#toolbar=1&view=FitH`} type="application/pdf" aria-label={value[preview].name}/>:<p>{tr('Opening…','جارٍ الفتح…')}</p>}</div>}
-  {canAdd&&<button type="button" onClick={()=>setValue(items=>[...items,LISTS[field.type]()])}>+ {tr('Add','إضافة')}</button>}{field.type==='attachments'&&<label className="atom-editor-upload" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();const files=[...event.dataTransfer.files];if(files.length&&!uploading&&!busy)upload(files);}}><Upload size={18} strokeWidth={1.6} aria-hidden="true"/><span>{uploading?tr('Uploading…','جارٍ الرفع…'):tr('Drop files here or click to add','أسقط الملفات هنا أو اضغط للإضافة')}</span><small>{path.endsWith('photos')?'JPG · PNG · WEBP':'PDF · DOC · DOCX · TXT'} · {tr('max 1 MB per file','الحد 1 ميغابايت للملف')} · {value.length} / {path.endsWith('photos')?10:5} {path.endsWith('photos')?tr('photos','صور'):tr('documents','مستندات')}</small><input type="file" multiple disabled={uploading||busy} accept={path.endsWith('photos')?'image/jpeg,image/png,image/webp':'.pdf,.doc,.docx,.txt'} onChange={event=>{const files=[...event.target.files];event.target.value='';if(files.length)upload(files);}}/></label>}</>;
+  {canAdd&&<button type="button" onClick={()=>setValue(items=>[...items,LISTS[field.type]()])}>+ {tr('Add','إضافة')}</button>}{field.type==='attachments'&&<label className="atom-editor-upload" onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();const files=[...event.dataTransfer.files];if(files.length&&!uploading&&!busy)upload(files);}}><Upload size={18} strokeWidth={1.6} aria-hidden="true"/><span>{uploading?tr('Uploading…','جارٍ الرفع…'):tr('Drop files here or click to add','أسقط الملفات هنا أو اضغط للإضافة')}</span><small>{path.endsWith('photos')?'JPG · PNG · WEBP':'PDF · DOC · DOCX · TXT'} · {tr('max 10 MB per file','الحد 10 ميغابايت للملف')} · {value.length} / {path.endsWith('photos')?10:5} {path.endsWith('photos')?tr('photos','صور'):tr('documents','مستندات')}</small><input type="file" multiple disabled={uploading||busy} accept={path.endsWith('photos')?'image/jpeg,image/png,image/webp':'.pdf,.doc,.docx,.txt'} onChange={event=>{const files=[...event.target.files];event.target.value='';if(files.length)upload(files);}}/></label>}</>;
   if(field.type==='boolean')return <div className="booking-atom-options" role="group" aria-label={line.label}>{[[true,tr('Yes','نعم')],[false,tr('No','لا')]].map(([choice,label])=><button type="button" key={String(choice)} aria-pressed={value===choice} onClick={()=>setValue(choice)}>{label}</button>)}</div>;
   if(field.options)return <div className="booking-atom-options" role="group" aria-label={line.label}>{field.options.map(option=><button type="button" key={option} aria-pressed={value===option} onClick={()=>setValue(option)}>{optionName(path,option,ar)||option}</button>)}</div>;
   if(field.type==='textarea')return <textarea rows={4} value={value??''} maxLength={field.max||2000} onChange={e=>setValue(e.target.value)}/>;
   if(field.type==='number')return <input type="number" min="0" max={field.max} value={value??''} onChange={e=>setValue(e.target.value===''?null:Number(e.target.value))}/>;
   return <input type={['date','time','tel','email'].includes(field.type)?field.type:'text'} value={value??''} maxLength={field.max||200} onChange={e=>setValue(e.target.value)}/>;
  };
- const next=locked?null:isTime?'range':clean(),needsTitle=path==='event.type'&&next==='other'&&!title.trim(),invalid=!locked&&(isTime?(range.start!==null)!==(range.end!==null):needsTitle||(next!==null&&!(list&&!next.length)&&!validValue(field,next)));
+ const next=locked?null:isTime?'range':clean(),needsTitle=path==='event.type'&&next==='other'&&!title.trim(),invalid=!locked&&(isTime?(range.start!==null)!==(range.end!==null):needsTitle||(next!==null&&!(list&&!next.length)&&(!validValue(field,next)||path==='event.venue.postalCode'&&!validPostalCode(next))));
+ const applyLatest=useRef(null);applyLatest.current=()=>save(next);
  return <dialog ref={dialog} className="atom-editor booking-field-dialog" data-field={path} onClose={onClose} dir={ar?'rtl':'ltr'} aria-labelledby="atom-editor-title">
   <div className="atom-editor-form">
    <header className="booking-field-heading"><div><small>{tr('Booking details','تفاصيل الحجز')}</small><h3 id="atom-editor-title">{line.label}</h3></div><button type="button" className="booking-field-close" onClick={onClose} aria-label={tr('Close','إغلاق')}><X size={18}/></button></header>
@@ -114,7 +115,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
    {invalid&&!needsTitle&&<p role="alert">{tr('That value is not valid for this detail.','هذه القيمة غير صالحة.')}</p>}
    {error&&<p role="alert">{error}</p>}
    <div className="atom-editor-actions">
-    {!locked&&<button type="button" className="atom-editor-apply" onClick={()=>save(next)} disabled={busy||uploading||invalid}>{busy?tr('Saving…','جارٍ الحفظ…'):staged?tr('Apply change','تطبيق التعديل'):tr('Save','حفظ')}</button>}
+    {!locked&&<button type="button" className="atom-editor-apply" onClick={()=>{document.activeElement?.blur();setTimeout(()=>applyLatest.current?.(),0);}} disabled={busy||uploading||invalid}>{busy?tr('Saving…','جارٍ الحفظ…'):staged?tr('Apply change','تطبيق التعديل'):tr('Save','حفظ')}</button>}
     {!locked&&<button type="button" disabled={busy} onClick={()=>save(isTime?null:blank(field))}>{tr('Clear','مسح')}</button>}
     <button type="button" onClick={onClose}>{tr('Cancel','إلغاء')}</button>
    </div>

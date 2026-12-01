@@ -552,3 +552,10 @@ html body .client-workspace .booking-payment-entry dt{color:var(--aw-muted);flex
 html body .client-workspace .booking-payment-entry dd{margin:0;text-align:end;max-width:60%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 html body .client-workspace .booking-payment-entry>button{justify-self:start}
 .bqe-paid-status{font-size:12px;line-height:1.6;margin:14px 0 0;color:var(--aw-text)}
+@media(max-width:600px){
+ html body .client-workspace .booking-summary-main{display:block!important}
+ html body .client-workspace .client-booking-identity{display:flex!important;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+ html body .client-workspace .bdr-step-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+ html body .client-workspace .bdr-step-tabs>button{min-width:0;white-space:normal}
+}
+html body .client-workspace .booking-files-panel>.booking-fields-footer{position:sticky;bottom:0;z-index:5;background:var(--aw-main,#17191d)}

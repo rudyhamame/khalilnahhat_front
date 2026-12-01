@@ -306,3 +306,6 @@ html body .djf .djf-lang>header>strong{flex:1 1 100px;overflow-wrap:anywhere}
 html body .djf .djf-lang>header>:is(.djf-main-badge,.djf-link,.djf-lang-x){flex:none}
 html body .djf .djf-chips button{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding-block:6px}
 @media(max-width:600px){html body .djf .djf-lang>header>strong{flex-basis:100%}html body .djf .djf-lang>header>.djf-lang-x{margin-inline-start:auto}}
+html body .djf .djf-moment-add{display:flex;flex-wrap:wrap;gap:8px}
+html body .djf :is(.djf-moment-add,.djf-moment-actions)>button{flex:0 1 auto;max-width:100%;white-space:normal;line-height:1.4;min-height:36px}
+@media(hover:none){html body .djf .djf-chips button:not([aria-pressed=true]):hover{background:transparent;color:var(--mute);border-color:var(--line)}}

@@ -16,7 +16,7 @@ export default function YouTubeSongSearch({token,disabled=false,ar=false,onPick,
   catch{if(latest.current===id){setResults([]);setSearched(true);setError(tr('YouTube search is not available right now. Add the song manually instead.','بحث يوتيوب غير متاح حالياً. أضف الأغنية يدوياً.'));}}
   finally{if(latest.current===id)setBusy(false);}
  };
- const pick=item=>{onPick(songFromVideo(item));setPicked(current=>new Set(current).add(item.id));};
+ const pick=item=>{onPick(songFromVideo(item));setPicked(current=>new Set(current).add(item.id));setResults([]);setSearched(false);setPreviewId(null);onState?.({query,results:[],searched:false});};
  return <>
   <form className="youtube-search-form" onSubmit={search} role="search"><input className="djf-input" type="search" maxLength={120} value={query} disabled={disabled} onChange={event=>setQuery(event.target.value)} placeholder={tr('Search the song on YouTube','ابحث عن الأغنية في يوتيوب')} aria-label={tr('Search the song on YouTube','ابحث عن الأغنية في يوتيوب')}/><button type="submit" className="djf-add" disabled={disabled||busy||query.trim().length<2}><Search size={15} aria-hidden="true"/>{busy?tr('Searching…','جارٍ البحث…'):tr('Search','بحث')}</button></form>
   {error&&<p className="favourite-song-error" role="status">{error}</p>}

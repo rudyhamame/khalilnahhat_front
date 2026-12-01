@@ -212,3 +212,4 @@ html body .echo .booking-phase[dir=rtl] .booking-phase-sub{font-family:'Amiri','
 
 /* Gold subtitle (the site's gold, like the "STEP n OF 4" label). */
 html body .echo .booking-phase .booking-phase-sub{color:#e3c184}
+@media(max-width:600px){.echo .phase-bar{position:relative;top:auto;inset:auto;display:flex;flex-wrap:wrap;margin:14px 0;opacity:1;visibility:visible;transform:none;pointer-events:auto}.echo .phase-bar button{pointer-events:auto}}

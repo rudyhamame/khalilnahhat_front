@@ -514,3 +514,4 @@ html body .echo .ea-actions>small .ea-reload-draft:focus-visible{outline:2px sol
 .echo .ea-draft-notice button:focus-visible{outline:2px solid var(--ea-mint);outline-offset:3px}
 .ea-draft-notice button>svg{flex:none}.ea-draft-notice[data-error]{border-color:#eac27a40;background:#eac27a09;color:var(--ea-gold)}
 .ea-card--review.is-min>.ea-draft-notice{display:none}
+.echo .ea-confirm-all{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:38px;margin:0 0 14px;padding:8px 12px;border:1px solid #a5e3d640;border-radius:9px;background:#a5e3d60b;color:#b8dfce;font:inherit;font-size:12px;cursor:pointer}

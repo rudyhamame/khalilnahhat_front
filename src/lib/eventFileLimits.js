@@ -1,7 +1,7 @@
 // What a client may attach to a booking: inspiration photos and event documents, nothing else.
 // The same limits apply in the Echo AI conversation and in the References section; the back end enforces the size and the file type again.
 export const EVENT_FILE_LIMITS={
- photo:{field:'photos',max:10,bytes:8*1024*1024,mb:8,accept:'image/jpeg,image/png,image/webp',types:['image/jpeg','image/png','image/webp'],name:'Inspiration photos',nameAr:'صور ملهمة'},
+ photo:{field:'photos',max:10,bytes:10*1024*1024,mb:10,accept:'image/jpeg,image/png,image/webp',types:['image/jpeg','image/png','image/webp'],name:'Inspiration photos',nameAr:'صور ملهمة'},
  file:{field:'files',max:5,bytes:10*1024*1024,mb:10,accept:'application/pdf,.doc,.docx,.txt',types:['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','text/plain'],name:'Event documents',nameAr:'مستندات الفعالية'},
 };
 // '' when the file may be added, otherwise a plain sentence saying why not.

@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {checkEventFile,EVENT_FILE_LIMITS} from './eventFileLimits.js';
 import {aiFields,validValue} from './eventOrderCore.mjs';
 const file=(name,type,size)=>({name,type,size});
-test('photos: JPG, PNG or WebP, up to 8 MB each and 10 per booking',()=>{
+test('photos: JPG, PNG or WebP, up to 10 MB each and 10 per booking',()=>{
  assert.equal(checkEventFile(file('a.jpg','image/jpeg',1000),'photo',0),'');
- assert.match(checkEventFile(file('a.jpg','image/jpeg',8*1024*1024+1),'photo',0),/too large.*8 MB/);
+ assert.match(checkEventFile(file('a.jpg','image/jpeg',10*1024*1024+1),'photo',0),/too large.*10 MB/);
  assert.match(checkEventFile(file('a.gif','image/gif',10),'photo',0),/JPG, PNG or WebP/);
  assert.match(checkEventFile(file('a.jpg','image/jpeg',10),'photo',10),/up to 10 inspiration photos/);
 });

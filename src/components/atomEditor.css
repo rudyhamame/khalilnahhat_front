@@ -174,3 +174,8 @@ html body .booking-field-dialog :is(button[aria-label^="Remove"]:not(.music-genr
 html body .booking-field-dialog :is(button[aria-label^="Remove"]:not(.music-genre-selected>button),button[aria-label^="إزالة"]:not(.music-genre-selected>button),button[aria-label="Delete"],button[aria-label="حذف"]):hover:not(:disabled){background:#d963631a;border-color:#d9636380;color:#f0aaa5}
 html body .booking-field-dialog .tag-input-chip{gap:6px;padding:3px 3px 3px 10px}
 html body .booking-field-dialog .tag-input-chip>button{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px;border:0;border-radius:50%}
+/* Keep the editor anchored while rows are added; the content scrolls inside it. */
+html body dialog.booking-field-dialog{inset-block-start:max(20px,5dvh)!important;inset-block-end:auto!important;margin:0 auto!important;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+html body .booking-field-dialog .atom-editor-upload{position:relative;inset:auto;order:0;transform:none}
+html body .booking-field-dialog .atom-editor-thumb>img{display:block;max-width:100%;width:100%;height:100%;max-height:100px;object-fit:cover;border-radius:8px}
+html body .booking-field-dialog select{min-width:0;max-width:100%;text-overflow:ellipsis;padding-inline-end:24px}

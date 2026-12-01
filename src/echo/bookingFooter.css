@@ -152,3 +152,4 @@ html body .echo .booking-footer .booking-footer-delete:hover:not(:disabled){back
 html body .echo .booking-footer :is(.booking-footer-button,.booking-footer-delete):focus-visible{outline:2px solid #e3d3a3;outline-offset:3px}
 html body .echo .booking-footer .booking-footer-button svg{color:#1a2a22}
 
+@media(max-width:600px){.echo .booking-footer .booking-footer-steps,.echo .booking-footer .step-counts{display:none}.echo .booking-footer{padding:10px 14px}.echo .booking-footer-tab{position:fixed;bottom:12px;inset-inline-end:12px;inset-inline-start:auto;top:auto}}

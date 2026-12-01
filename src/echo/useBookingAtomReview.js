@@ -16,5 +16,5 @@ export default function useBookingAtomReview(owner,draftId,lines,ready=true){
   setStored({key,reviews:JSON.parse(serialized)});
   try{localStorage.setItem(key,serialized);}catch{/* The current review remains usable without storage. */}
  },[key,serialized,ready]);
- return {stateFor:line=>atomReviewState(reviews,line),review:(line,confirmed)=>setStored({key,reviews:reviewBookingAtom(reviews,line,confirmed)}),edit:line=>setStored({key,reviews:editBookingAtom(reviews,line)})};
+ return {confirmAll:()=>setStored({key,reviews:lines.reduce((current,line)=>reviewBookingAtom(current,line,true),reviews)}),stateFor:line=>atomReviewState(reviews,line),review:(line,confirmed)=>setStored({key,reviews:reviewBookingAtom(reviews,line,confirmed)}),edit:line=>setStored({key,reviews:editBookingAtom(reviews,line)})};
 }

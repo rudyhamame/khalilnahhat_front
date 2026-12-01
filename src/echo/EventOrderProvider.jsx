@@ -302,7 +302,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
   const setField=(path,value)=>{
     if(value!==null&&value!=='')trackOnce('booking_started',{field:path});
     const result=editDraft([{path,value}]);
-    if(result.draftUpdated)window.dispatchEvent(new CustomEvent('echo:booking-field-focus',{detail:{path}}));
+    // Typing must not trigger viewport navigation. Explicit field links handle focus separately.
     return result;
   };
   const removeService=id=>{
