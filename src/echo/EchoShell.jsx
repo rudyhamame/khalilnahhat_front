@@ -9,6 +9,7 @@ import HeaderMiniPlayer from './HeaderMiniPlayer';
 import LanguageOverlay from './LanguageOverlay';
 import {useBrowserChromeTheme} from './useBrowserChromeTheme';
 import './navigation.css';
+import './centeredHeaderMenu.css';
 
 export default function EchoShell({ lang, user, onLogout, children }) {
   const { t } = lang;
