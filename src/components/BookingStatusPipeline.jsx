@@ -2,6 +2,8 @@ import journeyContract from '../lib/bookingJourneyContract.json' with {type:'jso
 import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import {quoteTotals} from '../lib/quoteTotals.mjs';
 import {useState} from 'react';
+import {adminUndoStage} from '../lib/adminBookingUndo';
+import {RotateCcw} from 'lucide-react';
 import {FileText,Image as ImageIcon,ChevronDown} from 'lucide-react';
 import {fieldName} from '../lib/eventOrderCore.mjs';
 import {bookingFieldValue} from '../lib/bookingPresentation';
@@ -78,11 +80,24 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
    if(['deposit_paid','booked','paid_in_full'].includes(baseStage)&&paid.length)events.push({key:'deposit_paid',label:label('deposit_paid'),at:paid[0]});
    if(['booked','paid_in_full'].includes(baseStage))events.push({key:'booked',label:label('booked'),at:request.confirmedAt||paid[0]});
    if(baseStage==='paid_in_full')events.push({key:'paid_in_full',label:label('paid_in_full'),at:paid.at(-1)});
+   (request.adminUndoHistory||[]).forEach((entry,index)=>{
+    const historicStage=entry.stage==='cancelled'?'cancelled_by_client':entry.stage;
+    const historicLabel=entry.stage==='expired'?(ar?'انتهت صلاحية عرض السعر':'Quote expired'):label(historicStage);
+    if(entry.originalAt&&historicLabel&&!events.some(event=>event.at&&+new Date(event.at)===+new Date(entry.originalAt)))events.push({key:`${historicStage}-h${index}`,label:historicLabel,at:entry.originalAt,undone:true});
+    const target=label(entry.toStage)||entry.toStage||'';
+    events.push({key:`admin_undo-${index}`,label:audience==='client'?(ar?'تراجع المشرف عن خطوة':'Admin undid a step'):(ar?'تم التراجع عن خطوة':'Step undone by admin'),at:entry.at,info:target?`${ar?'المرحلة الحالية':'Returned to'}: ${target}`:''});
+   });
+   for(const event of events){
+    if(event.entry?.undone)event.undone=true;
+    if(!event.key.startsWith('modified-')&&!event.key.startsWith('admin_undo-')&&(request.adminUndoHistory||[]).some(entry=>entry.stepAt&&+new Date(event.at)>=+new Date(entry.stepAt)&&+new Date(event.at)<=+new Date(entry.at)))event.undone=true;
+   }
    path=events.filter(event=>event.at).map((event,index)=>({event,index,time:new Date(event.at).getTime()})).filter(item=>Number.isFinite(item.time)).sort((x,y)=>x.time-y.time||x.index-y.index).map(item=>item.event);
   }
   return {path,history,baseStage,label};
 }
-export default function BookingStatusPipeline({request={},draft=false,ar=false,tr=text=>bookingText(text,ar),audience="admin",renderStepExtra,datePlacement='side'}){
+export default function BookingStatusPipeline({request={},draft=false,ar=false,tr=text=>bookingText(text,ar),audience="admin",renderStepExtra,onAdminUndo,datePlacement='side'}){
+  const [undoing,setUndoing]=useState(''),[undoError,setUndoError]=useState('');
+  const undo=async step=>{setUndoing(step.key);setUndoError('');try{await onAdminUndo(step);}catch(error){setUndoError(error.message||'The step could not be undone.');}finally{setUndoing('');}};
   const fmt=value=>value?new Intl.DateTimeFormat(bookingLocale(ar),{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'';
   const {path}=bookingPipelineSteps(request,{draft,ar,audience,tr});
   const base=key=>key.replace(/-h?\d+$/,'');
@@ -143,8 +158,10 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   return <section className="booking-status-band" aria-label={tr('Booking status')}>
     <ol>{(draft||now<0?path:path.slice(0,now+1)).map((step,i)=>{const final=['paid_in_full','withdrawn','team_declined'].includes(step.key),done=i<now||(i===now&&(draft?i===path.length-1:final)),here=i===now&&!done,timestamp=i<=now&&!step.noDate?fmt(step.at):'';
       const isModified=group(step.key)==='modified';
+      const undoStage=adminUndoStage(step.key,request);
+      const canAdminUndo=audience==='admin'&&onAdminUndo&&!draft&&!step.undone&&(isModified?step.entry?.adminCanUndo:undoStage&&['available','meeting_completed','quote_ready','quote_accepted','deposit_sent','deposit_paid','booked','paid_in_full','negotiation','cancelled','expired'].includes(undoStage));
       const modifier=isModified&&['admin','client'].includes(step.entry?.actorRole)?step.entry.actorRole:null;
-      return <li key={step.key} data-step={isModified?'modified':['offer','reply','declined'].includes(group(step.key))?'offer':group(step.key)} className={`${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&!final?' is-open-end':''}`} aria-current={here?'step':undefined}>
+      return <li key={step.key} data-step={isModified?'modified':['offer','reply','declined'].includes(group(step.key))?'offer':group(step.key)} className={`${step.undone?'is-undone ':''}${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&!final?' is-open-end':''}`} aria-current={here?'step':undefined}>
         <span className="node" aria-hidden="true">{done?<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:here?<i/>:null}</span>
-        <span className="label"><span className="bsp-title">{step.label}{modifier&&<em className={`bsp-modifier is-${modifier}`} aria-label={modifier==='admin'?(ar?'عدّله المشرف':'Modified by Admin'):(ar?'عدّله العميل':'Modified by Client')}>{modifier==='admin'?(ar?'المشرف':'Admin'):(ar?'العميل':'Client')}</em>}{versionOf(step)&&<em className={`bsp-version is-${versionOf(step).kind}`}>{versionOf(step).kind==='modified'?`${ar?'معدّل':'Modified'} #${versionOf(step).n}`:(ar?'أصلي':'Original')}</em>}{step.offer?.revision!=null&&<em className="bsp-revision">{ar?'المراجعة':'Revision'} #{step.offer.revision}</em>}</span>{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{isModified&&<small className="bsp-sub">{modifiedNote}</small>}{hintOf(step)&&!isModified&&<small className="bsp-hint">{hintOf(step)}</small>}{step.entry&&<ModifiedChanges entry={step.entry} ar={ar}/>}{step.info&&<small className="bsp-offer">{step.info}</small>}{step.reply&&<small className="bsp-offer">{step.offer.refused?(ar?'رُفض العرض':'The offer was refused'):''}{step.offer.refused&&step.offer.reply?.message?' · ':''}{step.offer.reply?.message||''}{step.offer.teamPrices&&!step.offer.refused?`${step.offer.reply?.message?' · ':''}${ar?'أسعار مقترحة لكل بند':'Reply prices for the items'}`:''}</small>}{step.offer&&!step.reply&&<small className="bsp-offer">{bookingMoney(quoteTotals({items:step.offer.items||[]}).subtotal,ar)}{step.offer.message?` · ${step.offer.message}`:''}{step.offer.refused?` · ${ar?'رُفض العرض':'Refused by the team'}`:''}</small>}{renderStepExtra?.(step.key,i,now)}</span>{datePlacement==='side'&&<span className="bsp-side">{timestamp&&<small className="bsp-date">{timestamp}</small>}</span>}</li>;}).reverse()}</ol></section>;
+        <span className="label"><span className="bsp-title">{step.label}{modifier&&<em className={`bsp-modifier is-${modifier}`} aria-label={modifier==='admin'?(ar?'عدّله المشرف':'Modified by Admin'):(ar?'عدّله العميل':'Modified by Client')}>{modifier==='admin'?(ar?'المشرف':'Admin'):(ar?'العميل':'Client')}</em>}{versionOf(step)&&<em className={`bsp-version is-${versionOf(step).kind}`}>{versionOf(step).kind==='modified'?`${ar?'معدّل':'Modified'} #${versionOf(step).n}`:(ar?'أصلي':'Original')}</em>}{step.offer?.revision!=null&&<em className="bsp-revision">{ar?'المراجعة':'Revision'} #{step.offer.revision}</em>}</span>{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{isModified&&<small className="bsp-sub">{modifiedNote}</small>}{hintOf(step)&&!isModified&&<small className="bsp-hint">{hintOf(step)}</small>}{step.entry&&<ModifiedChanges entry={step.entry} ar={ar}/>}{step.info&&<small className="bsp-offer">{step.info}</small>}{step.reply&&<small className="bsp-offer">{step.offer.refused?(ar?'رُفض العرض':'The offer was refused'):''}{step.offer.refused&&step.offer.reply?.message?' · ':''}{step.offer.reply?.message||''}{step.offer.teamPrices&&!step.offer.refused?`${step.offer.reply?.message?' · ':''}${ar?'أسعار مقترحة لكل بند':'Reply prices for the items'}`:''}</small>}{step.offer&&!step.reply&&<small className="bsp-offer">{bookingMoney(quoteTotals({items:step.offer.items||[]}).subtotal,ar)}{step.offer.message?` · ${step.offer.message}`:''}{step.offer.refused?` · ${ar?'رُفض العرض':'Refused by the team'}`:''}</small>}{step.undone&&<small className="bsp-undone-label">{ar?'تم التراجع':'Undone'}</small>}{canAdminUndo&&<button type="button" className="bsp-admin-undo" disabled={Boolean(undoing)} aria-label={`${ar?'التراجع عن':'Undo'}: ${step.label}`} onClick={()=>void undo(step)}><RotateCcw size={13} aria-hidden="true"/>{undoing===step.key?(ar?'جارٍ التراجع…':'Undoing…'):(ar?'تراجع':'Undo step')}</button>}{renderStepExtra?.(step.key,i,now)}</span>{datePlacement==='side'&&<span className="bsp-side">{timestamp&&<small className="bsp-date">{timestamp}</small>}</span>}</li>;}).reverse()}</ol>{undoError&&<p className="bsp-undo-error" role="alert">{undoError}</p>}</section>;
 }

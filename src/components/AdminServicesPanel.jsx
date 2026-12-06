@@ -1,5 +1,6 @@
 import {revealBookingStatus} from '../lib/bookingStatusNavigation';
 import {bookingNextAction} from '../lib/bookingNextAction';
+import {adminUndoStage} from '../lib/adminBookingUndo';
 import {quoteForCurrentCycle} from '../lib/bookingQuoteCycle';
 import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
@@ -236,6 +237,17 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
     }
   };
 
+  const undoPipelineStep=async step=>{
+    const request=selectedRequest;if(!request)return;
+    const modification=step.key.startsWith('modified-'),stage=adminUndoStage(step.key,request);
+    const hasPayments=(request.payments||[]).some(payment=>!payment.voided);
+    const voidsPayments=hasPayments&&(modification||!['booked','negotiation','expired','cancelled'].includes(stage));
+    const message=ar?'التراجع عن هذه الخطوة وإعادة الحجز للمرحلة السابقة؟ سيبقى السجل محفوظاً.':'Undo this step and return the booking to the preceding stage? The history will be retained.';
+    const paymentNote=voidsPayments?(ar?' سيتم إبطال قيود الدفع المتأثرة مع إبقائها في السجل. هذا لا يعيد الأموال.':' Affected payment entries will be voided and kept in history. This does not issue a refund.'):'';
+    if(!window.confirm(message+paymentNote))return;
+    await onQuoteAction(request.id,modification?'admin-undo-modification':'admin-undo-step',{quoteRevision:request.quoteRevision||0,acknowledgePayments:voidsPayments,...(modification?{index:Number(step.key.split('-').at(-1))}:{stage,stepKey:step.key,stepAt:step.at})});
+  };
+
   const nextPlan=bookingNextAction(selectedRequest,{admin:true,pending:modifications.count,tab:activeTab,ar});
   const revealNext=(tab,selector)=>{setBookingTab(tab);requestAnimationFrame(()=>{const target=document.querySelector(selector);{let box=target?.parentElement;while(box&&box.scrollHeight<=box.clientHeight+1)box=box.parentElement;if(box&&box!==document.body&&box!==document.documentElement){const a=target.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollBy({top:a.top-b.top-(b.height-a.height)/2,behavior:'smooth'});}}(target?.matches('textarea,input')?target:target?.querySelector('input,textarea,select'))?.focus({preventScroll:true});});};
   const performNext=async action=>{
@@ -287,7 +299,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
                     <div><span>{tr("Booking code")}</span><code>{request.requestNumber||request.id}</code></div>
                   </div>
 </div>
-                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" renderStepExtra={(key,index,current)=>index===current&&nextPlan?.actions.length?<BookingNextAction ar={ar} busy={Boolean(availabilityBusy)||Boolean(publishingId)} plan={{...nextPlan,actions:nextPlan.actions.map(action=>action.id==='confirmDate'&&request.modifiedAt?{...action,label:ar?'تأكيد توافر الحجز مجدداً':'Make booking available again'}:action)}} onAction={performNext}/>:null}/>
+                  <StatusPipeline request={request} ar={ar} tr={tr} datePlacement="below-title" onAdminUndo={undoPipelineStep} renderStepExtra={(key,index,current)=>index===current&&nextPlan?.actions.length?<BookingNextAction ar={ar} busy={Boolean(availabilityBusy)||Boolean(publishingId)} plan={{...nextPlan,actions:nextPlan.actions.map(action=>action.id==='confirmDate'&&request.modifiedAt?{...action,label:ar?'تأكيد توافر الحجز مجدداً':'Make booking available again'}:action)}} onAction={performNext}/>:null}/>
                 </aside>
               <article className="admin-service-request-card" role="tabpanel" id="admin-booking-details-panel" aria-labelledby="admin-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'} aria-busy={publishingId===request.id}>
 

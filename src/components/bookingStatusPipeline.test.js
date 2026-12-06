@@ -20,6 +20,19 @@ test('each modification shows its recorded Admin or Client badge for both audien
 const request={createdAt:'2026-11-29T12:00:00Z',quotedAt:'2026-11-29T13:00:00Z',acceptedAt:'2026-11-29T14:00:00Z',
  quoteHistory:[{at:'2026-11-29T13:00:00Z',acceptedAt:'2026-11-29T14:00:00Z'}],bookingStatus:'quote_accepted',
  journey:{clientStatus:'quote_accepted',canRecordDeposit:true,branches:{after:'quote_ready',decisions:[{status:'quote_accepted',reached:true}]}}};
+test('only admin pipelines with an undo handler expose rollback controls; corrections remain visible',()=>{
+ const html=renderToStaticMarkup(createElement(Pipeline,{request,onAdminUndo(){}}));
+ assert.match(html,/aria-label="Undo: Client accepted the booking quote"/);
+ const client=renderToStaticMarkup(createElement(Pipeline,{request,audience:'client'}));
+ assert.doesNotMatch(client,/bsp-admin-undo/);
+ const corrected={...request,acceptedAt:null,bookingStatus:'quote_ready',adminUndoHistory:[{stage:'quote_accepted',stepKey:'quote_accepted-0',stepAt:request.acceptedAt,at:'2026-11-29T15:00:00Z',toStage:'quote_ready'}],journey:{clientStatus:'quote_ready'}};
+ const steps=bookingPipelineSteps(corrected).path;
+ assert.equal(steps.find(step=>step.key==='quote_accepted-0').undone,true);
+ assert.equal(steps.at(-1).key,'admin_undo-0');
+ const rendered=renderToStaticMarkup(createElement(Pipeline,{request:corrected,onAdminUndo(){}}));
+ assert.match(rendered,/Step undone by admin/);assert.match(rendered,/bsp-undone-label/);
+ assert.doesNotMatch(rendered,/aria-label="Undo: Client accepted the booking quote"/);
+});
 test('acceptance is a single real step after the quote, with client and admin wording',()=>{
  for(const audience of ['client','admin']){
   const path=bookingPipelineSteps(request,{audience}).path;
