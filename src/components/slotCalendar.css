@@ -1,4 +1,5 @@
 .slot-calendar{display:grid;gap:12px;padding:14px;border:1px solid var(--aw-line,#ffffff24);border-radius:14px;background:var(--aw-raised,#ffffff06)}
+.slot-calendar-dates{display:grid;gap:12px;min-width:0}
 .slot-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .slot-calendar-head strong{font-size:14px;font-weight:650}
 .slot-calendar-head button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--aw-line,#ffffff2e);border-radius:50%;background:transparent;color:inherit;cursor:pointer}

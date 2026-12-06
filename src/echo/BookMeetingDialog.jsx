@@ -6,8 +6,8 @@ import './bookMeetingDialog.css';
 export default function BookMeetingDialog({request,token,ar,onClose}){
  const dialog=useRef(null);
  useEffect(()=>{dialog.current?.showModal();},[]);
- return <dialog ref={dialog} className="book-meeting-dialog" dir={ar?'rtl':'ltr'} onClose={onClose} onClick={event=>{if(event.target===dialog.current)onClose();}} aria-label={ar?'حجز اجتماع':'Book a meeting'}>
+ return <dialog ref={dialog} className="book-meeting-dialog is-guided" dir={ar?'rtl':'ltr'} onClose={onClose} onClick={event=>{if(event.target===dialog.current)onClose();}} aria-label={ar?'حجز اجتماع':'Book a meeting'}>
   <button type="button" className="book-meeting-close" aria-label={ar?'إغلاق':'Close'} onClick={onClose}><X size={16}/></button>
-  <BookingMeetingForm request={request} token={token} ar={ar}/>
+  <BookingMeetingForm guided request={request} token={token} ar={ar}/>
  </dialog>;
 }

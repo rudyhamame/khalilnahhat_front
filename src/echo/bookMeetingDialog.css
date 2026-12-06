@@ -44,3 +44,50 @@ html body .book-meeting-dialog .slot-calendar-time{min-height:44px}
 html body .book-meeting-dialog .bmf-actions{flex-wrap:wrap}
 html body .book-meeting-dialog .bmf-actions>button{flex:1 1 140px;white-space:normal;line-height:1.4}
 @media(max-width:480px){html body .book-meeting-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px 14px max(18px,env(safe-area-inset-bottom,0px));border-radius:16px}html body .book-meeting-dialog .slot-calendar{padding:10px;gap:10px}html body .book-meeting-dialog .slot-calendar-grid{gap:3px}}
+
+/* One task at a time keeps every booking control visible on smaller screens. */
+.bmf-steps{display:flex;gap:18px;margin:12px 0 0;padding:0;list-style:none}
+.bmf-steps li{display:flex;align-items:center;gap:6px;min-width:0;color:var(--aw-muted,#a6a6ad);font-size:12px;line-height:1.4}
+.bmf-steps li b{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#ffffff0c;font-size:11px}
+.bmf-steps li[aria-current=step]{color:#a9c5ff;font-weight:600}
+.bmf-steps li[aria-current=step] b{background:#5a82d633;color:#c6d9ff}
+html body .book-meeting-dialog.is-guided{scrollbar-gutter:auto}
+html body .book-meeting-dialog .is-guided .bmf-actions{margin:0;gap:8px;flex-wrap:nowrap}
+html body .book-meeting-dialog .is-guided .bmf-actions>button{min-width:0;flex:1 1 0}
+html body .book-meeting-dialog .is-guided .booking-meeting-alt{margin-top:12px;padding:0;border:0;font-size:12px;line-height:1.5}
+html body .book-meeting-dialog .slot-calendar.is-compact{gap:10px;padding:12px}
+html body .book-meeting-dialog .is-compact .slot-calendar-dates{gap:8px}
+html body .book-meeting-dialog .is-compact .slot-calendar-day{aspect-ratio:auto;height:clamp(24px,4dvh,36px)!important;min-height:0!important;font-size:12px}
+html body .book-meeting-dialog .is-compact .slot-calendar-grid{gap:2px}
+html body .book-meeting-dialog .is-compact .slot-calendar-head button{width:32px;min-width:32px;height:32px;min-height:32px}
+html body .book-meeting-dialog .is-compact .slot-calendar-times{gap:6px;padding-top:8px}
+html body .book-meeting-dialog .is-compact .slot-calendar-times select{min-height:38px;height:38px;padding:6px 10px}
+@media(max-height:700px){
+ html body .book-meeting-dialog.is-guided{padding:14px;max-height:calc(100dvh - 16px)}
+ html body .book-meeting-dialog .is-guided h4{font-size:18px;margin-bottom:6px}
+ html body .book-meeting-dialog .is-guided form{gap:8px;margin-top:8px}
+ html body .book-meeting-dialog .is-guided .bmf-calendar{gap:4px}
+ html body .book-meeting-dialog .is-guided .bmf-calendar>span{font-size:12px}
+ html body .book-meeting-dialog .is-guided .bmf-steps{gap:12px;margin-top:8px}
+ html body .book-meeting-dialog .slot-calendar.is-compact{gap:8px;padding:8px}
+ html body .book-meeting-dialog .is-compact .slot-calendar-dates{gap:6px}
+ html body .book-meeting-dialog .is-compact .slot-calendar-times{gap:4px;padding-top:6px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ html body .book-meeting-dialog.is-guided{width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:12px}
+ html body .book-meeting-dialog .is-guided .bmf-steps{display:none}
+ html body .book-meeting-dialog .slot-calendar.is-compact{grid-template-columns:minmax(0,1fr) minmax(140px,.65fr);align-items:center;gap:16px}
+ html body .book-meeting-dialog .is-compact .slot-calendar-times{border-top:0;border-inline-start:1px solid var(--aw-line,#ffffff1f);padding:0;padding-inline-start:16px}
+ html body .book-meeting-dialog .is-compact .slot-calendar-day{height:clamp(20px,6dvh,26px)!important}
+}
+html body .book-meeting-dialog .slot-calendar-zone{font-size:11px;line-height:1.4;color:var(--aw-muted,#a6a6ad)}
+@media(orientation:landscape) and (max-height:400px){
+ html body .book-meeting-dialog.is-guided{padding:8px 12px}
+ html body .book-meeting-dialog .is-guided h4{font-size:17px;margin-bottom:4px}
+ html body .book-meeting-dialog .is-guided form{gap:6px;margin-top:6px}
+ html body .book-meeting-dialog .is-guided .bmf-calendar>span{display:none}
+ html body .book-meeting-dialog .slot-calendar.is-compact{padding:6px}
+ html body .book-meeting-dialog .is-compact .slot-calendar-day{height:20px!important}
+ html body .book-meeting-dialog .is-compact .slot-calendar-dates{gap:4px}
+ html body .book-meeting-dialog .is-compact .slot-calendar-head button{width:28px;min-width:28px;height:28px;min-height:28px}
+}
