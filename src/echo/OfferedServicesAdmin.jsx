@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Plus,Pencil,Trash2,Search,X} from 'lucide-react';
+import {Plus,Pencil,Trash2,Search,RefreshCw,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import {fieldCode} from '../lib/bookingAtoms.mjs';
 import {serviceIcon,serviceIconOptions} from '../lib/serviceIcons';
@@ -30,14 +30,21 @@ export function ServiceEditor({item,onClose,onSave}){
 export default function OfferedServicesAdmin({token}){
  const [items,setItems]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[editor,setEditor]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const generation=useRef(0);
- const load=useCallback(async()=>{const version=++generation.current;setLoading(true);try{const result=await apiRequest('/admin/services',{token});if(version===generation.current){setItems(result.items||[]);setError('');}}catch(e){if(version===generation.current)setError(e.message||'Could not load services.');}finally{if(version===generation.current)setLoading(false);}},[token]);
+ const load=useCallback(async({background=false}={})=>{const version=++generation.current;if(!background)setLoading(true);try{const result=await apiRequest('/admin/services',{token});if(version===generation.current){setItems(result.items||[]);setError('');}}catch(e){if(version===generation.current)setError(e.message||'Could not load services.');}finally{if(version===generation.current)setLoading(false);}},[token]);
  useEffect(()=>{const counter=generation;load();return()=>{counter.current++;};},[load]);
+ useEffect(()=>{
+  if(editor||busy)return undefined;
+  const refresh=()=>{if(!document.hidden)load({background:true});};
+  window.addEventListener('focus',refresh);window.addEventListener('echo:setup-catalog-changed',refresh);document.addEventListener('visibilitychange',refresh);
+  const timer=setInterval(refresh,60000);
+  return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('echo:setup-catalog-changed',refresh);document.removeEventListener('visibilitychange',refresh);};
+ },[load,editor,busy]);
  const saved=async draft=>{await apiRequest('/admin/services'+(editor.id?'/'+encodeURIComponent(editor.id):''),{method:editor.id?'PUT':'POST',token,body:draft});notifyServiceCatalogChanged();setEditor(null);setNotice('Service saved. The Booking page now uses the updated service tree.');await load();};
  const remove=async item=>{setBusy(true);setNotice('');try{await apiRequest('/admin/services/'+encodeURIComponent(item.id),{method:'DELETE',token,deleteMessage:`Delete “${item.name}” from the services offered on the website? Existing submitted bookings will keep their saved selections.`});notifyServiceCatalogChanged();setNotice('Service deleted from the website catalogue.');await load();}catch(e){if(!e.cancelled)setError(e.message||'Could not delete service.');}finally{setBusy(false);}};
  const shown=items.filter(item=>[item.name,item.nameAr,item.description].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
  return <section className="offered-services-admin" aria-label="Services">
   <header className="offering-head"><div><h1>Services</h1><p>Manage the services clients can request for their event.</p></div><button className="offering-primary" type="button" disabled={busy||loading} onClick={()=>setEditor({sortOrder:Math.min(10000,Math.max(0,...items.map(item=>item.sortOrder||0))+10)})}><Plus size={17}/>Add service</button></header>
-  <div className="offering-toolbar"><label><Search size={17}/><input type="search" placeholder="Search services" aria-label="Search services" value={query} onChange={e=>setQuery(e.target.value)}/></label><a href="/admin/echo?tab=data-atom-tree">Data Atoms Booking Tree ↗</a></div>
+  <div className="offering-toolbar"><label><Search size={17}/><input type="search" placeholder="Search services" aria-label="Search services" value={query} onChange={e=>setQuery(e.target.value)}/></label><button type="button" disabled={busy||loading||Boolean(editor)} onClick={()=>load()} aria-label="Refresh services"><RefreshCw size={16}/>Refresh</button><a href="/admin/echo?tab=data-atom-tree">Data Atoms Booking Tree ↗</a></div>
   {error&&<p className="offering-error" role="alert">{error} <button type="button" onClick={load} disabled={busy||loading}>Retry</button></p>}{notice&&<p className="offering-notice" role="status">{notice}</p>}
   {loading?<p role="status">Loading services…</p>:shown.length?<div className="offering-table-wrap"><table className="offering-table"><thead><tr><th>Service</th><th>Description</th><th>Published</th><th>Booking atom</th><th><span className="offering-sr-only">Actions</span></th></tr></thead><tbody>{shown.map(item=>{const Icon=serviceIcon(item);return <tr key={item.id}>
    <td><div className="offering-name"><span className="offering-art">{item.imageUrl?<img src={item.imageUrl} alt="" loading="lazy"/>:<Icon size={22}/>}</span><div><strong>{item.name}</strong>{item.nameAr&&<small dir="rtl">{item.nameAr}</small>}</div></div></td><td data-label="Description"><span className="offering-description">{item.description||'—'}</span></td>

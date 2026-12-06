@@ -3,6 +3,7 @@ import {useAdminAltText} from './useAdminAltText';
 import {bookingText} from '../lib/bookingUiText';
 import { Fragment,useEffect, useRef, useState } from 'react';
 import AdminToasts from './AdminToasts';
+import DeploymentFooter from './DeploymentFooter';
 import DiskUsageBadge from './DiskUsageBadge';
 import './diskUsageBadge.css';
 import {administratorDataChanged} from '../echo/administratorChanges';
@@ -106,6 +107,6 @@ export default function AdminWorkspace({ activeKey = 'live-stream', username, on
       <div className="aw-sidebar-footer"><div className="aw-theme" role="group" aria-label={tr("Dashboard color theme")}><button type="button" aria-pressed={light} onClick={() => chooseTheme(true)} title={tr("Light theme")}><Sun size={16} /><span>{tr("Light")}</span></button><button type="button" aria-pressed={!light} onClick={() => chooseTheme(false)} title={tr("Dark theme")}><Moon size={16} /><span>{tr("Dark")}</span></button></div><div className="aw-account"><span className="aw-avatar" title={username}>{(username||"?").trim().slice(0,2).toUpperCase()}</span><span className="aw-account-name" title={username}>{username}</span><button type="button" className="aw-signout" onClick={onLogout} title={tr("Sign out")}><LogOut size={16} /><span>{tr("Sign out")}</span></button></div></div>
     </aside>
     {secondary ? <aside className="aw-secondary" aria-label="Add music">{secondary}</aside> : null}
-    <main className="aw-main" id="admin-workspace-main" tabIndex={-1} data-page={`${group.name} / ${item[1]}`}>{variant==='client'?<div className="aw-client-scroll"><Fragment key={contentRevision}>{children}</Fragment></div>:<div className="aw-content"><Fragment key={contentRevision}>{children}</Fragment></div>}{activeKey!=='pricing'&&<footer className="aw-workspace-footer">Echo · {item[1]}</footer>}</main><AdminToasts />
+    <main className="aw-main" id="admin-workspace-main" tabIndex={-1} data-page={`${group.name} / ${item[1]}`}>{variant==='client'?<div className="aw-client-scroll"><Fragment key={contentRevision}>{children}</Fragment></div>:<div className="aw-content"><Fragment key={contentRevision}>{children}</Fragment></div>}{(variant==='admin'||activeKey!=='pricing')&&<footer className="aw-workspace-footer"><span>Echo · {item[1]}</span>{variant==='admin'&&<DeploymentFooter token={token} ar={ar}/>}</footer>}</main><AdminToasts />
   </div>;
 }

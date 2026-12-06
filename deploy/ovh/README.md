@@ -20,3 +20,10 @@ restored automatically (the old compose file is kept at `ci/api-compose.before-<
 Manual rollback of the API: put the previous `rh-khalil-api:<tag>` back in the compose file and
 `sudo docker compose -p khalil-api -f /srv/rh/khalil-security/api-compose.private.json up -d --no-deps rh-khalil-api`.
 Revoke the deploy key by deleting its line (comment `github-actions-deploy@khalil`) from `~ubuntu/.ssh/authorized_keys`.
+
+The admin dashboard footer shows the last successful frontend and backend deployment times in Eastern time.
+The web deployment publishes `/deployment-info.json` atomically after activation is verified. The API deployment runs
+`scripts/record-deployment.cjs` after the new container is healthy, saving its revision and timestamp in MongoDB;
+`GET /api/admin/deployment-info` exposes that record to administrators. Restarts do not change these timestamps.
+The footer refreshes every minute and when the browser window regains focus. Deployments made before this tracking
+was added show “Not recorded yet” until their next successful deployment.
