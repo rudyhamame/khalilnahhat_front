@@ -32,3 +32,13 @@ test('catalogue choices, atom rules, saved order and review read the same servic
   assert.equal(validValue(field,['<script>']),false);assert.equal(validValue(field,['photo-booth','photo-booth']),false);
  }finally{applyBookingRules({});setTreeData({catalog:[],equipment:[]});setTreeSteps({dj:true,mc:true,rental:true});}
 });
+
+test('Rental equipment is an offering bound to its existing atom, not an equipment category or extra service',()=>{
+ const rental={id:'rental',kind:'service',serviceType:'offering',name:'Event equipment rental',isActive:true,selectionField:'rental.requested'};
+ assert.equal(isServiceOffering(rental),true);assert.equal(serviceOfferingAtom('rental'),'rental.requested');assert.equal(fieldCode(serviceOfferingAtom('rental')),'03.03.01');
+ assert.deepEqual(customServiceOfferings([rental,offering]),[offering]);assert.deepEqual(rentalServices([rental,category]),[category]);
+ assert.equal(stepsOf([rental,category]).rental,true);assert.equal(stepsOf([{...rental,isActive:false},category]).rental,false);
+ assert.equal(stepsOf([rental]).custom,undefined);
+ const atom=withRentalAtoms({catalog:[rental,category]}).find(step=>step.code==='03').sections.find(section=>section.code==='03.03').atoms[0];
+ assert.equal(atom.key,'rental.requested');assert.equal(atom.name,'Event equipment rental');
+});

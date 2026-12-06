@@ -35,8 +35,8 @@ const EMPTY={dj:true,mc:true,rental:true,djName:'',djNameAr:''};
 let steps=EMPTY;
 export const treeSteps=()=>steps;
 export function stepsOf(catalog){
- const services=catalog.filter(row=>row.kind==='service'&&row.isActive!==false),dj=services.find(row=>row.id===DJ_ID);
- return {dj:Boolean(dj),mc:services.some(row=>row.id===MC_ID),rental:services.some(row=>row.id!==DJ_ID&&row.id!==MC_ID&&row.serviceType!=='offering'&&!row.selectionField),...(services.some(row=>row.serviceType==='offering'&&![DJ_ID,MC_ID].includes(row.id))?{custom:true}:{}),djName:dj?.name||'',djNameAr:dj?.nameAr||''};
+ const services=catalog.filter(row=>row.kind==='service'&&row.isActive!==false),dj=services.find(row=>row.id===DJ_ID),rental=catalog.find(row=>row.kind==='service'&&row.id==='rental');
+ return {dj:Boolean(dj),mc:services.some(row=>row.id===MC_ID),rental:rental?rental.isActive!==false&&!rental.deleted:services.some(row=>row.id!==DJ_ID&&row.id!==MC_ID&&row.serviceType!=='offering'&&!row.selectionField),...(services.some(row=>row.serviceType==='offering'&&![DJ_ID,MC_ID,'rental'].includes(row.id))?{custom:true}:{}),djName:dj?.name||'',djNameAr:dj?.nameAr||''};
 }
 export function setTreeSteps(next){steps=next;}
 // The catalogue behind the steps (services and equipment), kept beside them so plain modules can read the whole tree.
