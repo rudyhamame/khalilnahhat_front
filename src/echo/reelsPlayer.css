@@ -84,5 +84,5 @@
  --player-height:min(760px,calc(var(--work-visible-height,100dvh) - 24px),calc((var(--work-visible-width,100vw) - 24px)*16/9));
  --player-width:calc(var(--player-height)*9/16);
 }
-.reels-player.is-instagram{display:flex;flex-direction:column;padding-top:66px;background:#111}
+.reels-player.is-instagram{display:flex;flex-direction:column;padding-top:66px;background:transparent}
 .reels-player.is-instagram>.instagram-reel{flex:1;min-height:0}
