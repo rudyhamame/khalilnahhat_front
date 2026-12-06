@@ -29,3 +29,10 @@ test('unchanged editor disables saving and provides an explicit close action',()
  assert.match(html,/aria-label="Close work type editor"/);
  assert.match(html,/All changes saved/);
 });
+test('each work type has an independent publish switch and a visible status indicator',()=>{
+ const html=renderToStaticMarkup(createElement(WorkTypeLibrary,{rows:[row,{...row,id:'MIX',name:'Mix',isPublished:false}],loading:false,busy:false,onToggle(){}}));
+ assert.match(html,/role="switch" aria-checked="true" aria-label="Publish Stage moments"/);
+ assert.match(html,/role="switch" aria-checked="false" aria-label="Publish Mix"/);
+ assert.match(html,/dwt-publication-status is-published/);assert.match(html,/>Unpublished</);
+ assert.match(html,/<\/button><div class="dwt-row-publishing">/,'Switches sit outside edit buttons');
+});

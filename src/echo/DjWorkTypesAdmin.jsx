@@ -6,11 +6,11 @@ import {djWorkTypeText} from '../lib/djWorkTypeText';
 import GalleryPicker from './GalleryPicker';
 import './djWorkTypesAdmin.css';
 
-const blank=()=>({name:'',nameArabic:'',details:'',detailsArabic:'',artworkUrl:''});
-const edit=row=>({id:row.id,revision:row.revision,value:{name:row.name,nameArabic:row.nameArabic||'',details:row.details||'',detailsArabic:row.detailsArabic||'',artworkUrl:row.artworkUrl||''},original:JSON.stringify({name:row.name,nameArabic:row.nameArabic||'',details:row.details||'',detailsArabic:row.detailsArabic||'',artworkUrl:row.artworkUrl||''})});
+const blank=()=>({name:'',nameArabic:'',details:'',detailsArabic:'',artworkUrl:'',isPublished:true});
+const edit=row=>({id:row.id,revision:row.revision,value:{name:row.name,nameArabic:row.nameArabic||'',details:row.details||'',detailsArabic:row.detailsArabic||'',artworkUrl:row.artworkUrl||'',isPublished:row.isPublished!==false},original:JSON.stringify({name:row.name,nameArabic:row.nameArabic||'',details:row.details||'',detailsArabic:row.detailsArabic||'',artworkUrl:row.artworkUrl||'',isPublished:row.isPublished!==false})});
 const hasArabic=row=>Boolean(row.nameArabic?.trim());
 
-export function WorkTypeLibrary({rows,selectedId,loading,busy,onSelect,onCreate}){
+export function WorkTypeLibrary({rows,selectedId,loading,busy,onSelect,onCreate,onToggle}){
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('all');
  const filtered=useMemo(()=>rows.filter(row=>(filter!=='arabic'||!hasArabic(row))&&[row.name,row.nameArabic,row.details,row.detailsArabic].some(value=>String(value||'').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[rows,query,filter]);
  return <section className="dwt-library" aria-label="Work type library">
@@ -21,7 +21,7 @@ export function WorkTypeLibrary({rows,selectedId,loading,busy,onSelect,onCreate}
    <span className="dwt-thumbnail">{row.artworkUrl?<img src={row.artworkUrl} alt="" loading="lazy"/>:<Disc3 size={24} strokeWidth={1.4}/>}</span>
    <span className="dwt-item-copy"><strong dir="auto">{row.name}</strong>{row.nameArabic&&<span className="dwt-arabic-name" lang="ar" dir="rtl">{row.nameArabic}</span>}<small dir="auto">{row.details||'No description yet'}</small><span className={`dwt-language-status${hasArabic(row)?' is-complete':''}`}><Languages size={12}/>{hasArabic(row)?'English + Arabic':'English only'}</span></span>
    <ArrowUpRight size={15} className="dwt-item-arrow" aria-hidden="true"/>
-  </button></li>)}</ul>:<div className="dwt-empty"><Disc3 size={30} strokeWidth={1.2}/><h3>{rows.length?'No matching work types':'Your library starts here'}</h3><p>{rows.length?'Try another search or filter.':'Create the names and descriptions visitors see on your Music page.'}</p>{!rows.length&&<button type="button" className="dwt-primary" disabled={busy} onClick={onCreate}><Plus size={15}/>Create a work type</button>}</div>}
+  </button><div className="dwt-row-publishing"><span className={`dwt-publication-status${row.isPublished!==false?' is-published':''}`}><i aria-hidden="true"/>{row.isPublished!==false?'Published':'Unpublished'}</span><button type="button" className="dwt-publish-toggle" role="switch" aria-checked={row.isPublished!==false} aria-label={`Publish ${row.name}`} disabled={busy||!onToggle} onClick={()=>onToggle?.(row)}><span className="dwt-switch-track" aria-hidden="true"><span/></span></button></div></li>)}</ul>:<div className="dwt-empty"><Disc3 size={30} strokeWidth={1.2}/><h3>{rows.length?'No matching work types':'Your library starts here'}</h3><p>{rows.length?'Try another search or filter.':'Create the names and descriptions visitors see on your Music page.'}</p>{!rows.length&&<button type="button" className="dwt-primary" disabled={busy} onClick={onCreate}><Plus size={15}/>Create a work type</button>}</div>}
  </section>;
 }
 
@@ -57,12 +57,21 @@ export default function DjWorkTypesAdmin({token}){
  const close=()=>{if(!busy&&mayLeave())setEditor(null);};
  const refresh=async()=>{if(busy||!mayLeave())return;setLoading(true);setError('');try{const items=await load();setEditor(current=>{const row=items.find(row=>row.id===current?.id);return row?edit(row):null;});}catch(problem){setError(problem.message);}finally{setLoading(false);}};
  const save=async event=>{event.preventDefault();if(!editor||busy||!dirty||!editor.value.name.trim())return;setBusy(true);setError('');setNotice('');try{const path=editor.id?`${ontologyPath}/work-types/${encodeURIComponent(editor.id)}`:`${ontologyPath}/work-types`;const {item}=await apiRequest(path,{token,method:editor.id?'PUT':'POST',body:{...editor.value,...(editor.id?{revision:editor.revision}:{})}});setEditor(edit(item));announceMusicArchiveChange();await load();setNotice('Work type saved. Your Music page now uses these details.');}catch(problem){if(!problem.cancelled)setError(problem.message);}finally{setBusy(false);}};
+ const togglePublished=async row=>{
+  if(busy)return;setBusy(true);setError('');setNotice('');
+  try{
+   const {item}=await apiRequest(`${ontologyPath}/work-types/${encodeURIComponent(row.id)}/publish`,{token,method:'PATCH',body:{isPublished:row.isPublished===false,revision:row.revision}});
+   setRows(current=>current.map(value=>value.id===item.id?item:value));
+   setEditor(current=>current?.id===item.id?{...current,revision:item.revision,value:{...current.value,isPublished:item.isPublished},original:JSON.stringify({...JSON.parse(current.original),isPublished:item.isPublished})}:current);
+   announceMusicArchiveChange();setNotice(item.isPublished?'Work type published on the Music page.':'Work type unpublished from the Music page.');
+  }catch(problem){setError(problem.message||'Could not update publication.');}finally{setBusy(false);}
+ };
  const remove=async()=>{if(!editor?.id||busy)return;setBusy(true);setError('');setNotice('');try{await apiRequest(`${ontologyPath}/work-types/${encodeURIComponent(editor.id)}`,{token,method:'DELETE',deleteMessage:`Permanently delete the work type “${editor.value.name}”?`});setEditor(null);announceMusicArchiveChange();await load();setNotice('Work type deleted.');}catch(problem){if(!problem.cancelled)setError(problem.message);}finally{setBusy(false);}};
  return <section className="dj-work-types-admin" aria-labelledby="dj-work-types-title">
   <header className="dwt-page-heading"><div><span className="dwt-eyebrow">WORK / MUSIC LIBRARY</span><h1 id="dj-work-types-title">DJ Work Type</h1><p>Shape the names, stories and artwork of your public music boxes.</p></div><div className="dwt-page-actions"><button type="button" className="dwt-icon" disabled={busy||loading} onClick={refresh} aria-label="Refresh work types"><RefreshCw size={17}/></button><button type="button" className="dwt-primary" onClick={create} disabled={busy||loading}><Plus size={17}/>New work type</button></div></header>
   {error&&<div className="dwt-alert" role="alert">{error}<button type="button" onClick={()=>setError('')} aria-label="Dismiss error"><X size={15}/></button></div>}
   {notice&&<p className="dwt-notice" role="status"><Check size={15}/>{notice}</p>}
-  <div className="dwt-workspace"><WorkTypeLibrary rows={rows} selectedId={editor?.id} loading={loading} busy={busy} onSelect={choose} onCreate={create}/><WorkTypeEditor editor={editor} setEditor={setEditor} language={language} setLanguage={setLanguage} busy={busy} dirty={dirty} onSave={save} onClose={close} onDelete={remove} onArtwork={()=>setGalleryOpen(true)}/></div>
+  <div className="dwt-workspace"><WorkTypeLibrary rows={rows} selectedId={editor?.id} loading={loading} busy={busy} onSelect={choose} onCreate={create} onToggle={togglePublished}/><WorkTypeEditor editor={editor} setEditor={setEditor} language={language} setLanguage={setLanguage} busy={busy} dirty={dirty} onSave={save} onClose={close} onDelete={remove} onArtwork={()=>setGalleryOpen(true)}/></div>
   <GalleryPicker open={galleryOpen} onClose={()=>setGalleryOpen(false)} token={token} selectedUrl={editor?.value.artworkUrl||''} title="Choose work type artwork" allowUpload={false} onSelect={item=>{setEditor(current=>current?{...current,value:{...current.value,artworkUrl:item.mediaUrl}}:current);setGalleryOpen(false);}}/>
  </section>;
 }
