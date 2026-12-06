@@ -52,6 +52,8 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
    if(request.availability?.informedAt&&['available','unavailable'].includes(request.availability.status))events.push({key:request.availability.status,label:label(request.availability.status),at:request.availability.informedAt});
    // A confirmation made stale by a modification is not current any more, but its step stays.
    if(request.availabilityConfirmedAt&&!request.availability?.informedAt&&!(request.availabilityHistory||[]).some(entry=>new Date(entry.informedAt).getTime()===new Date(request.availabilityConfirmedAt).getTime()))events.push({key:'available',label:label('available'),at:request.availabilityConfirmedAt});
+   const meetings=request.meetingCompletionHistory?.length?request.meetingCompletionHistory:request.meetingCompletedAt?[{completedAt:request.meetingCompletedAt}]:[];
+   meetings.forEach((entry,index)=>events.push({key:`meeting_completed-${index}`,label:label('meeting_completed'),at:entry.completedAt}));
    // Publishing a quote and replying to an offer are separate milestones, even when they happen together.
    const first=history[0];
    const quotes=request.quoteHistory?.length?request.quoteHistory.map(item=>({at:item.at})):first?[{at:first.quotedAt||new Date(new Date(first.submittedAt).getTime()-1).toISOString(),noDate:!first.quotedAt},...(request.quotedAt&&new Date(request.quotedAt)>new Date(first.resolvedAt||first.submittedAt)?[{at:request.quotedAt}]:[])]:request.quotedAt?[{at:request.quotedAt}]:[];
@@ -97,7 +99,8 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     declined:tr('The client declined the offer. The booking stays open: revise the quote, or wait for the client.'),
     requested:tr('Booking received. Confirm the requested date and time are available, or explain why they are not.'),
     unavailable:[tr('Booking date unavailable. The client is invited to book an optional meeting to discuss date and time options.'),request.availability?.reason].filter(Boolean).join(' '),
-    available:tr('Booking date availability confirmed. You can now prepare and send the quote.'),
+    available:ar?'العميل مدعو لحجز اجتماع مع إيكو. بعد الاجتماع، أكد اكتماله قبل إرسال عرض السعر.':'The client is invited to meet with Echo. After the meeting, confirm it is completed before sending the quote.',
+    meeting_completed:ar?'تم تأكيد اكتمال الاجتماع. أعد عرض السعر وأرسله للعميل.':'Meeting completion confirmed. Prepare and send the quote to the client.',
     quote_ready:tr('Booking quote sent. Waiting for the client to accept it or ask for changes.'),
     quote_modified:ar?'أرسلتَ عرض السعر المعدّل. بانتظار أن يراجعه العميل ويقبله أو يطلب تغييرات.':'You sent the modified quote. Waiting for the client to review it, accept it or ask for changes.',
     quote_accepted:tr('Quote accepted by the client. Record the deposit once you receive it.'),
@@ -117,7 +120,8 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
     reply:ar?'ردّ الفريق على عرضك. راجع الرد أو أرسل عرضاً جديداً.':'The team replied to your offer. Review the reply, or send a new offer.',
     declined:ar?'رفضتَ العرض وحجزك ما زال مفتوحاً. يمكنك التفاوض على السعر أو قبول العرض لاحقاً.':'You declined the offer. Your booking stays open: you can still negotiate the price or accept the quote.',
     requested:[ar?'استلمنا طلب حجزك. يجري التحقق من التوافر.':'Your booking request was received. Availability is being checked.',tr('Khalil is reviewing your event plan. Pricing will appear here when the quote is ready.')].join(' '),
-    available:ar?'تم تأكيد توافر التاريخ. يجري إعداد عرض السعر.':'Your date is available. Your quote is being prepared.',
+    available:ar?'تاريخ حجزك متاح. حدد اجتماعاً مع إيكو لمناقشة تفاصيل الحجز قبل عرض السعر.':'Your date is available. Schedule a meeting with Echo to discuss your booking before the quote.',
+    meeting_completed:ar?'أكد الفريق اكتمال اجتماعك. يرجى انتظار عرض السعر.':'Echo has confirmed your meeting is completed. Please wait for your quote.',
     unavailable:request.availability?.reason||'',
     quote_ready:ar?'عرض السعر جاهز للمراجعة والقبول.':'Your quote is ready to review and accept.',
     quote_modified:ar?'عدّل الفريق عرض سعر حجزك. راجع الأسعار والشروط المحدّثة قبل القبول.':'The team modified your booking quote. Review the updated prices and terms before accepting.',

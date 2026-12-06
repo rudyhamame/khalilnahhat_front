@@ -43,5 +43,5 @@ test('both dashboards render every snapshot from the real client/admin HTTP jour
   }
   t.diagnostic(`PASS: ${stage.stage} rendered for English client and English/Arabic admin`);
  }
- assert.equal(evidence.stages.length,14);
+ assert.equal(evidence.stages.length,17);
 });

@@ -6,8 +6,8 @@ const ids=result=>result.actions.map(action=>action.id);
 test('admin next actions follow availability, quote, acceptance, payment and closed stages',()=>{
  assert.deepEqual(ids(plan('pending','requested',{repriceable:true},{admin:true})),['confirmDate','unavailable']);
  assert.deepEqual(ids(plan('pending','modified',{repriceable:true},{admin:true})),['confirmDate','unavailable']);
- assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true})),['quote']);
- assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true,tab:'quote'})),['quote']);
+ assert.deepEqual(ids(plan('pending','available',{repriceable:true},{admin:true})),['completeMeeting','contact']);
+ assert.deepEqual(ids(plan('pending','meeting_completed',{repriceable:true},{admin:true,tab:'quote'})),['quote']);
  assert.deepEqual(ids(plan('changes_requested','quote_ready',{repriceable:true},{admin:true,tab:'quote'})),['quote']);
  assert.deepEqual(ids(plan('quoted','quote_ready',{awaitingClient:true,repriceable:true},{admin:true})),['quote']);
  assert.deepEqual(ids(plan('accepted','quote_ready',{canRecordDeposit:true},{admin:true})),['deposit']);
@@ -18,7 +18,7 @@ test('admin next actions follow availability, quote, acceptance, payment and clo
 });
 test('client sees only appropriate actions: waiting, availability options, quote decision, deposit, planning',()=>{
  assert.deepEqual(ids(plan('pending','requested')),[]);
- assert.deepEqual(ids(plan('pending','available')),[]);
+ assert.deepEqual(ids(plan('pending','available')),['meeting']);
  assert.deepEqual(ids(plan('pending','unavailable',{canDiscussAvailability:true})),['reschedule','meeting']);
  assert.deepEqual(ids(plan('quoted','quote_ready',{awaitingClient:true,canNegotiate:true})),['quote','acceptQuote','negotiate']);
  assert.deepEqual(ids(plan('accepted','quote_ready',{canRecordDeposit:true})),['deposit']);
@@ -34,7 +34,7 @@ test('pending modifications take priority over status actions for either audienc
 });
 
 test('opening the Quote tab never turns a pipeline action into publication',()=>{
- for(const [status,stage,journey] of [['pending','available',{repriceable:true}],['changes_requested','quote_ready',{repriceable:true}],['quoted','quote_ready',{repriceable:true,awaitingClient:true}]]){
+ for(const [status,stage,journey] of [['pending','meeting_completed',{repriceable:true}],['changes_requested','quote_ready',{repriceable:true}],['quoted','quote_ready',{repriceable:true,awaitingClient:true}]]){
   for(const tab of ['details','quote']){
    const next=plan(status,stage,journey,{admin:true,tab});
    assert.deepEqual(ids(next),['quote']);assert.equal(next.actions[0].label,status==='quoted'?'Edit quote':'Prepare quote');

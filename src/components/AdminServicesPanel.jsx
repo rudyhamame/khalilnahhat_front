@@ -103,7 +103,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
   const MQ='(orientation: portrait), (pointer: coarse) and (max-width: 1366px)';
   const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia(MQ).matches),[col,setCol]=useState(()=>typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('booking')?'status':'list');
   useEffect(()=>{const query=window.matchMedia(MQ),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
-  const hasQuote=Boolean(selectedRequest&&(['available','quote_ready','quote_accepted','deposit_sent','deposit_paid','booked','paid_in_full'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
+  const hasQuote=Boolean(selectedRequest&&(['meeting_completed','quote_ready','quote_accepted','deposit_sent','deposit_paid','booked','paid_in_full'].includes(selectedRequest.bookingStatus||selectedRequest.journey?.clientStatus)||selectedRequest.quotedAt));
   const activeTab=bookingTab==='files'&&selectedRequest?'files':bookingTab==='quote'&&hasQuote?'quote':'details';
   const [drafts, setDrafts] = useState({});
   const [publishingId, setPublishingId] = useState('');
@@ -158,8 +158,8 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
   const runAction = async (request, action, body) => {
     setStatuses((current) => ({ ...current, [request.id]: '' }));
     try {
-      await onQuoteAction(request.id, action, body);
-      setStatuses((current) => ({ ...current, [request.id]: `Done: ${action}.` }));
+      const result=await onQuoteAction(request.id, action, body);
+      setStatuses((current) => ({ ...current, [request.id]: action==='meeting-completed'?(result?.notificationSent===false?'Meeting confirmed on the client dashboard, but the email could not be sent.':'Meeting confirmed as completed. The client is waiting for the quote.'):`Done: ${action}.` }));
     } catch (error) {
       setStatuses((current) => ({ ...current, [request.id]: error.message || tr("Action failed.") }));
       window.alert(error.message || tr("Action failed.")); // the message used to be easy to miss (for example: a booking with recorded payments cannot be deleted)
@@ -172,6 +172,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
     if(modifications.count){setStatuses(current=>({...current,[request.id]:ar?'حدّث الحجز أولاً لحفظ التعديلات المعلّقة.':'Update the booking first to save your pending changes.'}));return;}
     if(!isAvailable(request)){setStatuses(current=>({...current,[request.id]:tr('Inform availability before publishing the quote.')}));return;}
     const draft = drafts[request.id] || buildDraft(request, undefined, termsDefaults);
+    if(!request.quotedAt&&!request.journey?.canPublishQuote){setStatuses(current=>({...current,[request.id]:ar?'أكد اكتمال الاجتماع قبل إرسال عرض السعر.':'Confirm the meeting is completed before sending the quote.'}));return;}
     const controls=[...document.querySelectorAll('#admin-booking-quote-panel input[required],#admin-booking-quote-panel textarea[required]')];
     const invalid=controls.find(control=>!control.disabled&&!control.checkValidity());
     if(invalid){invalid.reportValidity();invalid.focus();return;}
@@ -240,6 +241,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
   const performNext=async action=>{
     const request=selectedRequest;if(!request)return;
     if(action==='confirmDate')return informAvailability(request,'accept');
+    if(action==='completeMeeting'){if(!window.confirm(ar?'تأكيد اكتمال الاجتماع مع العميل؟ سيُطلب من العميل انتظار عرض السعر.':'Confirm that the meeting with the client is completed? The client will be asked to wait for the quote.'))return;return runAction(request,'meeting-completed',{quoteRevision:request.quoteRevision||0});}
     if(action==='unavailable'){setUnavailableRequest(request);return;}
     if(action==='quote'){setBookingTab('quote');if(portrait)setCol('details');return;}
     if(action==='deposit'){window.history.pushState({},'',`/admin/transactions?booking=${encodeURIComponent(request.id)}`);window.dispatchEvent(new PopStateEvent('popstate'));return;}
@@ -307,7 +309,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
                 ) : null}
               </article>
               <section className="booking-files-panel" role="tabpanel" id="admin-booking-files-panel" aria-labelledby="admin-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles admin requestId={request.id} token={token} ar={ar} order={request.order} edit={modifications.edit}/>}</section>
-              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{request.journey.repriceable&&<button type="button" className="booking-quote-publish primary-button" disabled={Boolean(publishingId)||termsDefaults===null||modifications.count>0||voucherPending} onClick={()=>publishQuote(request)}>{publishingId===request.id?(request.quotedAt?(ar?'جارٍ التحديث…':'Updating…'):(ar?'جارٍ الإرسال…':'Sending…')):request.quotedAt?(ar?'تحديث عرض السعر':'Update quote'):tr("Send quote")}</button>}</header>
+              {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{request.journey.repriceable&&<button type="button" className="booking-quote-publish primary-button" disabled={!request.journey.canPublishQuote||Boolean(publishingId)||termsDefaults===null||modifications.count>0||voucherPending} onClick={()=>publishQuote(request)}>{publishingId===request.id?(request.quotedAt?(ar?'جارٍ التحديث…':'Updating…'):(ar?'جارٍ الإرسال…':'Sending…')):request.quotedAt?(ar?'تحديث عرض السعر':'Update quote'):tr("Send quote")}</button>}</header>
                 <div className="booking-quote-panel">
                 {feedback&&<p className="admin-service-request-feedback" role="status">{feedback}</p>}
                 <OfferReviewButton ar={ar} request={request} onRefuse={message=>onQuoteAction(request.id,'negotiation/refuse',{message})} onEditOffer={items=>onQuoteAction(request.id,'negotiation/edit',{items})} onModify={items=>onQuoteAction(request.id,'negotiation/modify',{items})} onAdopt={request.journey.repriceable ? offer=>onQuoteAction(request.id,'negotiation/accept',{}) : undefined}/>

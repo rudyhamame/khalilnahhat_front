@@ -8,6 +8,7 @@ import ClientBookingHeaderActions from './ClientBookingHeaderActions';
 import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
 import MeetingPage from '../echo/MeetingPage';
+import BookingConsultationNotice from './BookingConsultationNotice';
 import CallChatPanel from '../echo/CallChatPanel';
 import BookingContactPage from './BookingContactPage';
 import BookingPageHeader from './BookingPageHeader';
@@ -72,6 +73,7 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
      <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr('Booking summary')}>
       <div className="booking-summary-main">
      <div className="client-booking-identity"><div className="booking-summary-who"><h3>{request.customerName||tr('Your event')}</h3>{request.customerEmail&&<a href={`mailto:${request.customerEmail}`}>{request.customerEmail}</a>}</div><div className="booking-summary-foot"><div><span>{tr('Booking code')}</span><code>{request.requestNumber||request.id}</code></div></div></div>
+       <BookingConsultationNotice request={request} token={authToken} ar={ar}/>
        <ClientAvailabilityNotice request={request} onQuoteAction={onQuoteAction} token={authToken} ar={ar}/>
        {!request.journey.showsPrices&&['wait_for_revised_quote','none'].includes(request.journey.clientNext)&&<p>{request.journey.clientNext==='wait_for_revised_quote'?(ar?'استلمنا طلب التعديل. سيصلك عرض سعر محدّث.':'We received your change request. An updated quote will follow.'):request.journey.clientNext==='none'?(request.declinedBy?tr('This request was declined. Thank you for considering Echo Event Entertainment.'):tr('This request was cancelled.')):null}</p>}
       </div>

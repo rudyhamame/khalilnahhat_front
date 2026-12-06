@@ -1,0 +1,18 @@
+.booking-consultation-notice{--consultation-accent:#91b2f4;box-sizing:border-box;display:grid;gap:12px;min-width:0;width:100%;margin:16px 0 0;padding:18px;border:1px solid color-mix(in srgb,var(--consultation-accent) 24%,transparent);border-radius:14px;background:linear-gradient(130deg,color-mix(in srgb,var(--consultation-accent) 10%,transparent),color-mix(in srgb,var(--consultation-accent) 3%,transparent));text-align:start;overflow-wrap:anywhere}
+.booking-consultation-notice.is-completed{--consultation-accent:#7edbb1}
+.booking-consultation-notice>header{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none}
+.booking-consultation-notice>header>div{min-width:0}
+.booking-consultation-notice .booking-consultation-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--consultation-accent) 13%,transparent);color:var(--consultation-accent)}
+.booking-consultation-notice>header small{display:block;margin:0 0 3px;color:var(--aw-muted,#b0b3c2);font-size:10px;font-weight:650;line-height:1.4;letter-spacing:.08em;text-transform:uppercase}
+html body .booking-consultation-notice h4{margin:0;color:var(--aw-text,#f0f2f6);font-size:15px;font-weight:650;line-height:1.45}
+html body .booking-consultation-notice>p{margin:0;color:var(--aw-muted,#b0b3c2);font-size:13px;line-height:1.65}
+html body .booking-consultation-notice .booking-consultation-action{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:44px;margin:2px 0 0;padding:11px 14px;border:1px solid color-mix(in srgb,var(--consultation-accent) 45%,transparent);border-radius:10px;background:color-mix(in srgb,var(--consultation-accent) 15%,transparent);color:var(--aw-text,#f0f2f6);font-family:inherit;font-size:13px;font-weight:650;line-height:1.4;text-align:start;white-space:normal;cursor:pointer}
+.booking-consultation-action>span{min-width:0}
+.booking-consultation-action>svg{flex:none}
+html body .booking-consultation-action:hover{background:color-mix(in srgb,var(--consultation-accent) 25%,transparent)}
+.booking-consultation-action:focus-visible{outline:2px solid var(--consultation-accent);outline-offset:3px}
+html body .booking-status-band li:is([data-step=available],[data-step=meeting_completed]) .bsp-title{white-space:normal!important;flex-wrap:wrap!important;overflow-wrap:anywhere}
+html body .booking-status-band li:is([data-step=available],[data-step=meeting_completed])>.label{min-width:0}
+html body .booking-status-band li[data-step=available] .booking-next-action>button{min-height:44px;white-space:normal}
+@media(max-width:480px){.booking-consultation-notice{padding:14px;gap:11px;margin-top:12px}.booking-consultation-notice .booking-consultation-icon{width:36px;height:36px;border-radius:10px}}
+@media(prefers-reduced-motion:no-preference){.booking-consultation-action{transition:background .15s,border-color .15s}}

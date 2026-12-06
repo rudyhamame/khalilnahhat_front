@@ -28,3 +28,19 @@ html body .book-meeting-dialog .booking-meeting-form .primary-button,html body .
 html body .book-meeting-dialog .booking-meeting-form .primary-button:hover:not(:disabled),html body .book-meeting-dialog .bmf-actions>.primary-button:hover:not(:disabled){background:#6c92e6;color:#fff}
 html body .book-meeting-dialog .booking-meeting-form .primary-button:disabled{background:#ffffff14;color:#8d90a0;opacity:1}
 html body .book-meeting-dialog .bmf-actions>button:not(.primary-button){min-height:44px;border:1px solid #ffffff33;border-radius:10px;background:transparent;color:inherit;font:600 14px/1 inherit}
+
+/* The scheduler stays inside the viewport, including phone landscape and browser zoom. */
+html body .book-meeting-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);padding:24px;border-radius:18px;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-x:hidden;overflow-y:auto}
+html body .book-meeting-dialog>.book-meeting-close{display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;padding:0!important;inset-block-start:10px;inset-inline-end:10px;border:0;border-radius:12px;background:transparent;color:inherit}
+html body .book-meeting-dialog>.book-meeting-close:hover{background:#ffffff10}
+html body .book-meeting-dialog>.book-meeting-close:focus-visible{outline:2px solid #91b2f4;outline-offset:-3px}
+html body .book-meeting-dialog .booking-meeting-form h4{margin:0 0 10px;padding-inline-end:34px;line-height:1.4}
+html body .book-meeting-dialog .booking-meeting-form :is(form,label,.bmf-calendar,.slot-calendar,.slot-calendar-grid){min-width:0;max-width:100%}
+html body .book-meeting-dialog .booking-meeting-form :is(p,a,span){overflow-wrap:anywhere}
+html body .book-meeting-dialog .slot-calendar-day{padding:0!important;min-width:0;min-height:0!important;aspect-ratio:1}
+html body .book-meeting-dialog .slot-calendar-head button{display:grid;place-items:center;flex:none;min-width:40px;width:40px;height:40px;min-height:40px;padding:0!important}
+html body .book-meeting-dialog .slot-calendar-head button svg{flex:none;width:16px;height:16px}
+html body .book-meeting-dialog .slot-calendar-time{min-height:44px}
+html body .book-meeting-dialog .bmf-actions{flex-wrap:wrap}
+html body .book-meeting-dialog .bmf-actions>button{flex:1 1 140px;white-space:normal;line-height:1.4}
+@media(max-width:480px){html body .book-meeting-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px 14px max(18px,env(safe-area-inset-bottom,0px));border-radius:16px}html body .book-meeting-dialog .slot-calendar{padding:10px;gap:10px}html body .book-meeting-dialog .slot-calendar-grid{gap:3px}}
