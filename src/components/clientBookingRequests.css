@@ -573,3 +573,7 @@ html body .client-workspace .booking-files-panel>.booking-fields-footer{position
 @media(max-width:600px){html body .client-workspace .client-booking-requests[data-col=details] .bdr-stepped>.bdr-steps{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;gap:6px!important}html body .client-workspace .bdr-stepped>.bdr-steps>[role=tab]{min-width:0!important;width:100%;white-space:normal;justify-content:center;padding:8px 5px!important}}
 
 .bsp-change.is-compact .bsp-change-values{grid-template-columns:repeat(2,minmax(0,1fr))}.bsp-change.is-compact .bsp-change-from{padding-bottom:0;border-bottom:0}
+.booking-status-band .bsp-title .bsp-modifier{display:inline-flex;align-items:center;flex:none;padding:2px 8px;border-radius:999px;font-size:10.5px;font-style:normal;font-weight:650;line-height:1.5;white-space:nowrap}
+.booking-status-band .bsp-modifier.is-admin{background:#789ad826;color:#abc5ff}
+.booking-status-band .bsp-modifier.is-client{background:#5fd3a020;color:#8fe1bc}
+html body .booking-status-band li[data-step=modified] .bsp-title{flex-wrap:wrap!important;white-space:normal;gap:5px 8px}

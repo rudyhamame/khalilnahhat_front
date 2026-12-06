@@ -7,6 +7,16 @@ const server=await createServer({server:{middlewareMode:true,hmr:false},appType:
 after(()=>server.close());
 const {default:Pipeline,bookingPipelineSteps}=await server.ssrLoadModule('/src/components/BookingStatusPipeline.jsx');
 const {default:contract}=await import('../lib/bookingJourneyContract.json',{with:{type:'json'}});
+test('each modification shows its recorded Admin or Client badge for both audiences',()=>{
+ const modified={createdAt:'2026-01-01',modifications:[{at:'2026-01-02',actorRole:'admin',changes:[]},{at:'2026-01-03',actorRole:'client',changes:[]}],journey:{clientStatus:'requested'}};
+ for(const audience of ['admin','client']){
+  const html=renderToStaticMarkup(createElement(Pipeline,{request:modified,audience}));
+  assert.match(html,/class="bsp-modifier is-admin" aria-label="Modified by Admin">Admin/);
+  assert.match(html,/class="bsp-modifier is-client" aria-label="Modified by Client">Client/);
+ }
+ const legacy={...modified,modifications:[{at:'2026-01-02',changes:[]}]};
+ assert.doesNotMatch(renderToStaticMarkup(createElement(Pipeline,{request:legacy})),/bsp-modifier/);
+});
 const request={createdAt:'2026-11-29T12:00:00Z',quotedAt:'2026-11-29T13:00:00Z',acceptedAt:'2026-11-29T14:00:00Z',
  quoteHistory:[{at:'2026-11-29T13:00:00Z',acceptedAt:'2026-11-29T14:00:00Z'}],bookingStatus:'quote_accepted',
  journey:{clientStatus:'quote_accepted',canRecordDeposit:true,branches:{after:'quote_ready',decisions:[{status:'quote_accepted',reached:true}]}}};
