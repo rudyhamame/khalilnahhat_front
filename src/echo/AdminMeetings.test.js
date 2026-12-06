@@ -24,3 +24,8 @@ test('schedule management exposes cancel and remove without opening meeting room
  const filtered=renderToStaticMarkup(createElement(AdminMeetingList,{items,filter:'open'}));assert.doesNotMatch(filtered,/ana@example.test|Open room|>Cancel</);
  const empty=renderToStaticMarkup(createElement(AdminMeetingList,{items,query:'no match'}));assert.match(empty,/No matching meetings/);
 });
+test('ended appointments stay in the calendar with their client details and no schedule actions',()=>{
+ const html=renderToStaticMarkup(createElement(AdminMeetingList,{items:[{id:'done',status:'ended',mode:'online',start:'2099-06-20T14:00:00Z',durationMin:30,bookedByName:'Ana Client',bookedByEmail:'ana@example.test',topic:'Booking discussion'}]}));
+ assert.match(html,/>Ended</);assert.match(html,/Ana Client/);assert.match(html,/Booking discussion/);
+ assert.doesNotMatch(html,/Available appointment|>Cancel<|Remove open time|Edit open time|Open room/);
+});

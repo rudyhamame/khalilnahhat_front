@@ -201,3 +201,5 @@
 .am-page .am-meeting:nth-child(odd){background:#121a2b}
 .am-page .am-meeting:nth-child(even){background:#0c111c}
 .am-page .am-meeting:nth-child(n):hover{background:#1a2640}
+.am-meeting.is-ended{opacity:.7}
+.am-meeting .am-badge.is-ended{background:#5fd3a018;color:#8fe1bc;border-color:#5fd3a040}
