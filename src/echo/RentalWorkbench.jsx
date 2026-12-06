@@ -9,7 +9,8 @@ import {isYouTubeLink} from '../lib/favouriteSongs.mjs';
 import {rentalEquipmentCode} from '../lib/bookingAtoms.mjs';
 import GeneratedModelViewer from '../components/GeneratedModelViewer';
 import EquipmentAvailability from './EquipmentAvailability';
-import EquipmentQuantityPicker, {RemoveFromBookingButton} from './EquipmentQuantityPicker';
+import {RemoveFromBookingButton} from './EquipmentQuantityPicker';
+import {equipmentLimit} from './simulationLayout';
 import './rentalWorkbench.css';
 import './rentalEquipment.css';
 import './rentalServices.css';
@@ -48,7 +49,8 @@ function ItemInfo({item,ar}){
 function EquipmentBooking({item,quantity,onQuantity,ar}){
   const tr=(en,arabic)=>ar?arabic:en;
   return <footer className="rental-booking">
-      <EquipmentQuantityPicker groupControls badge={<span className="rental-stock-actions"><EquipmentAvailability item={item} ar={ar} draft={quantity}/>{quantity>0&&<span className="rental-quantity-note" role="status">{tr(`${quantity} selected`,`${quantity} محددة`)}</span>}<RemoveFromBookingButton item={item} quantity={quantity} onChange={onQuantity} ar={ar}/></span>} quantityLabel={<span className="rental-quantity-label">{tr('Quantity','الكمية')}</span>} item={item} quantity={quantity} onChange={onQuantity} ar={ar}/>
+      <p className="rental-quantity-discussion">{tr('Quantity will be discussed with DJ Khalil after availability is confirmed.','ستتم مناقشة الكمية مع دي جي خليل بعد تأكيد التوفر.')}</p>
+      <div className="rental-stock-actions rental-booking-actions"><EquipmentAvailability item={item} ar={ar} draft={quantity}/>{quantity>0?<RemoveFromBookingButton item={item} quantity={quantity} onChange={onQuantity} ar={ar}/>:<button type="button" className="rental-booking-add" disabled={equipmentLimit(item)<(item.minQuantity||1)} onClick={()=>onQuantity(item,item.minQuantity||1)}>{tr('Add to booking','إضافة إلى الحجز')}</button>}</div>
     </footer>;
 }
 export default function RentalWorkbench({services,sections,service,items,selectedItem:item,onService,onEquipment,cart,onQuantity,ar,failed}){
@@ -76,7 +78,7 @@ export default function RentalWorkbench({services,sections,service,items,selecte
       {(sections||[]).map(({service:serviceRow,items:serviceItems},index)=><BookingStep key={serviceRow.id} number={20+index} side={index%2?'right':'left'} className="rw-service-section-step booking-services" title={name(serviceRow)} copy={serviceRow.description||tr('Choose individual equipment for this category.','اختر المعدات الفردية لهذه الفئة.')} cardTitle={<>{name(serviceRow)}<span className="rw-wheel-nav"><button type="button" className="rw-wheel-arrow" aria-label={ar?'المعدات السابقة':'Previous equipment'} onClick={event=>scrollServiceWheel(event,-1,ar)}>{ar?<ChevronRight size={17} aria-hidden="true"/>:<ChevronLeft size={17} aria-hidden="true"/>}</button><span className="rw-service-section-head">{serviceItems.length} {tr(serviceItems.length===1?'item':'items','عنصر')}</span><button type="button" className="rw-wheel-arrow" aria-label={ar?'المعدات التالية':'Next equipment'} onClick={event=>scrollServiceWheel(event,1,ar)}>{ar?<ChevronLeft size={17} aria-hidden="true"/>:<ChevronRight size={17} aria-hidden="true"/>}</button></span></>}>
         <div className="rw-service-section-content">
         {serviceItems.length?<EquipmentWheel ar={ar} label={`${name(serviceRow)} ${tr('equipment choices','خيارات المعدات')}`} selectedItemId={serviceItems.find(row=>serviceRow.id===service?.id&&row.id===item?.id&&cart[row.id]?.quantity>0)?.id||serviceItems.find(row=>cart[row.id]?.quantity>0)?.id}>{serviceItems.map(row=>{const picked=cart[row.id]?.quantity||0,on=row.id===item?.id&&serviceRow.id===service?.id&&showDetails;return <button type="button" key={row.id} data-equipment-id={row.id} className={`rw-card${on?' is-open':''}${picked>0?' is-picked':''}`} aria-pressed={on} onClick={()=>openEquipment(row,serviceRow)}>
-          <span className="rw-card-img"><EquipmentThumbnail key={`${row.id}:${row.imageUrl||''}`} item={row}/></span><span className="rw-card-tag" aria-label={`${tr('Equipment','المعدة')} ${equipmentTag(row,serviceRow.id)}`}>{equipmentTag(row,serviceRow.id)}</span><span className="rw-card-copy"><strong>{name(row)}</strong>{row.brandModel&&<small>{row.brandModel}</small>}</span>{picked>0&&<em className="rw-card-picked">{tr('Selected','المحدد')} · {picked}</em>}<ArrowUpRight size={16} className="rw-card-go" aria-hidden="true"/>
+          <span className="rw-card-img"><EquipmentThumbnail key={`${row.id}:${row.imageUrl||''}`} item={row}/></span><span className="rw-card-tag" aria-label={`${tr('Equipment','المعدة')} ${equipmentTag(row,serviceRow.id)}`}>{equipmentTag(row,serviceRow.id)}</span><span className="rw-card-copy"><strong>{name(row)}</strong>{row.brandModel&&<small>{row.brandModel}</small>}</span>{picked>0&&<em className="rw-card-picked">{tr('Selected','المحدد')}</em>}<ArrowUpRight size={16} className="rw-card-go" aria-hidden="true"/>
         </button>;})}</EquipmentWheel>:<p className="rw-empty">{tr('No individual equipment is listed for this category yet.','لا توجد معدات فردية مدرجة لهذه الفئة حالياً.')}</p>}
         </div>
       </BookingStep>)}{!sections?.length&&<p className="rw-empty" role="status">{failed?tr('Please try again shortly.','يرجى المحاولة لاحقاً.'):tr('The equipment list is being prepared.','جارٍ إعداد قائمة المعدات.')}</p>}
@@ -91,7 +93,7 @@ export default function RentalWorkbench({services,sections,service,items,selecte
           <span className="rw-card-img"><EquipmentThumbnail key={`${row.id}:${row.imageUrl||''}`} item={row}/></span>
           <span className="rw-card-tag" aria-label={`${tr('Equipment','المعدة')} ${equipmentTag(row)}`}>{equipmentTag(row)}</span>
           <span className="rw-card-copy"><strong>{name(row)}</strong>{row.brandModel&&<small>{row.brandModel}</small>}</span>
-          {picked>0&&<em className="rw-card-picked">{tr('Selected','المحدد')} · {picked}</em>}
+          {picked>0&&<em className="rw-card-picked">{tr('Selected','المحدد')}</em>}
           <ArrowUpRight size={16} className="rw-card-go" aria-hidden="true"/>
         </button>;})}
         {!items.length&&<p className="rw-empty" role="status">{failed?tr('Please try again shortly.','يرجى المحاولة لاحقاً.'):tr('The collection is being prepared.','جارٍ إعداد المجموعة.')}</p>}
