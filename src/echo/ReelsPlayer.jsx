@@ -5,6 +5,7 @@ import {apiRequest} from '../lib/api';
 import {ARCHIVE_PLAYER_STATE,archivePlayerCommand} from '../lib/archivePlayerBridge';
 import {windowAt,cropStyle} from '../lib/reelCrop';
 import './reelsPlayer.css';
+import InstagramReel from './InstagramReel';
 
 // A video with a saved 9:16 crop: only the crop window is shown, centred in a 9:16 frame, and it follows the saved face track while playing.
 function CroppedReel({item,videoRef,onError,onLoadedMetadata,onEnded}){
@@ -73,6 +74,7 @@ export default function ReelsPlayer({lang,workType,onClose,closing=false}){
  },[retry]);
  const current=items.find(item=>item.id===selected)||items[0],index=current?items.indexOf(current):-1;
  useEffect(()=>{if(closing)video.current?.pause();},[closing]);
+ useEffect(()=>{if(current?.source==='instagram')archivePlayerCommand('pause');},[current?.id,current?.source]);
  // Tell the page when a reel is playing (it glows the whole box screen) and clear it when the reel stops or the player closes.
  useEffect(()=>{
   const v=video.current,send=value=>window.dispatchEvent(new CustomEvent('echo:reel-playing',{detail:{playing:value}}));
@@ -104,9 +106,10 @@ export default function ReelsPlayer({lang,workType,onClose,closing=false}){
   event.preventDefault();event.stopPropagation();if(list){setList(false);return;}back();
  };
 
- return <section ref={root} className="reels-player" dir={ar?'rtl':'ltr'} aria-label={title||tr('Video player','مشغّل الفيديو')} onKeyDown={handleKey}>
-  {current&&status==='ready'&&current.crop&&<CroppedReel key={`${current.id}:${retry}`} item={current} videoRef={video} onError={()=>setFailed(true)} onLoadedMetadata={handleMetadata} onEnded={handleEnded}/>}
-  {current&&status==='ready'&&!current.crop&&(
+ return <section ref={root} className={`reels-player${current?.source==='instagram'?' is-instagram':''}`} dir={ar?'rtl':'ltr'} aria-label={title||tr('Video player','مشغّل الفيديو')} onKeyDown={handleKey}>
+  {current?.source==='instagram'&&status==='ready'&&!closing&&<InstagramReel key={`${current.id}:${retry}`} url={current.instagramUrl} title={current.title} ar={ar}/>}
+  {current&&current.source!=='instagram'&&status==='ready'&&current.crop&&<CroppedReel key={`${current.id}:${retry}`} item={current} videoRef={video} onError={()=>setFailed(true)} onLoadedMetadata={handleMetadata} onEnded={handleEnded}/>}
+  {current&&current.source!=='instagram'&&status==='ready'&&!current.crop&&(
    <video
     key={`${current.id}:${retry}`}
     ref={video}
@@ -121,7 +124,7 @@ export default function ReelsPlayer({lang,workType,onClose,closing=false}){
     onEnded={handleEnded}
    />
   )}
-  {current&&status==='ready'&&!failed&&<ReelControls videoRef={video} rootRef={root} tr={tr} videoKey={`${current.id}:${retry}`}/>}
+  {current&&current.source!=='instagram'&&status==='ready'&&!failed&&<ReelControls videoRef={video} rootRef={root} tr={tr} videoKey={`${current.id}:${retry}`}/>}
   <header className="reels-player-top"><button type="button" onClick={back} aria-label={tr('Back','رجوع')}><ArrowLeft size={20}/></button>
    <button type="button" className={`reels-record${list?' is-open':''}`} onClick={()=>setList(value=>!value)} aria-haspopup="dialog" aria-expanded={list} aria-label={tr('All reels','كل الفيديوهات')} title={tr('All reels','كل الفيديوهات')}><i aria-hidden="true"><Clapperboard size={18}/></i></button>
    <button type="button" onClick={()=>setRetry(value=>value+1)} aria-label={tr('Refresh videos','تحديث الفيديوهات')}><RefreshCw size={18}/></button></header>
@@ -129,6 +132,6 @@ export default function ReelsPlayer({lang,workType,onClose,closing=false}){
    <p className="reels-list-title">{tr('All reels','كل الفيديوهات')} <small>{items.length}</small></p>
    <ul>{items.map((item,i)=><li key={item.id}><button type="button" className={item.id===current?.id?'is-current':''} aria-current={item.id===current?.id||undefined} onClick={()=>{resume.current=true;video.current?.pause();setFailed(false);setSelected(item.id);setList(false);}}><span className="reels-list-n">{i+1}</span><strong dir="auto">{item.title}</strong></button></li>)}</ul>
   </div>}
-  {status==='loading'?<div className="reels-player-message" role="status">{tr('Loading videos…','جارٍ تحميل الفيديوهات…')}</div>:status==='error'||failed?<div className="reels-player-message" role="alert"><p>{tr('This video could not load. Please retry.','تعذر تحميل الفيديو. يرجى المحاولة مجدداً.')}</p><button type="button" onClick={()=>setRetry(value=>value+1)}>{tr('Retry','إعادة المحاولة')}</button></div>:!current?<div className="reels-player-message" role="status"><p>{tr('No videos here yet.','لا توجد فيديوهات هنا بعد.')}</p></div>:<footer className="reels-player-caption"><strong>{current.title}</strong></footer>}
+  {status==='loading'?<div className="reels-player-message" role="status">{tr('Loading videos…','جارٍ تحميل الفيديوهات…')}</div>:status==='error'||failed?<div className="reels-player-message" role="alert"><p>{tr('This video could not load. Please retry.','تعذر تحميل الفيديو. يرجى المحاولة مجدداً.')}</p><button type="button" onClick={()=>setRetry(value=>value+1)}>{tr('Retry','إعادة المحاولة')}</button></div>:!current?<div className="reels-player-message" role="status"><p>{tr('No videos here yet.','لا توجد فيديوهات هنا بعد.')}</p></div>:current.source==='instagram'?null:<footer className="reels-player-caption"><strong>{current.title}</strong></footer>}
  </section>;
 }

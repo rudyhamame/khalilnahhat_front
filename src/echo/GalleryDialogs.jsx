@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {X,Film} from 'lucide-react';
+import {instagramReelUrl} from '../lib/instagramReel';
 
 function GalleryDialog({title,onClose,busy,children}) {
   const ref=useRef(null);
@@ -42,6 +43,19 @@ export function GalleryAssetEditor({item,albums,onSave,onClose}) {
       <section className="gae-albums" aria-label="Albums"><h4>Albums</h4>{albums.length?<div className="gae-chips">{albums.map(album=><label className="gae-chip" key={album.id}><input type="checkbox" checked={draft.albumIds.includes(album.id)} onChange={e=>setDraft({...draft,albumIds:e.target.checked?[...draft.albumIds,album.id]:draft.albumIds.filter(id=>id!==album.id)})}/><span>{album.name}</span></label>)}</div>:<p>No albums yet. Create one in Gallery.</p>}</section>
     </fieldset><footer><button type="button" disabled={busy} onClick={onClose}>Cancel</button><button type="submit" disabled={busy||!draft.title.trim()}>{busy?'Saving…':'Save asset'}</button></footer></form>
   </GalleryDialog>;
+}
+
+export function InstagramReelEditor({item,onSave,onClose}){
+ const [title,setTitle]=useState(item?.title||''),[url,setUrl]=useState(item?.mediaUrl||''),[published,setPublished]=useState(item?.isPublished!==false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const submit=async event=>{event.preventDefault();const canonical=instagramReelUrl(url.trim());if(!canonical){setError('Enter an Instagram Reel link, such as https://www.instagram.com/reel/ABC123/.');return;}setBusy(true);setError('');try{await onSave({title:title.trim(),instagramUrl:canonical,isPublished:published});}catch(error){setError(error.message);}finally{setBusy(false);}};
+ return <GalleryDialog title={item?'Edit Instagram Reel':'Add Reel'} onClose={onClose} busy={busy}><form className="instagram-reel-editor" onSubmit={submit}>
+  {error&&<p className="gallery-error" role="alert">{error}</p>}<fieldset disabled={busy}>
+   <label>Title<input autoFocus required maxLength={160} value={title} onChange={event=>setTitle(event.target.value)}/></label>
+   <label>Instagram Reel link<input type="url" inputMode="url" required maxLength={500} placeholder="https://www.instagram.com/reel/…/" value={url} onChange={event=>setUrl(event.target.value)}/></label>
+   <p>Use a public Reel with website embeds enabled on Instagram.</p>
+   <label><input type="checkbox" checked={published} onChange={event=>setPublished(event.target.checked)}/>Published on the Music page</label>
+  </fieldset><footer><button type="button" disabled={busy} onClick={onClose}>Cancel</button><button type="submit" disabled={busy||!title.trim()||!url.trim()}>{busy?'Saving…':item?'Save Reel':'Add Reel'}</button></footer>
+ </form></GalleryDialog>;
 }
 
 export function GalleryExistingAssets({album,items,onSave,onClose}) {

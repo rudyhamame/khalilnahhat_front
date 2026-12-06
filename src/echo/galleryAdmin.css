@@ -463,3 +463,8 @@ html body dialog.gallery-picker::backdrop{background:rgba(6,6,10,.9)}
 /* Cover-artwork picker: the Album row is one slim line (label + a normal-height select), never a tall block. */
 html body dialog.gallery-picker .gallery-picker-albums{flex:0 0 auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:64px;overflow:hidden}
 html body dialog.gallery-picker .gallery-picker-albums select{flex:0 1 320px!important;align-self:center!important;height:40px!important;min-height:0!important;max-height:40px!important;width:auto;appearance:auto}
+.instagram-reel-editor fieldset{display:grid;gap:16px;min-width:0}
+.instagram-reel-editor label{display:grid;gap:8px}
+.instagram-reel-editor label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px}
+.instagram-reel-editor input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;min-height:44px}
+.instagram-reel-editor p{margin:0;font-size:13px;line-height:1.6;color:var(--aw-muted,#aaa)}
