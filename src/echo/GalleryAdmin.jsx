@@ -6,7 +6,7 @@ import InstagramReel from './InstagramReel';
 import {instagramReelUrl} from '../lib/instagramReel';
 import {confirmDeletion} from '../lib/confirmDeletion';
 import {addToGallery,fetchGallery,fetchGalleryAlbums,saveGalleryAlbum,deleteGalleryAlbum,addGalleryAlbumItems,removeGalleryAlbumItem,galleryItemsForAlbum,GALLERY_MAX_BYTES} from '../lib/galleryApi';
-import {GalleryAlbumEditor,GalleryAssetEditor,GalleryExistingAssets,InstagramReelEditor} from './GalleryDialogs';
+import {GalleryAlbumEditor,GalleryAssetEditor,GalleryExistingAssets} from './GalleryDialogs';
 import './galleryAdmin.css';
 
 const PLAYABLE=/\.(mp4|webm|mov|m4v|ogv)(\?|$)/i;
@@ -18,7 +18,6 @@ export default function GalleryAdmin({token}) {
   const [items,setItems]=useState([]),[albums,setAlbums]=useState([]),[albumId,setAlbumId]=useState('all');
   const [loading,setLoading]=useState(true),[error,setError]=useState(''),[albumSupported,setAlbumSupported]=useState(true);
   const [filter,setFilter]=useState('all'),[busy,setBusy]=useState(null),[dragging,setDragging]=useState(false),[preview,setPreview]=useState(null),[cropping,setCropping]=useState(false);
-  const [reelEditor,setReelEditor]=useState(null);
   const [albumEditor,setAlbumEditor]=useState(null),[assetEditor,setAssetEditor]=useState(null),[existingAlbum,setExistingAlbum]=useState(null);
   const [selected,setSelected]=useState([]),[targetAlbum,setTargetAlbum]=useState('');
   const picker=useRef(null),dialog=useRef(null),generation=useRef(0);
@@ -28,7 +27,7 @@ export default function GalleryAdmin({token}) {
       const [assetsResult,albumsResult]=await Promise.allSettled([fetchGallery(undefined,{token}),fetchGalleryAlbums({token})]);
       if(version!==generation.current)return;
       if(assetsResult.status==='rejected')throw assetsResult.reason;
-      const assets=assetsResult.value;
+      const assets=assetsResult.value.filter(item=>!instagramReelUrl(item.mediaUrl));
       setItems(assets);setSelected(ids=>ids.filter(id=>assets.some(item=>item.id===id)));
       setPreview(current=>current?assets.find(item=>item.id===current.id)||null:null);
       if(albumsResult.status==='rejected') {
@@ -116,7 +115,7 @@ export default function GalleryAdmin({token}) {
     if(!activeAlbum||!selected.length||busy)return;setBusy({operation:'unassign'});
     try{for(const id of selected)await removeGalleryAlbumItem(activeAlbum.id,id,token);setSelected([]);await load();}catch(e){if(e.cancelled)return;await load().catch(()=>{});setError(e.message);}finally{setBusy(null);}
   };
-  const editAsset=item=>{setPreview(null);if(instagramReelUrl(item.mediaUrl))setReelEditor(item);else setAssetEditor(item);};
+  const editAsset=item=>{setPreview(null);setAssetEditor(item);};
   // Publish an Instagram link or existing gallery video to the Music Reels box.
   const saveCrop=async(item,reelCrop)=>{
     setBusy({done:0,total:1});setError('');
@@ -136,7 +135,6 @@ export default function GalleryAdmin({token}) {
     <header className="gallery-head"><div className="gallery-actions">
       <div className="gallery-filter" role="group" aria-label="Filter assets">{[['all',`All ${albumItems.length}`],['images',`Images ${albumItems.filter(item=>item.kind==='photo').length}`],['videos',`Videos ${albumItems.filter(item=>item.kind==='video').length}`]].map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>{setFilter(id);setSelected([]);}}>{label}</button>)}</div>
       <button type="button" className="gallery-add" disabled={Boolean(busy)} onClick={()=>picker.current?.click()}><Upload size={15}/>{busy?.total?`Uploading ${busy.done}/${busy.total}…`:activeAlbum?'Upload to album':'Add assets'}</button>
-      <button type="button" className="gallery-add" disabled={Boolean(busy)} onClick={()=>setReelEditor({})}><Clapperboard size={15}/>Add Reel</button>
       <input ref={picker} type="file" accept="image/*,video/*" multiple hidden onChange={event=>{addFiles(event.target.files);event.target.value='';}}/>
     </div></header>
     {error&&<p className="gallery-error" role="alert">{error}</p>}
@@ -168,7 +166,6 @@ export default function GalleryAdmin({token}) {
       <header><div><strong>{preview.title}</strong><small>{preview.kind==='photo'?'Image':'Video'}</small></div><div>{preview.kind==='video'&&isPlayable(preview.mediaUrl)&&<button type="button" className={`gallery-reel-crop${preview.reelCrop?' is-on':''}`} disabled={Boolean(busy)} aria-pressed={cropping} onClick={()=>setCropping(value=>!value)}><Crop size={15}/>{preview.reelCrop?'9:16 crop ✓':'9:16 crop'}</button>}{preview.kind==='video'&&(isPlayable(preview.mediaUrl)||instagramReelUrl(preview.mediaUrl))&&<button type="button" className={`gallery-reel${preview.reel?' is-on':''}`} disabled={Boolean(busy)} aria-pressed={Boolean(preview.reel)} onClick={()=>toggleReel(preview)}><Clapperboard size={15}/>{preview.reel?'Published to Reels · Remove':'Publish to Reels'}</button>}<button type="button" disabled={Boolean(busy)} onClick={()=>editAsset(preview)}><Pencil size={15}/>Edit</button><button type="button" className="gallery-delete is-text" disabled={Boolean(busy)} onClick={()=>remove(preview)}><Trash2 size={15}/>Delete</button><button type="button" className="gallery-close" onClick={()=>setPreview(null)} aria-label="Close viewer"><X size={18}/></button></div></header>
       <div className="gallery-stage">{instagramReelUrl(preview.mediaUrl)?<InstagramReel url={preview.mediaUrl} title={preview.title}/>:cropping&&preview.kind==='video'?<ReelCropTool key={preview.id} item={preview} busy={Boolean(busy)} onSave={crop=>saveCrop(preview,crop)} onClose={()=>setCropping(false)}/>:preview.kind==='photo'?<img src={preview.mediaUrl} alt={preview.title}/>:isPlayable(preview.mediaUrl)?<video src={preview.mediaUrl} controls autoPlay playsInline/>:<a className="gallery-external" href={preview.mediaUrl} target="_blank" rel="noopener noreferrer"><ImageIcon size={20}/>Open video link</a>}</div>
     </>}</dialog>
-    {reelEditor&&<InstagramReelEditor key={reelEditor.id||'new'} item={reelEditor.id?reelEditor:null} onClose={()=>setReelEditor(null)} onSave={async draft=>{if(reelEditor.id)await apiRequest('/content/media/'+reelEditor.id,{method:'PATCH',token,body:{title:draft.title,mediaUrl:draft.instagramUrl,reel:true,isPublished:draft.isPublished}});else await apiRequest('/admin/reels',{method:'POST',token,body:draft});await load();setReelEditor(null);}}/>}
     {albumEditor&&<GalleryAlbumEditor key={albumEditor.id||'new'} album={albumEditor.id?albumEditor:null} onSave={saveAlbum} onClose={()=>setAlbumEditor(null)}/>}
     {assetEditor&&<GalleryAssetEditor key={assetEditor.id} item={assetEditor} albums={albums} onSave={saveAsset} onClose={()=>setAssetEditor(null)}/>}
     {memberAlbum&&<GalleryExistingAssets album={memberAlbum} items={items} onClose={()=>setExistingAlbum(null)} onSave={async ids=>{try{await addInBatches(memberAlbum.id,ids,token);await load();setExistingAlbum(null);}catch(e){if(e.cancelled)return;await load().catch(()=>{});throw e;}}}/>}

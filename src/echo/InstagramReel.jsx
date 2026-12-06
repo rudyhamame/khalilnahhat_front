@@ -1,3 +1,4 @@
+import './instagramReel.css';
 import {useEffect,useRef,useState} from 'react';
 import {instagramReelUrl} from '../lib/instagramReel';
 let embedScript;

@@ -6,7 +6,7 @@ import AdminToasts from './AdminToasts';
 import DiskUsageBadge from './DiskUsageBadge';
 import './diskUsageBadge.css';
 import {administratorDataChanged} from '../echo/administratorChanges';
-import { GitBranch, DollarSign, Archive, CalendarDays, ClipboardList, ExternalLink, Images, LogOut, Menu, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Radio, Receipt, Sun, Tags, X, Bot, TreePine, Ticket, ListMusic, Play, Users, Bell, BookOpen, Mail, Network } from 'lucide-react';
+import { GitBranch, DollarSign, Archive, CalendarDays, ClipboardList, ExternalLink, Clapperboard, Images, LogOut, Menu, MessageSquare, Moon, PanelLeftClose, PanelLeftOpen, Radio, Receipt, Sun, Tags, X, Bot, TreePine, Ticket, ListMusic, Play, Users, Bell, BookOpen, Mail, Network } from 'lucide-react';
 
 const GROUPS = [
   { name: 'Live', items: [
@@ -28,6 +28,7 @@ const GROUPS = [
   ] },
   { name: 'Assets', items: [
     ['gallery', 'Gallery', '/admin/echo?tab=gallery', Images],
+    ['reels', 'Reels', '/admin/echo?tab=reels', Clapperboard],
   ] },
   { name: 'Business', items: [
     ['email', 'Email', '/admin/echo?tab=email', Mail],

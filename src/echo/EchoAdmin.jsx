@@ -20,11 +20,12 @@ import DjWorkTypesAdmin from './DjWorkTypesAdmin';
 import WorkElementsAdmin from './WorkElementsAdmin';
 import LiveArchiveAdmin from './LiveArchiveAdmin';
 import GalleryAdmin from './GalleryAdmin';
+import ReelsAdmin from './ReelsAdmin';
 import NotificationEmailsAdmin from './NotificationEmailsAdmin';
 import AdminEmail from './AdminEmail';
 import './live.css';
 
-const TABS = ['admins', 'email', 'service overview operations guide', 'data atom tree', 'booking journey tree', 'notifications', 'vouchers', 'availability', 'seasonal theme', 'ai configuration', 'ai billing', 'concept map', 'music archive', 'live archive', 'gallery', 'equipment', 'testimonials', 'meetings', 'work elements', 'dj work type'];
+const TABS = ['admins', 'email', 'service overview operations guide', 'data atom tree', 'booking journey tree', 'notifications', 'vouchers', 'availability', 'seasonal theme', 'ai configuration', 'ai billing', 'concept map', 'music archive', 'live archive', 'gallery', 'reels', 'equipment', 'testimonials', 'meetings', 'work elements', 'dj work type'];
 
 function useAdminList(path, token) {
   const [items, setItems] = useState([]);
@@ -94,10 +95,10 @@ export default function EchoAdmin({ user, token, isSessionReady, onLogout, searc
   if (requestedTab === 'equipment') return null;
   if (!isSessionReady) return null;
   if (!user?.isAdmin) return <section className="echo-section"><p>Admin sign-in required. <a href="/login">Sign in</a></p></section>;
-  const View = { admins:AdminsList, email: AdminEmail, 'service overview operations guide': ServiceOperationsGuide, 'data atom tree': BookingAtomTree, 'booking journey tree': BookingJourneyTree, notifications: NotificationEmailsAdmin, vouchers: AdminVouchers, availability: AdminAvailability, 'seasonal theme': SeasonalThemeAdmin, 'ai configuration': AiConfigurationAdmin, 'ai billing': AiBillingAdmin, 'concept map': ConceptMapAdmin, 'music archive': MusicArchiveAdmin, 'live archive': LiveArchiveAdmin, gallery: GalleryAdmin, equipment: Equipment, testimonials: Testimonials, meetings: AdminMeetings, 'work elements': WorkElementsAdmin, 'dj work type': DjWorkTypesAdmin }[tab];
+  const View = { admins:AdminsList, email: AdminEmail, 'service overview operations guide': ServiceOperationsGuide, 'data atom tree': BookingAtomTree, 'booking journey tree': BookingJourneyTree, notifications: NotificationEmailsAdmin, vouchers: AdminVouchers, availability: AdminAvailability, 'seasonal theme': SeasonalThemeAdmin, 'ai configuration': AiConfigurationAdmin, 'ai billing': AiBillingAdmin, 'concept map': ConceptMapAdmin, 'music archive': MusicArchiveAdmin, 'live archive': LiveArchiveAdmin, gallery: GalleryAdmin, reels: ReelsAdmin, equipment: Equipment, testimonials: Testimonials, meetings: AdminMeetings, 'work elements': WorkElementsAdmin, 'dj work type': DjWorkTypesAdmin }[tab];
   return (
     <AdminWorkspace token={token} activeKey={tab.replaceAll(' ', '-')} username={user.email || user.username} onLogout={onLogout}>
-      {['email'].includes(tab) ? <View key={tab} user={user} token={token} fullPage /> : ['admins', 'email', 'service overview operations guide', 'data atom tree', 'booking journey tree', 'notifications', 'project chat', 'vouchers', 'availability', 'seasonal theme', 'testimonials', 'music archive', 'ai configuration', 'ai billing', 'concept map', 'gallery', 'work elements', 'dj work type', 'meetings'].includes(tab) ? <View key={tab} token={token} search={search} /> : <section className="admin-panel aw-cms-panel">{!['music archive', 'live archive', 'testimonials'].includes(tab) && <h1>{({ equipment: 'Equipment', testimonials: 'Testimonials', meetings: 'Meetings' })[tab]}</h1>}<View key={tab} token={token} search={search} /></section>}
+      {['email'].includes(tab) ? <View key={tab} user={user} token={token} fullPage /> : ['admins', 'email', 'service overview operations guide', 'data atom tree', 'booking journey tree', 'notifications', 'project chat', 'vouchers', 'availability', 'seasonal theme', 'testimonials', 'music archive', 'ai configuration', 'ai billing', 'concept map', 'gallery', 'reels', 'work elements', 'dj work type', 'meetings'].includes(tab) ? <View key={tab} token={token} search={search} /> : <section className="admin-panel aw-cms-panel">{!['music archive', 'live archive', 'testimonials'].includes(tab) && <h1>{({ equipment: 'Equipment', testimonials: 'Testimonials', meetings: 'Meetings' })[tab]}</h1>}<View key={tab} token={token} search={search} /></section>}
     </AdminWorkspace>
   );
 }

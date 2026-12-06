@@ -17,3 +17,15 @@ test('embed retains a safe Instagram fallback link',()=>{
  assert.equal(instagramReelUrl('https://instagram.com.evil.test/reel/ABC/'),null);
  const html=renderToStaticMarkup(createElement(Embed,{url:'https://www.instagram.com/reel/ABC/'}));assert.match(html,/Open on Instagram/);assert.match(html,/rel="noopener noreferrer"/);
 });
+
+test('standalone Reels management offers link creation and keeps uploads in Gallery',async()=>{
+ const {default:ReelsAdmin}=await server.ssrLoadModule('/src/echo/ReelsAdmin.jsx');
+ const html=renderToStaticMarkup(createElement(ReelsAdmin,{token:'test'}));
+ assert.match(html,/aria-label="Reels"/);assert.match(html,/Add Reel/);assert.match(html,/Search Reels/);assert.doesNotMatch(html,/type="file"/);
+ const {default:GalleryAdmin}=await server.ssrLoadModule('/src/echo/GalleryAdmin.jsx');
+ const gallery=renderToStaticMarkup(createElement(GalleryAdmin,{token:'test'}));
+ assert.match(gallery,/Add assets/);assert.doesNotMatch(gallery,/Add Reel/);
+ const {default:Workspace}=await server.ssrLoadModule('/src/components/AdminWorkspace.jsx');
+ const workspace=renderToStaticMarkup(createElement(Workspace,{activeKey:'reels'}));
+ assert.match(workspace,/href="\/admin\/echo\?tab=reels"[^>]*aria-current="page"/);
+});
