@@ -24,11 +24,10 @@ export default function McRow({ar=false}){
   const removePair=index=>order?.setField('music.mcLanguagePairs',pairs.filter((_,at)=>at!==index));
   if(!svc.exists)return null; // the MC question exists only while an `mc` service is in the catalogue
   return <>
-  <img className="dj-service-hero mc-service-hero" src={svc.imageUrl||"/echo/mc-service-hero.webp"} width="1254" height="1254" alt={tr('An MC in a suit speaking into a microphone, with sound waves around him','مقدّم حفلات بالبدلة يتحدث في الميكروفون وحوله موجات صوتية')} loading="lazy"/>
-  <BookingStep number={61} side="left" className="dj-service-step mc-service-step" title={tr(`Would you like ${svc.name} at your event?`,`هل تريد ${svc.name} في فعاليتك؟`)} cardTitle={<>{tr(`Add ${svc.name}`,`إضافة ${svc.name}`)}</>} copy={tr(`A host who welcomes your guests, announces the key moments (entrances, speeches, the first dance, the cake) and keeps the night flowing between the music. Please note the MC is a third-party host, not DJ Khalil. Tell us if you want one, then choose the languages and dialects your host should speak.`,`مقدّم يرحّب بضيوفك ويعلن اللحظات المهمة (الدخول، الكلمات، الرقصة الأولى، الكيكة) ويحافظ على إيقاع السهرة بين الأغاني. يرجى العلم أن المقدّم طرف ثالث وليس دي جي خليل. أخبرنا إن كنت تريد مقدّماً، ثم اختر اللغات واللهجات التي سيتحدث بها.`)}>
+  {svc.imageUrl&&<img className="dj-service-hero mc-service-hero" src={svc.imageUrl} width="1254" height="1254" alt={tr('An MC in a suit speaking into a microphone, with sound waves around him','مقدّم حفلات بالبدلة يتحدث في الميكروفون وحوله موجات صوتية')} loading="lazy"/>}
+  <BookingStep number={61} side="left" className="dj-service-step mc-service-step" title={tr(`Would you like ${svc.name} at your event?`,`هل تريد ${svc.name} في فعاليتك؟`)} cardTitle={<>{tr(`Add ${svc.name}`,`إضافة ${svc.name}`)}</>} copy={svc.description}>
   <aside className="event-type-column mc-choice">
     <span className="avail-kicker"><FieldCode k="music.mcRequested"/>{svc.name.toUpperCase()+requiredMark("music.mcRequested")}</span>
-    {svc.description&&<p className="mc-choice-copy">{svc.description}</p>}
     <div {...bookingAtomInputProps('music.mcRequested',order?.order)} role="group" aria-label={svc.name}>
       <button type="button" data-event-choice disabled={locked} aria-pressed={value===true} onClick={()=>set(true)}><Check size={17} aria-hidden="true"/><span>{tr(`Yes, add ${svc.name}`,`نعم، أضف ${svc.name}`)}</span></button>
       <button type="button" data-event-choice disabled={locked} aria-pressed={value===false} onClick={()=>set(false)}><X size={17} aria-hidden="true"/><span>{tr('No, not this time','لا، ليس هذه المرة')}</span></button>
