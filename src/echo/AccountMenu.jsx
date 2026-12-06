@@ -1,5 +1,5 @@
 import {isMixerAvailable} from '../lib/mixerAvailability';
-import {Fragment,useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import {Menu,X,LogOut,UserRound,Home,TreePine,Radio,CalendarDays,Disc3,Box,Mail,Info,SlidersHorizontal} from 'lucide-react';
 import {PUBLIC_PAGE_PATHS,publicPageSection} from '../lib/publicPages';
 import {SEASONAL_TREE_ENABLED} from '../config/features';
@@ -8,7 +8,7 @@ import './accountMenu.css';
 
 const destinations=[
  ['home',Home,'Home','الرئيسية'],['work',Disc3,'Music','الموسيقى'],['availability',CalendarDays,'Booking','الحجز'],
- ['room',Box,'3D Room','الغرفة ثلاثية الأبعاد'],['live',Radio,'Live','البث المباشر'],['about',Info,'About','نبذة عنا'],['contact',Mail,'Contact','تواصل معنا'],
+ ['live',Radio,'Live','البث المباشر'],['about',Info,'About','نبذة عنا'],['contact',Mail,'Contact','تواصل معنا'],
  ...(SEASONAL_TREE_ENABLED?[['tree',TreePine,'Tree','الشجرة']]:[]),
 ];
 // The header button is the Menu icon; the menu lists Dashboard (with the account's initials badge), the pages and Log out.
@@ -29,9 +29,11 @@ export default function AccountMenu({user=null,ar=false,badge,onLogout,path='/',
   {open&&<div id={menuId} className="echo-account-dropdown" role="menu" aria-label={tr('Account','الحساب')} onClick={event=>{if(event.target.closest('a,button'))setOpen(false);}}>
    {user?<a ref={first} role="menuitem" href={dashboard}>{badge||<UserRound size={16} aria-hidden="true"/>}<span>{tr('Dashboard','لوحة التحكم')}</span></a>:<a ref={first} role="menuitem" href="/login"><UserRound size={16} aria-hidden="true"/><span>{tr('Log in','تسجيل الدخول')}</span></a>}
    {user&&<div className="echo-account-menu-divider" role="separator" aria-orientation="horizontal"/>}
-   {destinations.map(([id,Icon,en,arabic])=><Fragment key={id}><a role="menuitem" href={PUBLIC_PAGE_PATHS[id]} aria-current={active===id?'location':undefined}><Icon size={16} aria-hidden="true"/><span>{tr(en,arabic)}</span></a>
-    {id==='work'&&<button type="button" role="menuitem" className="echo-menu-mixer" onClick={()=>{setOpen(false);if(isMixerAvailable())publishArchiveMixerState(true);}}><SlidersHorizontal size={16} aria-hidden="true"/><span>{tr('Mixer','المازج')}</span></button>}</Fragment>)}
+   {destinations.map(([id,Icon,en,arabic])=><a key={id} role="menuitem" href={PUBLIC_PAGE_PATHS[id]} aria-current={active===id?'location':undefined}><Icon size={16} aria-hidden="true"/><span>{tr(en,arabic)}</span></a>)}
    {user&&<button type="button" role="menuitem" onClick={()=>{setOpen(false);onLogout?.();}}><LogOut size={16} aria-hidden="true"/><span>{tr('Log out','تسجيل الخروج')}</span></button>}
+   <div className="echo-account-menu-divider" role="separator" aria-orientation="horizontal"/>
+   <button type="button" role="menuitem" className="echo-menu-mixer" onClick={()=>{setOpen(false);if(isMixerAvailable())publishArchiveMixerState(true);}}><SlidersHorizontal size={16} aria-hidden="true"/><span>{tr('Mixer','المازج')}</span></button>
+   <a role="menuitem" href={PUBLIC_PAGE_PATHS.room} aria-current={active==='room'?'location':undefined}><Box size={16} aria-hidden="true"/><span>{tr('3D Room','الغرفة ثلاثية الأبعاد')}</span></a>
   </div>}
  </div>;
 }
