@@ -16,10 +16,11 @@ test('meeting workspace stays behind the admin gate and shows schedule tools alo
  assert.match(html,/aria-label="Hour, 1 to 12"/);assert.match(html,/aria-label="Minute, 0 to 59"/);
  assert.match(html,/aria-label="AM or PM"/);assert.match(html,/aria-label="Next day"/);
 });
-test('booked browser appointments expose join and cancel; open times expose remove without private client fields',()=>{
+test('schedule management exposes cancel and remove without opening meeting rooms',()=>{
  const items=[{id:'booked',status:'booked',mode:'online',start:'2099-06-20T14:00:00Z',durationMin:30,bookedByName:'Ana Client',bookedByEmail:'ana@example.test',topic:'Planning our wedding'},{id:'open',status:'open',mode:'phone',start:'2099-06-21T14:00:00Z',durationMin:30}];
  const html=renderToStaticMarkup(createElement(AdminMeetingList,{items}));
- for(const text of ['Ana Client','ana@example.test','Planning our wedding','Open room','Cancel','Remove open time','Available appointment'])assert.ok(html.includes(text),text);
+ for(const text of ['Ana Client','ana@example.test','Planning our wedding','Cancel','Remove open time','Available appointment'])assert.ok(html.includes(text),text);
+ assert.doesNotMatch(html,/Open room|meeting-room-panel/);
  const filtered=renderToStaticMarkup(createElement(AdminMeetingList,{items,filter:'open'}));assert.doesNotMatch(filtered,/ana@example.test|Open room|>Cancel</);
  const empty=renderToStaticMarkup(createElement(AdminMeetingList,{items,query:'no match'}));assert.match(empty,/No matching meetings/);
 });
