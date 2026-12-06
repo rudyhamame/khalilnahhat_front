@@ -8,7 +8,6 @@ import {ArrowUp,ArrowUpRight,Box,ChevronLeft,ChevronRight,Play,X} from 'lucide-r
 import {isYouTubeLink} from '../lib/favouriteSongs.mjs';
 import {rentalEquipmentCode} from '../lib/bookingAtoms.mjs';
 import GeneratedModelViewer from '../components/GeneratedModelViewer';
-import EquipmentAvailability from './EquipmentAvailability';
 import {RemoveFromBookingButton} from './EquipmentQuantityPicker';
 import {equipmentLimit} from './simulationLayout';
 import './rentalWorkbench.css';
@@ -50,7 +49,7 @@ function EquipmentBooking({item,quantity,onQuantity,ar}){
   const tr=(en,arabic)=>ar?arabic:en;
   return <footer className="rental-booking">
       <p className="rental-quantity-discussion">{tr('Quantity will be discussed with DJ Khalil after availability is confirmed.','ستتم مناقشة الكمية مع دي جي خليل بعد تأكيد التوفر.')}</p>
-      <div className="rental-stock-actions rental-booking-actions"><EquipmentAvailability item={item} ar={ar} draft={quantity}/>{quantity>0?<RemoveFromBookingButton item={item} quantity={quantity} onChange={onQuantity} ar={ar}/>:<button type="button" className="rental-booking-add" disabled={equipmentLimit(item)<(item.minQuantity||1)} onClick={()=>onQuantity(item,item.minQuantity||1)}>{tr('Add to booking','إضافة إلى الحجز')}</button>}</div>
+      <div className="rental-stock-actions rental-booking-actions">{quantity>0?<RemoveFromBookingButton item={item} quantity={quantity} onChange={onQuantity} ar={ar}/>:<button type="button" className="rental-booking-add" disabled={equipmentLimit(item)<(item.minQuantity||1)} onClick={()=>onQuantity(item,item.minQuantity||1)}>{tr('Add to booking','إضافة إلى الحجز')}</button>}</div>
     </footer>;
 }
 export default function RentalWorkbench({services,sections,service,items,selectedItem:item,onService,onEquipment,cart,onQuantity,ar,failed}){
