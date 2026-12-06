@@ -105,7 +105,7 @@ function EquipmentEditor({ item, services, token, reload, report, onSelect, onDr
         </div>
       </section>
     </fieldset>
-    <footer><Switch checked={v.isActive} onChange={(next) => set('isActive', next)} label={v.isActive ? 'Available' : 'Unavailable'} /><span className="cat-footer-spacer"/>{editing&&<button type="button" className="catalog-add-btn is-danger" disabled={busy} onClick={remove}><Trash2 size={15} aria-hidden="true"/><span>Delete</span></button>}<button type="submit" className="catalog-add-btn" disabled={busy||modelBusy}>{!editing&&<Plus size={15} aria-hidden="true"/>}<span>{busy?'Saving…':editing?'Save':'Add'}</span></button></footer>
+    <footer><Switch checked={v.isActive} onChange={(next) => set('isActive', next)} label="Published" /><span className="cat-footer-spacer"/>{editing&&<button type="button" className="catalog-add-btn is-danger" disabled={busy} onClick={remove}><Trash2 size={15} aria-hidden="true"/><span>Delete</span></button>}<button type="submit" className="catalog-add-btn" disabled={busy||modelBusy}>{!editing&&<Plus size={15} aria-hidden="true"/>}<span>{busy?'Saving…':editing?'Save':'Add'}</span></button></footer>
   </form></div>;
 }
 
@@ -235,9 +235,9 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
     {tab === 'equipment' && !settings && !CORE_SERVICES.includes(scope) ? <div className="cat-events-workspace">
       <div className="cat-pane cat-events-main">
         {eqSubtabs}
-        <div className="cat-events-table-wrap cat-equipment-table-wrap"><table className="cat-events-table cat-equipment-table"><thead><tr><th>Rental Equipment</th><th>Rental Equipment Category</th><th>Brand</th><th>Model</th><th>Description</th><th>What it does</th><th>YouTube link</th><th>Available qty to rent</th><th>Min qty to rent</th><th>3D model</th></tr></thead><tbody>
+        <div className="cat-events-table-wrap cat-equipment-table-wrap"><table className="cat-events-table cat-equipment-table"><thead><tr><th>Rental Equipment</th><th>Rental Equipment Category</th><th>Brand</th><th>Model</th><th>Description</th><th>What it does</th><th>YouTube link</th><th>Available qty to rent</th><th>Min qty to rent</th><th>3D model</th><th>Published</th></tr></thead><tbody>
           {eqRows.map((item) => <tr key={item.id} aria-selected={selectedEvent === item.id} onClick={() => item.id !== '__new' && selectEquipment(item.id)}>
-            <th scope="row"><button type="button" className="cat-event-name" onClick={(e) => { e.stopPropagation(); if (item.id !== '__new') selectEquipment(item.id); }}><Thumb src={item.imageUrl} name={item.name} /><span>{item.name}</span></button></th>
+            <th scope="row"><button type="button" className="cat-event-name" onClick={(e) => { e.stopPropagation(); if (item.id !== '__new') selectEquipment(item.id); }}><i className={`cat-equipment-published-dot${item.isActive === false ? ' is-unpublished' : ''}`} role="img" aria-label={item.isActive === false ? 'Not published' : 'Published'} title={item.isActive === false ? 'Not published' : 'Published'}/><Thumb src={item.imageUrl} name={item.name} /><span>{item.name}</span></button></th>
             <td>{item.serviceName}</td>
             <td>{(item.brandModel || '').split(' ')[0] || '—'}</td>
             <td>{(item.brandModel || '').split(' ').slice(1).join(' ') || '—'}</td>
@@ -247,6 +247,7 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
             <td>{item.quantityOwned ?? '—'}</td>
             <td>{item.minQuantity ?? '—'}</td>
             <td>{item.modelUrl ? 'Yes' : '—'}</td>
+            <td><span className={`cat-event-visibility${item.isActive === false ? ' is-hidden' : ''}`}>{item.isActive === false ? 'No' : 'Yes'}</span></td>
           </tr>)}
         </tbody></table>{!eqRows.length && <p className="cat-empty">{equipment.length ? 'Nothing matches the filters.' : 'No equipment yet. Add the first item.'}</p>}</div>
       </div>

@@ -1068,3 +1068,5 @@ html body .cat-events-table .cat-read-link{padding:0!important;margin:0!importan
 .admin-catalog.is-service-tab .cat-subtabs .cat-subtab-actions .cat-settings-btn>*{color:inherit!important}
 .admin-catalog.is-service-tab .cat-subtabs .cat-subtab-actions .cat-settings-btn:hover{background:#1d1d25!important;color:#fff!important}
 .admin-catalog.is-service-tab .cat-subtabs:has(.cat-settings-title){justify-content:flex-start}
+.admin-catalog .cat-equipment-published-dot{display:block;flex:none;width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px #4ade8018}
+.admin-catalog .cat-equipment-published-dot.is-unpublished{background:#f87171;box-shadow:0 0 0 3px #f8717118}
