@@ -50,11 +50,11 @@ export function useTree(){
 // the id is not in it; name and description are then empty.
 export function useTreeService(id,ar=false){
  const {catalog}=useTree(),row=catalog.find(item=>item.kind==='service'&&item.id===id);
- return {exists:Boolean(row),name:(ar&&row?.nameAr)||row?.name||'',description:(ar&&row?.descriptionAr)||row?.description||''};
+ return {exists:Boolean(row),name:(ar&&row?.nameAr)||row?.name||'',description:(ar&&row?.descriptionAr)||row?.description||'',imageUrl:row?.imageUrl||''};
 }
 
 // Which booking steps exist. Neither is mounted until the tree has loaded and confirms its service.
 export function useTreeSteps(){
  const {loading,steps}=useTree();
- return {dj:!loading&&steps.dj,mc:!loading&&steps.mc,rental:!loading&&steps.rental};
+ return {dj:!loading&&steps.dj,mc:!loading&&steps.mc,rental:!loading&&steps.rental,custom:!loading&&Boolean(steps.custom)};
 }

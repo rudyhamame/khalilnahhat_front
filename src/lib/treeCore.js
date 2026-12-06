@@ -4,7 +4,7 @@
 import {contract} from './eventOrderCore.mjs';
 import {ATOM_KEYS,fieldCode,bookingTreeSource,bookingTreeAtomMounted,bookingTreeStepMounted} from './bookingAtoms.mjs';
 
-// The ids the booking logic recognises: DJ and MC have their own steps; every other service is a plain rental.
+// DJ and MC retain their dedicated atoms; typed offerings share the additional-services atom, and legacy categories feed rentals.
 export const DJ_ID='dj',MC_ID='mc';
 // Ids the admin can pick for a new service (the others are made from the name).
 export const KNOWN_SERVICE_IDS=Object.freeze([DJ_ID,MC_ID,'rental']);
@@ -36,7 +36,7 @@ let steps=EMPTY;
 export const treeSteps=()=>steps;
 export function stepsOf(catalog){
  const services=catalog.filter(row=>row.kind==='service'&&row.isActive!==false),dj=services.find(row=>row.id===DJ_ID);
- return {dj:Boolean(dj),mc:services.some(row=>row.id===MC_ID),rental:services.some(row=>row.id!==DJ_ID&&row.id!==MC_ID&&!row.selectionField),djName:dj?.name||'',djNameAr:dj?.nameAr||''};
+ return {dj:Boolean(dj),mc:services.some(row=>row.id===MC_ID),rental:services.some(row=>row.id!==DJ_ID&&row.id!==MC_ID&&row.serviceType!=='offering'&&!row.selectionField),...(services.some(row=>row.serviceType==='offering'&&![DJ_ID,MC_ID].includes(row.id))?{custom:true}:{}),djName:dj?.name||'',djNameAr:dj?.nameAr||''};
 }
 export function setTreeSteps(next){steps=next;}
 // The catalogue behind the steps (services and equipment), kept beside them so plain modules can read the whole tree.

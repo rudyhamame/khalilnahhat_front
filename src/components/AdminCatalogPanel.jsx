@@ -184,7 +184,7 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
   }, [equipment, draft]);
   const events = liveCatalog.filter((item) => item.kind === 'event');
   const groups = useMemo(() => {
-    const services = liveCatalog.filter((item) => item.kind === 'service');
+    const services = liveCatalog.filter((item) => item.kind === 'service' && (item.serviceType !== 'offering' || CORE_SERVICES.includes(item.id)));
     const orderedItems = (id, rows) => {
       const positions = new Map((pendingOrders[id] || rows.map(row => row.id)).map((itemId, index) => [itemId, index]));
       return [...rows].sort((a, b) => (positions.get(a.id) ?? rows.length) - (positions.get(b.id) ?? rows.length));

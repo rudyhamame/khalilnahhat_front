@@ -25,4 +25,4 @@ export function venueSelectionChanges(place){
  return Object.entries(fields).map(([key,value])=>({path:'event.venue.'+key,value}));
 }
 
-export const hasBookingServices=present=>Boolean(present?.dj||present?.mc||present?.rental);
+export const hasBookingServices=present=>Boolean(present?.dj||present?.mc||present?.rental||present?.custom);

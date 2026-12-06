@@ -4,7 +4,7 @@ import {MC_ID,DJ_ID} from './treeCore.js';
 
 export const isMc=item=>item.id===MC_ID||item.selectionField==='music.mcRequested';
 // MC hosting & announcements is always the first service (and so the one selected when the list opens); the others keep their order.
-export const rentalServices=catalog=>{const rows=catalog.filter(item=>item.kind==='service'&&item.isActive&&item.id!==DJ_ID);return [...rows.filter(isMc),...rows.filter(item=>!isMc(item))];};
+export const rentalServices=catalog=>{const rows=catalog.filter(item=>item.kind==='service'&&item.isActive&&item.id!==DJ_ID&&(item.serviceType!=='offering'||item.id===MC_ID));return [...rows.filter(isMc),...rows.filter(item=>!isMc(item))];};
 export function rentalServiceEquipment(service,equipment){
  return equipment.filter(item=>service&&equipmentInService(item,service));
 }

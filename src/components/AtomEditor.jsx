@@ -1,3 +1,5 @@
+import {useTree} from '../lib/tree';
+import {customServiceOfferings} from '../lib/serviceOfferings';
 import DjBookingForm from '../echo/DjBookingForm';
 import EventTypeColumn from '../echo/EventTypeColumn';
 import TagInput from '../echo/TagInput';
@@ -32,6 +34,7 @@ const LISTS={tags:()=> '',links:()=> '',attachments:null,songs:()=>({phase:'',so
 const blank=field=>field.type in LISTS||['multi','equipment'].includes(field.type)?[]:field.type==='boolean'||field.type==='number'||field.options?null:'';
 // Edit, add, delete and reorder one data atom of a saved booking. The server keeps the history ("Booking modified") and re-checks availability.
 export default function AtomEditor({line,order,ar=false,onSave,onClose,token,staged=false,equipment=[]}){
+ const {catalog:serviceCatalog}=useTree();
  const tr=(en,arabic)=>ar?arabic:en,path=line.reviewPath||line.key,field=aiFields.find(item=>item.key===path)||fields.find(item=>item.key===path);
  const dialog=useRef(null),[value,setValue]=useState(()=>{const current=field?getPath(order,path):null;return current??blank(field||{})}),[title,setTitle]=useState(()=>order?.event?.title||''),[range,setRange]=useState(()=>{const start=toMinutes(order?.event?.startTime);let end=toMinutes(order?.event?.endTime);if(start!==null&&end!==null&&end<=start)end+=1440;return {start,end};}),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[venueQuery,setVenueQuery]=useState(()=>order?.event?.venue?.name||''),[venueHits,setVenueHits]=useState({busy:false,items:[],error:''}),[place,setPlace]=useState(null),[preview,setPreview]=useState(null),[blobUrl,setBlobUrl]=useState(''),[error,setError]=useState('');
  useEffect(()=>{dialog.current?.showModal();},[]);
@@ -89,6 +92,7 @@ export default function AtomEditor({line,order,ar=false,onSave,onClose,token,sta
    {place?<p className="atom-editor-venue-picked"><MapPin size={18} aria-hidden="true"/><span className="atom-editor-venue-text"><b>{value}</b><span>{[place.address,place.city,place.postalCode].filter(Boolean).join(', ')}</span></span></p>:venueHits.busy?<p className="atom-editor-venue-note">{tr('Searching…','جارٍ البحث…')}</p>:venueHits.items.length?<ul className="atom-editor-venue-list" role="listbox">{venueHits.items.map((item,index)=>{const parts=venueAddressParts(item);return <li key={`${item.sourceId||item.name}-${index}`}><button type="button" role="option" onClick={()=>pickVenue(item)}><MapPin size={17} aria-hidden="true"/><span className="atom-editor-venue-text"><b>{item.name}</b><span>{[parts.street,parts.cityProvince].filter(Boolean).join(', ')}</span></span></button></li>;})}</ul>:venueQuery.trim().length>=3?<p className="atom-editor-venue-note">{venueHits.error||tr('No places found. You can still keep the name you typed.','لا نتائج. يمكنك الاحتفاظ بالاسم الذي كتبته.')}</p>:<p className="atom-editor-venue-note">{tr('Type at least 3 letters to search places on the map.','اكتب 3 أحرف على الأقل للبحث عن الأماكن في الخريطة.')}</p>}</div>;
   if(path==='event.type')return <EventTypeColumn ar={ar} value={value} onChange={setValue} disabled={busy}/>;
   if(['music.languagePairs','music.genres','music.suggestedSongs','music.favouriteSongs','music.favouriteArtists'].includes(path))return <DjBookingForm ar={ar} onlyField={path} ctx={{order:{...order,music:{...order.music,[path.split('.')[1]]:value}},draftEditable:!busy,cloudReady:true,token,draftId:'booking-edit',setField:(key,next)=>{if(key===path)setValue(next);return true;}}}/>;
+  if(path==='music.additionalServices'){const services=customServiceOfferings(serviceCatalog),ids=[...new Set([...services.map(row=>row.id),...(value||[])])];return <div className="booking-atom-options" role="group" aria-label={line.label}>{ids.map(id=>{const service=services.find(row=>row.id===id),selected=(value||[]).includes(id);return <button type="button" key={id} disabled={busy||(!selected&&!service)} aria-pressed={selected} onClick={()=>setValue(current=>selected?current.filter(item=>item!==id):[...current,id])}>{(ar&&service?.nameAr)||service?.name||id}</button>;})}</div>;}
   if(field.type==='tags')return <TagInput label={line.label} values={value||[]} onChange={setValue} ar={ar} disabled={busy} max={40}/>;
   if(path==='event.date')return <BookingDatePicker value={value||''} onChange={setValue} ar={ar} disabled={busy}/>;
   if(isTime){
