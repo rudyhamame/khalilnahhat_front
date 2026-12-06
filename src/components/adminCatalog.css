@@ -1070,3 +1070,11 @@ html body .cat-events-table .cat-read-link{padding:0!important;margin:0!importan
 .admin-catalog.is-service-tab .cat-subtabs:has(.cat-settings-title){justify-content:flex-start}
 .admin-catalog .cat-equipment-published-dot{display:block;flex:none;width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px #4ade8018}
 .admin-catalog .cat-equipment-published-dot.is-unpublished{background:#f87171;box-shadow:0 0 0 3px #f8717118}
+.admin-catalog .cat-equipment-name-cell{display:flex;align-items:center;gap:10px}
+.admin-catalog .cat-equipment-order-controls{display:flex;flex:none;gap:3px}
+html body .admin-catalog .cat-equipment-order-controls button{display:flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;gap:0;border:1px solid #ffffff26;border-radius:7px;background:#ffffff0d;color:#e6e7ee;cursor:pointer}
+html body .admin-catalog .cat-equipment-order-controls button svg{display:block;flex:none;width:16px!important;height:16px!important;min-width:16px;stroke:currentColor;stroke-width:2;fill:none;pointer-events:none}
+.admin-catalog .cat-equipment-order-controls button:hover:not(:disabled){background:#ffffff20}
+.admin-catalog .cat-equipment-order-controls button:disabled{opacity:.3;cursor:not-allowed}
+.admin-catalog .cat-equipment-order-controls button:focus-visible{outline:2px solid #a6e3ce;outline-offset:2px}
+.admin-catalog .cat-subtab-actions .cat-change-order[aria-pressed=true]{background:#a6e3ce20!important;color:#c7f2df!important}

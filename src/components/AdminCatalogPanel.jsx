@@ -6,7 +6,7 @@ import RentalCategorySettings from './RentalCategorySettings';
 import NumberInput from './NumberInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { adminToast } from './adminToast';
-import { ArrowLeft, Check, Languages, CalendarDays, Layers, Package, Pencil, Plus, Search, Settings, TriangleAlert, X, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Languages, CalendarDays, Layers, Package, Pencil, Plus, Search, Settings, TriangleAlert, X, Trash2 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { GalleryImageField } from '../echo/GalleryPicker';
 import './adminCatalog.css';
@@ -118,6 +118,9 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
   const [tab, setTab] = useState(mode === 'events' ? 'events' : 'equipment');
   const [ar, setAr] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [changingOrder, setChangingOrder] = useState(false), [orderBusy, setOrderBusy] = useState(false);
+  const orderSaving = useRef(false);
+  const [pendingOrders, setPendingOrders] = useState({});
   const pick = (row, key) => (ar && row[key + 'Ar']) || row[key];
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState('all');
@@ -128,7 +131,7 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
   const [eqOpen,setEqOpen]=useState(false),[reading,setReading]=useState(null);
   // Escape closes the read popup.
   useEffect(()=>{if(!reading)return undefined;const key=event=>{if(event.key==='Escape')setReading(null);};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[reading]);
-  const selectEquipment=id=>{setSelectedEvent(id);setEqOpen(Boolean(id));};
+  const selectEquipment=id=>{if(changingOrder)return;setSelectedEvent(id);setEqOpen(Boolean(id));};
   const openEvent = (item) => { if (item.id !== '__new') eventManager.current?.open('event', catalog.find((entry) => entry.id === item.id && entry.kind === 'event') || item); };
   const report = useCallback((text, error = false) => adminToast(text, error), []);
   const deleteService = async (service) => {
@@ -182,21 +185,47 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
   const events = liveCatalog.filter((item) => item.kind === 'event');
   const groups = useMemo(() => {
     const services = liveCatalog.filter((item) => item.kind === 'service');
-    const other = liveEquipment.filter((item) => !services.some((service) => equipmentInService(item, service)));
-    return [...services.map((service) => ({ ...service, items: liveEquipment.filter((item) => equipmentInService(item, service)), price: service.__new && service.newPrice ? { amountCents: Math.round(Number(service.newPrice) * 100), currency: service.newCurrency || 'CAD' } : prices.find((price) => price.id === service.priceId) })),
+    const orderedItems = (id, rows) => {
+      const positions = new Map((pendingOrders[id] || rows.map(row => row.id)).map((itemId, index) => [itemId, index]));
+      return [...rows].sort((a, b) => (positions.get(a.id) ?? rows.length) - (positions.get(b.id) ?? rows.length));
+    };
+    const other = orderedItems('other', liveEquipment.filter((item) => !services.some((service) => equipmentInService(item, service))));
+    return [...services.map((service) => ({ ...service, items: orderedItems(service.id, liveEquipment.filter((item) => equipmentInService(item, service))), price: service.__new && service.newPrice ? { amountCents: Math.round(Number(service.newPrice) * 100), currency: service.newCurrency || 'CAD' } : prices.find((price) => price.id === service.priceId) })),
       ...(other.length ? [{ id: 'other', category: 'other', name: 'Other equipment', items: other, price: null, noPrice: true }] : [])];
-  }, [liveEquipment, prices, liveCatalog]);
+  }, [liveEquipment, prices, liveCatalog, pendingOrders]);
   const serviceGroups = groups.filter((group) => !group.noPrice);
   useEffect(() => { if (scope !== 'all' && groups.length && !groups.some((group) => group.id === scope)) setScope('all'); }, [groups, scope]);
   const selectedService = serviceGroups.find((group) => scope !== 'all' && group.id === scope && group.id !== '__new');
   const needle = query.trim().toLowerCase();
   const eqRows = groups.filter((group) => scope === 'all' || group.id === scope)
-    .flatMap((group) => group.items.map((item) => ({ ...item, serviceName: group.name })))
+    .flatMap((group) => group.items.map((item, index) => ({ ...item, serviceName: group.name, orderGroupId: group.id, orderIndex: index, orderCount: group.items.length })))
     .filter((item) => (!needle || `${item.name} ${item.brandModel || ''}`.toLowerCase().includes(needle)));
-  const eqSubtabs = <div className="cat-subtabs" aria-label="Equipment"><label className="cat-search"><Search size={15} aria-hidden="true" /><input type="search" placeholder="Search equipment" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search equipment" /></label><span className="cat-subtab-actions"><button type="button" className="cat-settings-btn" aria-pressed={settings} aria-label={settings ? 'Back to services and equipment' : 'Settings'} title={settings ? 'Back to services and equipment' : 'Settings'} onClick={() => setSettings((value) => !value)}>{settings ? <ArrowLeft size={18} aria-hidden="true" /> : <Settings size={18} aria-hidden="true" />}<span>{settings ? 'Back' : 'Settings'}</span></button><button type="button" className="is-primary" onClick={() => {setSelectedEvent('');setEqOpen(true);}}><Plus size={15} />Add equipment</button></span></div>;
+  const moveEquipment = (item, direction) => {
+    if (orderSaving.current) return;
+    const rows = [...(groups.find(group => group.id === item.orderGroupId)?.items || [])];
+    const index = rows.findIndex(row => row.id === item.id), target = index + direction;
+    if (index < 0 || target < 0 || target >= rows.length || rows.some(row => row.id === '__new')) return;
+    [rows[index], rows[target]] = [rows[target], rows[index]];
+    setPendingOrders(current => ({ ...current, [item.orderGroupId]: rows.map(row => row.id) }));
+  };
+  const finishChangingOrder = async () => {
+    if (orderSaving.current) return;
+    if (!Object.keys(pendingOrders).length) { setChangingOrder(false); return; }
+    orderSaving.current = true; setOrderBusy(true);
+    try {
+      const results = await Promise.allSettled(Object.values(pendingOrders).flatMap(ids => ids.map((id, sortOrder) => apiRequest(`/equipment/${encodeURIComponent(id)}`, { method: 'PATCH', token, body: { sortOrder } }))));
+      const failed = results.find(result => result.status === 'rejected');
+      if (failed) throw failed.reason;
+      await load();
+      setPendingOrders({}); setChangingOrder(false);
+      notifyCatalogChanged(); report('Equipment order saved.');
+    } catch (error) { report(error.message || 'Equipment order could not be saved. Click Done to retry.', true); }
+    finally { orderSaving.current = false; setOrderBusy(false); }
+  };
+  const eqSubtabs = <div className="cat-subtabs" aria-label="Equipment"><label className="cat-search"><Search size={15} aria-hidden="true" /><input type="search" placeholder="Search equipment" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search equipment" /></label><span className="cat-subtab-actions"><button type="button" className="cat-change-order" aria-pressed={changingOrder} disabled={orderBusy||eqOpen} onClick={()=>{if(changingOrder){void finishChangingOrder();return;}setPendingOrders({});if(scope==='all'){const first=groups.find(group=>group.id!=='__new'&&!CORE_SERVICES.includes(group.id));if(first)setScope(first.id);}setChangingOrder(true);}}><ArrowUp size={15} aria-hidden="true"/><ArrowDown size={15} aria-hidden="true"/>{orderBusy?'Saving…':changingOrder?'Done':'Change Order'}</button><button type="button" className="cat-settings-btn" disabled={changingOrder} aria-pressed={settings} aria-label={settings ? 'Back to services and equipment' : 'Settings'} title={settings ? 'Back to services and equipment' : 'Settings'} onClick={() => setSettings((value) => !value)}>{settings ? <ArrowLeft size={18} aria-hidden="true" /> : <Settings size={18} aria-hidden="true" />}<span>{settings ? 'Back' : 'Settings'}</span></button><button type="button" className="is-primary" disabled={changingOrder} onClick={() => {setSelectedEvent('');setEqOpen(true);}}><Plus size={15} />Add equipment</button></span></div>;
   const tabs = [['events', 'Events', CalendarDays, events.length], ['services', 'Services', Layers, serviceGroups.length], ['equipment', 'Equipment', Package, equipment.length]].filter(([id]) => (id === 'events') === (mode === 'events'));
 
-  const allLi = <li key="all-equipment"><button type="button" className={`cat-svc-item${scope === 'all' ? ' is-active' : ''}`} onClick={() => setScope('all')}><span>All equipment</span><b>{equipment.length}</b></button></li>;
+  const allLi = <li key="all-equipment"><button type="button" className={`cat-svc-item${scope === 'all' ? ' is-active' : ''}`} disabled={changingOrder||orderBusy} onClick={() => setScope('all')}><span>All equipment</span><b>{equipment.length}</b></button></li>;
   return <section ref={root} className={`admin-catalog${tab === 'pricing' ? '' : ' has-event-editor'}${mode !== 'events' ? ' is-service-tab' : ''}`} aria-label={mode === 'events' ? 'Events' : 'Equipments'}>
     {mode !== 'events' ? <aside className="cat-service-list" aria-label="Services">
       <header><h3>Equipment categories</h3><span className="cat-svc-head-actions">{selectedService ? <><button type="button" className="cat-svc-act" aria-label="Edit category" title="Edit category" onClick={() => eventManager.current?.open('service', catalog.find((item) => item.kind === 'service' && item.id === selectedService.id))}><Pencil size={15} /></button><button type="button" className="cat-svc-act is-danger" aria-label="Delete service" title="Delete service" disabled={deletingService === selectedService.id} onClick={() => deleteService(selectedService)}><Trash2 size={15} /></button></> : null}</span></header>
@@ -237,7 +266,7 @@ export default function AdminCatalogPanel({ token, mode = 'catalog' }) {
         {eqSubtabs}
         <div className="cat-events-table-wrap cat-equipment-table-wrap"><table className="cat-events-table cat-equipment-table"><thead><tr><th>Rental Equipment</th><th>Rental Equipment Category</th><th>Brand</th><th>Model</th><th>Description</th><th>What it does</th><th>YouTube link</th><th>Available qty to rent</th><th>Min qty to rent</th><th>3D model</th><th>Published</th></tr></thead><tbody>
           {eqRows.map((item) => <tr key={item.id} aria-selected={selectedEvent === item.id} onClick={() => item.id !== '__new' && selectEquipment(item.id)}>
-            <th scope="row"><button type="button" className="cat-event-name" onClick={(e) => { e.stopPropagation(); if (item.id !== '__new') selectEquipment(item.id); }}><i className={`cat-equipment-published-dot${item.isActive === false ? ' is-unpublished' : ''}`} role="img" aria-label={item.isActive === false ? 'Not published' : 'Published'} title={item.isActive === false ? 'Not published' : 'Published'}/><Thumb src={item.imageUrl} name={item.name} /><span>{item.name}</span></button></th>
+            <th scope="row"><div className="cat-equipment-name-cell">{changingOrder&&<div className="cat-equipment-order-controls"><button type="button" aria-label={`Move ${item.name} up in ${item.serviceName}`} disabled={orderBusy||eqOpen||item.id==='__new'||item.orderIndex===0} onClick={event=>{event.stopPropagation();void moveEquipment(item,-1);}}><ArrowUp size={14} aria-hidden="true"/></button><button type="button" aria-label={`Move ${item.name} down in ${item.serviceName}`} disabled={orderBusy||eqOpen||item.id==='__new'||item.orderIndex===item.orderCount-1} onClick={event=>{event.stopPropagation();void moveEquipment(item,1);}}><ArrowDown size={14} aria-hidden="true"/></button></div>}<button type="button" className="cat-event-name" onClick={(e) => { e.stopPropagation(); if (item.id !== '__new') selectEquipment(item.id); }}><i className={`cat-equipment-published-dot${item.isActive === false ? ' is-unpublished' : ''}`} role="img" aria-label={item.isActive === false ? 'Not published' : 'Published'} title={item.isActive === false ? 'Not published' : 'Published'}/><Thumb src={item.imageUrl} name={item.name} /><span>{item.name}</span></button></div></th>
             <td>{item.serviceName}</td>
             <td>{(item.brandModel || '').split(' ')[0] || '—'}</td>
             <td>{(item.brandModel || '').split(' ').slice(1).join(' ') || '—'}</td>
