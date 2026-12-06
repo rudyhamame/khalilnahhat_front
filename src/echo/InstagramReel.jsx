@@ -20,8 +20,7 @@ export default function InstagramReel({url,title='Instagram Reel',ar=false}){
    content.style.setProperty('--instagram-scale',String(Math.max(0,scale)));
   };
   const resize=new ResizeObserver(fit);resize.observe(viewport);resize.observe(content);
-  const frames=new MutationObserver(()=>{content.querySelectorAll('iframe').forEach(frame=>{if(frame.getAttribute('scrolling')!=='no')frame.setAttribute('scrolling','no');
-    frame.setAttribute('allow','autoplay; fullscreen; picture-in-picture; encrypted-media');frame.setAttribute('allowfullscreen','');});fit();});
+  const frames=new MutationObserver(()=>{content.querySelectorAll('iframe').forEach(frame=>{if(frame.getAttribute('scrolling')!=='no')frame.setAttribute('scrolling','no');});fit();});
   frames.observe(content,{childList:true,subtree:true});fit();
   return()=>{resize.disconnect();frames.disconnect();};
  },[]);
