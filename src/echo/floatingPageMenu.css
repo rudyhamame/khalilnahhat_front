@@ -8,6 +8,8 @@
  position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:var(--echo-floating-bottom);z-index:110;
  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
 }
+/* Music and reels players own the screen until their box closes. */
+body:has(.work-player-box.is-open) .echo-floating-menu-anchor{display:none}
 .echo-floating-book{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:52px;height:52px;border:1px solid #c4fff0;border-radius:50%;background:var(--echo-floating-finish);color:#092c27;box-shadow:0 6px 24px #0006;font:700 11px/1.2 'Manrope','Noto Sans Arabic',sans-serif;text-decoration:none;animation:echo-floating-book-blink 2.4s ease-in-out infinite}
 .echo-floating-book:hover{background:var(--echo-floating-finish);color:#092c27;animation:none}
 .echo-floating-book:focus-visible{outline:3px solid #fff;outline-offset:5px;animation:none}
