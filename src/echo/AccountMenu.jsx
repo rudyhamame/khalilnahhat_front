@@ -1,10 +1,18 @@
 import {isMixerAvailable} from '../lib/mixerAvailability';
 import {useEffect,useId,useRef,useState} from 'react';
-import {Menu,X,LogOut,UserRound,Home,TreePine,Radio,CalendarDays,Disc3,Box,Mail,Info,SlidersHorizontal} from 'lucide-react';
+import {X,LogOut,UserRound,Home,TreePine,Radio,CalendarDays,Disc3,Box,Mail,Info,SlidersHorizontal} from 'lucide-react';
 import {PUBLIC_PAGE_PATHS,publicPageSection} from '../lib/publicPages';
 import {SEASONAL_TREE_ENABLED} from '../config/features';
 import {publishArchiveMixerState} from '../lib/archivePlayerBridge';
 import './accountMenu.css';
+
+function WaveMenuIcon(){
+ return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+  <path d="M4 6c2.7-2 5.3 2 8 0s5.3-2 8 0"/>
+  <path d="M4 12c2.7-2 5.3 2 8 0s5.3-2 8 0"/>
+  <path d="M4 18c2.7-2 5.3 2 8 0s5.3-2 8 0"/>
+ </svg>;
+}
 
 const destinations=[
  ['home',Home,'Home','الرئيسية'],['work',Disc3,'Music','الموسيقى'],['availability',CalendarDays,'Booking','الحجز'],
@@ -25,7 +33,7 @@ export default function AccountMenu({user=null,ar=false,badge,onLogout,path='/',
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};
  },[open]);
  return <div className={`echo-account-menu${floating?' echo-floating-menu':''}`} ref={root} dir={ar?'rtl':'ltr'}>
-  <button type="button" className="echo-icon-button" aria-haspopup="menu" aria-expanded={open} aria-controls={open?menuId:undefined} aria-label={floating?tr(open?'Close navigation menu':'Open navigation menu',open?'إغلاق قائمة التنقل':'فتح قائمة التنقل'):tr('Menu','القائمة')} title={tr('Menu','القائمة')} onClick={()=>setOpen(value=>!value)}>{floating&&open?<X size={22} aria-hidden="true"/>:<Menu size={22} aria-hidden="true"/>}</button>
+  <button type="button" className="echo-icon-button" aria-haspopup="menu" aria-expanded={open} aria-controls={open?menuId:undefined} aria-label={floating?tr(open?'Close navigation menu':'Open navigation menu',open?'إغلاق قائمة التنقل':'فتح قائمة التنقل'):tr('Menu','القائمة')} title={tr('Menu','القائمة')} onClick={()=>setOpen(value=>!value)}>{floating&&open?<X size={22} aria-hidden="true"/>:<WaveMenuIcon/>}</button>
   {open&&<div id={menuId} className="echo-account-dropdown" role="menu" aria-label={tr('Account','الحساب')} onClick={event=>{if(event.target.closest('a,button'))setOpen(false);}}>
    {user?<a ref={first} role="menuitem" href={dashboard}>{badge||<UserRound size={16} aria-hidden="true"/>}<span>{tr('Dashboard','لوحة التحكم')}</span></a>:<a ref={first} role="menuitem" href="/login"><UserRound size={16} aria-hidden="true"/><span>{tr('Log in','تسجيل الدخول')}</span></a>}
    {user&&<div className="echo-account-menu-divider" role="separator" aria-orientation="horizontal"/>}
