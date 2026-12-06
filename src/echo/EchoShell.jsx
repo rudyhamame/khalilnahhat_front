@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {cloudAsset} from '../lib/cloudAsset';
 import { UserRound, Languages } from 'lucide-react';
 import AccountMenu from './AccountMenu';
+import FloatingPageMenu from './FloatingPageMenu';
 import './headerNav.css';
 import HeaderMiniPlayer from './HeaderMiniPlayer';
 import LanguageOverlay from './LanguageOverlay';
@@ -149,6 +150,7 @@ export default function EchoShell({ lang, user, onLogout, children }) {
           </a>
         </div>
       </footer>}
+      {!assistantOverlay&&<FloatingPageMenu key={current} headerRef={header} path={current} user={user} ar={ar} onLogout={onLogout}/>}
     </div>
   );
 }

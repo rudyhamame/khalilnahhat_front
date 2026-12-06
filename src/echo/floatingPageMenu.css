@@ -1,0 +1,45 @@
+/* One extra scroll step lets the last content clear the button completely. */
+.echo-floating-menu-spacer.has-book,.echo-floating-menu-anchor.has-book{--echo-floating-book-space:62px}
+.echo-floating-menu-spacer{height:calc(88px + var(--echo-floating-book-space,0px) + var(--echo-floating-clearance,0px) + env(safe-area-inset-bottom,0px));flex:none}
+.echo-floating-menu-anchor{
+ --echo-floating-clearance:0px;
+ --echo-floating-bottom:calc(var(--echo-floating-clearance) + max(16px,env(safe-area-inset-bottom,0px)));
+ position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:var(--echo-floating-bottom);z-index:110;
+ display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+}
+.echo-floating-book{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:52px;height:52px;border:1px solid #fff0b8;border-radius:50%;background:linear-gradient(145deg,#ffe49a,#edb84d);color:#18231c;box-shadow:0 6px 24px #0006;font:700 11px/1.2 'Manrope','Noto Sans Arabic',sans-serif;text-decoration:none;animation:echo-floating-book-blink 2.4s ease-in-out infinite}
+.echo-floating-book:hover{background:#ffe49a;color:#18231c;animation:none}
+.echo-floating-book:focus-visible{outline:3px solid #fff;outline-offset:5px;animation:none}
+.echo-floating-menu>.echo-icon-button{
+ display:grid;place-items:center;width:52px;height:52px;padding:0;
+ border:1px solid #fff0b8;border-radius:50%;background:linear-gradient(145deg,#ffe49a,#edb84d);color:#18231c;
+ box-shadow:0 6px 24px #0006,0 0 0 4px #f4c75a26;cursor:pointer;
+}
+.echo-floating-menu>.echo-icon-button:hover,
+.echo-floating-menu>.echo-icon-button:focus-visible,
+.echo-floating-menu>.echo-icon-button[aria-expanded=true]{background:#ffe49a;border-color:#fff3c9;animation:none;transform:none}
+.echo-floating-menu>.echo-icon-button:focus-visible{outline:3px solid #fff;outline-offset:5px}
+@keyframes echo-floating-book-blink{
+ 0%,100%{filter:brightness(1);box-shadow:0 6px 24px #0006,0 0 0 4px #f4c75a26}
+ 50%{filter:brightness(1.2);box-shadow:0 6px 24px #0006,0 0 0 8px #f4c75a18,0 0 26px #f4c75a88}
+}
+.echo-floating-menu .echo-account-dropdown{
+ inset:auto auto calc(100% + 12px + var(--echo-floating-book-space,0px)) 0;width:240px;min-width:0;max-width:calc(100vw - 32px);
+ max-height:calc(100dvh / var(--echo-css-zoom,1) - var(--echo-floating-bottom) - 80px - var(--echo-floating-book-space,0px));
+ overflow-y:auto;overscroll-behavior:contain;transform-origin:bottom left;
+ background:#0d1717;animation:echo-floating-menu-open .18s ease-out;
+}
+.echo-floating-menu .echo-account-dropdown :is(a,button){min-height:44px}
+@keyframes echo-floating-menu-open{
+ from{opacity:0;transform:translateY(10px) scale(.94)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(orientation:portrait){
+ .echo-floating-menu-spacer.has-book,.echo-floating-menu-anchor.has-book{--echo-floating-book-space:52px}
+ .echo-floating-menu-anchor{gap:8px}
+ .echo-floating-book,.echo-floating-menu>.echo-icon-button{width:44px;height:44px}
+ .echo-floating-book{gap:2px;font-size:10px}
+ .echo-floating-book>svg{width:16px;height:16px}
+ .echo-floating-menu>.echo-icon-button>svg{width:19px;height:19px}
+}
+@media(prefers-reduced-motion:reduce){.echo-floating-book,.echo-floating-menu .echo-account-dropdown{animation:none}}

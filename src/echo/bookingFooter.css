@@ -58,7 +58,8 @@ html body .echo .booking-footer-next a:hover{color:#fff}
 
 /* Slides away while scrolling up, back in while scrolling down. */
 .booking-footer,.booking-footer-tab{transition:transform .25s ease}
-.booking-footer.is-hidden,.booking-footer-tab.is-hidden{transform:translateY(110%)}
+/* Include the close tab above the footer and the collapsed tab's bottom offset. */
+.booking-footer.is-hidden,.booking-footer-tab.is-hidden{transform:translateY(calc(100% + 64px));pointer-events:none}
 @media (prefers-reduced-motion:reduce){.booking-footer,.booking-footer-tab{transition:none}}
 
 /* Close button: a tab on the footer's top edge, outside its content area. */
