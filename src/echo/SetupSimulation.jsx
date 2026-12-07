@@ -5,14 +5,14 @@ import SeatingChart,{layoutPlanOf,useSeatingPlan} from './SeatingChart';
 import {GUEST_DRESS_CODES,normalizeGuestDressCode} from './guestWardrobe';
 import './setupSimulation.css';
 import './simulationHeader.css';
-export default function SetupSimulation({items,cart,services=[],event,ar=false,active,draftId}){
+export default function SetupSimulation({items,cart,services=[],event,ar=false,active,draftId,canEditEquipment=false}){
  const tr=(en,arabic)=>ar?arabic:en,canvas=useRef(null),engine=useRef(null),positions=useRef({}),isActive=useRef(active);isActive.current=active;
  const ownedEngines=useRef(new Set()),headerRef=useRef(null);
  useEffect(()=>{const header=headerRef.current,room=header?.parentElement;if(!header||!room)return;const sync=()=>room.style.setProperty('--sim-header-h',header.offsetHeight+'px');sync();const observer=new ResizeObserver(sync);observer.observe(header);return()=>observer.disconnect();},[]);
  useEffect(()=>()=>{for(const release of [...ownedEngines.current])release();engine.current=null;},[]);
  const positionKey=`echo-room-positions:${draftId||'local'}`;
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(positionKey)||'{}');positions.current=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};}catch{positions.current={};}},[positionKey]);
- const savePositions=value=>{try{localStorage.setItem(positionKey,JSON.stringify(value));}catch{/* Positions still last for this visit. */}};
+ useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(positionKey)||'{}');positions.current=canEditEquipment&&saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};}catch{positions.current={};}},[positionKey,canEditEquipment]);
+ const savePositions=value=>{if(!canEditEquipment)return;try{localStorage.setItem(positionKey,JSON.stringify(value));}catch{/* Positions still last for this visit. */}};
  // The room is sized to hold the guest list (stage, dance floor and a seat for everyone) until the visitor types their own size.
  const initialSize=useMemo(()=>recommendedRoomSize(event?.guestCount||0),[]);// eslint-disable-line react-hooks/exhaustive-deps
  const [width,setWidth]=useState(initialSize.width),[depth,setDepth]=useState(initialSize.depth),[selection,setSelection]=useState(null),[error,setError]=useState(''),[status,setStatus]=useState({loading:true,failed:0});
@@ -30,7 +30,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
  useEffect(()=>{engine.current?.djService(djAdded);},[djAdded]);
  const [sceneReady,setSceneReady]=useState(false),[cameraView,setCameraView]=useState('iso');
  const [dragMode,setDragMode]=useState('pan'),panning=dragMode==='pan',panRef=useRef('pan');panRef.current=dragMode;
- useEffect(()=>{engine.current?.pan(dragMode);},[dragMode]);
+ useEffect(()=>{engine.current?.pan(!canEditEquipment&&dragMode==='select'?'pan':dragMode);},[dragMode,canEditEquipment]);
  useEffect(()=>{setTouring(false);},[dragMode]);// choosing Rotate, Move or Select ends the tour
  useEffect(()=>{engine.current?.tour(touring);},[touring,sceneReady]);
  const [researchGeometry]=useState(null);
@@ -65,7 +65,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
    const host=document.createElement('div');host.className='simulation-scene-layer';host.style.opacity='0';canvas.current.append(host);
    import('./setupSimulationEngine').then(({createSetupSimulation})=>{
     if(disposed){host.remove();return;}
-    return createSetupSimulation(host,{width,depth,boundary:researchGeometry,holes:researchHoles,items:chosen,djService:djServiceRef,dressCode:dressCodeRef,names:namesRef,cake:extras.cake,sweetheart:extras.sweetheart,positions:positions.current,onPositionsChange:savePositions,movable:true,ar,grid:false,guests:guestCount,plan:layoutPlan,active:isActive,mode:modeRef,transparentBackground:true,equipmentIndicators:true,backgroundColor:getComputedStyle(host.closest('.echo')).backgroundColor},value=>{if(!disposed)setSelection(value);},value=>{if(!disposed)setStatus(value);});
+    return createSetupSimulation(host,{width,depth,boundary:researchGeometry,holes:researchHoles,items:chosen,djService:djServiceRef,dressCode:dressCodeRef,names:namesRef,cake:extras.cake,sweetheart:extras.sweetheart,positions:positions.current,onPositionsChange:canEditEquipment?savePositions:undefined,movable:canEditEquipment,ar,grid:false,guests:guestCount,plan:layoutPlan,active:isActive,mode:modeRef,transparentBackground:true,equipmentIndicators:true,backgroundColor:getComputedStyle(host.closest('.echo')).backgroundColor},value=>{if(!disposed)setSelection(value);},value=>{if(!disposed)setStatus(value);});
    }).then(value=>{
     if(!value)return;
     const release=()=>{if(ownedEngines.current.delete(release)){value.dispose();host.remove();}};
@@ -86,7 +86,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
   },engine.current?160:0);
   return()=>{disposed=true;clearTimeout(timer);};
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[signature,width,depth,guestCount,planSignature,researchGeometry,researchHoles,retryRoom,positionKey,extras.cake,extras.sweetheart]);
+ },[signature,width,depth,guestCount,planSignature,researchGeometry,researchHoles,retryRoom,positionKey,canEditEquipment,extras.cake,extras.sweetheart]);
  const fitRoom=()=>{engine.current?.reset();setCameraView('iso');};
  const changeView=value=>{setCameraView(value);engine.current?.view(value);};
  const zoom=factor=>{engine.current?.zoom(factor);};
@@ -104,7 +104,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
    <div className="simulation-drag-modes" role="group" aria-label={tr('Drag behavior','طريقة السحب')}>
     <button type="button" aria-pressed={panning} aria-label={tr('Move','تحريك')} title={tr('Move','تحريك')} disabled={!sceneReady} onClick={()=>setDragMode('pan')}><Hand size={20} aria-hidden="true"/></button>
     <button type="button" aria-pressed={dragMode==='rotate'} aria-label={tr('Rotate','دوران')} title={tr('Rotate','دوران')} disabled={!sceneReady} onClick={()=>setDragMode('rotate')}><Rotate3D size={20} aria-hidden="true"/></button>
-    <button type="button" aria-pressed={dragMode==='select'} aria-label={tr('Select objects','تحديد العناصر')} title={tr('Select objects: the camera stays still, click an item to move or rotate it','تحديد العناصر: تبقى الكاميرا ثابتة، انقر على عنصر لتحريكه أو تدويره')} disabled={!sceneReady} onClick={()=>setDragMode('select')}><MousePointer2 size={20} aria-hidden="true"/></button>
+    {canEditEquipment&&<button type="button" aria-pressed={dragMode==='select'} aria-label={tr('Select objects','تحديد العناصر')} title={tr('Select objects: the camera stays still, click an item to move or rotate it','تحديد العناصر: تبقى الكاميرا ثابتة، انقر على عنصر لتحريكه أو تدويره')} disabled={!sceneReady} onClick={()=>setDragMode('select')}><MousePointer2 size={20} aria-hidden="true"/></button>}
    </div>
    <div className="simulation-view-modes" role="group" aria-label={tr('Camera view','منظور الكاميرا')}>
     {[['iso',tr('3D overview','منظور ثلاثي الأبعاد'),Box],['top',tr('From above','من الأعلى'),LayoutGrid],['front',tr('From the front','من الأمام'),RectangleHorizontal]].map(([value,label,Icon])=><button key={value} type="button" aria-pressed={cameraView===value} aria-label={label} title={label} disabled={!sceneReady} onClick={()=>changeView(value)}><Icon size={20} aria-hidden="true"/></button>)}
@@ -118,9 +118,9 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
     <button type="button" aria-label={tr('Zoom in','تكبير')} title={tr('Zoom in','تكبير')} disabled={!sceneReady} onClick={()=>zoom(1/1.2)}><Plus size={20} aria-hidden="true"/></button>
     <button type="button" className="simulation-fit-room" aria-label={tr('Fit room','عرض الغرفة كاملة')} title={tr('Fit room','عرض الغرفة كاملة')} disabled={!sceneReady} onClick={fitRoom}><Focus size={20} aria-hidden="true"/></button>
    </div>
-   <p className="simulation-camera-hint" role="status">{touring?tr('Camera tour · click the room or the camera button to stop','جولة الكاميرا · انقر على الغرفة أو زر الكاميرا للإيقاف'):dragMode==='select'?tr('Select mode · click an item, then drag it to move or use the rotate bar · scroll to zoom','وضع التحديد · انقر على عنصر ثم اسحبه لتحريكه أو استخدم شريط التدوير · مرّر للتقريب'):panning?tr('Drag to move the view · scroll or pinch to zoom · use Select to move items','اسحب للتحريك · مرّر أو اقرص للتقريب'):tr('Drag the room to rotate it · scroll or pinch to zoom · use Select to move items','اسحب الغرفة لتدويرها · مرّر أو اقرص للتقريب · استخدم التحديد لتحريك العناصر')}</p>
+   <p className="simulation-camera-hint" role="status">{touring?tr('Camera tour · click the room or the camera button to stop','جولة الكاميرا · انقر على الغرفة أو زر الكاميرا للإيقاف'):dragMode==='select'?tr('Select mode · click an item, then drag it to move or use the rotate bar · scroll to zoom','وضع التحديد · انقر على عنصر ثم اسحبه لتحريكه أو استخدم شريط التدوير · مرّر للتقريب'):panning?tr('Drag to move the view · scroll or pinch to zoom '+(canEditEquipment?' · use Select to move items':''),'اسحب للتحريك · مرّر أو اقرص للتقريب'):tr('Drag the room to rotate it · scroll or pinch to zoom '+(canEditEquipment?' · use Select to move items':''),'اسحب الغرفة لتدويرها · مرّر أو اقرص للتقريب '+(canEditEquipment?' · استخدم التحديد لتحريك العناصر':''))}</p>
   </div>
-  {selection&&sceneReady&&(()=>{const degrees=Math.round((((selection.rotation||0)*180/Math.PI)%360+360)%360),turnBy=delta=>engine.current?.rotateTo(((degrees+delta)%360)*Math.PI/180);
+  {canEditEquipment&&selection&&sceneReady&&(()=>{const degrees=Math.round((((selection.rotation||0)*180/Math.PI)%360+360)%360),turnBy=delta=>engine.current?.rotateTo(((degrees+delta)%360)*Math.PI/180);
    return <div className="simulation-rotate" role="group" aria-label={tr('Rotate selected item','تدوير العنصر المحدد')}>
     <b>{ar?(selection.nameAr||selection.name):selection.name}</b>
     <button type="button" aria-label={tr('Rotate left 15°','تدوير لليسار 15°')} title={tr('Rotate left 15°','تدوير لليسار 15°')} onClick={()=>turnBy(-15)}><RotateCcw size={18} aria-hidden="true"/></button>
