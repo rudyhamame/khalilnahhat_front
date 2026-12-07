@@ -1,14 +1,23 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
-import {Armchair,Video,MousePointer2,Cake,Crown,RotateCcw,RotateCw,Box,Users,Focus,Hand,LayoutGrid,Minus,Moon,PartyPopper,Plus,RectangleHorizontal,Rotate3D,Sun} from 'lucide-react';
+import {useEffect,useId,useMemo,useRef,useState} from 'react';
+import {Menu,ChevronDown,Armchair,Video,MousePointer2,Cake,Crown,RotateCcw,RotateCw,Box,Users,Focus,Hand,LayoutGrid,Minus,Moon,PartyPopper,Plus,RectangleHorizontal,Rotate3D,Sun} from 'lucide-react';
 import {layoutEquipment,layoutGuests,layoutRoomZones,placeExtras,recommendedRoomSize} from './simulationLayout';
 import SeatingChart,{layoutPlanOf,useSeatingPlan} from './SeatingChart';
 import {GUEST_DRESS_CODES,normalizeGuestDressCode} from './guestWardrobe';
 import './setupSimulation.css';
 import './simulationHeader.css';
+import './simulationOptions.css';
 export default function SetupSimulation({items,cart,services=[],event,ar=false,active,draftId,canEditEquipment=false}){
  const tr=(en,arabic)=>ar?arabic:en,canvas=useRef(null),engine=useRef(null),positions=useRef({}),isActive=useRef(active);isActive.current=active;
  const ownedEngines=useRef(new Set()),headerRef=useRef(null);
- useEffect(()=>{const header=headerRef.current,room=header?.parentElement;if(!header||!room)return;const sync=()=>room.style.setProperty('--sim-header-h',header.offsetHeight+'px');sync();const observer=new ResizeObserver(sync);observer.observe(header);return()=>observer.disconnect();},[]);
+ const [optionsOpen,setOptionsOpen]=useState(false),optionsId=useId(),optionsButton=useRef(null);
+ useEffect(()=>{
+  if(!optionsOpen)return;
+  const outside=event=>{if(!headerRef.current?.contains(event.target))setOptionsOpen(false);};
+  const escape=event=>{if(event.key==='Escape'){event.preventDefault();setOptionsOpen(false);optionsButton.current?.focus();}};
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+ },[optionsOpen]);
+ useEffect(()=>{const header=headerRef.current,room=header?.parentElement;if(!header||!room)return;const sync=()=>{room.style.setProperty('--sim-header-h',header.offsetHeight+'px');room.style.setProperty('--sim-room-h',room.clientHeight+'px');};sync();const observer=new ResizeObserver(sync);observer.observe(header);observer.observe(room);return()=>observer.disconnect();},[]);
  useEffect(()=>()=>{for(const release of [...ownedEngines.current])release();engine.current=null;},[]);
  const positionKey=`echo-room-positions:${draftId||'local'}`;
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(positionKey)||'{}');positions.current=canEditEquipment&&saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};}catch{positions.current={};}},[positionKey,canEditEquipment]);
@@ -91,13 +100,16 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
  const changeView=value=>{setCameraView(value);engine.current?.view(value);};
  const zoom=factor=>{engine.current?.zoom(factor);};
  return <div className="setup-simulation"><div className="simulation-room">
-  <header className="simulation-header" ref={headerRef}>
+  <header className="simulation-header simulation-options-header" ref={headerRef}>
+  <button ref={optionsButton} type="button" className="simulation-options-toggle" aria-expanded={optionsOpen} aria-controls={optionsId} onClick={()=>setOptionsOpen(open=>!open)}><Menu size={19} aria-hidden="true"/><span>{tr('Room options','خيارات الغرفة')}</span><ChevronDown size={15} aria-hidden="true"/></button>
+  <div id={optionsId} className="simulation-options-dropdown" hidden={!optionsOpen} role="group" aria-label={tr('Room options','خيارات الغرفة')} onBlur={event=>{if(!event.currentTarget.parentElement.contains(event.relatedTarget))setOptionsOpen(false);}}>
   <div className="simulation-topbar">
   <div className="simulation-guests-badge" role="status"><Users size={16} aria-hidden="true"/><span><b>{guestCount}</b> {guestCount===1?tr('guest','ضيف'):tr('guests','ضيوف')}</span><a href="/booking#booking-guests">{tr('Change','تغيير')}</a></div>
   <label className="simulation-dress-code"><span>{tr('Guest dress code','ملابس الضيوف')}</span><select value={dressCode} onChange={event=>changeDressCode(event.target.value)}>{GUEST_DRESS_CODES.map(option=><option key={option.id} value={option.id}>{ar?option.ar:option.en}</option>)}</select></label>
   <div className="simulation-extras"><button type="button" aria-pressed={extras.cake} onClick={()=>setExtras(value=>({...value,cake:!value.cake}))}><Cake size={17} aria-hidden="true"/>{extras.cake?tr('Remove cake','إزالة الكعكة'):tr('Add cake','إضافة كعكة')}</button><button type="button" aria-pressed={extras.sweetheart} onClick={()=>setExtras(value=>({...value,sweetheart:!value.sweetheart}))}><Crown size={17} aria-hidden="true"/>{extras.sweetheart?tr('Remove sweetheart table','إزالة طاولة العروسين'):tr('Add sweetheart table','إضافة طاولة العروسين')}</button></div>
   </div>
-  {!seatingOpen&&<button type="button" className="simulation-seating-toggle" onClick={()=>setSeatingOpen(true)}><Armchair size={17} aria-hidden="true"/>{tr('Seating chart','مخطط الجلوس')}</button>}
+  {!seatingOpen&&<button type="button" className="simulation-seating-toggle" onClick={()=>{setSeatingOpen(true);setOptionsOpen(false);}}><Armchair size={17} aria-hidden="true"/>{tr('Seating chart','مخطط الجلوس')}</button>}
+  </div>
   </header>
   <div className="simulation-camera-dock simulation-icon-dock" role="toolbar" aria-orientation="vertical" aria-label={tr('Camera controls','أدوات الكاميرا')}>
    {/* Icons only: every button keeps a text name for screen readers and a tooltip. */}

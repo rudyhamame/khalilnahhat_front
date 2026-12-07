@@ -18,7 +18,7 @@ export function activeGoals(){
 export const bookingGoal=id=>BOOKING_GOALS.find(goal=>goal.id===id)||null;
 // Apply the same gates as the page; keep a saved custom event description visible for correction.
 export const ownTypeApplies=(order,key)=>bookingAtomApplies(order,key);
-export function goalFields(goal){return fields.filter(field=>goal.matches(field.key)&&!['coordinate'].includes(field.type)&&!['event.venue.source','event.venue.sourceId','event.venue.sourceAttribution'].includes(field.key));}
+export function goalFields(goal){return fields.filter(field=>!field.internal&&goal.matches(field.key)&&!['coordinate'].includes(field.type)&&!['event.venue.source','event.venue.sourceId','event.venue.sourceAttribution'].includes(field.key));}
 // Progress of one section, counted from the Data atoms tree (see treeAtoms.js): its atoms that apply, how many are done, which required ones are missing.
 export function goalProgress(order,goal){
  const atoms=treeAtomProgress(order).filter(atom=>atom.equipment?goal.id==='music':goal.matches(atom.key)),missing=effectiveMissing(order).filter(field=>goal.matches(field.key));

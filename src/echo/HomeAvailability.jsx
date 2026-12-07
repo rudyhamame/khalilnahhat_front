@@ -1,17 +1,12 @@
 import BookingCalendarMonth from './BookingCalendarMonth';
 import useBookingAvailability from './useBookingAvailability';
 import {requiredMark,requiredNote,bookingAtomInputProps,bookingAtom,bookingAtomApplies,bookingAtomRange,bookingAtomRequired} from '../lib/bookingAtoms.mjs';
-import {EVENT_PAGE_STEPS,VENUE_LOCATION_PATHS,VENUE_RESET_PATHS,eventScheduleChanges} from '../lib/eventPageModel';
+import {EVENT_PAGE_STEPS,VENUE_RESET_PATHS,eventScheduleChanges,manualVenueChanges} from '../lib/eventPageModel';
 import CanadianPhoneInput from '../components/CanadianPhoneInput';
-import {stepLabel,venueSelectionChanges} from '../lib/bookingFlow.mjs';
+import {stepLabel} from '../lib/bookingFlow.mjs';
 import {fieldName,optionName} from '../lib/eventOrderCore.mjs';
 import EventTypeColumn from './EventTypeColumn';
-import {lazy,Suspense,useEffect,useRef,useState} from 'react';
-import {findVenues} from '../lib/venueSearch';
-import {venueAddressParts} from '../lib/venueAddressParts';
-const VenueMapCanvas=lazy(()=>import('./VenueMapCanvas'));
-import './venueMap.css';
-import {rankVenues} from '../lib/venueLexical';
+import {useEffect,useRef,useState} from 'react';
 import {CalendarDays,ChevronLeft,ChevronRight,RefreshCw,Check,Users,X} from 'lucide-react';
 import {apiRequest} from '../lib/api';
 import {dateKey,torontoToday,draftTimeRange,bookingDayState} from '../lib/bookingCalendar';
@@ -43,14 +38,6 @@ export default function HomeAvailability({lang}){
  const [pending,setPending]=useState(null);
  const [emailText,setEmailText]=useState(null),storedEmail=ctx?.order.customer?.email||'';
  useEffect(()=>{setEmailText(text=>text!==null&&text!==storedEmail?null:text);},[storedEmail]);
- const [mapShown,setMapShown]=useState(false),[manualAddress,setManualAddress]=useState(false);
- const PLACE_PATHS=VENUE_LOCATION_PATHS;
- const venueNow=ctx?.order.event?.venue,pinNow=Number.isFinite(venueNow?.latitude)&&Number.isFinite(venueNow?.longitude);
- // The address can only be set by clicking a search result (or "Can't find the venue address"); an address that already exists without a pin (e.g. from Echo AI) stays editable.
- const addrManualBase=manualAddress||(Boolean(venueNow?.address)&&!pinNow);
- const [venueSearch,setVenueSearch]=useState({open:false,busy:false,error:'',items:[],notFound:false}),venueAbort=useRef(null),venueTimer=useRef(null);
- // If the search is unavailable the visitor can always type the address themselves.
- const addrManual=addrManualBase||Boolean(venueSearch.error);
  // Existing booking-summary and assistant links reveal the appropriate step.
  useEffect(()=>{
   let frame=0;
@@ -77,27 +64,7 @@ export default function HomeAvailability({lang}){
  const ranges=key=>ready&&Number(key.slice(0,4))===year?(state.data.days[key]||[]):null;
  const stateOf=key=>bookingDayState(key,state,year,today);
  const statusLabel=key=>({unknown:tr('Unavailable','غير متاح'),past:tr('Past date','تاريخ سابق'),booked:tr('Booked all day','محجوز طوال اليوم'),free:tr('Available','متاح')}[stateOf(key)]);
- // The search uses every VENUE input (name, street address, city, postal code), so an address finds places too. With no match the visitor completes the address by hand.
- const searchVenue=(key,value,manual=addrManual)=>{
-  setMapShown(false);clearTimeout(venueTimer.current);venueAbort.current?.abort();
-  const venue={...(ctx?.order.event?.venue||{}),[key]:value};
-  const query=(manual?['name','address','city','postalCode']:['name']).map(part=>String(venue[part]||'').trim()).filter(Boolean).join(', ');
-  if(query.length<3){setVenueSearch({open:false,busy:false,error:'',items:[],notFound:false});return;}
-  setVenueSearch({open:true,busy:true,error:'',items:[],notFound:false});
-  venueTimer.current=setTimeout(async()=>{
-   const controller=new AbortController();venueAbort.current=controller;
-   try{
-    let found=await findVenues(query,{token:ctx.token,signal:controller.signal,scope:'gta'});
-    if(!found.length&&!controller.signal.aborted)found=await findVenues(query,{token:ctx.token,signal:controller.signal});
-    if(controller.signal.aborted)return;
-    const ranked=rankVenues(found,query);const items=ranked;
-    setVenueSearch({open:true,busy:false,error:'',items,notFound:false});
-   }catch(error){if(!controller.signal.aborted)setVenueSearch({open:true,busy:false,error:error.message||'',items:[],notFound:false});}
-  },450);
- };
- useEffect(()=>()=>{clearTimeout(venueTimer.current);venueAbort.current?.abort();},[]);
- const uniqueVenues=items=>{const seen=new Set();return items.filter(item=>{const parts=venueAddressParts(item),key=[parts.name,parts.street].map(part=>String(part||'').toLowerCase().replace(/\s+/g,' ').trim()).join('|');if(seen.has(key))return false;seen.add(key);return true;});};
- const chooseVenue=item=>{setMapShown(true);setManualAddress(false);const parts=venueAddressParts(item);venueSelectionChanges(item).forEach(({path,value})=>ctx.setField(path,path==='event.venue.address'&&parts.street?parts.street:path==='event.venue.postalCode'&&!value&&parts.postalCode?parts.postalCode:path==='event.venue.city'&&!value&&parts.city?parts.city:value));setVenueSearch({open:false,busy:false,error:'',items:[],notFound:false});};
+ const editVenue=(key,value)=>ctx?.editDraft(manualVenueChanges(key,value));
  // Guest and account drafts share the same loading/conflict guard.
  const canEdit=Boolean(ctx?.draftEditable),signedIn=Boolean(ctx?.signedIn),choices=contactChoices({email:ctx?.order.customer?.email,phone:ctx?.order.customer?.phone});
  const editNote=ctx?.pendingRequest?'':!ctx?.cloudReady?tr('Loading your saved draft…','جارٍ تحميل مسودتك…'):!canEdit?tr('This draft changed elsewhere. Reload it from the Booking summary.','تغيّرت المسودة في مكان آخر. أعد تحميلها من ملخص الحجز.'):'';
@@ -204,31 +171,21 @@ export default function HomeAvailability({lang}){
  const updatePersonal={disabled:refreshing,run:async()=>{if(!signedIn){document.querySelector('[data-booking-field="customer.firstName"]')?.focus();return;}const refresh=ctx?.importAccountDetails||ctx?.auth?.onRefreshAccount;if(!refresh)return;setRefreshing(true);try{await refresh({manual:true});}catch{/* The form keeps what it shows. */}finally{setRefreshing(false);}}};
  const resetEvent=stepReset(tr('event type','نوع الفعالية'),EVENT_PAGE_STEPS.occasion);
  const resetGuests=stepReset(tr('guest count','عدد الضيوف'),EVENT_PAGE_STEPS.guests);
- const resetVenue=stepReset(tr('venue','المكان'),VENUE_RESET_PATHS,()=>{setMapShown(false);setManualAddress(false);setVenueSearch({open:false,busy:false,error:'',items:[],notFound:false});});
+ const resetVenue=stepReset(tr('venue','المكان'),VENUE_RESET_PATHS);
  const resetDate={disabled:!canEdit||!(sharedDate||sharedStart||sharedEnd),run:()=>setPending({title:tr('Reset date & time?','إعادة تعيين التاريخ والوقت؟'),text:tr('You can choose another day afterwards.','يمكنك اختيار يوم آخر بعد ذلك.'),apply:clearDay})};
  // Signed-out visitors see the page blurred behind a sign in / create account prompt.
  const guestFields=(<div id="booking-guests" className="avail-guests-row"><span className="avail-kicker"><FieldCode k="event.guestCount"/>{tr('GUESTS','الضيوف')+requiredMark('event.guestCount')}</span><label className="event-type-guests"><Users size={17} strokeWidth={1.6} aria-hidden="true"/><input {...bookingAtomInputProps('event.guestCount',ctx?.order)} type="number" inputMode="numeric" disabled={!canEdit} placeholder={tr('Number of guests','عدد الضيوف')+requiredMark('event.guestCount')} aria-label={tr('Number of guests','عدد الضيوف')+requiredNote('event.guestCount',ar)} value={ctx?.order.event?.guestCount??''} onChange={event=>{const raw=event.target.value;ctx?.setField('event.guestCount',raw===''?null:Number(raw));}}/></label></div>);
  const venueFields=(<div className="avail-venue-fields" role="group" aria-label={fieldName('event.venue.name',ar)}>
       <span className="avail-kicker"><FieldCode code={bookingAtomRange(EVENT_PAGE_STEPS.venue)}/>{tr('VENUE','المكان')}</span>
-      {[['name',fieldName('event.venue.name',ar)+requiredMark('event.venue.name'),'organization'],['address',tr('Street address','العنوان')+requiredMark('event.venue.address'),'street-address']].map(([key,label,auto])=><Clearable key={key} clear={key==='name'&&canEdit?()=>{ctx?.editDraft([{path:'event.venue.name',value:null},...(pinNow?PLACE_PATHS.map(path=>({path,value:null})):[])]);setMapShown(false);setVenueSearch({open:false,busy:false,error:'',items:[],notFound:false});}:null} show={Boolean(ctx?.order.event?.venue?.name)} label={tr('Clear venue name','مسح اسم المكان')}><input data-booking-field={'event.venue.'+key} type="text" autoComplete={auto} maxLength={key==='postalCode'?7:bookingAtom('event.venue.'+key).maxLength} pattern={key==='postalCode'?'[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]':undefined} disabled={!canEdit} placeholder={label} aria-label={label} value={ctx?.order.event?.venue?.[key]??''} onChange={event=>{if(key==='name'){/* A typed address is never wiped; only an address that came from a picked result goes when the name changes. */ctx?.editDraft([{path:'event.venue.name',value:event.target.value||null},...(pinNow?PLACE_PATHS.map(path=>({path,value:null})):[])]);searchVenue('name',event.target.value,addrManual);}else ctx?.setField('event.venue.'+key,event.target.value||null);}}/></Clearable>)}
+      {[['name',fieldName('event.venue.name',ar)+requiredMark('event.venue.name'),'organization'],['address',tr('Street address','العنوان')+requiredMark('event.venue.address'),'street-address']].map(([key,label,auto])=><Clearable key={key} clear={key==='name'&&canEdit?()=>editVenue('name',null):null} show={Boolean(ctx?.order.event?.venue?.name)} label={tr('Clear venue name','مسح اسم المكان')}><input data-booking-field={'event.venue.'+key} type="text" autoComplete={auto} maxLength={key==='postalCode'?7:bookingAtom('event.venue.'+key).maxLength} pattern={key==='postalCode'?'[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]':undefined} disabled={!canEdit} placeholder={label} aria-label={label} value={ctx?.order.event?.venue?.[key]??''} onChange={event=>editVenue(key,event.target.value||null)}/></Clearable>)}
       <input {...bookingAtomInputProps('event.venue.addressDetails',ctx?.order)} type="text" autoComplete="off" disabled={!canEdit} placeholder={tr('Unit # or any extra info','رقم الوحدة أو أي معلومات إضافية')} aria-label={tr('Unit number or any extra info (optional)','رقم الوحدة أو أي معلومات إضافية (اختياري)')} value={ctx?.order.event?.venue?.addressDetails??''} onChange={event=>ctx?.setField('event.venue.addressDetails',event.target.value||null)}/>
-      <div className="avail-venue-pair">{[['city',fieldName('event.venue.city',ar)+requiredMark('event.venue.city')],['postalCode',fieldName('event.venue.postalCode',ar)+requiredMark('event.venue.postalCode')]].map(([key,label])=><input key={key} data-booking-field={'event.venue.'+key} type="text" autoComplete={key==='city'?'address-level2':'postal-code'} maxLength={key==='postalCode'?7:bookingAtom('event.venue.'+key).maxLength} pattern={key==='postalCode'?'[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]':undefined} disabled={!canEdit} placeholder={label} aria-label={label} value={ctx?.order.event?.venue?.[key]??''} onChange={event=>ctx?.setField('event.venue.'+key,event.target.value||null)}/>)}</div>
+      <div className="avail-venue-pair">{[['city',fieldName('event.venue.city',ar)+requiredMark('event.venue.city')],['postalCode',fieldName('event.venue.postalCode',ar)+requiredMark('event.venue.postalCode')]].map(([key,label])=><input key={key} data-booking-field={'event.venue.'+key} type="text" autoComplete={key==='city'?'address-level2':'postal-code'} maxLength={key==='postalCode'?7:bookingAtom('event.venue.'+key).maxLength} pattern={key==='postalCode'?'[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z] ?[0-9][ABCEGHJ-NPRSTV-Zabceghj-nprstv-z][0-9]':undefined} disabled={!canEdit} placeholder={label} aria-label={label} value={ctx?.order.event?.venue?.[key]??''} onChange={event=>editVenue(key,event.target.value||null)}/>)}</div>
       <input type="text" autoComplete="address-level1" aria-label={fieldName('event.venue.province',ar)} placeholder={fieldName('event.venue.province',ar)} value={ctx?.order.event?.venue?.province||''} readOnly/>
       <label className="avail-venue-country"><input type="text" autoComplete="country-name" aria-label={fieldName('event.venue.country',ar)} placeholder={fieldName('event.venue.country',ar)} value={ctx?.order.event?.venue?.country||''} readOnly/></label>
 
       <select {...bookingAtomInputProps('event.venue.setting',ctx?.order)} aria-label={tr('Indoor or outdoor','داخلي أو خارجي')+requiredNote('event.venue.setting',ar)} disabled={!canEdit} value={ctx?.order.event?.venue?.setting||''} onChange={event=>ctx?.setField('event.venue.setting',event.target.value||null)}><option value="" disabled>{tr('Indoor or outdoor','داخلي أو خارجي')+requiredMark('event.venue.setting')}</option>{bookingAtom('event.venue.setting').options.map(option=><option key={option} value={option}>{optionName('event.venue.setting',option,ar)}</option>)}</select>
-      {venueSearch.notFound&&<p className="avail-venue-hint" role="status">{tr('No matching place found. Complete the address manually.','لم يتم العثور على مكان مطابق. أكمل العنوان يدوياً.')}</p>}
-     </div>);
- // Venue suggestions take the place of the step's paragraph while a search is open.
- const venueResults=(<div className="avail-venue-dropdown is-inline" role="region" aria-label={tr('Venue suggestions','اقتراحات الأماكن')} aria-live="polite">
-       {venueSearch.busy?<p className="avail-venue-note" role="status"><i aria-hidden="true"/>{tr('Searching venues…','جارٍ البحث عن الأماكن…')}</p>:venueSearch.error?<p className="avail-venue-note" role="alert">{venueSearch.error}</p>:!venueSearch.items.length?<p className="avail-venue-note">{tr('No matching places found. Try a shorter name, or use the button below to enter the address yourself.','لا توجد نتائج مطابقة. جرّب اسماً أقصر، أو استخدم الزر في الأسفل لإدخال العنوان بنفسك.')}</p>:null}
-       <ul className="avail-venue-grid">{uniqueVenues(venueSearch.items).map((item,index)=><li key={item.id||item.sourceId||`${item.name}|${item.address}`} style={{'--i':index+1}}><button type="button" onClick={()=>chooseVenue(item)}>{(()=>{const p=venueAddressParts(item);return <><strong>{p.name}</strong><span className="avail-venue-lines">{[p.street,p.cityProvince,p.postalCountry].filter(Boolean).map(line=><span key={line}>{line}</span>)}</span></>;})()}</button></li>)}</ul><footer className="avail-venue-footer"><button type="button" onClick={()=>{setManualAddress(true);setMapShown(false);setVenueSearch({open:false,busy:false,error:'',items:[],notFound:false});requestAnimationFrame(()=>shell.current?.querySelector('[data-booking-field="event.venue.address"]')?.focus());}}><strong>{tr('Can’t find the venue address','لا أجد عنوان المكان')}</strong><span className="avail-venue-lines"><span>{tr('Click here and type the address yourself.','اضغط هنا واكتب العنوان بنفسك.')}</span></span></button></footer></div>);
 
- // After a venue is chosen the map replaces the results, with the pin and the address on it.
- const chosen=ctx?.order.event?.venue,hasPin=Number.isFinite(chosen?.latitude)&&Number.isFinite(chosen?.longitude);
- const pinned=hasPin?[{...chosen,venueType:'other',source:chosen.source||'manual'}]:[];
- const venueMapView=(<div className="booking-venue-mapview"><Suspense fallback={<p className="booking-venue-mapnote" role="status">{tr('Loading venue map…','جارٍ تحميل الخريطة…')}</p>}><VenueMapCanvas items={pinned} searchResults={[]} selected={pinned[0]} draft={null} picking={false} focusZoom={15} onPick={()=>{}} onSelect={()=>{}} onCenter={()=>{}}/></Suspense>
-  <div className="booking-venue-pincard" role="status"><strong>{chosen?.name}</strong><span>{[chosen?.address,chosen?.city,chosen?.postalCode].filter(Boolean).join(', ')}</span></div></div>);
+     </div>);
  const order=ctx?.order||{},event=order.event||{};
 // Edit: scroll to the step that owns the field and focus its first control.
  return <section id="availability" ref={shell} className="echo-section home-availability booking-journey" aria-label={tr('Plan your event','خطط لفعاليتك')} dir={ar?'rtl':'ltr'}>
@@ -261,8 +218,8 @@ export default function HomeAvailability({lang}){
     {guestFields}
     <p className="booking-field-hint">{tr('A best estimate is fine for now.','يكفي تقدير تقريبي حالياً.')}</p>
    </BookingStep>
-   <BookingStep number={5} onReset={resetVenue} resetLabel={resetLabel} title={tr('Set the scene.','أخبرنا عن المكان.')} cardTitle={<>{tr('Where is it happening?','أين ستقام الفعالية؟')}</>} copy={mapShown&&hasPin?venueMapView:tr('Tell us where to bring the experience. The address and indoor or outdoor setting help us plan delivery and equipment. Type the venue name to search, or enter the address yourself.','أخبرنا أين تريد إقامة الفعالية. يساعدنا العنوان وما إذا كان المكان داخلياً أو خارجياً على تخطيط النقل والتجهيزات. اكتب اسم المكان للبحث، أو أدخل العنوان بنفسك.')}>
-    <div id="booking-venue">{venueFields}{venueSearch.open&&venueResults}
+   <BookingStep number={5} onReset={resetVenue} resetLabel={resetLabel} title={tr('Set the scene.','أخبرنا عن المكان.')} cardTitle={<>{tr('Where is it happening?','أين ستقام الفعالية؟')}</>} copy={tr('Enter the venue name and address below. The address and indoor or outdoor setting help us plan delivery and equipment.','أدخل اسم المكان وعنوانه أدناه. يساعدنا العنوان وما إذا كان المكان داخلياً أو خارجياً على تخطيط النقل والتجهيزات.')}>
+    <div id="booking-venue">{venueFields}
     </div>
    </BookingStep>
 

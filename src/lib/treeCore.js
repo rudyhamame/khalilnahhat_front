@@ -1,10 +1,10 @@
 // The pure part of the services tree (no React, no network). It is the one place that knows the special ids, how equipment links to a
 // service, which booking steps exist, and how the tree is laid out. Plain modules (next-step logic, section lists) and the admin read it
 // here; lib/tree.js feeds it whenever the catalogue loads or changes.
-import {contract} from './eventOrderCore.mjs';
+import {contract,registerServiceChoiceFields} from './eventOrderCore.mjs';
 import {ATOM_KEYS,fieldCode,bookingTreeSource,bookingTreeAtomMounted,bookingTreeStepMounted} from './bookingAtoms.mjs';
 
-// DJ and MC retain their dedicated atoms; typed offerings share the additional-services atom, and legacy categories feed rentals.
+// Every service has its own decision atom; legacy equipment categories feed rentals.
 export const DJ_ID='dj',MC_ID='mc';
 // Ids the admin can pick for a new service (the others are made from the name).
 export const KNOWN_SERVICE_IDS=Object.freeze([DJ_ID,MC_ID,'rental']);
@@ -42,7 +42,7 @@ export function setTreeSteps(next){steps=next;}
 // The catalogue behind the steps (services and equipment), kept beside them so plain modules can read the whole tree.
 let data={catalog:[],equipment:[]};
 export const treeData=()=>data;
-export function setTreeData(next){data={catalog:next.catalog||[],equipment:next.equipment||[]};}
+export function setTreeData(next){data={catalog:next.catalog||[],equipment:next.equipment||[]};registerServiceChoiceFields(data.catalog);}
 
 // ---- Data atoms: every atom of the booking is a node of the tree, identified by its id (the field path), with the step it lives in
 // and the branch of the tree that feeds it. The booking and the admin map both read the atoms from here.

@@ -14,6 +14,11 @@ export const EVENT_PAGE_STEPS=Object.freeze({
 });
 export const VENUE_LOCATION_PATHS=['event.venue.address','event.venue.city','event.venue.postalCode','event.venue.province','event.venue.country','event.venue.addressDetails','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution'];
 export const VENUE_RESET_PATHS=[...new Set([...EVENT_PAGE_STEPS.venue,...VENUE_LOCATION_PATHS])];
+// Manual edits preserve the rest of the address and discard any old search pin.
+export function manualVenueChanges(key,value){
+ if(!['name','address','city','postalCode'].includes(key))return [];
+ return [{path:`event.venue.${key}`,value:value||null},...['latitude','longitude','source','sourceId','sourceAttribution'].map(key=>({path:`event.venue.${key}`,value:null}))];
+}
 // Field definitions and codes come from the shared booking contracts.
 export const eventPageField=bookingAtom;
 export function eventPageSummary(order,ar=false){

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {aiFields,fields,createEventOrder,getPath,aiOrderContext,orderFromContext,applyOrderPatch} from './eventOrderCore.mjs';
-import {EVENT_PAGE_STEPS,VENUE_RESET_PATHS,eventPageSummary,eventScheduleChanges} from './eventPageModel.js';
+import {EVENT_PAGE_STEPS,VENUE_RESET_PATHS,eventPageSummary,eventScheduleChanges,manualVenueChanges} from './eventPageModel.js';
 import {bookingFieldValue} from './bookingPresentation.js';
 import {sectionLines,submittedSectionLines} from './bookingReviewModel.js';
 import {bookingGoal} from './bookingGoals.js';
@@ -9,6 +9,17 @@ import {prepareBookingDraftEdit} from './bookingDraftEdits.js';
 import {bookingDraftSummary} from './bookingDraftSummary.js';
 
 function sample(){const order=createEventOrder();Object.assign(order.event,{type:'other',title:'Community night',date:'2027-06-12',startTime:'19:00',endTime:'01:00',guestCount:120});Object.assign(order.event.venue,{name:'Saved venue',address:'123 Test St',city:'Toronto',postalCode:'M5V 1A1',addressDetails:'Unit 4',setting:'both'});return order;}
+test('manual venue edits keep the other address fields and clear stale search metadata',()=>{
+ for(const key of ['name','address','city','postalCode']){
+  const order=sample();Object.assign(order.event.venue,{latitude:43.65,longitude:-79.38,source:'osm',sourceId:'old-pin',sourceAttribution:'Old search result'});
+  const value={name:'New venue',address:'456 Test St',city:'Ottawa',postalCode:'K1A 0B1'}[key];
+  const result=prepareBookingDraftEdit(order,manualVenueChanges(key,value),{source:'manual'});
+  assert.deepEqual(result.rejectedFields,[]);assert.equal(result.order.event.venue[key],value);
+  for(const other of ['name','address','city','postalCode','addressDetails','setting'].filter(other=>other!==key))assert.equal(result.order.event.venue[other],order.event.venue[other]);
+  for(const metadata of ['latitude','longitude','source','sourceId','sourceAttribution'])assert.equal(result.order.event.venue[metadata],null);
+ }
+ assert.deepEqual(manualVenueChanges('setting','both'),[]);
+});
 test('every Event-page atom exists once in the contract; other event facts have an explicit owner',()=>{
  const keys=Object.values(EVENT_PAGE_STEPS).flat();assert.equal(new Set(keys).size,keys.length);
  for(const key of keys)assert.ok(fields.some(field=>field.key===key),key);

@@ -4,10 +4,12 @@ import {isServiceOffering,customServiceOfferings,serviceOfferingAtom} from './se
 import {stepsOf,setTreeData,setTreeSteps} from './treeCore.js';
 import {rentalServices} from './numberedRentalCatalog.js';
 import {withRentalAtoms} from '../echo/docs/bookingAtomTree.js';
-import {applyBookingRules,createEventOrder,normalizeEventOrder,validateEventOrder,validValue,fields} from './eventOrderCore.mjs';
+import {applyBookingRules,createEventOrder,normalizeEventOrder,validateEventOrder,validValue,fields,updateOrderField} from './eventOrderCore.mjs';
 import {fieldCode} from './bookingAtoms.mjs';
 import {treeAtomProgress} from './treeAtoms.js';
 import {bookingFieldValue} from './bookingPresentation.js';
+import {sectionLines,submittedSectionLines} from './bookingReviewModel.js';
+import {bookingGoal} from './bookingGoals.js';
 import {hasBookingServices} from './bookingFlow.mjs';
 const offering={id:'photo-booth',kind:'service',serviceType:'offering',name:'Photo booth',nameAr:'كشك تصوير',isActive:true};
 const category={id:'sound',kind:'service',name:'Sound',isActive:true};
@@ -16,20 +18,24 @@ test('service offerings mount Echo services without becoming rental categories',
  assert.deepEqual(customServiceOfferings([category,offering,{...offering,id:'hidden',isActive:false}]),[offering]);
  assert.equal(stepsOf([offering]).rental,false);assert.equal(stepsOf([offering]).custom,true);assert.equal(hasBookingServices(stepsOf([offering])),true);
  assert.deepEqual(rentalServices([category,offering]),[category]);
- assert.equal(serviceOfferingAtom('dj'),'music.djRequested');assert.equal(serviceOfferingAtom('mc'),'music.mcRequested');assert.equal(serviceOfferingAtom(offering.id),'music.additionalServices');
+ assert.equal(serviceOfferingAtom('dj'),'music.djRequested');assert.equal(serviceOfferingAtom('mc'),'music.mcRequested');assert.equal(serviceOfferingAtom(offering.id),'music.serviceChoices.photo-booth.requested');
 });
-test('catalogue choices, atom rules, saved order and review read the same service selection',()=>{
- const key='music.additionalServices',catalog=[offering,category],field=fields.find(row=>row.key===key),order=createEventOrder();
- order.music.additionalServices=[offering.id];setTreeData({catalog,equipment:[]});setTreeSteps(stepsOf(catalog));
+test('each catalogue service has its own persisted boolean and section in every review',()=>{
+ const second={...offering,id:'event-coordination',name:'Event Coordination',bookingSection:4,hasBookingDetails:true},catalog=[{...offering,bookingSection:5},second,category];
+ setTreeData({catalog,equipment:[]});setTreeSteps(stepsOf(catalog));
  try{
-  const atom=withRentalAtoms({catalog}).find(step=>step.code==='03').sections.find(section=>section.code==='03.05').atoms[0];
-  assert.equal(atom.key,key);assert.equal(fieldCode(key),'03.05.01');assert.deepEqual(atom.choices,[{value:'photo-booth',label:'Photo booth'}]);
-  assert.deepEqual(normalizeEventOrder(order).music.additionalServices,['photo-booth']);assert.deepEqual(validateEventOrder(order),[]);
-  assert.equal(bookingFieldValue(order,key,false),'Photo booth');assert.equal(bookingFieldValue(order,key,true),'كشك تصوير');
-  applyBookingRules({[key]:{required:true}});assert.equal(treeAtomProgress(order).find(atom=>atom.key===key).required,true);assert.equal(treeAtomProgress(order).find(atom=>atom.key===key).done,true);
-  order.music.additionalServices=[];assert.equal(treeAtomProgress(order).find(atom=>atom.key===key).done,false);
-  setTreeSteps(stepsOf([]));assert.ok(!treeAtomProgress(order).some(atom=>atom.key===key),'Unpublished service branches are unmounted');
-  assert.equal(validValue(field,['<script>']),false);assert.equal(validValue(field,['photo-booth','photo-booth']),false);
+  const key=serviceOfferingAtom(second.id),field=fields.find(row=>row.key===key);let order=createEventOrder();
+  const tree=withRentalAtoms({catalog}).find(step=>step.code==='03');
+  assert.equal(tree.sections.find(section=>section.code==='03.04').title,'Event Coordination');assert.equal(fieldCode(key),'03.04.01');assert.equal(fieldCode(serviceOfferingAtom(offering.id)),'03.05.01');
+  assert.ok(!tree.sections.some(section=>section.atoms.some(atom=>atom.key==='music.additionalServices')));
+  order=updateOrderField(order,key,false);assert.equal(normalizeEventOrder(order).music.serviceChoices[second.id].requested,false);assert.equal(treeAtomProgress(order).find(atom=>atom.key===key).done,true);
+  assert.equal(bookingFieldValue(order,key,false),'No');assert.equal(validValue(field,'yes'),false);
+  order=updateOrderField(order,key,true);order=updateOrderField(order,`music.serviceChoices.${second.id}.details`,'Manage the vendors');
+  assert.deepEqual(validateEventOrder(order),[]);assert.equal(order.music.serviceChoices[second.id].section,'03.04');
+  for(const review of [sectionLines,submittedSectionLines]){const {lines}=review(order,bookingGoal('music'),false);const row=lines.find(row=>row.key===key);assert.equal(row.label,'Event Coordination');assert.equal(row.value,'Yes');assert.ok(lines.some(row=>row.key===`music.serviceChoices.${second.id}.details`));assert.ok(!lines.some(row=>row.key==='music.additionalServices'));}
+  applyBookingRules({[key]:{required:true}});assert.equal(treeAtomProgress(order).find(atom=>atom.key===key).required,true);
+  const legacy=createEventOrder();delete legacy.music.serviceChoices;legacy.music.additionalServices=[second.id];assert.equal(normalizeEventOrder(legacy).music.serviceChoices[second.id].requested,true);
+  setTreeData({catalog:[],equipment:[]});setTreeSteps(stepsOf([]));const rows=submittedSectionLines(order,bookingGoal('music'),false).lines;assert.equal(rows.find(row=>row.key===key).code,'03.04.01');assert.equal(rows.find(row=>row.key===key).value,'Yes');
  }finally{applyBookingRules({});setTreeData({catalog:[],equipment:[]});setTreeSteps({dj:true,mc:true,rental:true});}
 });
 

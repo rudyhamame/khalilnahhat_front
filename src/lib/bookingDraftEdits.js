@@ -1,4 +1,4 @@
-import {aiFields,isLockedField,isAiEditableField,futureEventPatch,decodePatchValue,validValue,applyOrderPatch,getPath,updateOrderField,formatPostalCode} from './eventOrderCore.mjs';
+import {orderField,aiFields,isLockedField,isAiEditableField,futureEventPatch,decodePatchValue,validValue,applyOrderPatch,getPath,updateOrderField,formatPostalCode} from './eventOrderCore.mjs';
 import {resolveDraftEquipment} from './draftEquipment.js';
 import {reconcileEquipmentServices} from './rentalCatalog.js';
 
@@ -24,7 +24,7 @@ export function protectDraftPatch(base,current,patch){
 export function prepareBookingDraftEdit(order,patch,{catalog=[],equipment=[],source='ai',now=new Date()}={}){
  const rejectedFields=[],values=new Map();
  for(const change of Array.isArray(patch)?patch:[]){
-  const field=aiFields.find(field=>field.key===change?.path);
+  const field=orderField(change?.path);
   const raw=field?decodePatchValue(field,change.value):undefined;
   const value=field?.key==='event.venue.postalCode'?formatPostalCode(raw):field?.key==='additional.voucherCode'&&typeof raw==='string'?raw.trim().toUpperCase():raw;
   if(!field||isLockedField(field.key)||(source==='ai'&&!isAiEditableField(field.key))||!validValue(field,value)){rejectedFields.push(String(change?.path||'unknown'));continue;}

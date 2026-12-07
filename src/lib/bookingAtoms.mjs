@@ -1,5 +1,5 @@
 import atomContract from './contracts/booking-atoms.json' with {type:'json'};
-import {fields,getPath,isAnswered,missingOrderFields} from './eventOrderCore.mjs';
+import {fields,getPath,isAnswered,missingOrderFields,orderField,serviceChoiceFields} from './eventOrderCore.mjs';
 
 const byKey=new Map(fields.map(field=>[field.key,field]));
 export const BOOKING_TREE=atomContract;
@@ -9,13 +9,13 @@ export const rentalEquipmentCode=(position)=>`${atomContract.rentalEquipment.sec
 export const bookingTreeViewerName=(key,ar=false)=>atomContract.viewerNames?.[key]?.[ar?1:0]||null;
 export const BOOKING_TREE_STEPS=Object.freeze(atomContract.steps.map(step=>Object.freeze({...step})));
 export const bookingTreeStepForField=key=>atomContract.ownership[key]?.step||atomContract.pathOwners.find(([prefix])=>key?.startsWith(prefix))?.[1]||'additional';
-export const bookingTreeSource=key=>{const {branch='client',ref=''}=atomContract.ownership[key]||{};return {branch,ref};};
+export const bookingTreeSource=key=>{const {branch='client',ref=''}=atomContract.ownership[key]||{};return key?.startsWith('music.serviceChoices.')?{branch:'services',ref:key.split('.')[2]}:{branch,ref};};
 export const bookingTreeStepMounted=(code,available)=>{const step=BOOKING_TREE_STEPS.find(step=>Number(step.code)===Number(code));return !step?.requiresAny||step.requiresAny.some(id=>Boolean(available[id]));};
 export const bookingTreeAtomMounted=(code,available)=>{const section=atomContract.sectionDefinitions.find(section=>section.code===String(code).split('.').slice(0,2).join('.'));return !section?.requiresAny||section.requiresAny.some(id=>Boolean(available[id]));};
 export const BOOKING_ATOM_SECTIONS=Object.freeze(atomContract.sections.map(([code,keys])=>Object.freeze({...atomContract.sectionDefinitions.find(section=>section.code===code),code,keys:Object.freeze([...keys])})));
 const codes=Object.fromEntries(BOOKING_ATOM_SECTIONS.flatMap(section=>section.keys.map((key,index)=>[key,`${section.code}.${String(index+1).padStart(2,'0')}`])));
 export const ATOM_KEYS=Object.freeze(Object.keys(codes));
-export const fieldCode=key=>codes[key]||'';
+export const fieldCode=key=>codes[key]||serviceChoiceFields().find(field=>field.key===key)?.code||'';
 export function bookingAtomRange(keys){
  const values=keys.map(fieldCode).filter(Boolean);
  if(!values.length)return '';
@@ -25,10 +25,10 @@ export function bookingAtomRange(keys){
 export const sectionCode=key=>fieldCode(key).split('.').slice(0,2).join('.');
 export const bookingSectionAtoms=code=>BOOKING_ATOM_SECTIONS.find(section=>section.code===code)?.keys||[];
 // The " *" shown after a question: present only while the atom is required (admin rules included).
-export const requiredMark=key=>byKey.get(key)?.required?' *':'';
-export const requiredNote=(key,ar=false)=>byKey.get(key)?.required?(ar?' (مطلوب)':' (required)'):'';
+export const requiredMark=key=>(byKey.get(key)||orderField(key))?.required?' *':'';
+export const requiredNote=(key,ar=false)=>(byKey.get(key)||orderField(key))?.required?(ar?' (مطلوب)':' (required)'):'';
 export function bookingAtom(key){
- const field=byKey.get(key);
+ const field=byKey.get(key)||orderField(key);
  if(!field)throw new Error(`Unknown booking atom: ${key}`);
  return field;
 }

@@ -5,3 +5,5 @@
 .unavailable-echo-services{box-sizing:border-box;width:100%;max-width:1280px;margin:24px auto;padding-inline:var(--echo-viewport-gutter,16px);display:grid;gap:12px}
 .additional-service-unavailable{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid #d6b27855;border-radius:14px;font-size:13px;overflow-wrap:anywhere;color:#eef5f0}.additional-service-unavailable button{flex:none;min-height:44px;padding:8px 12px;background:none;color:inherit;border:1px solid #d6b27855;border-radius:8px;cursor:pointer}
 @media(max-width:440px){.additional-service-unavailable{flex-wrap:wrap}}
+
+.offered-service-details{display:grid;gap:10px;margin-top:18px;min-width:0}.offered-service-details>span{display:flex;align-items:center;gap:10px}.offered-service-details textarea{width:100%;max-width:100%;min-height:120px;padding:14px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff09;color:inherit;font:inherit;resize:vertical}

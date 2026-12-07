@@ -1,5 +1,5 @@
 import {BOOKING_TREE_STEPS,BOOKING_ATOM_SECTIONS,bookingAtom,bookingAtomInputProps,fieldCode} from '../../lib/bookingAtoms.mjs';
-import {customServiceOfferings} from '../../lib/serviceOfferings.js';
+import {serviceOfferingSections} from '../../lib/serviceOfferings.js';
 import {numberedRentalCatalog,rentalEquipmentCodes} from '../../lib/numberedRentalCatalog.js';
 import {fieldName,optionName,isAiEditableField} from '../../lib/eventOrderCore.mjs';
 
@@ -18,7 +18,7 @@ export function withRentalAtoms({catalog=[],equipment=[]}={}){
  const atoms=categories.flatMap(service=>service.equipment.map(item=>({service,item}))).filter(({item},index,all)=>all.findIndex(row=>row.item.id===item.id)===index).map(({service,item})=>({key:`equipment:${service.id}:${item.id}`,code:codes.get(item.id),name:item.name,type:'number',required:false,aiEditable:false,input:{min:0,max:item.availableQuantity},choices:[]}));
  // Every equipment item joins the rental section (03.03) after its question 03.03.01 and setup notes 03.03.02.
  const namedTree=bookingAtomTree.map(step=>({...step,sections:step.sections.map(section=>({...section,atoms:section.atoms.map(atom=>{const id=atom.key==='music.djRequested'?'dj':atom.key==='music.mcRequested'?'mc':atom.key==='rental.requested'?'rental':null,row=id&&catalog.find(row=>row.kind==='service'&&row.id===id);return row?{...atom,name:row.name}:atom;})}))}));
- return namedTree.map(step=>step.code==='03'?{...step,sections:step.sections.map(section=>section.code==='03.03'?{...section,atoms:[...section.atoms,...atoms]}:section.code==='03.05'?{...section,atoms:section.atoms.map(atom=>({...atom,catalogChoices:true,choices:customServiceOfferings(catalog).map(row=>({value:row.id,label:row.name}))}))}:section)}:step);
+ return namedTree.map(step=>step.code==='03'?{...step,sections:[...step.sections.map(section=>section.code==='03.03'?{...section,atoms:[...section.atoms,...atoms]}:section),...serviceOfferingSections(catalog)]}:step);
 }
 export function filterAtomTree(query,tree=bookingAtomTree){
  const needle=query.trim().toLowerCase();

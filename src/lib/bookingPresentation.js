@@ -1,4 +1,3 @@
-import {treeData} from './treeCore.js';
 import {aiFields,getPath,isAnswered,optionName} from './eventOrderCore.mjs';
 import {eventTypeLabel} from './eventTypeLabel.js';
 import {formatCanadianPhone} from './canadianPhone.js';
@@ -23,7 +22,6 @@ export function bookingFieldValue(order,key,ar=false,value=getPath(order,key)){
   const start=toMinutes(order.event?.startTime),overnight=key==='event.endTime'&&start!==null&&minute<start;
   return `${clock} (${tr('Toronto','تورونتو')}${overnight?tr(', next day','، اليوم التالي'):''})`;
  }
- if(key==='music.additionalServices'&&Array.isArray(value))return value.map(id=>{const row=treeData().catalog.find(row=>row.id===id&&row.kind==='service');return (ar&&row?.nameAr)||row?.name||id;}).join(ar?'، ':', ');
  if(Array.isArray(value))return value.map(item=>{
   if(item==null)return '';
   if(typeof item!=='object')return key==='services'?optionName('services',item,ar):String(item);

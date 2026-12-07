@@ -1,0 +1,19 @@
+/* Keep room settings in a compact dropdown above the canvas. */
+html body .simulation-room>.simulation-header.simulation-options-header{display:flex;justify-content:flex-end;inset-inline:0;overflow:visible;flex-wrap:nowrap;gap:0;padding:10px 12px;border:0;background:none;backdrop-filter:none;pointer-events:none}
+html body .simulation-options-header .simulation-options-toggle{display:inline-flex;align-items:center;gap:9px;min-height:44px;width:auto;padding:0 14px;border:1px solid #ffffff35;border-radius:14px;background:#172127ed;color:#e7eeee;box-shadow:0 6px 22px #0004;font:inherit;font-size:13px;font-weight:600;cursor:pointer;pointer-events:auto}
+html body .simulation-options-header .simulation-options-toggle[aria-expanded=true]{border-color:#b5d5cf;background:#243738}
+.simulation-options-toggle>svg:last-child{transition:transform .15s}
+.simulation-options-toggle[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+html body .simulation-options-header .simulation-options-dropdown{position:absolute;inset-inline-end:12px;top:calc(100% + 2px);display:flex;flex-direction:column;gap:12px;width:min(320px,calc(100% - 24px));max-height:calc(var(--sim-room-h,100dvh) - var(--sim-header-h,64px) - 16px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:16px;border:1px solid #ffffff26;border-radius:18px;background:#131e24fa;color:#e7eeee;box-shadow:0 16px 48px #0008;scrollbar-width:thin;pointer-events:auto}
+html body .simulation-options-header .simulation-options-dropdown[hidden]{display:none!important}
+html body .simulation-options-header .simulation-options-dropdown .simulation-topbar{position:static;display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;padding:0;overflow:visible}
+html body .simulation-options-header .simulation-options-dropdown :is(.simulation-guests-badge,.simulation-dress-code,.simulation-seating-toggle){order:0;display:flex;align-items:center;flex:none;width:100%;height:auto;min-height:44px;margin:0;padding:10px 12px;gap:8px;white-space:normal;border:1px solid #ffffff24;border-radius:12px;background:#ffffff08;color:#e7eeee;font-size:13px}
+html body .simulation-options-header .simulation-options-dropdown .simulation-guests-badge>a{margin-inline-start:auto}
+html body .simulation-options-header .simulation-options-dropdown .simulation-dress-code{flex-direction:column;align-items:stretch}
+html body .simulation-options-header .simulation-options-dropdown .simulation-dress-code>span{display:block;color:#b8c9ce;font-size:12px}
+html body .simulation-options-header .simulation-options-dropdown .simulation-dress-code select{width:100%;max-width:none;min-height:40px;height:auto;padding:7px 10px;border:1px solid #ffffff25;border-radius:8px;background:#18272d;color:#e7eeee;font-size:13px;color-scheme:dark}
+html body .simulation-options-header .simulation-options-dropdown .simulation-topbar .simulation-extras{order:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
+html body .simulation-options-header .simulation-options-dropdown .simulation-extras button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:44px;padding:10px 12px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff08;color:#e7eeee;font-size:13px;white-space:normal;text-align:start;cursor:pointer}
+html body .simulation-options-header .simulation-options-dropdown button[aria-pressed=true]{border-color:#a9d6c8;background:#a9d6c81a}
+.simulation-options-header :is(button,select,a):focus-visible{outline:2px solid #a9d6c8;outline-offset:3px}
+@media(max-width:600px),(max-height:500px){html body .simulation-room>.simulation-header.simulation-options-header{padding:8px}.simulation-options-toggle>span{font-size:12px}html body .simulation-options-header .simulation-options-dropdown{inset-inline-end:8px;width:min(320px,calc(100% - 16px));padding:12px}}
