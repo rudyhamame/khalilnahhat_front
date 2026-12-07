@@ -6,7 +6,6 @@ const lang={lang:'en'};
 
 export default function ClientRoomPage({user,token}){
  return <div className="client-room-page">
-  <header className="client-room-heading"><h1>3D Room</h1><p>Explore your event layout. Echo manages equipment placement.</p></header>
   <div className="echo client-room-surface" data-theme="dark">
    <EventOrderProvider frameless user={user} token={token} lang={lang} isSessionReady>
     <Room3D lang={lang}/>

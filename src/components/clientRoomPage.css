@@ -1,9 +1,6 @@
-.client-workspace[data-area=room] .aw-client-scroll{overflow:hidden}
+.client-workspace[data-area=room] .aw-client-scroll{overflow:hidden;padding:0}
+html body .client-workspace[data-area=room] .aw-client-scroll>.client-room-page{flex:1 1 0;margin:0;padding:0}
 .client-room-page{display:flex;flex:1 1 0;flex-direction:column;min-width:0;min-height:0}
-.client-room-heading{flex:none;padding:16px 20px;border-bottom:1px solid var(--aw-line)}
-.client-room-heading h1{margin:0 0 4px;font-size:24px;line-height:1.2}
-.client-room-heading p{margin:0;color:var(--aw-muted);font-size:12px}
 html body .client-room-page .client-room-surface{display:flex;flex:1 1 0;min-height:0;min-width:0;background:#0b1419;color:#e8e8e8;--echo-header-height:0px;color-scheme:dark}
 html body .client-room-surface>#room-3d{display:flex;flex:1 1 0;min-width:0;min-height:0;max-width:none;width:100%;height:100%;padding:0;margin:0}
 .client-room-surface .room-3d-stage{width:100%;height:100%}
-@media(max-width:600px),(max-height:500px){.client-room-heading{padding:10px 14px}.client-room-heading h1{font-size:20px}.client-room-heading p{font-size:11px}}
