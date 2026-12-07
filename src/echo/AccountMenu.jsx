@@ -1,6 +1,6 @@
 import {isMixerAvailable} from '../lib/mixerAvailability';
 import {useEffect,useId,useRef,useState} from 'react';
-import {X,LogOut,UserRound,Home,TreePine,Radio,CalendarDays,Disc3,Box,Mail,Info,SlidersHorizontal} from 'lucide-react';
+import {X,LogOut,UserRound,Home,TreePine,Radio,CalendarDays,Disc3,Mail,Info,SlidersHorizontal} from 'lucide-react';
 import {PUBLIC_PAGE_PATHS,publicPageSection} from '../lib/publicPages';
 import {SEASONAL_TREE_ENABLED} from '../config/features';
 import {publishArchiveMixerState} from '../lib/archivePlayerBridge';
@@ -41,7 +41,6 @@ export default function AccountMenu({user=null,ar=false,badge,onLogout,path='/',
    {user&&<button type="button" role="menuitem" onClick={()=>{setOpen(false);onLogout?.();}}><LogOut size={16} aria-hidden="true"/><span>{tr('Log out','تسجيل الخروج')}</span></button>}
    <div className="echo-account-menu-divider" role="separator" aria-orientation="horizontal"/>
    <button type="button" role="menuitem" className="echo-menu-mixer" onClick={()=>{setOpen(false);if(isMixerAvailable())publishArchiveMixerState(true);}}><SlidersHorizontal size={16} aria-hidden="true"/><span>{tr('Mixer','المازج')}</span></button>
-   <a role="menuitem" href={PUBLIC_PAGE_PATHS.room} aria-current={active==='room'?'location':undefined}><Box size={16} aria-hidden="true"/><span>{tr('3D Room','الغرفة ثلاثية الأبعاد')}</span></a>
   </div>}
  </div>;
 }

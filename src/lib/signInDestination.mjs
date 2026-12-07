@@ -9,7 +9,7 @@ export function signInDestination(user,returnPath,{resumeBooking=false}={}){
   // section such as the live player or their booking draft.
   if(local){
     const url=new URL(returnPath,'https://echo.invalid');
-    if(url.pathname==='/')return url.pathname+url.search+url.hash;
+    if(url.pathname==='/'||url.pathname==='/dashboard/room')return url.pathname+url.search+url.hash;
   }
   return '/';
 }

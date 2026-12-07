@@ -25,7 +25,7 @@ import BookingNegotiation from './BookingNegotiation';
 import {clientBookingJourney} from '../lib/clientBookingJourney';
 import {PackageCheck} from 'lucide-react';
 import {buildQuoteDraft,quoteDraftTotals} from '../lib/bookingQuoteDraft';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PaymentsBlock, PlanningForm } from '../echo/ClientExtras';
 import ClientProfile from './ClientProfile';
@@ -99,6 +99,8 @@ function BookingCardFallback({request,ar}){
 }
 
 
+const ClientRoomPage=lazy(()=>import('./ClientRoomPage'));
+
 export default function DashboardPage({ user, serviceRequests = [], onQuoteAction, authToken, activeView = 'bookings', bookingId='', onLogout, onProfileSaved, lang }) {
   const ar=false,// the dashboard is English only
   tr=text=>bookingText(text,ar);
@@ -113,6 +115,7 @@ export default function DashboardPage({ user, serviceRequests = [], onQuoteActio
     {activeView === 'payments' && <section className="cw-panel"><h1>{tr("Payments")}</h1>{confirmed.length?confirmed.map(request=><article key={request.id}><h2>{request.requestNumber||tr("Your event")}</h2><PaymentsBlock ar={ar} request={request} token={authToken}/></article>):<p>{tr("No payments to arrange yet.")}</p>}</section>}
     {activeView === 'contact' && <BookingContactPage requests={serviceRequests} bookingId={bookingId} token={authToken} ar={ar}/> }
     {activeView === 'meetings' && <MeetingPage embedded lang={{lang:'en'}} user={user} token={authToken} isSessionReady/>}
+    {activeView === 'room' && <Suspense fallback={<p role="status">Loading your room…</p>}><ClientRoomPage user={user} token={authToken}/></Suspense>}
     {activeView === 'profile' && <ClientProfile ar={ar} user={user} token={authToken} onSaved={onProfileSaved} onDeleted={()=>window.location.replace('/login')} />}
     {activeView === 'conversations' && <BookingConversationHistory token={authToken}/>}
     {activeView === 'bookings' && <BookingReceiptNotice ar={ar}/>}

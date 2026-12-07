@@ -350,7 +350,7 @@ function App() {
       window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(result.token));
       setLoginError('');
       setSignupError('');
-      const returnPath = window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+      const returnPath = routePath==='/dashboard/room'?routePath:window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
       const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
       if(!resumeBooking)clearBookingSubmitIntent();
       window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
@@ -369,7 +369,7 @@ function App() {
     window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(result.token));
     setLoginError('');
     setSignupError('');
-    const returnPath = window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+    const returnPath = routePath==='/dashboard/room'?routePath:window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
       const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
       if(!resumeBooking)clearBookingSubmitIntent();
     window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
@@ -388,7 +388,7 @@ function App() {
       setAuthUser(result.user);
       setSignupError('');
       setLoginError('');
-      const returnPath = window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+      const returnPath = routePath==='/dashboard/room'?routePath:window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
       const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
       if(!resumeBooking)clearBookingSubmitIntent();
       window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);

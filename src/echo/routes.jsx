@@ -1,5 +1,5 @@
 import PublicSectionPage from './PublicSectionPage';
-import {publicPageSection,publicPageForHash} from '../lib/publicPages';
+import {PUBLIC_PAGE_PATHS,publicPageSection,publicPageForHash} from '../lib/publicPages';
 import EchoShell from './EchoShell';
 import EchoHome from './EchoHome';
 import MeetingPage from './MeetingPage';
@@ -18,6 +18,7 @@ export default function renderEchoRoute(path, ctx) {
   const page = (el) => <EchoShell lang={lang} user={user} onLogout={onLogout}>{el}</EchoShell>;
   const legacyPage=path==='/'?publicPageForHash(window.location.hash):null;
   if(legacyPage)return <HomepageRedirect href={legacyPage}/>;
+  if(path==='/room')return <HomepageRedirect href={PUBLIC_PAGE_PATHS.room}/>;
   if(path==='/booking/complete')return page(<PublicSectionPage {...ctx} section="completion"/>);
   const section=publicPageSection(path);
   if(section&&section!=='home')return page(<PublicSectionPage {...ctx} section={section}/>);

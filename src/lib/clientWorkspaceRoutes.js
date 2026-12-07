@@ -14,5 +14,6 @@ export function clientWorkspaceView(path, search='') {
     '/dashboard/planning':'planning',
     '/dashboard/payments':'payments',
     '/dashboard/profile':'profile',
+    '/dashboard/room':'room',
   })[path]||'bookings';
 }

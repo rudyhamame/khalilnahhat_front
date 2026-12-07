@@ -29,7 +29,7 @@ export function manualBookingFieldHref(path,signedIn=true){
  if(path.startsWith('references.'))return '/booking'+field+'#references';
  if(path==='additional.notes')return '/booking'+field+'#additional-notes';
  if(path.startsWith('music.')&&path!=='music.mcRequested')return '/booking'+field+'#rentals-hero-title';
- if(path.startsWith('event.setup.')&&path!=='event.setup.requirements')return '/room'+field;
+ if(path.startsWith('event.setup.')&&path!=='event.setup.requirements')return '/dashboard/room'+field;
  return '/booking'+field+'#rental-equipment';
 }
 export function bookingAtomCorrectionReply(path,label,ar=false){

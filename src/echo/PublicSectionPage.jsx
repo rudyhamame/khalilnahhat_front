@@ -28,7 +28,6 @@ const BookingFooter=lazy(()=>import('./BookingFooter'));
 const HomeWorkArchive=lazy(()=>import('./HomeWorkArchive'));
 const ServiceVinyl=lazy(()=>import('./ServiceVinyl'));
 const HomeBookingAssistant=lazy(()=>import('./HomeBookingAssistant'));
-const Room3D=lazy(()=>import('./Room3D'));
 const HomeContact=lazy(()=>import('./HomeContact'));
 const AboutPage=lazy(()=>import('./AboutPage'));
 const SeasonalTree=lazy(()=>import('./SeasonalTree'));
@@ -63,7 +62,6 @@ function SectionContent({section,lang,user,token,liveStream,isSessionReady,auth}
   work:()=> <HomeWorkArchive lang={lang}/>,
   setup:()=>bookAndServices(),
   assistant:()=> <HomeBookingAssistant overlay lang={lang} user={user} token={token} auth={auth}/>,
-  room:()=> <Room3D overlay lang={lang}/>,
   contact:()=> <HomeContact lang={lang}/>,
   about:()=> <AboutPage lang={lang}/>,
   tree:()=> <SeasonalTree standalone ar={lang.lang==='ar'} reviews={[]} media={[]} loading={false} lights={theme.lights} audio={theme.audio} photoIds={theme.photoIds}/>,

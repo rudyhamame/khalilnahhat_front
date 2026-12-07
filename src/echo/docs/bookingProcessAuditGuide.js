@@ -10,7 +10,7 @@ export const bookingProcessAuditGuide={
  p('A booking starts as one canonical event order. Public manual controls and Echo AI edit that order through EventOrderProvider. Booking Tree atoms define applicable questions, required fields, review and progress. Catalog and equipment identity come from the same catalog loader. A browser equipment cart is a selection adapter, not a second submission authority.'),
  table(['Surface','Responsibility','Authority'],[
  ['Booking page (/booking)','Personal information and event details; selecting date, time and venue.','Canonical order and account-owned profile fields.'],
- ['Services (/rentals) and 3D room (/room)','DJ/MC choices, rental equipment, quantities, references and setup.','Catalog IDs, Booking Tree gates and shared draft edits.'],
+ ['Services (/rentals) and 3D room (/dashboard/room)','DJ/MC choices, rental equipment, quantities, references and setup.','Catalog IDs, Booking Tree gates and shared draft edits.'],
  ['Echo AI Smart Cart (/echo-ai)','Saved draft updates, concept map, atom review and submission.','Saved structured values; chat text alone never books an event.'],
  ['Client Booking (/dashboard/bookings)','Own request, history, quote decisions, deposit report, files and planning.','Owner-scoped API serializer and shared journey facts.'],
  ['Admin Booking (/admin/services)','Availability, quote prices and terms, revisions, client conversation.','Admin-authorized API transitions with revision checks.'],
