@@ -3,7 +3,7 @@ import {fields,getPath,isAnswered,missingOrderFields} from './eventOrderCore.mjs
 
 const byKey=new Map(fields.map(field=>[field.key,field]));
 export const BOOKING_TREE=atomContract;
-// Every catalogue equipment item is an atom of the rental section (03.03): its Nth item (0-based, category by category) is 03.03.(N+2).
+// Every catalogue equipment item is an atom of the rental section (03.03): its Nth item (0-based, category by category) is 03.03.(N+3).
 export const rentalEquipmentCode=(position)=>`${atomContract.rentalEquipment.section}.${String(atomContract.rentalEquipment.first+position).padStart(2,'0')}`;
 // Names the viewers (dashboards, apps) show for two atoms; the Booking page keeps the question wording.
 export const bookingTreeViewerName=(key,ar=false)=>atomContract.viewerNames?.[key]?.[ar?1:0]||null;

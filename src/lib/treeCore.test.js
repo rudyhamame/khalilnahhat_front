@@ -14,7 +14,7 @@ test('atoms of a step exist only while the tree has the service of their section
  // The Booking Tree says which section needs which service (sectionDefinitions.requiresAny): 03.01 the DJ, 03.02 the MC, 03.03 rentals. Everything else always exists.
  const sectionOf=atom=>atom.section,mounted=steps=>new Set(treeAtoms(steps).filter(atom=>atom.mounted).map(sectionOf));
  const all=mounted({dj:true,mc:true,rental:true});
- assert.ok(['03.01','03.02','03.03','03.04','01.01','04.01'].every(code=>all.has(code)));
+ assert.ok(['03.01','03.02','03.03','01.01','04.01'].every(code=>all.has(code)));
  const noDj=mounted({dj:false,mc:true,rental:true}),noMc=mounted({dj:true,mc:false,rental:true}),noRental=mounted({dj:true,mc:true,rental:false});
  assert.ok(!noDj.has('03.01')&&noDj.has('03.02')&&noDj.has('03.03'));
  assert.ok(!noMc.has('03.02')&&noMc.has('03.01'));

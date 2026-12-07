@@ -32,7 +32,7 @@ export function sectionLines(order,goal,ar,rentals=[],catalogLoading=false,{ever
  if(loading)lines.push({key:'services',label:ar?'خدمات التأجير':'Rental services',value:ar?'جارٍ التحميل…':'Loading…',empty:true,required:false,group:2});
  if(tree&&(everyAtom||order.rental?.requested===true||order.equipment?.length)){
   const needs=progress.missing.some(item=>item.key==='services'),name=item=>ar?item.nameAr||item.name:item.name;
-  // Codes match the Booking page cards: every equipment item is an atom of the rental section: 03.03.02, 03.03.03… in category order (MC is a real service, not a category).
+  // Codes match the Booking page cards: every equipment item is an atom of the rental section: 03.03.03, 03.03.04… in category order (MC is a real service, not a category).
   // MC hosting is a real service of Step 3 (music.mcRequested has its own line there), so it is not part of the rental tree.
   const categories=bookingSections(order,rentals).rentals.filter(service=>service.id!=='mc'&&service.selectionField!=='music.mcRequested');const listed=new Set(),codes=new Map();
   const codeOf=id=>{if(!codes.has(id))codes.set(id,rentalEquipmentCode(codes.size));return codes.get(id);};

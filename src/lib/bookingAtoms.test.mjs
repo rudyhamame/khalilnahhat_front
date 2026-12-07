@@ -74,3 +74,13 @@ test('legacy service selections normalize into explicit atoms while saved No sta
 test('booking country is fixed to Canada rather than free-form text',()=>{
  const field=bookingAtom('event.venue.country');assert.equal(createEventOrder().event.venue.country,null);assert.equal(validValue(field,'Canada'),true);assert.equal(validValue(field,'United States'),false);assert.equal(validValue(field,null),true);
 });
+test('Setup notes belongs to Rental equipment with a stable saved path and unique equipment badges',async()=>{
+ const {withRentalAtoms}=await import('../echo/docs/bookingAtomTree.js');
+ const {bookingTreeAtomMounted,bookingTreeSource}=await import('./bookingAtoms.mjs');
+ const catalog=[{id:'sound',kind:'service',isActive:true,name:'Sound'}],equipment=[{id:'speaker',equipmentCategoryId:'sound',name:'Speaker'},{id:'mic',equipmentCategoryId:'sound',name:'Microphone'}];
+ const rental=withRentalAtoms({catalog,equipment}).find(step=>step.code==='03').sections.find(section=>section.code==='03.03');
+ assert.deepEqual(rental.atoms.map(atom=>atom.code),['03.03.01','03.03.02','03.03.03','03.03.04']);
+ assert.equal(rental.atoms[1].key,'event.setup.requirements');assert.deepEqual(bookingTreeSource('event.setup.requirements'),{branch:'services',ref:'rental'});
+ assert.equal(bookingTreeAtomMounted(fieldCode('event.setup.requirements'),{dj:true,mc:true,rental:false}),false);
+ const order=createEventOrder();order.event.setup.requirements='Rear loading entrance';assert.equal(normalizeEventOrder(order).event.setup.requirements,'Rear loading entrance');
+});
