@@ -15,3 +15,20 @@ test('renewing a private attachment link preserves the handoff, but replacing th
  const replaced={...renewed,references:{...renewed.references,photos:[{name:'Venue',url:'https://vps-ba7fb4cb.vps.ovh.ca/khalil-media/other.jpg?expires=200&signature=new'}]}};
  assert.equal(hasBookingSubmitIntent({storage:s,now:1100,order:replaced,email:'client@example.test'}),false);
 });
+test('service catalogue hydration and display metadata cannot invalidate reviewed choices',async()=>{
+ const {registerServiceChoiceFields}=await import('./eventOrderCore.mjs');
+ registerServiceChoiceFields([]);
+ try{
+  const s=storage(),value=order();value.music.serviceChoices={'photo-booth':{requested:true,details:'Backdrop'}};
+  beginBookingSubmitIntent(value,{storage:s,now:1000});
+  registerServiceChoiceFields([{id:'photo-booth',kind:'service',serviceType:'offering',name:'Photo Booth',bookingSection:4,hasBookingDetails:true}]);
+  assert.equal(hasBookingSubmitIntent({storage:s,now:1100,order:value,email:'client@example.test'}),true);
+  const edited=structuredClone(value);edited.music.serviceChoices['photo-booth'].requested=false;
+  assert.equal(hasBookingSubmitIntent({storage:s,now:1100,order:edited,email:'client@example.test'}),false);
+ }finally{registerServiceChoiceFields([]);}
+});
+test('a mismatched consumer cannot destroy the permission needed by the matching guest migration',()=>{
+ const s=storage(),value=order();beginBookingSubmitIntent(value,{storage:s,now:1000});
+ assert.equal(consumeBookingSubmitIntent({storage:s,now:1100,order:createEventOrder(),email:'client@example.test'}),false);
+ assert.equal(hasBookingSubmitIntent({storage:s,now:1100,order:value,email:'client@example.test'}),true);
+});

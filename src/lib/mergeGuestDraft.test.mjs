@@ -17,3 +17,12 @@ test('equipment from the guest draft is added once',()=>{
  const guest=createEventOrder();guest.equipment=[{id:'speaker',name:'Speaker',quantity:9},{id:'mic',name:'Mic',quantity:1}];
  assert.deepEqual(mergeGuestDraft(account,guest).equipment.map(item=>[item.id,item.quantity]),[['speaker',2],['mic',1]]);
 });
+test('guest service choices survive empty maps and preserve explicit account decisions',()=>{
+ const account=createEventOrder(),guest=createEventOrder();
+ guest.music.serviceChoices={'photo-booth':{requested:true,details:'Backdrop'}};
+ assert.deepEqual(mergeGuestDraft(account,guest).music.serviceChoices,guest.music.serviceChoices);
+ account.music.serviceChoices={'photo-booth':{requested:false,details:null}};
+ const merged=mergeGuestDraft(account,guest);
+ assert.equal(merged.music.serviceChoices['photo-booth'].requested,false);
+ assert.equal(merged.music.serviceChoices['photo-booth'].details,'Backdrop');
+});

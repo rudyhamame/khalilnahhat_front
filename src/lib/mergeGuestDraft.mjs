@@ -7,6 +7,14 @@ export function mergeGuestDraft(account,guest){
  for(const field of fields){
   if(field.key.startsWith('customer.'))continue; // the account supplies the personal details
   const value=getPath(guest,field.key);
+  if(field.type==='serviceChoices'){
+   const choices=JSON.parse(JSON.stringify(getPath(next,field.key)||{}));
+   for(const [id,row] of Object.entries(value||{})){
+    const target=choices[id]||={};
+    for(const [key,answer] of Object.entries(row))if(isAnswered(answer)&&!isAnswered(target[key]))target[key]=JSON.parse(JSON.stringify(answer));
+   }
+   put(field.key,choices);continue;
+  }
   if(isAnswered(value)&&!isAnswered(getPath(next,field.key)))put(field.key,JSON.parse(JSON.stringify(value)));
  }
  const known=new Set((next.equipment||[]).map(item=>item.id));
