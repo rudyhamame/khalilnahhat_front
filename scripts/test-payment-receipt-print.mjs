@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {mkdir} from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';import {chromium} from '@playwright/test';
+const require=createRequire(import.meta.url),{paymentReceiptHtml}=require('../../khalil-back/src/payment-receipt.js');
+const output=fileURLToPath(new URL('../tmp/pdfs/receipts/',import.meta.url));await mkdir(output,{recursive:true});
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+try{for(const {name,count,refund,width}of [{name:'letter-payment-receipt',count:2,width:1440},{name:'letter-refund-receipt',count:8,refund:true,width:1440},{name:'letter-long-history-receipt',count:30,width:390}]){
+ const payments=Array.from({length:count},(_,index)=>({_id:'receipt-'+String(index+1).padStart(3,'0'),kind:index?'balance':'deposit',amountCents:index?10000:137498,method:'etransfer',reference:count>2?'TRANSFER-'+String(index+1).padStart(3,'0')+'-BANK-REFERENCE-1234567890':'TRANSFER-'+(index+1),paidAt:'2026-12-08T06:33:00Z'}));if(refund)payments.at(-1).kind='refund',payments.at(-1).amountCents=-10000;
+ const request={externalId:'print-fixture',requestNumber:'ECHO-PRINT-TEST',customerName:'Receipt Test Customer',customerEmail:'receipt@example.test',order:{event:{type:'wedding',date:'2026-12-19',startTime:'18:00',endTime:'23:00',venue:{name:'Test Banquet Hall',address:'123 Test Street',city:'Toronto'}}},items:[{serviceId:'svc-dj',quantity:1,unitPrice:3000}],taxPercent:13,depositAmount:1374.98,payments};
+ const page=await browser.newPage({viewport:{width,height:900}});await page.setContent(paymentReceiptHtml(request,payments.at(-1)));await page.emulateMedia({media:'print'});await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
+ const dimensions=await page.evaluate(()=>{const sheet=document.querySelector('.receipt-sheet').getBoundingClientRect(),content=document.querySelector('.receipt-content').getBoundingClientRect();return {sheetBottom:sheet.bottom,contentBottom:content.bottom,scale:Number(document.querySelector('.receipt-content').style.getPropertyValue('--receipt-scale'))};});
+ assert.ok(dimensions.contentBottom<=dimensions.sheetBottom,JSON.stringify(dimensions));
+ const pdf=output+name+'.pdf';await page.pdf({path:pdf,format:'Letter',preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
+ const info=execFileSync('pdfinfo',[pdf],{encoding:'utf8'});assert.match(info,/Pages:\s+1\b/);assert.match(info,/Page size:\s+612 x 792 pts/);
+ const text=execFileSync('pdftotext',['-layout',pdf,'-'],{encoding:'utf8'});for(const required of ['Wedding','Payment history','All amounts are in Canadian dollars',payments.at(-1)._id])assert.ok(text.includes(required),required);for(const payment of payments)assert.ok(text.includes(payment._id),payment._id+' must remain in print');
+ console.log(`PASS ${name}: one US Letter page, ${count} complete ledger entries, scale ${dimensions.scale.toFixed(2)}`);await page.close();
+}}finally{await browser.close();}
