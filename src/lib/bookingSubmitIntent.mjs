@@ -1,7 +1,14 @@
 import {normalizeEventOrder} from './eventOrderCore.mjs';
 const KEY='echo-booking-submit-intent:v1',MAX_AGE=15*60*1000;
 const storageOf=storage=>storage||globalThis.sessionStorage;
-const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
+const stable=value=>{
+ // Account draft reads renew private media links. Their access expiry and
+ // signature can change without changing the file the visitor reviewed.
+ if(typeof value==='string'&&value.includes('/khalil-media/')){
+  try{const url=new URL(value);url.searchParams.delete('expires');url.searchParams.delete('signature');return url.href;}catch{/* Keep non-URL text unchanged. */}
+ }
+ return Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
+};
 const signature=order=>{const {event,music,rental,equipment,services,additional,references}=normalizeEventOrder(order);return JSON.stringify(stable({event,music,rental,equipment,services,additional,references}));};
 export function clearBookingSubmitIntent(storage){try{storageOf(storage)?.removeItem(KEY);}catch{/* No stored intent means no automatic submission. */}}
 export function beginBookingSubmitIntent(order,{storage,now=Date.now()}={}){try{storageOf(storage)?.setItem(KEY,JSON.stringify({at:now,email:String(order.customer?.email||'').trim().toLowerCase(),signature:signature(order)}));}catch{/* Booking review remains available if storage is blocked. */}}

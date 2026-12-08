@@ -6,3 +6,12 @@ const order=()=>{const value=createEventOrder();value.customer.email='client@exa
 test('only an explicit fresh intent for the same draft and account permits one resume',()=>{const s=storage(),value=order(),options={storage:s,order:value,email:'client@example.test',now:1000};assert.equal(hasBookingSubmitIntent(options),false);beginBookingSubmitIntent(value,{storage:s,now:1000});assert.equal(hasBookingSubmitIntent(options),true);assert.equal(hasBookingSubmitIntent({...options,email:'other@example.test'}),false);assert.equal(hasBookingSubmitIntent({...options,order:{...value,event:{...value.event,date:'2099-06-21'}}}),false);assert.equal(consumeBookingSubmitIntent(options),true);assert.equal(consumeBookingSubmitIntent(options),false);});
 test('expired, future, corrupt and unavailable session state cannot resume a booking',()=>{const s=storage(),value=order();beginBookingSubmitIntent(value,{storage:s,now:1000});assert.equal(hasBookingSubmitIntent({storage:s,now:1000+15*60000}),false);assert.equal(hasBookingSubmitIntent({storage:s,now:0}),false);assert.equal(hasBookingSubmitIntent({storage:{getItem:()=>'{'}}),false);assert.equal(hasBookingSubmitIntent({storage:{getItem:()=>{throw Error('blocked');}}}),false);clearBookingSubmitIntent(s);assert.equal(hasBookingSubmitIntent({storage:s,now:1000}),false);});
 test('profile import does not change the reviewed event identity',()=>{const s=storage(),value=order();beginBookingSubmitIntent(value,{storage:s,now:1000});assert.equal(hasBookingSubmitIntent({storage:s,now:1100,email:'client@example.test',order:{...value,accountDetailsImported:true,customer:{...value.customer,firstName:'Account name'}}}),true);});
+test('renewing a private attachment link preserves the handoff, but replacing the file does not',()=>{
+ const s=storage(),value=order();
+ value.references.photos=[{name:'Venue',url:'https://vps-ba7fb4cb.vps.ovh.ca/khalil-media/venue.jpg?expires=100&signature=old'}];
+ beginBookingSubmitIntent(value,{storage:s,now:1000});
+ const renewed={...value,references:{...value.references,photos:[{name:'Venue',url:'https://vps-ba7fb4cb.vps.ovh.ca/khalil-media/venue.jpg?expires=200&signature=new'}]}};
+ assert.equal(hasBookingSubmitIntent({storage:s,now:1100,order:renewed,email:'client@example.test'}),true);
+ const replaced={...renewed,references:{...renewed.references,photos:[{name:'Venue',url:'https://vps-ba7fb4cb.vps.ovh.ca/khalil-media/other.jpg?expires=200&signature=new'}]}};
+ assert.equal(hasBookingSubmitIntent({storage:s,now:1100,order:replaced,email:'client@example.test'}),false);
+});
