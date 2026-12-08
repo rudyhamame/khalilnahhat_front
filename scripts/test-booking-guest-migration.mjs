@@ -1,15 +1,26 @@
 import {createServer} from 'vite';import {chromium} from '@playwright/test';import assert from 'node:assert/strict';import {createEventOrder,updateOrderField} from '../src/lib/eventOrderCore.mjs';
 const server=await createServer({server:{host:'127.0.0.1',port:5198,strictPort:false,hmr:false},logLevel:'error'});await server.listen();const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
-try{for(const failMigration of [false,true,'recover','recover-empty']){
+try{for(const failMigration of [false,true,'recover','recover-empty','empty']){
  const recovering=typeof failMigration==='string'&&failMigration.startsWith('recover');
  const page=await browser.newPage({viewport:{width:1440,height:1000}});let releaseSave;let account=failMigration==='recover-empty'?{draftId:'00000000-0000-4000-8000-000000000003',order:createEventOrder(),version:1}:null,submissions=0;
  let guest=createEventOrder();Object.assign(guest.customer,{firstName:'Alex',lastName:'Guest',email:'alex@example.test',phone:'+14165550123',contactMethod:'email',phoneContact:'call'});Object.assign(guest.event,{type:'wedding',date:'2099-06-20',startTime:'18:00',endTime:'23:00',guestCount:100});for(const [key,value]of Object.entries({name:'Hall',address:'1 Main St',city:'Toronto',postalCode:'M1M 1M1',setting:'indoor'}))guest=updateOrderField(guest,'event.venue.'+key,value);guest.music.djRequested=true;guest.music.mcRequested=false;guest.rental.requested=false;guest.services=['dj'];
+ if(failMigration==='empty'){guest=createEventOrder();guest.customer.email='alex@example.test';}
  await page.addInitScript(({guest})=>{localStorage.setItem('echo-event-order:v1:guest',JSON.stringify(guest));localStorage.setItem('echo-event-order:v1:guest:draft-id','00000000-0000-4000-8000-000000000002');},{guest});
  await page.route('**/api/**',async route=>{const req=route.request();if(req.url().endsWith('/service-requests')&&req.method()==='POST'){submissions++;assert.equal(await page.evaluate(()=>localStorage.getItem('echo-event-order:v1:guest')),null);assert.ok(account);return route.fulfill({status:503,json:{message:'Submission unavailable'}});}if(req.url().includes('/event-draft')){if(req.method()==='PUT'){const body=req.postDataJSON();if(!releaseSave&&body.order.event.venue.name==='Hall'){await new Promise(resolve=>{releaseSave=resolve;});if(failMigration===true)return route.fulfill({status:503,json:{message:'Account save failed'}});}account={...body,version:body.version+1};return route.fulfill({json:{item:account}});}return route.fulfill({json:{item:account}});}return route.fulfill({json:{items:[],catalog:[],equipment:[],messages:[],slots:[]}});});
  // Create the real email-bound handoff intent in the same browser tab before mounting the provider.
  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/cart.html`);await page.evaluate(async guest=>{const {beginBookingSubmitIntent}=await import('/src/lib/bookingSubmitIntent.mjs');beginBookingSubmitIntent(guest);},guest);
  if(recovering)await page.evaluate(()=>sessionStorage.removeItem('echo-booking-submit-intent:v1'));
- await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/prefills.html${recovering?'?cart=1':''}`);
+ await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/prefills.html${failMigration==='empty'?'?completion=1':recovering?'?cart=1':''}`);
+ if(failMigration==='empty'){
+  await page.getByText('We could not find saved booking details to submit. Return to Booking review to check or enter your details.',{exact:true}).waitFor();
+  assert.equal(await page.locator('.booking-completion-steps li').nth(1).getAttribute('data-done'),null,'loading an empty draft must not mean booking saved');
+  assert.equal(await page.getByRole('button',{name:'Retry',exact:true}).count(),0);
+  assert.equal(submissions,0);assert.equal(releaseSave,undefined);
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/prefills.html?cart=1`);
+  await page.waitForFunction(()=>window.prefillFixture.cloudReady);
+  assert.equal(await page.getByRole('button',{name:'Restore guest booking',exact:true}).count(),0,'a profile-only browser copy is not a recoverable booking');
+  console.log('PASS empty drafts: no saved checkmark, false restore banner or submission');await page.close();continue;
+ }
  if(recovering){await page.getByRole('button',{name:'Restore guest booking',exact:true}).waitFor();assert.equal(releaseSave,undefined,'guest recovery waits for an explicit click');assert.equal(submissions,0);await page.getByRole('button',{name:'Restore guest booking',exact:true}).click();}
  for(let i=0;i<100&&!releaseSave;i++)await page.waitForTimeout(50);assert.ok(releaseSave);assert.ok(await page.evaluate(()=>localStorage.getItem('echo-event-order:v1:guest')));assert.equal(await page.evaluate(()=>window.prefillFixture.cloudReady),false);assert.equal(submissions,0);releaseSave();
  if(failMigration===true){await page.waitForFunction(()=>window.prefillFixture.saveState==='load-failed');assert.ok(await page.evaluate(()=>localStorage.getItem('echo-event-order:v1:guest')));assert.equal(submissions,0);assert.equal(account,null);console.log('PASS failed account migration: guest recovery copy retained and submission blocked');}
