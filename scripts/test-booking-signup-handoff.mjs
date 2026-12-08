@@ -1,7 +1,7 @@
 import {mkdir} from 'node:fs/promises';
 import {createServer} from 'vite';import {chromium} from '@playwright/test';import assert from 'node:assert/strict';import {createEventOrder,updateOrderField,contract} from '../src/lib/eventOrderCore.mjs';
 const server=await createServer({server:{host:'127.0.0.1',port:5198,strictPort:false,hmr:false},logLevel:'error'});await server.listen();const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
-try{for(const width of [1440,427,390]){
+try{for(const {width,handoffFailure} of [{width:1440},{width:427},{width:390},...['missing','expired','changed'].map(handoffFailure=>({width:1440,handoffFailure}))]){
  const page=await browser.newPage({viewport:{width,height:1000}});let releaseSave;let account=null,submissions=0,migrationFailed=false,booking=null;const identities=[];
  let guest=createEventOrder();Object.assign(guest.customer,{firstName:'Alex',lastName:'Guest',email:'alex@example.test',phone:'+14165550123',contactMethod:'email',phoneContact:'call'});Object.assign(guest.event,{type:'wedding',date:'2099-06-20',startTime:'18:00',endTime:'23:00',guestCount:100});for(const [key,value]of Object.entries({name:'Hall',address:'1 Main St',city:'Toronto',postalCode:'M1M 1M1',setting:'indoor'}))guest=updateOrderField(guest,'event.venue.'+key,value);guest.music.djRequested=true;guest.music.mcRequested=false;guest.rental.requested=false;guest.services=['dj'];
  await page.addInitScript(({guest})=>{if(sessionStorage.getItem('signup-fixture-seeded'))return;sessionStorage.setItem('signup-fixture-seeded','1');localStorage.setItem('echo-event-order:v1:guest',JSON.stringify(guest));localStorage.setItem('echo-event-order:v1:guest:draft-id','00000000-0000-4000-8000-000000000002');},{guest});
@@ -18,6 +18,20 @@ try{for(const width of [1440,427,390]){
  await page.waitForFunction(()=>localStorage.getItem('echo-event-order:v1:guest')===null);
  await page.getByRole('button',{name:'Retry',exact:true}).waitFor();assert.equal(account.order.event.venue.name,'Hall');assert.equal(submissions,1);assert.deepEqual(errors,[]);
  await mkdir('artifacts/booking-completion',{recursive:true});await page.screenshot({path:`artifacts/booking-completion/${width}.png`});assert.equal(await page.locator('.ea-card--review,.booking-details-dialog').count(),0);if(width===390){await page.getByRole('button',{name:'Edit booking',exact:true}).click();await page.waitForURL('**/echo-ai');await page.locator('.ea-card--review [data-field="event.venue.name"]').getByText('Hall',{exact:true}).waitFor();assert.equal(submissions,1);console.log('PASS 390px Edit booking opens the saved account draft without resubmitting');await page.close();continue;}
- if(width===1440)await page.reload();else await page.getByRole('button',{name:'Retry',exact:true}).click();await page.waitForURL('**/dashboard/bookings');assert.equal(submissions,2);assert.equal(identities[0],identities[1]);
- console.log(`PASS ${width}px signup → dedicated completion → migration → failed submission → idempotent retry → Bookings, without rendering cart`);await page.close();
+ if(handoffFailure){
+  await page.evaluate(async failure=>{
+   sessionStorage.removeItem('echo-booking-completion:v1');
+   sessionStorage.removeItem('echo-booking-submit-intent:v1');
+   if(failure!=='missing'){
+    const {beginBookingSubmitIntent}=await import('/src/lib/bookingSubmitIntent.mjs');
+    const order=JSON.parse(localStorage.getItem('echo-event-order:v1:prefill-fixture'));
+    if(failure==='changed')order.event.date='2099-06-21';
+    beginBookingSubmitIntent(order,failure==='expired'?{now:Date.now()-16*60000}:{});
+   }
+  },handoffFailure);
+  await page.reload();await page.getByText('We could not confirm the booking handoff. Your saved draft is available to review.',{exact:true}).waitFor();
+  assert.equal(submissions,1,'a missing or mismatched handoff must not auto-submit');
+  await page.getByRole('button',{name:'Retry',exact:true}).click();
+ }else if(width===1440)await page.reload();else await page.getByRole('button',{name:'Retry',exact:true}).click();await page.waitForURL('**/dashboard/bookings');assert.equal(submissions,2);assert.equal(identities[0],identities[1]);
+ console.log(`PASS ${width}px ${handoffFailure||'fresh'} handoff: signup → dedicated completion → migration → failed submission → idempotent retry → Bookings, without rendering cart`);await page.close();
 }}finally{await browser.close();await server.close();}

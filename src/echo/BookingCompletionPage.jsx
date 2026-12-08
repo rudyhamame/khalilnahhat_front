@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import {Check,LoaderCircle} from 'lucide-react';
 import {useEventOrder} from './eventOrderContext';
-import {consumeBookingSubmitIntent,clearBookingSubmitIntent,hasBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
+import {beginBookingSubmitIntent,consumeBookingSubmitIntent,clearBookingSubmitIntent,hasBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
 import {readBookingCompletion,storeBookingCompletion,clearBookingCompletion} from '../lib/bookingCompletion';
 import QuotePage from './QuotePage';
 import './bookingCompletionPage.css';
@@ -9,6 +9,7 @@ import './bookingCompletionPage.css';
 export default function BookingCompletionPage({lang}){
  const ctx=useEventOrder(),ar=lang.lang==='ar',tr=(en,arabic)=>ar?arabic:en;
  const [authorized,setAuthorized]=useState(false),[handoffError,setHandoffError]=useState(''),[stage,setStage]=useState('saving');
+ const [handoffAttempt,setHandoffAttempt]=useState(0);
  useEffect(()=>{
   if(authorized||!ctx.user||!ctx.isSessionReady||!ctx.cloudReady||ctx.pendingRequestLoading)return;
   const received=readBookingCompletion(ctx.user,null);
@@ -18,10 +19,22 @@ export default function BookingCompletionPage({lang}){
   if(previous||consumeBookingSubmitIntent({order:ctx.getOrder(),email:ctx.user.email})){
    storeBookingCompletion(ctx.user,ctx.draftId);setAuthorized(true);setHandoffError('');
   }else setHandoffError(tr('We could not confirm the booking handoff. Your saved draft is available to review.','تعذر تأكيد متابعة الحجز. مسودتك المحفوظة متاحة للمراجعة.'));
- },[authorized,ctx.user,ctx.isSessionReady,ctx.cloudReady,ctx.pendingRequestLoading,ctx.draftId]); // eslint-disable-line react-hooks/exhaustive-deps
+ },[authorized,ctx.user,ctx.isSessionReady,ctx.cloudReady,ctx.pendingRequestLoading,ctx.draftId,handoffAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
  const received=useCallback(receipt=>{storeBookingCompletion(ctx.user,ctx.draftId,receipt);},[ctx.user,ctx.draftId]);
  const edit=()=>{clearBookingCompletion();clearBookingSubmitIntent();window.location.assign('/echo-ai');};
- const retry=()=>{if(!ctx.user){window.location.assign('/login?bookingReturn=1');return;}setHandoffError('');if(loadError)ctx.retrySync();else if(ctx.recoverableGuest)ctx.recoverGuestDraft();else ctx.retrySync();};
+ const retry=()=>{
+  if(!ctx.user){window.location.assign('/login?bookingReturn=1');return;}
+  if(loadError){ctx.retrySync();return;}
+  if(ctx.recoverableGuest){ctx.recoverGuestDraft();return;}
+  if(handoffError&&ctx.cloudReady){
+   // Retry is a new explicit submission request for the loaded account draft.
+   // Reloading alone cannot recreate an expired or missing handoff permission.
+   beginBookingSubmitIntent({...ctx.getOrder(),customer:{...ctx.getOrder().customer,email:ctx.user.email}});
+   setHandoffAttempt(value=>value+1);
+   return;
+  }
+  ctx.retrySync();
+ };
  const loadError=ctx.saveState==='load-failed'||ctx.saveState==='conflict',error=ctx.isSessionReady&&!ctx.user?tr('Sign in to continue completing your booking. Your draft has been kept.','سجّل الدخول لإكمال حجزك. احتُفظ بمسودتك.'):loadError?tr('We could not save your booking to your account yet. Your draft has been kept.','تعذر حفظ الحجز في حسابك حتى الآن. احتُفظ بمسودتك.'):handoffError;
  const accountReady=Boolean(ctx.user&&ctx.isSessionReady),saved=ctx.cloudReady&&!loadError;
  return <section className="booking-completion" dir={ar?'rtl':'ltr'} aria-labelledby="booking-completion-title">

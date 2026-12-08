@@ -14,7 +14,7 @@ export default function useHeroHeadphoneAnimation(startKey=0,onComplete){
  },[preparationVersion]);
  useEffect(()=>{
   const showFrame=value=>{currentFrame.current=value;setFrame(value);};
-  if(!startKey){showFrame(0);setPlaying(false);return;}
+  if(!startKey){showFrame(Math.max(0,loaded?.findIndex(Boolean)??0));setPlaying(false);return;}
   if(!loaded)return;
   let raf=0;
   const reverse=startKey<0;
