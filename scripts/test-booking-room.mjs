@@ -4,7 +4,7 @@ import {chromium} from '@playwright/test';
 const server=await createServer({server:{host:'127.0.0.1',port:5211,strictPort:false,hmr:false},logLevel:'error'});await server.listen();
 const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--enable-unsafe-swiftshader']});
 const base=`http://127.0.0.1:${server.httpServer.address().port}`,saved=new Map(),writes=[];
-const openRoom=async page=>{const button=page.getByRole('button',{name:'3D Room',exact:true});if(!await button.isVisible())await page.getByRole('tab',{name:'Booking details',exact:true}).click();await button.click();};
+const openRoom=async page=>{const button=page.getByRole('button',{name:'3D Room',exact:true});if(!await button.isVisible())await page.getByRole('tab',{name:'Booking details',exact:true}).click();await button.click();const box=await page.locator('.booking-room-dialog').boundingBox();assert.deepEqual(box,{x:0,y:0,...page.viewportSize()});};
 const engineStub=`export function createSetupSimulation(host,config,onSelect,onStatus){window.roomEngine={config,onSelect};host.innerHTML='<canvas style="width:100%;height:100%"></canvas>';onStatus({loading:false,failed:0});return Promise.resolve(new Proxy({dispose(){host.innerHTML='';},cameraPose(){return null;}},{get:(target,key)=>target[key]||(()=>{})}));}`;
 const mockApi=async page=>page.route('**/api/**',async route=>{
  const url=new URL(route.request().url()),room=url.pathname.match(/\/service-requests\/(room-(?:one|two))\/room$/);
@@ -17,7 +17,8 @@ try{for(const width of [1440,390]){
  await openRoom(page);
  await page.getByRole('button',{name:'Select objects',exact:true}).waitFor({state:'visible'});
  await page.waitForFunction(()=>window.roomEngine?.config.movable===true);
- assert.equal(await page.locator('.booking-room-heading').innerText().then(text=>text.includes('Wedding')),true);
+ assert.equal(await page.locator('.booking-room-heading h2').count(),0);
+ assert.match(await page.locator('.booking-room').getAttribute('aria-label'),/Wedding/);
  await page.evaluate(()=>{const {config}=window.roomEngine;config.positions['speaker:0']={x:2,z:1,rotation:Math.PI/2};config.onPositionsChange(config.positions);});
  await page.getByRole('button',{name:'Save room layout',exact:true}).click();await page.getByText('Room layout saved. The client can see this arrangement.',{exact:true}).waitFor();
  assert.equal(writes.at(-1).id,'room-one');assert.deepEqual(writes.at(-1).data.positions['speaker:0'],{x:2,z:1,rotation:Math.PI/2});assert.equal(writes.at(-1).data.plan.guests,undefined,'private names are never sent');
