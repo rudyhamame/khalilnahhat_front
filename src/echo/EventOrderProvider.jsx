@@ -72,6 +72,8 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
   const assistantSession=useRef({draftId:null,started:false,allowDraftChoice:false});
   const [cloudReady,setCloudReady]=useState(false);
   const [recoverableGuest,setRecoverableGuest]=useState(false);
+  const [recoverableAccount,setRecoverableAccount]=useState(null),[restoringAccount,setRestoringAccount]=useState(false);
+  const accountRestoreBusy=useRef(false);
   // Resolve active submissions before showing the booking form again.
   const [pending,setPending]=useState(null),[pendingRequestLoading,setPendingRequestLoading]=useState(Boolean(user&&token&&!user.isAdmin));
   useEffect(()=>{
@@ -119,7 +121,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
   const ar=lang.lang==='ar';
   useEffect(()=>{
     if(!user||!token){setCloudReady(true);setSaveState('');return;}
-    let alive=true;edited.current=false;setSaveState('loading');setCloudReady(false);
+    let alive=true;edited.current=false;setSaveState('loading');setCloudReady(false);setRecoverableAccount(null);
     const client=accountEventDraft((path,options)=>apiRequest(path,{...options,token}),setSaveState);cloud.current=client;
     client.load().then(async item=>{
       if(!alive)return;
@@ -147,7 +149,15 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
         setStored(merged);restoreOrderCart(merged.equipment||[]);setActive(true);setSaveState('account-saved');
       }
       else {
-        if(!edited.current){setStored(blankProfile());restoreOrderCart([]);setActive(false);setDraftId(crypto.randomUUID());try{localStorage.removeItem(ownerKey(user));localStorage.removeItem(bookingConversationKey(user?.id||user?._id||user?.username,draftId));localStorage.removeItem(`echo-quote-draft:${user?.id||user?._id||'guest'}`);}catch{}}
+        if(!edited.current){
+          // An empty server response is not permission to delete a browser backup.
+          // Recovery is explicit so a local copy cannot silently recreate a deleted draft.
+          let backup=null;
+          try{const raw=localStorage.getItem(ownerKey(user));if(raw){const saved=normalizeEventOrder(JSON.parse(raw));if(hasEventDraftContent(saved)||saved.equipment?.length)backup=restoreBookingProfile(saved,user,draftId);}}catch{/* Keep unreadable browser data untouched too. */}
+          if(backup)setRecoverableAccount({order:backup});
+          setStored(blankProfile());restoreOrderCart([]);setActive(false);
+          if(!backup)setDraftId(crypto.randomUUID());
+        }
         setSaveState('');
       }
       setCloudReady(true);
@@ -171,20 +181,20 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     }
   },[]);
   useEffect(()=>{
-    if(!active||deleting.current||pending)return;
+    if(!active||deleting.current||pending||recoverableAccount)return;
     const timer=setTimeout(()=>{
       const guest=!user||!token;
       try{localStorage.setItem(ownerKey(user),JSON.stringify(order));if(guest)setSaveState('local-saved');}catch{if(guest)setSaveState('failed');}
       if(!guest&&cloudReady&&!deleting.current)cloud.current?.save(order,draftId);
     },400);
     return()=>clearTimeout(timer);
-  },[order,active,user,token,cloudReady,draftId,pending]);
+  },[order,active,user,token,cloudReady,draftId,pending,recoverableAccount]);
   useEffect(()=>{try{localStorage.setItem(draftIdKey(user),draftId);}catch{/* Cloud draft remains authoritative when storage is unavailable. */}},[user,draftId]);
   // A refused save (a stale version, or a draft id the server no longer accepts) must not lock the booking: read what the server has now, then save this browser's copy again under a valid id. The newest copy wins.
   const recovering=useRef('');
   useEffect(()=>{
     if(saveState!=='conflict'){recovering.current='';return;} // a later conflict (another tab or the phone saved meanwhile) may recover again
-    if(!cloud.current||!user||!token||deleting.current||recovering.current===draftId)return;
+    if(!cloud.current||!user||!token||deleting.current||recoverableAccount||recovering.current===draftId)return;
     recovering.current=draftId;
     (async()=>{try{
       const item=await cloud.current.recover();
@@ -192,7 +202,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
       if(id!==draftId)setDraftId(id);
       await cloud.current.save(getOrder(),id);
     }catch{/* the conflict notice stays and Reload still works */}})();
-  },[saveState,draftId,user,token]);// eslint-disable-line react-hooks/exhaustive-deps
+  },[saveState,draftId,user,token,recoverableAccount]);// eslint-disable-line react-hooks/exhaustive-deps
   const begin=(source='manual',legacy)=>{
     if(deleting.current)return;
     if(!user||!token){setPanelOpen(true);return;}
@@ -207,7 +217,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     if(deleting.current)return false;
     // A visitor's draft lives in this browser until they create an account (when the booking is sent): saving it locally is a real save.
     if(!user||!token){try{localStorage.setItem(ownerKey(user),JSON.stringify(snapshot));return true;}catch{return false;}}
-    if(!cloudReady)return false;
+    if(!cloudReady||recoverableAccount)return false;
     try{localStorage.setItem(ownerKey(user),JSON.stringify(snapshot));}catch{/* Account save remains authoritative. */}
     return await cloud.current?.save(snapshot,draftId)||false;
   };
@@ -242,6 +252,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     deleting.current=true;setClearing(true);
     const removed=await cloud.current?.remove({draftId});
     if(!removed){deleting.current=false;setClearing(false);return false;}
+    setRecoverableAccount(null);
     edited.current=true;setActive(false);setEditorOpen(false);setStored(blankProfile());restoreOrderCart([]);const nextDraftId=crypto.randomUUID();setDraftId(nextDraftId);setRevision(value=>value+1);setRecentEdits([]);setSaveState('deleted');resetPageSelections();
     try{localStorage.removeItem(ownerKey(user));localStorage.removeItem(bookingConversationKey(user?.id||user?._id||user?.username,draftId));localStorage.removeItem(`echo-quote-draft:${user?.id||user?._id||'guest'}`);const tasksKey=aiTaskHistoryKey(user?.id||user?._id,draftId);if(tasksKey)localStorage.removeItem(tasksKey);}catch{/* Optional storage. */}
     try{localStorage.setItem(`${ownerKey(user)}:reset`,nextDraftId);}catch{/* Other tabs may be unavailable. */}
@@ -265,7 +276,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
   // Every manual control, cart edit and AI transport commits through this path.
   const editDraft=(patch,{source='manual'}={})=>{
     const guest=!user||!token;
-    if(deleting.current||(!guest&&!cloudReady)||['conflict','delete-conflict'].includes(saveState)){
+    if(deleting.current||recoverableAccount||(!guest&&!cloudReady)||['conflict','delete-conflict'].includes(saveState)){
       if(source==='manual'&&!guest)setPanelOpen(true);
       return {draftUpdated:false,updatedFields:[],rejectedFields:['draft_unavailable']};
     }
@@ -279,7 +290,7 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
     return result;
   };
   const importAccountDetails=async({manual=false}={})=>{
-    if(!manual||!user||!token||pending||deleting.current||!cloudReady||['conflict','delete-conflict'].includes(saveState))return false;
+    if(!manual||!user||!token||pending||deleting.current||!cloudReady||recoverableAccount||['conflict','delete-conflict'].includes(saveState))return false;
     const owner=draftOwner.current;
     const profile=await auth?.onRefreshAccount?.()||user;
     if(deleting.current||!cloudReady||draftOwner.current!==owner)return false;
@@ -364,9 +375,21 @@ export function EventOrderProvider({user,token,lang,auth,children,isSessionReady
       beginBookingSubmitIntent(saved);setCloudReady(false);setRecoverableGuest(false);setLoadRetry(value=>value+1);
     }catch{/* Keep the browser copy available if it cannot be read. */}
   };
+  const restoreAccountDraft=async()=>{
+    if(!user||!token||!cloudReady||!recoverableAccount||accountRestoreBusy.current)return false;
+    accountRestoreBusy.current=true;setRestoringAccount(true);
+    try{
+      // A retired draft id may never be reused. This explicit restore creates a new draft.
+      const id=createDraftId(),snapshot=recoverableAccount.order;
+      if(!await cloud.current?.save(snapshot,id))return false;
+      if(snapshot.accountDetailsImported)rememberAccountImport(user,id);
+      setDraftId(id);setStored(snapshot);restoreOrderCart(snapshot.equipment||[]);setActive(true);setRecoverableAccount(null);setSaveState('account-saved');
+      return true;
+    }finally{accountRestoreBusy.current=false;setRestoringAccount(false);}
+  };
   const value={
-    user,lang,auth,isSessionReady,onCreateServiceRequest,token,signedIn:Boolean(user&&token),draftEditable:!pending&&!deleting.current&&cloudReady&&!['conflict','delete-conflict'].includes(saveState),pendingRequest:pending,pendingRequestLoading,
-    order,getOrder,active,cloudReady,recoverableGuest,recoverGuestDraft,clearing,draftId,revision,resetVersion,recentEdits,
+    user,lang,auth,isSessionReady,onCreateServiceRequest,token,signedIn:Boolean(user&&token),draftEditable:!pending&&!deleting.current&&cloudReady&&!recoverableAccount&&!['conflict','delete-conflict'].includes(saveState),pendingRequest:pending,pendingRequestLoading,
+    order,getOrder,active,cloudReady,recoverableGuest,recoverGuestDraft,recoverableAccount,restoreAccountDraft,restoringAccount,clearing,draftId,revision,resetVersion,recentEdits,
     setField,setEquipment,importAccountDetails,removeService,editDraft,patchAi,commitAi,applyLegacy,
     save,saveState,clear,finish,retrySync:()=>setLoadRetry(value=>value+1),
     panelOpen,assistantAvailable,editorOpen,begin,openEditor,reviewDraft,closeEditor:()=>setEditorOpen(false),
