@@ -5,14 +5,14 @@ import {getPath,isAnswered} from './eventOrderCore.mjs';
 import {treeData,treeSteps} from './treeCore.js';
 import {withRentalAtoms} from '../echo/docs/bookingAtomTree.js';
 
-// Atoms the booking fills in itself and the client cannot change (Ontario, Canada): the footer counts them apart from the step's progress.
+// Atoms the booking fills in itself and the client cannot change (Ontario, Canada).
 export const DEFAULTED_ATOMS=Object.freeze(['event.venue.province','event.venue.country']);
 export const isEquipmentAtom=key=>key.startsWith('equipment:');
-export function treeAtomProgress(order,data=treeData()){
+export function treeAtomProgress(order,data=treeData(),{everyAtom=false}={}){
  const mounted=treeSteps(),chosen=new Set((order?.equipment||[]).map(item=>item.id));
  return withRentalAtoms(data).flatMap(step=>step.sections.flatMap(section=>section.atoms.map(atom=>({...atom,step:Number(step.code)}))))
   .map(atom=>({...atom,equipment:isEquipmentAtom(atom.key),waiting:Boolean(atom.gate)&&getPath(order,atom.gate)==null}))
-  .filter(atom=>atom.equipment||(bookingAtomApplies(order,atom.key)||atom.waiting)&&bookingTreeAtomMounted(atom.code,mounted))
+  .filter(atom=>atom.equipment||(everyAtom||bookingAtomApplies(order,atom.key)||atom.waiting)&&bookingTreeAtomMounted(atom.code,mounted))
   .map(atom=>({key:atom.key,code:atom.code,step:atom.step,equipment:atom.equipment,
    // A gated atom whose question is not answered yet (MC languages before the MC decision) already counts: the tree says it is required.
    required:!atom.equipment&&(atom.waiting?Boolean(atom.required):bookingAtomRequired(order,atom.key)),
