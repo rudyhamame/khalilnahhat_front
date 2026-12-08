@@ -1,6 +1,5 @@
 import journeyContract from '../lib/bookingJourneyContract.json' with {type:'json'};
-import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
-import {quoteTotals} from '../lib/quoteTotals.mjs';
+import {bookingText,bookingLocale} from '../lib/bookingUiText';
 import {useState} from 'react';
 import {adminUndoStage} from '../lib/adminBookingUndo';
 import {RotateCcw} from 'lucide-react';
@@ -35,12 +34,7 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
   const j=request.journey||{};
   const label=key=>{const own=journeyContract.clientStages[key]||{};return audience==="client"?(ar?own.labelAr||own.label:own.label):(ar?own.adminLabelAr||own.labelAr||own.label:own.adminLabel||own.label);}; // wording from the shared contract, not from a possibly older running server
   const baseStage=request.bookingStatus||j.clientStatus;
-  const history=draft?[]:(request.negotiationHistory||[]);
-  const offerStep=(offer,n)=>({key:`offer-${offer.revision??n}`,label:audience==='client'?(ar?'تم إرسال العرض':'Offer sent'):(ar?'أرسل العميل عرضاً للتفاوض على السعر':'Client sent an offer to negotiate the price'),offer,at:offer.submittedAt});
-  // The administrator's answer to an offer (a message, prices per item, or a refusal) is its own step right after the offer.
-  const replied=offer=>Boolean(offer.reply?.message||offer.teamRepliedAt||offer.refused);
-  const replyLabel=audience==='client'?(ar?'رد الفريق على عرضك':'Team’s reply to your offer'):(ar?'رد المشرف على عرض العميل':'Admin’s reply to client’s offer');
-  const replyStep=(offer,n)=>({key:`reply-${offer.revision??n}`,label:replyLabel,offer,reply:true,at:offer.reply?.at||offer.teamRepliedAt||offer.resolvedAt||offer.submittedAt});
+  const history=[]; // Retired counteroffers remain stored, outside the active booking timeline.
   let path;
   if(draft){
    path=[{key:'draft',label:tr('Booking draft')},...journeyContract.clientPath.map(status=>({key:status,label:label(status)}))];
@@ -57,16 +51,14 @@ export function bookingPipelineSteps(request={},{draft=false,ar=false,audience='
    const meetings=request.meetingCompletionHistory?.length?request.meetingCompletionHistory:request.meetingCompletedAt?[{completedAt:request.meetingCompletedAt}]:[];
    meetings.forEach((entry,index)=>events.push({key:`meeting_completed-${index}`,label:label('meeting_completed'),at:entry.completedAt}));
    // Publishing a quote and replying to an offer are separate milestones, even when they happen together.
-   const first=history[0];
-   const quotes=request.quoteHistory?.length?request.quoteHistory.map(item=>({at:item.at})):first?[{at:first.quotedAt||new Date(new Date(first.submittedAt).getTime()-1).toISOString(),noDate:!first.quotedAt},...(request.quotedAt&&new Date(request.quotedAt)>new Date(first.resolvedAt||first.submittedAt)?[{at:request.quotedAt}]:[])]:request.quotedAt?[{at:request.quotedAt}]:[];
+   const quotes=request.quoteHistory?.length?request.quoteHistory.map(item=>({at:item.at})):request.quotedAt?[{at:request.quotedAt}]:[];
    quotes.sort((a,b)=>new Date(a.at)-new Date(b.at)).forEach((quote,n)=>{
     const previous=quotes[n-1],resetBetween=previous&&(mods.length?mods:request.modifiedAt?[{at:request.modifiedAt}]:[]).some(change=>new Date(change.at)>new Date(previous.at)&&new Date(change.at)<=new Date(quote.at));
     const edited=Boolean(previous&&!resetBetween);
     events.push({key:`${edited?'quote_modified':'quote_ready'}-${n}`,label:edited?(ar?'تم تعديل عرض سعر الحجز':'Booking quote modified'):label('quote_ready'),at:quote.at,noDate:quote.noDate,
-     info:n===0&&first?.quotedItems?.length?`${ar?'عرض السعر الأول':'Initial quote'}: ${bookingMoney(quoteTotals({items:first.quotedItems}).subtotal,ar)} ${ar?'قبل الضريبة':'before tax'}`:''});
+     info:''});
    });
-   history.forEach((offer,n)=>{events.push(offerStep(offer,n));if(replied(offer))events.push(replyStep(offer,n));});
-   if(request.offerDeclinedAt)events.push({key:'declined-offer',label:audience==='client'?(ar?'رفضتَ العرض':'Offer declined'):(ar?'رفض العميل العرض':'Client declined the offer'),at:request.offerDeclinedAt});
+   if(request.offerDeclinedAt)events.push({key:'declined-offer',label:audience==='client'?(ar?'رفضتَ عرض السعر':'Quote declined'):(ar?'رفض العميل عرض السعر':'Client declined the quote'),at:request.offerDeclinedAt});
    const acceptances=[...(request.quoteHistory||[]).map(quote=>quote.acceptedAt),request.acceptedAt].filter(Boolean);
    [...new Set(acceptances.map(at=>new Date(at).getTime()).filter(Number.isFinite).map(time=>new Date(time).toISOString()))].forEach((at,index)=>events.push({key:`quote_accepted-${index}`,label:label('quote_accepted'),at}));
    const sentReports=[...(request.quoteHistory||[]).map(quote=>quote.depositSentAt),request.depositSentAt].filter(Boolean);
@@ -109,8 +101,6 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   // Admin-side hints under the current step (the client app shows its own wording).
   const adminHints={
     modified:modifiedNote,
-    offer:tr('The client sent an offer. Review it and publish a revised quote.'),
-    reply:tr('You replied to the client’s offer. Publish a revised quote when you are ready.'),
     declined:tr('The client declined the offer. The booking stays open: revise the quote, or wait for the client.'),
     requested:tr('Booking received. Confirm the requested date and time are available, or explain why they are not.'),
     unavailable:[tr('Booking date unavailable. The client is invited to book an optional meeting to discuss date and time options.'),request.availability?.reason].filter(Boolean).join(' '),
@@ -131,9 +121,7 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
   const clientHints={
     draft:ar?'لم يتم إرسال هذه المسودة بعد. أكمل بياناتك وأرسل طلب الحجز للانتقال إلى الخطوة التالية.':'This draft has not been submitted. Complete your details and send your booking request to move to the next stage.',
     modified:modifiedNote,
-    offer:ar?'عرضك لدى الفريق. سيراجعه ويرسل عرض سعر محدّثاً.':'Your offer is with the team. They will review it and send a revised quote.',
-    reply:ar?'ردّ الفريق على عرضك. راجع الرد أو أرسل عرضاً جديداً.':'The team replied to your offer. Review the reply, or send a new offer.',
-    declined:ar?'رفضتَ العرض وحجزك ما زال مفتوحاً. يمكنك التفاوض على السعر أو قبول العرض لاحقاً.':'You declined the offer. Your booking stays open: you can still negotiate the price or accept the quote.',
+    declined:ar?'رفضتَ عرض السعر. يبقى حجزك مفتوحاً. تواصل مع إيكو إذا كانت لديك أسئلة.':'You declined the quote. Your booking stays open. Contact Echo if you have questions.',
     requested:[ar?'استلمنا طلب حجزك. يجري التحقق من التوافر.':'Your booking request was received. Availability is being checked.',tr('Khalil is reviewing your event plan. Pricing will appear here when the quote is ready.')].join(' '),
     available:ar?'تاريخ حجزك متاح. حدد اجتماعاً مع إيكو لمناقشة تفاصيل الحجز قبل عرض السعر.':'Your date is available. Schedule a meeting with Echo to discuss your booking before the quote.',
     meeting_completed:ar?'أكد الفريق اكتمال اجتماعك. يرجى انتظار عرض السعر.':'Echo has confirmed your meeting is completed. Please wait for your quote.',
@@ -163,5 +151,5 @@ export default function BookingStatusPipeline({request={},draft=false,ar=false,t
       const modifier=isModified&&['admin','client'].includes(step.entry?.actorRole)?step.entry.actorRole:null;
       return <li key={step.key} data-step={isModified?'modified':['offer','reply','declined'].includes(group(step.key))?'offer':group(step.key)} className={`${step.undone?'is-undone ':''}${done?'is-done':here?'is-here':i<now?'':'is-next'}${!draft&&now>=0&&i===now&&!final?' is-open-end':''}`} aria-current={here?'step':undefined}>
         <span className="node" aria-hidden="true">{done?<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>:here?<i/>:null}</span>
-        <span className="label"><span className="bsp-title">{step.label}{modifier&&<em className={`bsp-modifier is-${modifier}`} aria-label={modifier==='admin'?(ar?'عدّله المشرف':'Modified by Admin'):(ar?'عدّله العميل':'Modified by Client')}>{modifier==='admin'?(ar?'المشرف':'Admin'):(ar?'العميل':'Client')}</em>}{versionOf(step)&&<em className={`bsp-version is-${versionOf(step).kind}`}>{versionOf(step).kind==='modified'?`${ar?'معدّل':'Modified'} #${versionOf(step).n}`:(ar?'أصلي':'Original')}</em>}{step.offer?.revision!=null&&<em className="bsp-revision">{ar?'المراجعة':'Revision'} #{step.offer.revision}</em>}</span>{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{isModified&&<small className="bsp-sub">{modifiedNote}</small>}{hintOf(step)&&!isModified&&<small className="bsp-hint">{hintOf(step)}</small>}{step.entry&&<ModifiedChanges entry={step.entry} ar={ar}/>}{step.info&&<small className="bsp-offer">{step.info}</small>}{step.reply&&<small className="bsp-offer">{step.offer.refused?(ar?'رُفض العرض':'The offer was refused'):''}{step.offer.refused&&step.offer.reply?.message?' · ':''}{step.offer.reply?.message||''}{step.offer.teamPrices&&!step.offer.refused?`${step.offer.reply?.message?' · ':''}${ar?'أسعار مقترحة لكل بند':'Reply prices for the items'}`:''}</small>}{step.offer&&!step.reply&&<small className="bsp-offer">{bookingMoney(quoteTotals({items:step.offer.items||[]}).subtotal,ar)}{step.offer.message?` · ${step.offer.message}`:''}{step.offer.refused?` · ${ar?'رُفض العرض':'Refused by the team'}`:''}</small>}{step.undone&&<small className="bsp-undone-label">{ar?'تم التراجع':'Undone'}</small>}{canAdminUndo&&<button type="button" className="bsp-admin-undo" disabled={Boolean(undoing)} aria-label={`${ar?'التراجع عن':'Undo'}: ${step.label}`} onClick={()=>void undo(step)}><RotateCcw size={13} aria-hidden="true"/>{undoing===step.key?(ar?'جارٍ التراجع…':'Undoing…'):(ar?'تراجع':'Undo step')}</button>}{renderStepExtra?.(step.key,i,now)}</span>{datePlacement==='side'&&<span className="bsp-side">{timestamp&&<small className="bsp-date">{timestamp}</small>}</span>}</li>;}).reverse()}</ol>{undoError&&<p className="bsp-undo-error" role="alert">{undoError}</p>}</section>;
+        <span className="label"><span className="bsp-title">{step.label}{modifier&&<em className={`bsp-modifier is-${modifier}`} aria-label={modifier==='admin'?(ar?'عدّله المشرف':'Modified by Admin'):(ar?'عدّله العميل':'Modified by Client')}>{modifier==='admin'?(ar?'المشرف':'Admin'):(ar?'العميل':'Client')}</em>}{versionOf(step)&&<em className={`bsp-version is-${versionOf(step).kind}`}>{versionOf(step).kind==='modified'?`${ar?'معدّل':'Modified'} #${versionOf(step).n}`:(ar?'أصلي':'Original')}</em>}</span>{datePlacement==='below-title'&&timestamp&&<small className="bsp-date">{timestamp}</small>}{isModified&&<small className="bsp-sub">{modifiedNote}</small>}{hintOf(step)&&!isModified&&<small className="bsp-hint">{hintOf(step)}</small>}{step.entry&&<ModifiedChanges entry={step.entry} ar={ar}/>}{step.info&&<small className="bsp-offer">{step.info}</small>}{step.undone&&<small className="bsp-undone-label">{ar?'تم التراجع':'Undone'}</small>}{canAdminUndo&&<button type="button" className="bsp-admin-undo" disabled={Boolean(undoing)} aria-label={`${ar?'التراجع عن':'Undo'}: ${step.label}`} onClick={()=>void undo(step)}><RotateCcw size={13} aria-hidden="true"/>{undoing===step.key?(ar?'جارٍ التراجع…':'Undoing…'):(ar?'تراجع':'Undo step')}</button>}{renderStepExtra?.(step.key,i,now)}</span>{datePlacement==='side'&&<span className="bsp-side">{timestamp&&<small className="bsp-date">{timestamp}</small>}</span>}</li>;}).reverse()}</ol>{undoError&&<p className="bsp-undo-error" role="alert">{undoError}</p>}</section>;
 }

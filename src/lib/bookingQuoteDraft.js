@@ -11,7 +11,7 @@ export function buildQuoteDraft(input,current,defaults,{editable=true}={}){
  const items=[...(current?.items||request.items||[])];
  if(editable&&request.order){const known=new Set(items.map(row=>row.serviceId));for(const line of buildQuoteItems({},request.order.services||[],{},'',request.order))if(line.serviceId!=='svc-general'&&!known.has(line.serviceId))items.push({...line,unitPrice:null});}
  return {
-  quoteCycleKey,quoteRevision:request.quoteRevision||0,proposalRevision:current?.proposalRevision,
+  quoteCycleKey,quoteRevision:request.quoteRevision||0,
   defaultsPending:editable&&defaults==null,touched:current?.touched||[],items,
   adminNote:current?.adminNote??request.adminNote??'',
   validDays:term('validDays',terms.validDays??7),taxPercent:current?.taxPercent??request.taxPercent??(editable?13:0),

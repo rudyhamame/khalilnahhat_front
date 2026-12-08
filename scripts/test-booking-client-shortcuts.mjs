@@ -9,6 +9,7 @@ try{for(const width of [1440,390]){
  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/dashboard.html`);
  const setStage=async stage=>page.evaluate(stage=>{const base=window.bookingFixture.next;const request={...base,bookingStatus:stage,journey:undefined};if(stage==='quote_ready'){request.status='quoted';request.acceptedAt=null;}if(stage==='available'){request.status='pending';request.quotedAt=null;request.acceptedAt=null;request.availability={status:'available',informedAt:'2026-11-25T12:30:00Z'};}if(stage==='meeting_completed'){request.status='pending';request.quotedAt=null;request.acceptedAt=null;request.meetingCompletedAt='2026-11-25T12:45:00Z';}window.bookingFixture.setRequest(request);},stage);
  await setStage('quote_ready');
+ assert.equal(await page.getByRole('button',{name:/Negotiate|Edit your offer|Review offer/i}).count(),0,'negotiation controls are absent');
  await page.locator('.bsp-client-actions').getByRole('button',{name:'View quote',exact:true}).click();
  await page.locator('#client-booking-quote-panel').waitFor({state:'visible'});
  assert.equal(await page.locator('#client-booking-quote-tab').getAttribute('aria-selected'),'true');

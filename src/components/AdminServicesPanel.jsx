@@ -20,7 +20,6 @@ import {bookingText,bookingLocale,bookingMoney} from '../lib/bookingUiText';
 import BookingDraftReview from './BookingDraftReview';
 import BookingFiles from './BookingFiles';
 import {bookingTreeViewerName} from '../lib/bookingAtoms.mjs';
-import {OfferReviewButton} from './BookingNegotiation';
 import {quoteTotals,withRentalPrice} from '../lib/quoteTotals.mjs';
 import {buildQuoteDraft as buildDraft,patchQuoteDraft,quoteDraftTotals} from '../lib/bookingQuoteDraft';
 import {useTree} from '../lib/tree';
@@ -207,8 +206,6 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
     try {
       const result = await onPublishQuote(request.id, {
         quoteRevision:draft.quoteRevision,
-        negotiationRevision:request.negotiationRevision||0,
-        ...(draft.proposalRevision?{proposalRevision:draft.proposalRevision}:{}),
         items: draft.items.map((item) => ({
           serviceId: item.serviceId,
           unitPrice: Number(rentalPrices[item.serviceId]),
@@ -324,8 +321,6 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
               {showQuote&&<aside className="booking-conversation-aside booking-quote-aside" aria-label={tr("Quote")} role="tabpanel" id="admin-booking-quote-panel" aria-labelledby="admin-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-column-heading booking-quote-heading"><h3>{tr("Quote")}</h3>{request.journey.repriceable&&<button type="button" className="booking-quote-publish primary-button" disabled={!request.journey.canPublishQuote||Boolean(publishingId)||termsDefaults===null||modifications.count>0||voucherPending} onClick={()=>publishQuote(request)}>{publishingId===request.id?(request.quotedAt?(ar?'جارٍ التحديث…':'Updating…'):(ar?'جارٍ الإرسال…':'Sending…')):request.quotedAt?(ar?'تحديث عرض السعر':'Update quote'):tr("Send quote")}</button>}</header>
                 <div className="booking-quote-panel">
                 {feedback&&<p className="admin-service-request-feedback" role="status">{feedback}</p>}
-                <OfferReviewButton ar={ar} request={request} onRefuse={message=>onQuoteAction(request.id,'negotiation/refuse',{message})} onEditOffer={items=>onQuoteAction(request.id,'negotiation/edit',{items})} onModify={items=>onQuoteAction(request.id,'negotiation/modify',{items})} onAdopt={request.journey.repriceable ? offer=>onQuoteAction(request.id,'negotiation/accept',{}) : undefined}/>
-                {draft.proposalRevision&&<p role="status">Editing client offer {draft.proposalRevision}. Publishing sends a new quote for the client to accept or decline.</p>}
                 <BookingQuoteEditor overview voucherStatus={needsVoucher?{error:!voucherPending,message:voucherPending?(ar?'جارٍ تحميل القسيمة…':'Loading voucher…'):voucherLoad.error}:null} termsExtra={request.journey.extendable && request.quotedAt ? <div className="bqe-extend"><button type="button" className="secondary-button" onClick={() => runAction(request, 'extend', { days: Number(draft.validDays) || 7 })}>{request.journey.adminNext === 'reactivate_or_close' ? tr("Reactivate") : tr("Extend")} {Number(draft.validDays) || 7} {ar?'أيام':'days'}</button></div> : null} termsDefaults={termsDefaults} onApplyTerms={()=>{for(const key of ['validDays','paymentInstructions','paymentOptions','etransferEmail'])setField(request.id,key,termsDefaults[key]??(key==='paymentOptions'?[]:''));}} onSaveTerms={()=>saveTerms(request)} request={request} draft={draft} totals={totals} catalog={treeCatalog} equipment={treeEquipment} ar={ar} editable={request.journey.repriceable&&!publishingId} rateFeedback={rateFeedback[request.id]}
                   onPriceChange={(id,value)=>updatePrice(request.id,id,value)} onFieldChange={(key,value)=>setField(request.id,key,value)} onNoteChange={value=>updateNote(request.id,value)} onFillRates={()=>fillFromEngine(request,draft)}/>
                 </div>

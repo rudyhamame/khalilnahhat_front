@@ -23,7 +23,6 @@ import './adminBookingRequests.css';
 import './clientBookingRequests.css';
 import {ClientAvailabilityNotice} from './BookingAvailability';
 import {bookingText} from '../lib/bookingUiText';
-import BookingNegotiation from './BookingNegotiation';
 import {clientBookingJourney} from '../lib/clientBookingJourney';
 import {PackageCheck} from 'lucide-react';
 import {buildQuoteDraft,quoteDraftTotals} from '../lib/bookingQuoteDraft';
@@ -87,7 +86,7 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
   }));
  };
  return <><section className="client-booking-requests" data-col={portrait?col:undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')} onKeyDown={event=>moveBookingTab(event,ar)}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} tabIndex={col===id?0:-1} disabled={!request} onClick={()=>setCol(id)}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={navigateBooking} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
-  
+
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
      <aside className="booking-brief-heading booking-summary admin-booking-summary-aside" aria-label={tr('Booking summary')}>
@@ -101,11 +100,11 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
      </aside>
     {activeTab==='details'&&<article className="admin-service-request-card" role="tabpanel" id="client-booking-details-panel" aria-labelledby="client-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'}>
      <div className="booking-detail-sections">{request.order?<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName||request.customerName}),email:request.order.customer?.email||request.customerEmail}}} snapshot ar={ar} edit={request.journey.step!==null&&!(request.depositSentAt&&!request.journey.hasPayments&&!request.journey.isBooked)?modifications.edit:null}/>:<section className="booking-detail-section is-wide"><h4>{tr('Booking details')}</h4><BookingCardFallback request={request} ar={ar}/></section>}</div>
-     {!request.journey.showsPrices&&(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}
+
     {modifications.count>0&&<footer className="booking-fields-footer" aria-label="Pending booking changes"><BookingModificationActions modifications={modifications} ar={ar}/></footer>}
     </article>}
     <section className="booking-files-panel" role="tabpanel" id="client-booking-files-panel" aria-labelledby="client-booking-files-tab" tabIndex={0} hidden={activeTab!=='files'}>{activeTab==='files'&&<BookingFiles requestId={request.id} token={authToken} ar={ar} order={request.order} edit={request.journey.step!==null&&!(request.depositSentAt&&!request.journey.hasPayments&&!request.journey.isBooked)?modifications.edit:null}/>}{activeTab==='files'&&modifications.count>0&&<footer className="booking-fields-footer" aria-label="Pending booking changes"><BookingModificationActions modifications={modifications} ar={ar}/></footer>}</section>
-    {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside booking-quote-panel" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-quote-head"><div className="booking-quote-head-actions" id={`quote-head-actions-${request.id}`}><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar} pill/></div></header><BookingQuoteEditor tabbed catalog={catalog} equipment={equipment} request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{(request.journey.awaitingClient||request.journey.canNegotiate)&&<BookingNegotiation ar={ar} request={request} token={authToken} onQuoteAction={onQuoteAction}/>}{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</aside>}
+    {request.journey.showsPrices&&<aside className="booking-conversation-aside booking-quote-aside booking-quote-panel" aria-label={tr('Quote')} role="tabpanel" id="client-booking-quote-panel" aria-labelledby="client-booking-quote-tab" tabIndex={0} hidden={activeTab!=='quote'}><header className="booking-quote-head"><div className="booking-quote-head-actions" id={`quote-head-actions-${request.id}`}><QuoteActions request={request} onQuoteAction={onQuoteAction} ar={ar} pill/></div></header><BookingQuoteEditor tabbed catalog={catalog} equipment={equipment} request={request} draft={draft} totals={totals} ar={ar} editable={false}/>{request.journey.clientNext==='contact_to_reactivate'&&<p>{tr('This quote has expired. Contact us to reactivate it.')}</p>}</aside>}
     {hasDeposit&&<section className="booking-deposit-panel" role="tabpanel" id="client-booking-deposit-panel" aria-labelledby="client-booking-deposit-tab" tabIndex={0} hidden={activeTab!=='deposit'}>
      <BookingPaymentsPanel request={request} token={authToken} ar={ar} onQuoteAction={onQuoteAction}/>
     </section>}

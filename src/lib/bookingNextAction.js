@@ -21,7 +21,7 @@ export function bookingNextAction(request,{admin=false,pending=0,ar=false}={}){
   if(stage==='unavailable'&&j.canDiscussAvailability)return result('Choose another date or meet','اختيار تاريخ آخر أو اجتماع',[['reschedule','Suggest another date','اقتراح تاريخ آخر',true],['meeting','Book a meeting','حجز اجتماع']]);
   if(stage==='deposit_paid')return result('Await booking confirmation','انتظار تأكيد الحجز');
   if(j.canRecordDeposit||j.clientNext==='pay_deposit')return result('Pay the deposit','دفع العربون',[['deposit','Payment instructions','تعليمات الدفع',true]]);
-  if(j.awaitingClient)return result('Review your quote','مراجعة عرض السعر',[['quote','View quote','عرض السعر'],['acceptQuote','Accept quote','قبول العرض',true],...(j.canNegotiate?[['negotiate','Request changes','طلب تعديلات']]:[])]);
+  if(j.awaitingClient)return result('Review your quote','مراجعة عرض السعر',[['quote','View quote','عرض السعر'],['acceptQuote','Accept quote','قبول العرض',true]]);
   if(j.clientNext==='wait_for_revised_quote')return result('Await the revised quote','انتظار العرض المحدّث');
   if(stage==='deposit_paid')return result('Await booking confirmation','انتظار تأكيد الحجز');
   if(stage==='available')return result('Schedule a meeting with Echo','حدد اجتماعاً مع إيكو',[['meeting','Schedule meeting','حجز اجتماع',true]]);

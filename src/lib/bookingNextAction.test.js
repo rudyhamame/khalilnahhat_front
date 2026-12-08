@@ -20,7 +20,7 @@ test('client sees only appropriate actions: waiting, availability options, quote
  assert.deepEqual(ids(plan('pending','requested')),[]);
  assert.deepEqual(ids(plan('pending','available')),['meeting']);
  assert.deepEqual(ids(plan('pending','unavailable',{canDiscussAvailability:true})),['reschedule','meeting']);
- assert.deepEqual(ids(plan('quoted','quote_ready',{awaitingClient:true,canNegotiate:true})),['quote','acceptQuote','negotiate']);
+ assert.deepEqual(ids(plan('quoted','quote_ready',{awaitingClient:true,canNegotiate:true})),['quote','acceptQuote']);
  assert.deepEqual(ids(plan('accepted','quote_ready',{canRecordDeposit:true})),['deposit']);
  assert.deepEqual(ids(plan('accepted','deposit_paid')),[]);
  assert.deepEqual(ids(plan('confirmed','booked',{isBooked:true})),[]);
