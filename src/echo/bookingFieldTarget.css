@@ -1,3 +1,3 @@
-.booking-field-target{outline:2px solid #dfc680!important;outline-offset:5px;scroll-margin-block:100px;animation:booking-field-target-pulse 1s ease-in-out 3}
-@keyframes booking-field-target-pulse{50%{outline-color:#dfc68055}}
+.booking-field-target{outline:2px solid #e5cd8e!important;outline-offset:2px!important;border-radius:var(--booking-target-radius,14px)!important;box-shadow:0 0 0 5px #e5cd8e14!important;scroll-margin-block:100px;animation:booking-field-target-pulse 1.2s ease-in-out 3}
+@keyframes booking-field-target-pulse{50%{outline-color:#e5cd8e80;box-shadow:0 0 0 5px #e5cd8e08}}
 @media(prefers-reduced-motion:reduce){.booking-field-target{animation:none}}

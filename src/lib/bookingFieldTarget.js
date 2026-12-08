@@ -1,7 +1,7 @@
 // Wait for the actual atom, including lazy sections and saved-draft loading.
 // A section hash must never win the race against a more specific field link.
 export function revealBookingField({field,hash='',root=document,timeout=15000}={}){
- let stopped=false,openedEquipment=false,highlight=null,clearHighlight,settleUntil=0,lastTop=0;
+ let stopped=false,openedEquipment=false,highlight=null,marker=null,clearHighlight,settleUntil=0,lastTop=0;
  const started=Date.now(),item=field?.startsWith('equipment:')?field.split(':').at(-1):null;
  const visible=node=>Boolean(node?.getClientRects().length)&&getComputedStyle(node).visibility!=='hidden';
  const focusable=node=>visible(node)&&!node.matches(':disabled')&&!node.closest('[inert]');
@@ -16,8 +16,12 @@ export function revealBookingField({field,hash='',root=document,timeout=15000}={
   target.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
   if(focus===target&&!controls.length&&!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
   focus.focus({preventScroll:true});
-  target.classList.add('booking-field-target');highlight=target;
-  clearHighlight=setTimeout(()=>target.classList.remove('booking-field-target'),5500);
+  highlight=target;marker=primary||(item?focus:target);
+  const radius=getComputedStyle(marker).borderRadius;
+  marker.style.setProperty('--booking-target-radius',parseFloat(radius)>0?radius:'14px');
+  marker.classList.add('booking-field-target');
+  const marked=marker;
+  clearHighlight=setTimeout(()=>{marked.classList.remove('booking-field-target');marked.style.removeProperty('--booking-target-radius');},5500);
   lastTop=target.getBoundingClientRect().top;settleUntil=Date.now()+5000;
   return true;
  };
@@ -31,7 +35,7 @@ export function revealBookingField({field,hash='',root=document,timeout=15000}={
    if(Math.abs(highlight.getBoundingClientRect().top-lastTop)>4){highlight.scrollIntoView({block:'center',inline:'center',behavior:'instant'});lastTop=highlight.getBoundingClientRect().top;}
    return;
   }
-  if(highlight){highlight=null;clearTimeout(clearHighlight);}
+  if(highlight){highlight=null;marker?.classList.remove('booking-field-target');marker?.style.removeProperty('--booking-target-radius');marker=null;clearTimeout(clearHighlight);}
   let target;
   if(item){
    target=[...root.querySelectorAll('[data-equipment-editor]')].find(node=>node.dataset.equipmentEditor===item&&visible(node));
@@ -49,5 +53,5 @@ export function revealBookingField({field,hash='',root=document,timeout=15000}={
  const timer=setInterval(attempt,100);
  for(const type of ['pointerdown','wheel','touchstart','keydown'])window.addEventListener(type,stop,{capture:true,passive:true});
  attempt();
- return()=>{stop();clearTimeout(clearHighlight);highlight?.classList.remove('booking-field-target');};
+ return()=>{stop();clearTimeout(clearHighlight);marker?.classList.remove('booking-field-target');marker?.style.removeProperty('--booking-target-radius');};
 }
