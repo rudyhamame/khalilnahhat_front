@@ -69,7 +69,7 @@ export default function PricingPolicies({token,headSlot,view='prices'}){
   const [data,setData]=useState(null),[lists,setLists]=useState({feeCategories:[],pricingFactors:[],pricingModes:[]}),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[form,setForm]=useState(null),[editingId,setEditingId]=useState(null),[dialogOpen,setDialogOpen]=useState(false),[fromTable,setFromTable]=useState(false),dialog=useRef(null);
   useEffect(()=>{const el=dialog.current;if(!el)return;if(dialogOpen&&!el.open)el.showModal();else if(!dialogOpen&&el.open)el.close();});
   const load=useCallback(async()=>{try{const [pricing,lists]=await Promise.all([apiRequest('/admin/pricing',{token}),apiRequest('/admin/pricing/lists',{token})]);setData(pricing);setLists({feeCategories:lists.feeCategories||[],pricingFactors:lists.pricingFactors||[],pricingModes:lists.pricingModes||[]});setError('');}catch(e){setError(e.message||'Could not load prices.');}},[token]);
-  useEffect(()=>{load();},[load]);
+  useEffect(()=>{load();const reload=()=>void load();window.addEventListener('echo:setup-catalog-changed',reload);return()=>window.removeEventListener('echo:setup-catalog-changed',reload);},[load]);
   useEffect(()=>{setForm(null);setEditingId(null);setDialogOpen(false);},[view]);
   useEffect(()=>{if(data&&!form)setForm(blank(data.offerings[0]?.id||'',lists.pricingModes[0]));},[data,form,lists.pricingModes]);
   const modeName=unit=>lists.pricingModes.find(m=>m.id===unit.modeId)?.name||'—';

@@ -1,3 +1,4 @@
+import {buildQuoteItems} from './bookingQuoteItems.js';
 import {quoteForCurrentCycle} from './bookingQuoteCycle.js';
 import {quoteDiscountDefaults} from './bookingVoucher.js';
 import {quoteTotals,withRentalPrice} from './quoteTotals.mjs';
@@ -7,7 +8,8 @@ export function buildQuoteDraft(input,current,defaults,{editable=true}={}){
  if(current?.quoteCycleKey!==quoteCycleKey||current?.quoteRevision!==(input.quoteRevision||0))current=null;
  const request=quoteForCurrentCycle(input),terms=!request.quotedAt&&defaults&&Object.keys(defaults).length?defaults:request;
  const term=(key,fallback)=>current?.defaultsPending&&defaults&&!current?.touched?.includes(key)?fallback:current?.[key]??fallback;
- const items=current?.items||request.items||[];
+ const items=[...(current?.items||request.items||[])];
+ if(editable&&request.order){const known=new Set(items.map(row=>row.serviceId));for(const line of buildQuoteItems({},request.order.services||[],{},'',request.order))if(line.serviceId!=='svc-general'&&!known.has(line.serviceId))items.push({...line,unitPrice:null});}
  return {
   quoteCycleKey,quoteRevision:request.quoteRevision||0,proposalRevision:current?.proposalRevision,
   defaultsPending:editable&&defaults==null,touched:current?.touched||[],items,

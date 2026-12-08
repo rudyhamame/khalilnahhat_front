@@ -6,7 +6,7 @@ import {getBookingSubmissionIdentity,bookingSubmissionReceipt,loadBookingSubmiss
 export function bookingServerCompatible(version){return version?.canonicalOrder===true&&version.schemaVersion===contract.version&&version.idempotentSubmission===true;}
 export function bookingSubmissionPayload(order,{draftId,conversation,serviceNames={},voucher}={}){
  const cart=Object.fromEntries((order.equipment||[]).map(item=>[item.id,item]));
- return {draftId,...(conversation?.messageIds?{conversationMessageIds:conversation.messageIds}:{}),order,event:orderToLegacy(order),items:buildQuoteItems(cart,order.services,serviceNames,order.event.name||order.event.type),...(voucher?{voucherCode:voucher.code}:{})};
+ return {draftId,...(conversation?.messageIds?{conversationMessageIds:conversation.messageIds}:{}),order,event:orderToLegacy(order),items:buildQuoteItems(cart,order.services,serviceNames,order.event.name||order.event.type,order),...(voucher?{voucherCode:voucher.code}:{})};
 }
 const failure=(message,code,issues=[])=>Object.assign(new Error(message),{code,issues});
 // One transaction for manual submission and the reviewed Echo AI smart cart.

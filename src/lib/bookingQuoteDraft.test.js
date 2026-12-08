@@ -47,3 +47,12 @@ test('new and modified quote deposits start blank and explicit entries survive r
  assert.equal(buildQuoteDraft({...source,quotedAt:'2099-01-01',deposit:300},null,{}).depositAmount,300);
  assert.equal(buildQuoteDraft({...source,deposit:300},null,null,{editable:false}).depositAmount,300);
 });
+test('a selected new service is added to the admin quote for pricing without altering the published client quote',()=>{
+ const input={...request(),order:{services:['dj'],music:{serviceChoices:{'event-coordination':{requested:true,name:'Event Coordination'},'photo-booth':{requested:false}}}}};
+ const admin=buildQuoteDraft(input,null,{}, {editable:true});
+ assert.equal(admin.items.find(row=>row.serviceId==='svc-event-coordination').name,'Event Coordination');
+ assert.equal(admin.prices['svc-event-coordination'],'');
+ assert.ok(!admin.items.some(row=>row.serviceId==='svc-photo-booth'));
+ const client=buildQuoteDraft(input,null,null,{editable:false});
+ assert.deepEqual(client.items,input.items);
+});

@@ -33,7 +33,7 @@ export const bookingProcessAuditGuide={
  'Require a server booking ID and reference before retiring the account draft. The guest browser copy has already been removed after its confirmed account migration.',
  'Preserve a successful booking receipt even if local cleanup or draft retirement fails; show the cleanup issue instead of reporting that the booking was never sent.',
  ]},
- p('Submission is not a quotation or confirmation. The server validates catalog identity, required details, ownership and replay identity. Guest handoff attachments move to account storage before the guest copy is cleared. Other staged attachment bytes remain in the browser until submission; invalid or incompatible submissions do not start uploads.'),
+ p('Submission is not a quotation or confirmation. The server validates catalog identity, required details, ownership and replay identity. Every catalogue service offering has its own pricing identity and quote line, including newly added services; equipment categories remain groupings. Selected offerings missing from older quotes are added to the admin working quote with an unset price and require explicit repricing and publication. Published client quote amounts are never changed by catalogue loading. Guest handoff attachments move to account storage before the guest copy is cleared. Other staged attachment bytes remain in the browser until submission; invalid or incompatible submissions do not start uploads.'),
  ]},
  {id:'journey',title:'Client and admin milestones',blocks:[
  table(['Stage','Client label','Admin label','Next responsibility'],contract.clientPath.map(key=>{const stage=contract.clientStages[key];return [key,stage.label,stage.adminLabel||stage.label,stage.clientNext||'Review quote decision'];})),
