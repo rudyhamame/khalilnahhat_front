@@ -16,4 +16,5 @@ const requests=['one','two'].map((id,index)=>{
  return {id:`room-${id}`,requestNumber:`ECHO-${id.toUpperCase()}`,customerName:`Room ${id}`,customerEmail:`${id}@example.test`,order,status:'pending',createdAt:'2026-12-08T12:00:00Z',items:[{serviceId:'speaker',name:'Speaker',quantity:index?2:1}],journey:{clientStatus:'pending',step:0,repriceable:false,branches:{}}};
 });
 const client=new URLSearchParams(location.search).has('client');
+document.documentElement.dataset.echoRoute=client?'/dashboard/bookings':'/admin/services';
 createRoot(document.getElementById('root')).render(client?<Dashboard user={{_id:'client'}} serviceRequests={requests} authToken="fixture" activeView={new URLSearchParams(location.search).has('standalone')?'room':'bookings'} bookingId="room-one" onQuoteAction={async()=>({})}/>:<div className="admin-workspace" style={{height:'100%',display:'block'}}><main className="aw-main" style={{height:'100%'}}><div className="aw-content"><AdminServicesPanel requests={requests} token="fixture" onQuoteAction={async()=>({})} onPublishQuote={async()=>({})}/></div></main></div>);

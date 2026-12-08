@@ -6,7 +6,12 @@ const BookingRoom=lazy(()=>import('./BookingRoom'));
 
 function RoomDialog({request,token,admin,ar,onClose}){
  const dialog=useRef(null);
- useEffect(()=>{dialog.current.showModal();},[]);
+ useEffect(()=>{
+  // Workspace routes scale html to 90%; viewport units must compensate for that scale.
+  const zoom=node=>Number.parseFloat(getComputedStyle(node).zoom)||1;
+  dialog.current.style.setProperty('--booking-room-root-zoom',String(zoom(document.documentElement)*zoom(document.body)));
+  dialog.current.showModal();
+ },[]);
  // All exits go through the editor so unsaved placement changes can be kept.
  return createPortal(<dialog ref={dialog} className="booking-room-dialog" aria-label={ar?'غرفة الحجز ثلاثية الأبعاد':'Booking 3D room'} onCancel={event=>{event.preventDefault();dialog.current.querySelector('.booking-room-actions .secondary-button')?.click();}}><Suspense fallback={<p role="status">Loading the booking room… <button type="button" onClick={onClose}>Back to booking</button></p>}><BookingRoom request={request} token={token} admin={admin} ar={ar} onClose={onClose}/></Suspense></dialog>,document.body);
 }
