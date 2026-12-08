@@ -14,6 +14,7 @@ import BookMeetingDialog from '../echo/BookMeetingDialog';
 import CallChatPanel from '../echo/CallChatPanel';
 import BookingContactPage from './BookingContactPage';
 import BookingPageHeader from './BookingPageHeader';
+import BookingRoomButton from './BookingRoomButton';
 import BookingCardSummary from './BookingCardSummary';
 import {customerNameParts} from '../lib/eventOrderCore.mjs';
 import BookingStatusPipeline from './BookingStatusPipeline';
@@ -85,7 +86,7 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
    node?.focus({preventScroll:true});node?.scrollIntoView({block:'nearest',behavior:'smooth'});
   }));
  };
- return <><section className="client-booking-requests" data-col={portrait?col:undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')} onKeyDown={event=>moveBookingTab(event,ar)}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} tabIndex={col===id?0:-1} disabled={!request} onClick={()=>setCol(id)}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={navigateBooking} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
+ return <><section className="client-booking-requests" data-col={portrait?col:undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')} onKeyDown={event=>moveBookingTab(event,ar)}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} tabIndex={col===id?0:-1} disabled={!request} onClick={()=>setCol(id)}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={navigateBooking} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}>{savedRequest&&<BookingRoomButton request={savedRequest} token={authToken} ar={ar}/>}</BookingPageHeader><div className="admin-booking-layout">
 
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
@@ -134,7 +135,7 @@ export default function DashboardPage({ user, serviceRequests = [], onQuoteActio
     {activeView === 'payments' && <section className="cw-panel"><h1>{tr("Payments")}</h1>{confirmed.length?confirmed.map(request=><article key={request.id}><h2>{request.requestNumber||tr("Your event")}</h2><PaymentsBlock ar={ar} request={request} token={authToken}/></article>):<p>{tr("No payments to arrange yet.")}</p>}</section>}
     {activeView === 'contact' && <BookingContactPage requests={serviceRequests} bookingId={bookingId} token={authToken} ar={ar}/> }
     {activeView === 'meetings' && <MeetingPage embedded lang={{lang:'en'}} user={user} token={authToken} isSessionReady/>}
-    {activeView === 'room' && <Suspense fallback={<p role="status">Loading your room…</p>}><ClientRoomPage user={user} token={authToken}/></Suspense>}
+    {activeView === 'room' && <Suspense fallback={<p role="status">Loading your room…</p>}><ClientRoomPage user={user} token={authToken} requests={serviceRequests} bookingId={bookingId}/></Suspense>}
     {activeView === 'profile' && <ClientProfile ar={ar} user={user} token={authToken} onSaved={onProfileSaved} onDeleted={()=>window.location.replace('/login')} />}
     {activeView === 'conversations' && <BookingConversationHistory token={authToken}/>}
     {activeView === 'bookings' && <BookingReceiptNotice ar={ar}/>}

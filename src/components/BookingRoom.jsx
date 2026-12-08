@@ -1,0 +1,35 @@
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {useTree} from '../lib/tree';
+import {apiRequest} from '../lib/api';
+import {eventTypeLabel} from '../lib/eventTypeLabel';
+import SetupSimulation from '../echo/SetupSimulation';
+import {SimulationBoundary} from '../echo/ServiceVinyl';
+import '../echo/room3d.css';
+import './bookingRoom.css';
+
+const emptyLayout={positions:{},plan:{room:{auto:true,width:14,depth:12},columns:null,tables:null},extras:{cake:false,sweetheart:false}};
+
+export default function BookingRoom({request,token,admin=false,ar=false,onClose}){
+ const {equipment}=useTree(),[loaded,setLoaded]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[message,setMessage]=useState('');
+ const draft=useRef(null),baseline=useRef(null),revision=useRef(0);
+ const event=request.order?.event||{type:request.event?.eventType,guestCount:request.event?.guests};
+ const title=event.title||event.name||eventTypeLabel(event.type,ar)||request.customerName;
+ const cart=useMemo(()=>Object.fromEntries((request.order?.equipment||request.items?.filter(item=>!item.serviceId.startsWith('svc-')).map(item=>({...item,id:item.serviceId}))||[]).map(item=>[item.id,item])),[request]);
+ const tr=(en,arabic)=>ar?arabic:en;
+ useEffect(()=>{
+  const controller=new AbortController();
+  apiRequest(`/service-requests/${encodeURIComponent(request.id)}/room`,{token,signal:controller.signal}).then(({layout})=>{revision.current=layout?.revision||0;setLoaded(layout||emptyLayout);}).catch(failure=>{if(!controller.signal.aborted)setError(failure.message);});
+  return()=>controller.abort();
+ },[request.id,token]);
+ const change=value=>{draft.current=value;const signature=JSON.stringify(value);if(baseline.current===null)baseline.current=signature;setDirty(signature!==baseline.current);setMessage('');};
+ const save=async()=>{
+  if(!draft.current||busy)return;const snapshot=structuredClone(draft.current);setBusy(true);setError('');
+  try{const result=await apiRequest(`/service-requests/${encodeURIComponent(request.id)}/room`,{method:'PUT',token,body:{...snapshot,revision:revision.current}});revision.current=result.layout.revision;baseline.current=JSON.stringify(snapshot);setDirty(JSON.stringify(draft.current)!==baseline.current);setMessage(tr('Room layout saved. The client can see this arrangement.','تم حفظ مخطط الغرفة. يمكن للعميل رؤية هذا الترتيب.'));}catch(failure){setError(failure.message);}finally{setBusy(false);}
+ };
+ return <section className="booking-room" dir={ar?'rtl':'ltr'} aria-label={tr('Booking 3D room','غرفة الحجز ثلاثية الأبعاد')}>
+  <header className="booking-room-heading"><div><h2>{tr('3D Room','الغرفة ثلاثية الأبعاد')} · {title}</h2><p>{request.customerName}{event.date?` · ${event.date}`:''}</p></div><div className="booking-room-actions">{admin&&loaded&&<button type="button" className="primary-button" disabled={busy} onClick={save}>{busy?tr('Saving…','جارٍ الحفظ…'):tr('Save room layout','حفظ مخطط الغرفة')}</button>}{onClose&&<button type="button" className="secondary-button" disabled={busy} onClick={()=>{if(!dirty||window.confirm(tr('Close without saving your room changes?','إغلاق دون حفظ تعديلات الغرفة؟')))onClose();}}>{tr('Back to booking','العودة إلى الحجز')}</button>}</div></header>
+  <div className="booking-room-feedback" aria-live="polite">{error?<p role="alert">{error} {!loaded&&<button type="button" onClick={()=>onClose?.()}>{tr('Back to booking','العودة إلى الحجز')}</button>}</p>:message?<p>{message}</p>:<p>{admin?tr('Use Select objects to move and rotate equipment, then save this booking’s layout.','استخدم تحديد العناصر لتحريك المعدات وتدويرها، ثم احفظ مخطط الحجز.'):tr('Equipment placement is managed by Echo.','تدير إيكو ترتيب المعدات.')}{admin&&dirty?tr(' Unsaved changes.',' تغييرات غير محفوظة.'):''}</p>}</div>
+  {!loaded&&!error&&<p role="status">{tr('Loading the booking room…','جارٍ تحميل غرفة الحجز…')}</p>}
+  {loaded&&<div className="echo echo-room-3d booking-room-surface" data-theme="dark"><SimulationBoundary ar={ar}><SetupSimulation items={equipment} cart={cart} services={request.order?.services||[]} event={event} active ar={ar} draftId={`booking-${request.id}`} canEditEquipment={admin} roomLayout={loaded} onRoomLayoutChange={change}/></SimulationBoundary></div>}
+ </section>;
+}

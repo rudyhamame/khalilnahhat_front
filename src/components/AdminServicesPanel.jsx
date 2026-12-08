@@ -6,6 +6,7 @@ import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
 import BookingNextAction from './BookingNextAction';
 import BookingPageHeader from './BookingPageHeader';
+import BookingRoomButton from './BookingRoomButton';
 import {exportBooking} from '../lib/exportBooking';
 import CallChatPanel from '../echo/CallChatPanel';
 import './adminBookingContact.css';
@@ -260,7 +261,7 @@ function AdminServicesPanel({ requests:inputRequests, onPublishQuote:performPubl
 
   const body=(
     <>
-      <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>{selectedRequest?.journey?.branches?.cancelled?.canRestore&&<button type="button" className="booking-page-revive" onClick={async()=>{if(!window.confirm(tr('Revive this booking? It returns to the step it was withdrawn from.')))return;try{await onQuoteAction(selectedRequest.id,'revive',{});}catch(error){window.alert(error.message||tr('Action failed.'));}}}>{tr('Revive booking')}</button>}
+      <BookingPageHeader ar={ar} idPrefix="admin-booking" value={activeTab} onChange={setBookingTab} onExport={selectedRequest?()=>exportBooking(selectedRequest,{token,admin:true,ar}):undefined} hasBooking={Boolean(selectedRequest)} hasQuote={hasQuote}>{savedRequest&&<BookingRoomButton request={savedRequest} token={token} admin ar={ar}/>}{selectedRequest?.journey?.branches?.cancelled?.canRestore&&<button type="button" className="booking-page-revive" onClick={async()=>{if(!window.confirm(tr('Revive this booking? It returns to the step it was withdrawn from.')))return;try{await onQuoteAction(selectedRequest.id,'revive',{});}catch(error){window.alert(error.message||tr('Action failed.'));}}}>{tr('Revive booking')}</button>}
         <BookingModificationActions modifications={modifications} ar={ar}/>
         {selectedRequest&&(()=>{
             // Pipeline actions navigate to quote preparation; only the Quote heading publishes it.

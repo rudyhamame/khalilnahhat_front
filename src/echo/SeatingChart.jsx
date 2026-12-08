@@ -95,7 +95,7 @@ function Blueprint({tr,ar,width,depth,zones,world={}}){
  </>;
 }
 
-export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,ar,onClose,world}){
+export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,ar,onClose,world,canEditRoom=true}){
  const tr=(en,arabic)=>ar?arabic:en,tables=zones.tables,maxTables=60,[card,setCard]=useState(false),roomW=plan.room.auto?recommended.width:plan.room.width,roomD=plan.room.auto?recommended.depth:plan.room.depth;
  const [noteOn,setNoteOn]=useState(true);useEffect(()=>{const timer=setTimeout(()=>setNoteOn(false),15000);return()=>clearTimeout(timer);},[]);// the note removes itself after 15 s
  const set=patch=>setPlan(current=>({...current,...patch}));
@@ -110,7 +110,7 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
   <button type="button" className="sc-add" onClick={()=>setCard('seating')}><FileDown size={14} aria-hidden="true"/>{tr('Seating chart / PDF','مخطط الجلوس / PDF')}</button>
   <button type="button" className="sc-add" onClick={()=>setCard('blueprint')}><FileDown size={14} aria-hidden="true"/>{tr('Room blueprint / PDF','مخطط الغرفة / PDF')}</button>
   <p className="sc-summary">{tr(`${named} of ${guestCount||0} guests placed at ${tables.length} tables`,`${named} من ${guestCount||0} ضيف موزعون على ${tables.length} طاولات`)}</p>
-  <section className="sc-room" aria-label={tr('Room','الغرفة')}>
+  {canEditRoom&&<section className="sc-room" aria-label={tr('Room','الغرفة')}>
    <h4>{tr('Room','الغرفة')}</h4>
    <div className="sc-grid">
     <Number_ live label={tr('Width','العرض')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.width:plan.room.width} onCommit={width=>set({room:{auto:false,width,depth:plan.room.auto?recommended.depth:plan.room.depth}})}/>
@@ -120,7 +120,7 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
    </div>
    {(!plan.room.auto||plan.columns!==null||plan.tables!==null)&&<button type="button" className="sc-reset" onClick={()=>set({room:{...plan.room,auto:true},columns:null,tables:null})}>{tr(`Fit everything to my ${guestCount||0} guests`,`ملاءمة كل شيء لـ ${guestCount||0} ضيف`)}</button>}
   </section>
-  <section className="sc-tables" aria-label={tr('Tables','الطاولات')}>
+  }<section className="sc-tables" aria-label={tr('Tables','الطاولات')}>
    <h4>{tr('Tables','الطاولات')}</h4>
    {tables.length===0&&<p className="sc-empty">{tr('No tables in this room yet. Raise the number of tables or enlarge the room.','لا توجد طاولات بعد. زد عدد الطاولات أو وسّع الغرفة.')}</p>}
    <ol>{tables.map(table=>{const list=guestsAt(table.number),seats=table.chairs.length;return <li key={table.number}><details>
