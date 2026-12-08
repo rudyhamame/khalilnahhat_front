@@ -9,6 +9,7 @@ import useBookingModifications from './useBookingModifications';
 import BookingModificationActions from './BookingModificationActions';
 import MeetingPage from '../echo/MeetingPage';
 import BookingConsultationNotice from './BookingConsultationNotice';
+import BookMeetingDialog from '../echo/BookMeetingDialog';
 import CallChatPanel from '../echo/CallChatPanel';
 import BookingContactPage from './BookingContactPage';
 import BookingPageHeader from './BookingPageHeader';
@@ -42,9 +43,17 @@ import '../echo/bookingConfirmation.css';
 
 // Where a request is on its way. The labels, order and current step all come from the server's journey (booking-journey.js).
 // When each status was reached, from the booking's own timestamps.
-function StatusSteps({ journey, request, ar=false, onUndo, onClientStep, onQuoteAction }) {
+function StatusSteps({ journey, request, ar=false, onUndo, onClientStep, onQuoteAction, onNavigate }) {
   if (journey.step === null && !journey.branches?.cancelled) return <p className={`dashboard-status-end is-${journey.status}`}>{journey.label}</p>;
-  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" renderStepExtra={(key,i,now)=>key.startsWith('quote_accepted-')&&i===now&&journey.canRecordDeposit?<DepositInstructions request={request} ar={ar} compact onQuoteAction={onQuoteAction}/>:null} onUndo={onUndo} onClientStep={onClientStep}/>;
+  const stage=journey.clientStatus,tr=(en,arabic)=>ar?arabic:en,actions=[];
+  if(journey.showsPrices)actions.push(['quote',tr('View quote','عرض السعر')]);
+  if(journey.showsPrices&&(request.acceptedAt||journey.canRecordDeposit||journey.isBooked))actions.push(['deposit',journey.canRecordDeposit?tr('Payment instructions','تعليمات الدفع'):tr('View payments','عرض الدفعات')]);
+  if(['available','unavailable'].includes(stage)&&journey.canScheduleMeeting)actions.push(['meeting',tr('Schedule / manage meeting','حجز الاجتماع أو إدارته')]);
+  if(['unavailable','quote_expired','meeting_completed'].includes(stage))actions.push(['contact',tr('Chat with Echo','محادثة إيكو')]);
+  return <BookingStatusPipeline request={request} ar={ar} audience="client" datePlacement="below-title" renderStepExtra={(key,i,now)=>i===now?<>
+    {actions.length>0&&<span className="bsp-client-actions">{actions.map(([id,label])=><button key={id} type="button" className="bsp-client-action" onClick={()=>onNavigate(id)}>{label}<span aria-hidden="true">↗</span></button>)}</span>}
+    {key.startsWith('quote_accepted-')&&journey.canRecordDeposit&&<DepositInstructions request={request} ar={ar} compact onQuoteAction={onQuoteAction}/>}
+   </>:null} onUndo={onUndo} onClientStep={onClientStep}/>;
 }
 
 function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,ar=false}){
@@ -57,6 +66,7 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
  const [portrait,setPortrait]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(orientation: portrait), (pointer: coarse) and (max-width: 1366px)').matches);
  useEffect(()=>{const query=window.matchMedia('(orientation: portrait), (pointer: coarse) and (max-width: 1366px)'),update=()=>setPortrait(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update);},[]);
  const [bookingTab,setBookingTab]=useState('details');
+ const [meetingOpen,setMeetingOpen]=useState(false);
  // Portrait: each column of the Booking tab is a full-size tab, and the tabs sit in the dashboard header.
  const [col,setCol]=useState('status'),[topbar,setTopbar]=useState(null);
  useEffect(()=>{setTopbar(document.querySelector('.aw-topbar'));},[]);
@@ -66,7 +76,15 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
  const draft=request?buildQuoteDraft(request,null,null,{editable:false}):null;
  // Equipment is counted once (through the Equipment Rental line); computed here from the quote lines so the numbers stay right whichever server version answered.
  const totals=draft?quoteDraftTotals(draft):null;
- return <><section className="client-booking-requests" data-col={portrait?col:undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')} onKeyDown={event=>moveBookingTab(event,ar)}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} tabIndex={col===id?0:-1} disabled={!request} onClick={()=>setCol(id)}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={setBookingTab} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
+ const navigateBooking=target=>{
+  if(target==='meeting'){setMeetingOpen(true);return;}
+  if(target==='contact')setCol('chat');else{setBookingTab(target);setCol('details');}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const node=document.querySelector(target==='contact'?'.client-booking-contact-aside .meeting-chat-compose input,.client-booking-contact-aside textarea':`#client-booking-${target}-panel`);
+   node?.focus({preventScroll:true});node?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }));
+ };
+ return <><section className="client-booking-requests" data-col={portrait?col:undefined} aria-label={tr('Requests and quotes')}>{portrait&&<nav className="aw-col-tabs is-inline" role="tablist" aria-label={tr('Booking columns')} onKeyDown={event=>moveBookingTab(event,ar)}>{COLS.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={col===id} tabIndex={col===id?0:-1} disabled={!request} onClick={()=>setCol(id)}>{label}</button>)}</nav>}<BookingPageHeader ar={ar} idPrefix="client-booking" detailsLabel={tr('Booking fields')} value={activeTab} onChange={navigateBooking} hasBooking={Boolean(request)} hasQuote={Boolean(request?.journey.showsPrices)} showDeposit hasDeposit={hasDeposit}></BookingPageHeader><div className="admin-booking-layout">
   
   <section id="client-booking-detail" className="admin-booking-detail-column" aria-labelledby="client-booking-detail-title">
    {request?<div key={request.id} className="admin-booking-detail-body" data-view={activeTab} data-quote={request.journey.showsPrices?'on':'off'}>
@@ -77,7 +95,7 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
        <ClientAvailabilityNotice request={request} onQuoteAction={onQuoteAction} token={authToken} ar={ar}/>
        {!request.journey.showsPrices&&['wait_for_revised_quote','none'].includes(request.journey.clientNext)&&<p>{request.journey.clientNext==='wait_for_revised_quote'?(ar?'استلمنا طلب التعديل. سيصلك عرض سعر محدّث.':'We received your change request. An updated quote will follow.'):request.journey.clientNext==='none'?(request.declinedBy?tr('This request was declined. Thank you for considering Echo Event Entertainment.'):tr('This request was cancelled.')):null}</p>}
       </div>
-      <StatusSteps onQuoteAction={onQuoteAction} request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
+      <StatusSteps onNavigate={navigateBooking} onQuoteAction={onQuoteAction} request={request} journey={request.journey} ar={ar} onClientStep={async to=>{if(!window.confirm(to==='restore'?tr('Restore this booking?'):tr('Go back to the quote decision?')))return;try{await onQuoteAction(request.id,'client-step-back',{to,quoteRevision:request.quoteRevision||0});}catch(error){window.alert(error.message||tr('Action failed.'));}}} onUndo={async index=>{if(!window.confirm(tr('Undo this modification?')))return;try{await onQuoteAction(request.id,'undo-modification',{index});}catch(error){window.alert(error.message||tr('Action failed.'));}}}/>
      </aside>
     {activeTab==='details'&&<article className="admin-service-request-card" role="tabpanel" id="client-booking-details-panel" aria-labelledby="client-booking-details-tab" tabIndex={0} hidden={activeTab!=='details'}>
      <div className="booking-detail-sections">{request.order?<BookingDraftReview stepped order={{...request.order,customer:{...request.order.customer,...customerNameParts({...request.order.customer,fullName:request.order.customer?.fullName||request.customerName}),email:request.order.customer?.email||request.customerEmail}}} snapshot ar={ar} edit={request.journey.step!==null&&!(request.depositSentAt&&!request.journey.hasPayments&&!request.journey.isBooked)?modifications.edit:null}/>:<section className="booking-detail-section is-wide"><h4>{tr('Booking details')}</h4><BookingCardFallback request={request} ar={ar}/></section>}</div>
@@ -92,7 +110,7 @@ function RequestedServices({requests,onQuoteAction:performQuoteAction,authToken,
     {<aside className="client-booking-contact-aside" dir={ar?'rtl':'ltr'} aria-label={ar?'التواصل مع خليل':'Chat and calls with Khalil'}><CallChatPanel key={request.id} bookingId={request.id} request={request} token={authToken} ar={ar}/></aside>}
    </div>:<div className="admin-services-empty client-booking-empty"><span className="client-booking-empty-mark"><PackageCheck size={30} aria-hidden="true"/></span><h3>{tr('No service requests yet')}</h3><p>{tr('Build an event package, then submit it for a personalized quote.')}</p><a className="primary-button" href="/booking">{tr('EXPLORE SERVICES')}</a></div>}
   </section>
- </div></section>{topbar&&request&&createPortal(<ClientBookingHeaderActions request={request} token={authToken} onDelete={onQuoteAction}/>,topbar)}</>;
+ </div></section>{meetingOpen&&request&&<BookMeetingDialog key={request.id} request={request} token={authToken} ar={ar} onClose={()=>setMeetingOpen(false)}/>}{topbar&&request&&createPortal(<ClientBookingHeaderActions request={request} token={authToken} onDelete={onQuoteAction}/>,topbar)}</>;
 }
 function BookingCardFallback({request,ar}){
  return <BookingCardSummary request={request} ar={ar}/>;

@@ -29,6 +29,7 @@
     "test:booking-moments": "node scripts/test-booking-moments.mjs",
     "test:booking-cart": "node scripts/test-booking-cart.mjs",
     "test:booking-completion": "node scripts/test-booking-signup-handoff.mjs",
+    "test:booking-client-shortcuts": "node scripts/test-booking-client-shortcuts.mjs",
     "test:booking-local-recovery": "node scripts/test-booking-local-recovery.mjs",
     "test:booking-submission-transition": "node scripts/test-booking-submission-transition.mjs"
   },

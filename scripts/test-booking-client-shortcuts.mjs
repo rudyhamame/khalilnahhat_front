@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {chromium} from '@playwright/test';
+const server=await createServer({server:{host:'127.0.0.1',port:5210,strictPort:false,hmr:false},logLevel:'error'});await server.listen();
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+try{for(const width of [1440,390]){
+ const page=await browser.newPage({viewport:{width,height:900}});
+ await page.route('**/api/**',route=>route.fulfill({json:{items:[],catalog:[],equipment:[],slots:[]}}));
+ await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/tests/booking/dashboard.html`);
+ const setStage=async stage=>page.evaluate(stage=>{const base=window.bookingFixture.next;const request={...base,bookingStatus:stage,journey:undefined};if(stage==='quote_ready'){request.status='quoted';request.acceptedAt=null;}if(stage==='available'){request.status='pending';request.quotedAt=null;request.acceptedAt=null;request.availability={status:'available',informedAt:'2026-11-25T12:30:00Z'};}if(stage==='meeting_completed'){request.status='pending';request.quotedAt=null;request.acceptedAt=null;request.meetingCompletedAt='2026-11-25T12:45:00Z';}window.bookingFixture.setRequest(request);},stage);
+ await setStage('quote_ready');
+ await page.locator('.bsp-client-actions').getByRole('button',{name:'View quote',exact:true}).click();
+ await page.locator('#client-booking-quote-panel').waitFor({state:'visible'});
+ assert.equal(await page.locator('#client-booking-quote-tab').getAttribute('aria-selected'),'true');
+ assert.equal(await page.locator('.client-booking-requests').getAttribute('data-col'),width===390?'details':null);
+ assert.equal(await page.locator('.bsp-client-actions button').count(),1,'quote review has a navigation button, not an immediate acceptance action');
+ await setStage('quote_accepted');if(width===390)await page.getByRole('tab',{name:'Booking status',exact:true}).click();
+ await page.locator('.bsp-client-actions').getByRole('button',{name:'Payment instructions',exact:true}).click();
+ await page.locator('#client-booking-deposit-panel').waitFor({state:'visible'});
+ assert.equal(await page.locator('#client-booking-deposit-tab').getAttribute('aria-selected'),'true');
+ await setStage('available');if(width===390)await page.getByRole('tab',{name:'Booking status',exact:true}).click();
+ await page.locator('.bsp-client-actions').getByRole('button',{name:'Schedule / manage meeting',exact:true}).click();
+ await page.getByRole('dialog').waitFor({state:'visible'});
+ await page.keyboard.press('Escape');
+ await setStage('meeting_completed');if(width===390)await page.getByRole('tab',{name:'Booking status',exact:true}).click();
+ await page.locator('.bsp-client-actions').getByRole('button',{name:'Chat with Echo',exact:true}).click();
+ await page.locator('.client-booking-contact-aside .meeting-chat-compose input').waitFor({state:'visible'});
+ assert.equal(await page.locator('.client-booking-requests').getAttribute('data-col'),width===390?'chat':null);
+ assert.deepEqual(await page.evaluate(()=>window.bookingFixture.actions),[],'shortcuts never submit a booking action');
+ console.log(`PASS ${width}px: timeline shortcuts open quote, payment panel, meeting dialog and chat without changing booking status`);
+ await page.close();
+}}finally{await browser.close();await server.close();}

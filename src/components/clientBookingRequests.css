@@ -585,3 +585,9 @@ html body .booking-status-band .bsp-admin-undo:hover:not(:disabled){color:var(--
 .booking-status-band .bsp-undone-label{display:block;margin-top:5px;color:var(--aw-muted,#a6a6ad);font-size:11px}
 .booking-status-band .bsp-undo-error{padding:10px;color:#f0b7ac;font-size:12px;line-height:1.5}
 @media(pointer:coarse){html body .booking-status-band .bsp-admin-undo{min-height:44px}}
+
+.booking-status-band .bsp-client-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html body .booking-status-band .bsp-client-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--aw-line,#ffffff26);border-radius:8px;background:var(--aw-panel,#ffffff08);color:var(--aw-text,#eee);font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;cursor:pointer;white-space:normal;text-align:start}
+html body .booking-status-band .bsp-client-action:hover{background:#ffffff12}
+html body .booking-status-band .bsp-client-action:focus-visible{outline:2px solid var(--aw-accent,#809aff);outline-offset:3px}
+@media(pointer:coarse){html body .booking-status-band .bsp-client-action{min-height:44px}}
