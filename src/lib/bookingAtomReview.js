@@ -1,21 +1,24 @@
 import {fieldCode} from './eventPageModel.js';
 import {isAiEditableField} from './eventOrderCore.mjs';
 export const atomReviewSignature=line=>JSON.stringify(Object.hasOwn(line,'reviewValue')?line.reviewValue??null:line.rawValue??line.value);
-export const atomReviewState=(reviews,line)=>!line.empty&&reviews[line.key]?.value===atomReviewSignature(line)?reviews[line.key].state:null;
+export const atomReviewState=(reviews,line)=>{
+ if(line.empty||reviews[line.key]?.value!==atomReviewSignature(line))return null;
+ // Older versions replaced a confirmation with "editing" just for opening the
+ // pencil link. Recover it only when the saved value still matches exactly.
+ return reviews[line.key].state==='editing'?'confirmed':reviews[line.key].state;
+};
 export function reviewBookingAtom(reviews,line,confirmed){
  if(line.empty)return reviews;
  return {...reviews,[line.key]:{value:atomReviewSignature(line),state:confirmed?'confirmed':'correction'}};
 }
 export const applicableReviewAtoms=lines=>lines.filter(line=>!line.empty&&!line.category);
-// Pressing the pencil on a filled atom marks it 'editing': the pencil stays until its value changes (then it is a new value to review).
-export function editBookingAtom(reviews,line){
- const next={...reviews};delete next[line.key];
- return line.empty?next:{...next,[line.key]:{value:atomReviewSignature(line),state:'editing'}};
-}
+// Opening an editor is navigation, not a data change. A changed value loses its
+// confirmation through the signature check above.
+export function editBookingAtom(reviews){return reviews;}
 export const unconfirmedReviewAtoms=(reviews,lines)=>applicableReviewAtoms(lines).filter(line=>atomReviewState(reviews,line)!=='confirmed');
 export function currentAtomReviews(reviews,lines){
  const current=new Map(lines.map(line=>[line.key,line]));
- return Object.fromEntries(Object.entries(reviews).filter(([key])=>current.has(key)&&atomReviewState(reviews,current.get(key))));
+ return Object.fromEntries(Object.entries(reviews).filter(([key])=>current.has(key)&&atomReviewState(reviews,current.get(key))).map(([key,entry])=>[key,{...entry,state:atomReviewState(reviews,current.get(key))}]));
 }
 // A guest has no account page: their personal details are filled in on the Booking page itself.
 export function manualBookingFieldHref(path,signedIn=true){

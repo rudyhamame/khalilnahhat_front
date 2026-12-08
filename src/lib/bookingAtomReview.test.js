@@ -27,12 +27,26 @@ test('blank atoms are excluded from review and cannot be confirmed',()=>{
  assert.equal(atomReviewState(reviews,optional),null);
  assert.equal(atomReviewState(reviews,required),null);
 });
-test('editing a confirmed atom removes confirmation without marking it incorrect or changing its value',()=>{
+test('opening edit without changing the value keeps confirmation and submission available',()=>{
  const confirmed=reviewBookingAtom({},entry,true);
  const editing=editBookingAtom(confirmed,entry);
- assert.equal(atomReviewState(editing,entry),'editing');
- assert.equal(unconfirmedReviewAtoms(editing,[entry]).length,1);
+ assert.equal(atomReviewState(editing,entry),'confirmed');
+ assert.equal(unconfirmedReviewAtoms(editing,[entry]).length,0);
  assert.equal(entry.reviewValue,'wedding');
+ const changed={...entry,reviewValue:'birthday'};
+ assert.equal(atomReviewState(editing,changed),null);
+ assert.equal(unconfirmedReviewAtoms(editing,[changed]).length,1);
+ assert.deepEqual(currentAtomReviews(editing,[changed]),{});
+ assert.equal(unconfirmedReviewAtoms(editBookingAtom({},entry),[entry]).length,1);
+ const correction=reviewBookingAtom(confirmed,entry,false);
+ assert.equal(atomReviewState(editBookingAtom(correction,entry),entry),'correction');
+});
+test('saved editing states recover unchanged confirmations but never confirm modified values',()=>{
+ const old={...reviewBookingAtom({},entry,true)};old[entry.key].state='editing';
+ assert.equal(atomReviewState(old,entry),'confirmed');
+ assert.equal(currentAtomReviews(old,[entry])[entry.key].state,'confirmed');
+ assert.equal(unconfirmedReviewAtoms(old,[entry]).length,0);
+ assert.deepEqual(currentAtomReviews(old,[{...entry,reviewValue:'birthday'}]),{});
 });
 test('unselected catalog options do not block submission; selected equipment does',()=>{
  const catalog=[{key:'service:sound',empty:true},{key:'equipment:sound:speaker',empty:true},{key:'equipment:sound:mic',reviewValue:2,empty:false}];
