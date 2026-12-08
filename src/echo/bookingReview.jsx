@@ -1,5 +1,6 @@
 import {Fragment} from 'react';
 import './eaAtomCode.css';
+import './bookingReview.css';
 import {bookingFieldValue} from '../lib/bookingPresentation';
 import {manualBookingFieldHref} from '../lib/bookingAtomReview';
 import {fieldCode} from '../lib/eventPageModel';

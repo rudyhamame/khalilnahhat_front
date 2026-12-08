@@ -1,0 +1,5 @@
+/* Table cells paint review markers reliably with collapsed table borders. */
+.ea-equipment-table tbody tr[data-review]{border-inline-start:0}
+.ea-equipment-table tbody tr>td:first-child{border-inline-start:2px solid transparent}
+.ea-equipment-table tbody tr[data-review=confirmed]>td:first-child{border-inline-start-color:#73d9ad}
+.ea-equipment-table tbody tr:is([data-review=correction],[data-review=editing])>td:first-child{border-inline-start-color:#ffc06a}
