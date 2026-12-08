@@ -1,5 +1,5 @@
 import {beginBookingSubmitIntent,consumeBookingSubmitIntent,clearBookingSubmitIntent} from '../lib/bookingSubmitIntent.mjs';
-import {applicableReviewAtoms,manualBookingFieldHref} from '../lib/bookingAtomReview';
+import {applicableReviewAtoms,manualBookingFieldHref,bookingEditPath} from '../lib/bookingAtomReview';
 import {useTree} from '../lib/tree';
 import useBookingAtomReview from './useBookingAtomReview';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -161,7 +161,7 @@ export default function HomeBookingAssistant({lang,overlay=false}){
  const sections=goals.map(item=>({item,...sectionLines(reviewOrder,item,ar,rentals,catalogLoading)}));
  const allAtoms=sections.flatMap(section=>section.lines.flatMap(line=>[line,...(line.items||[])]));
  const atomReview=useBookingAtomReview(ctx.user?.id||ctx.user?._id,ctx.draftId,allAtoms,!catalogLoading);
- const editEntry=line=>window.location.assign(manualBookingFieldHref(line.reviewPath||line.key,ctx.signedIn));
+ const editEntry=line=>window.location.assign(manualBookingFieldHref(bookingEditPath(line),ctx.signedIn));
  const missingFiles=useMissingStagedFiles(ctx.order);
  const [resumedSend,setResumedSend]=useState(false);// set when the client comes back from creating the account: the entries were already confirmed before the account step
  const [importingAccount,setImportingAccount]=useState(false),[accountImportError,setAccountImportError]=useState('');

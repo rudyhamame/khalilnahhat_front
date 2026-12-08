@@ -47,7 +47,7 @@ function ItemInfo({item,ar}){
 }
 function EquipmentBooking({item,quantity,onQuantity,ar}){
   const tr=(en,arabic)=>ar?arabic:en;
-  return <footer className="rental-booking">
+  return <footer className="rental-booking" data-equipment-editor={item.id}>
       <div className="rental-quantity-discussion"><span className="rental-quantity-icon" aria-hidden="true"><MessageCircle size={18} strokeWidth={1.6}/></span><div><strong>{tr('Equipment quantities','كميات المعدات')}</strong><p>{tr('Quantity will be discussed with DJ Khalil after availability is confirmed.','ستتم مناقشة الكمية مع دي جي خليل بعد تأكيد التوفر.')}</p></div></div>
       <div className="rental-stock-actions rental-booking-actions">{quantity>0?<RemoveFromBookingButton item={item} quantity={quantity} onChange={onQuantity} ar={ar}/>:<button type="button" className="rental-booking-add" disabled={equipmentLimit(item)<(item.minQuantity||1)} onClick={()=>onQuantity(item,item.minQuantity||1)}>{tr('Add to booking','إضافة إلى الحجز')}</button>}</div>
     </footer>;

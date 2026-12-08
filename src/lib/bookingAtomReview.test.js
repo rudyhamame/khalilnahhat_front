@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {atomReviewState,reviewBookingAtom,editBookingAtom,currentAtomReviews,unconfirmedReviewAtoms,manualBookingFieldHref,bookingAtomCorrectionReply} from './bookingAtomReview.js';
+import {atomReviewState,reviewBookingAtom,editBookingAtom,currentAtomReviews,unconfirmedReviewAtoms,manualBookingFieldHref,bookingAtomCorrectionReply,bookingEditPath} from './bookingAtomReview.js';
 
 const entry={key:'event.type',label:'Event type',value:'Wedding',reviewValue:'wedding',empty:false,required:false};
 test('tick confirms the exact current value regardless of its entry source',()=>{
@@ -59,7 +59,17 @@ test('rejected entries get a replacement question and a real manual-edit destina
  assert.equal(manualBookingFieldHref('event.type'),'/booking?field=event.type#booking-date');
  assert.equal(manualBookingFieldHref('additional.voucherCode'),'/booking?field=additional.voucherCode#voucher');
  assert.equal(manualBookingFieldHref('references.photos'),'/booking?field=references.photos#references');
- assert.equal(manualBookingFieldHref('customer.email'),'/dashboard/profile');
+ assert.equal(manualBookingFieldHref('customer.email'),'/dashboard/profile?field=customer.email');
  const arabic=bookingAtomCorrectionReply('additional.notes','ملاحظات',true);
  assert.match(arabic.content,/كيف تريد تعديل/);assert.doesNotMatch(arabic.content,/[a-z]/i);
+});
+
+test('edit links preserve individual equipment atoms and target MC and custom service fields',()=>{
+ const equipment={key:'equipment:sound:speaker',reviewPath:'equipment'};
+ assert.equal(bookingEditPath(equipment),equipment.key);
+ assert.equal(manualBookingFieldHref(bookingEditPath(equipment)),'/booking?field=equipment%3Asound%3Aspeaker#rental-substep');
+ for(const key of ['music.mcRequested','music.mcLanguagePairs'])assert.equal(manualBookingFieldHref(key),'/booking?field='+key+'#mc');
+ assert.equal(manualBookingFieldHref('music.serviceChoices.event-coordination.requested'),'/booking?field=music.serviceChoices.event-coordination.requested#service-event-coordination');
+ assert.equal(manualBookingFieldHref('customer.firstName',false),'/booking?field=customer.firstName#booking-phase-1');
+ assert.equal(bookingEditPath({key:'additional.notes'}),'additional.notes');
 });

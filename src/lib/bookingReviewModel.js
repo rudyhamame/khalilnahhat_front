@@ -7,8 +7,8 @@ import {treeAtomProgress} from './treeAtoms.js';
 import {rentalEquipmentCode,fieldCode} from './bookingAtoms.mjs';
 
 // Review lines follow the booking contract order (its codes 01.01.01 → 04.03.01); the rental tree sits where the `equipment` atom is.
-// The rental tree (categories with their equipment) sits right after the rental question, before the setup notes: the same place as in the apps.
-const atomRank=key=>{if(key.startsWith('music.serviceChoices.'))return ATOM_KEYS.indexOf('event.setup.requirements')+1+Number(fieldCode(key).split('.')[1]||99)/100;const i=key.startsWith('service:')?ATOM_KEYS.indexOf('rental.requested')+.5:ATOM_KEYS.indexOf(key==='equipment'?'rental.requested':key);return i<0?1e6:i;};
+// Rental atoms follow their codes: the question, setup notes, then equipment categories and items.
+const atomRank=key=>{if(key.startsWith('music.serviceChoices.'))return ATOM_KEYS.indexOf('event.setup.requirements')+1+Number(fieldCode(key).split('.')[1]||99)/100;const i=key.startsWith('service:')||key==='equipment'?ATOM_KEYS.indexOf('event.setup.requirements')+.5:ATOM_KEYS.indexOf(key);return i<0?1e6:i;};
 
 export const draftValue=(order,key)=>key==='services'?(order.services||[]).filter(id=>id!=='dj'):getPath(order,key);
 // Short "label: value" lines shown for a section in the live summary (answered fields first, then what is still missing).
@@ -28,7 +28,7 @@ export function sectionLines(order,goal,ar,rentals=[],catalogLoading=false,{ever
  // Rental equipment is listed as a tree: every equipment category with all of its equipment under it.
  const inTree=new Set(treeAtomProgress(order).map(atom=>atom.key)),all=goalFields(goal).filter(field=>!field.gate||getPath(order,field.gate)!==false).filter(field=>everyAtom?Boolean(fieldCode(field.key)):inTree.has(field.key)&&ownTypeApplies(order,field.key)&&(!field.gate||getPath(order,field.gate)===true)); // services is internal logic, not a booking atom: DJ and MC have their own lines
  // Every field of the section is listed with its value; fields not answered yet read "Not set yet".
- const lines=all.filter(field=>field.key!=='event.setup.requirements'||order.rental?.requested!==false).filter(field=>everyAtom||field.key!=='event.setup.requirements'||order.rental?.requested===true||isAnswered(getPath(order,field.key))).map(field=>({key:field.key,reviewValue:draftValue(order,field.key),label:(fieldName(field.key,ar)||(ar?field.ar||field.label:field.label)).replace(/\s*[(（](?:optional|only if|اختياري)[^)）]*[)）]/i,''),value:bookingFieldValue(order,field.key,ar,draftValue(order,field.key)),...(field.key.startsWith('music.')||field.key.startsWith('references.')?{rawValue:draftValue(order,field.key)}:{}),empty:!isAnswered(draftValue(order,field.key)),required:progress.missing.some(item=>item.key===field.key)}));
+ const lines=all.filter(field=>field.key!=='event.setup.requirements'||order.rental?.requested!==false).filter(field=>everyAtom||field.key!=='event.setup.requirements'||order.rental?.requested===true||isAnswered(getPath(order,field.key))).map(field=>({key:field.key,...(field.key==='event.setup.requirements'?{group:0}:{}),reviewValue:draftValue(order,field.key),label:(fieldName(field.key,ar)||(ar?field.ar||field.label:field.label)).replace(/\s*[(（](?:optional|only if|اختياري)[^)）]*[)）]/i,''),value:bookingFieldValue(order,field.key,ar,draftValue(order,field.key)),...(field.key.startsWith('music.')||field.key.startsWith('references.')?{rawValue:draftValue(order,field.key)}:{}),empty:!isAnswered(draftValue(order,field.key)),required:progress.missing.some(item=>item.key===field.key)}));
  // Submitted snapshots retain independent service answers after unpublishing or deleting a service.
  if(goal.id==='music'){
   const saved={...(order.music?.serviceChoices||{})};

@@ -20,7 +20,7 @@ export default function AccountEmailEditor({user,token,onSaved,onBusyChange,disa
   catch(problem){setError(problem.message||tr("The email address could not be verified."));}
   finally{working(false);}
  };
- return <form className="cw-email-editor" onSubmit={event=>{event.preventDefault();void(pending?verify():start());}}>
+ return <form data-booking-field="customer.email" className="cw-email-editor" onSubmit={event=>{event.preventDefault();void(pending?verify():start());}}>
   <label>{tr("Email address *")}<input type="email" required maxLength={254} autoComplete="email" value={email} disabled={busy||disabled||!!pending} onChange={event=>{setEmail(event.target.value);setSaved(false);setError('');}}/></label>
   <p>{tr("Your current email stays active until you verify the new address.")}</p>
   {pending&&<><p role="status">{ar?'أدخل الرمز المكوّن من 6 أرقام المُرسل إلى':'Enter the 6-digit code sent to'} <strong>{pending}</strong>.</p><label>{tr("Verification code *")}<input value={code} required pattern="[0-9]{6}" maxLength={6} inputMode="numeric" autoComplete="one-time-code" disabled={busy||disabled} onChange={event=>setCode(event.target.value.replace(/\D/g,'').slice(0,6))}/></label></>}

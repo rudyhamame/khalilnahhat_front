@@ -13,7 +13,7 @@ export function rentalServiceEquipment(service,equipment){
 export function numberedRentalCatalog(catalog,equipment){
  return rentalServices(catalog).map((service,index)=>({number:index+1,id:service.id,name:service.name,nameAr:service.nameAr,bookingServiceId:bookingServiceId(service),selectionField:service.selectionField||'',equipment:rentalServiceEquipment(service,equipment).map((item,position)=>({number:position+1,tag:`${index+1}.${position+1}`,id:item.id,name:item.name,nameAr:item.nameAr,availableQuantity:item.availableQuantity,availabilityStatus:item.availabilityStatus}))}));
 }
-// Equipment id -> its atom code (03.03.02, 03.03.03 ...), counted across the categories in catalogue order (MC is a service, not a category).
+// Equipment id -> its atom code (03.03.03, 03.03.04 ...), counted across the categories in catalogue order (MC is a service, not a category).
 export function rentalEquipmentCodes(catalog,equipment){
  const codes=new Map();
  for(const service of rentalServices(catalog).filter(row=>!isMc(row)))for(const item of rentalServiceEquipment(service,equipment))if(!codes.has(item.id))codes.set(item.id,rentalEquipmentCode(codes.size));

@@ -13,7 +13,7 @@ test('numbered atoms have one contract field, one section and one stable code',(
  assert.equal(new Set(keys).size,keys.length);assert.deepEqual(keys,ATOM_KEYS);
  assert.equal(new Set(keys.map(fieldCode)).size,keys.length);
  for(const key of keys)assert.equal(bookingAtom(key).key,key);
- const support=new Set(['services','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution']);
+ const support=new Set(['services','music.serviceChoices','event.venue.latitude','event.venue.longitude','event.venue.source','event.venue.sourceId','event.venue.sourceAttribution']);
  for(const field of fields)assert.ok(keys.includes(field.key)||support.has(field.key),field.key);
  assert.throws(()=>bookingAtom('additional.unknown'),/Unknown booking atom/);
 });
