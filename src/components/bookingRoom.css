@@ -3,6 +3,9 @@
 .booking-room{position:relative;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:#0b1419;color:#e8e8e8}
 .booking-room-heading{position:absolute;top:12px;inset-inline-start:72px;z-index:30;max-width:calc(100% - 256px)}
 .booking-room-actions{display:flex;flex-wrap:wrap;gap:8px}.booking-room-actions button{min-height:36px;padding:7px 10px;font-size:12px;box-shadow:0 2px 12px #0005}
+html body .booking-room-actions .secondary-button{background:#1b2b34;color:#f2f6f8;border:1px solid #617584}
+html body .booking-room-actions .secondary-button:hover:not(:disabled){background:#2b414e;border-color:#91a9b9}
+html body .booking-room-actions .secondary-button:focus-visible{outline:2px solid #c9e7f5;outline-offset:3px}
 .booking-room-feedback{position:absolute;bottom:16px;inset-inline-end:16px;z-index:30;max-width:calc(100% - 100px);font-size:12px;background:#0b1419e8;border-radius:6px}.booking-room-feedback:empty{display:none}.booking-room-feedback p{margin:8px 12px}.booking-room-feedback [role=alert]{color:#ffb88e}
 html body .booking-room-surface{position:relative;display:flex;flex:1 1 0;min-height:0;min-width:0;--echo-header-height:0px;background:#0b1419;color-scheme:dark}
 .booking-room-surface>.setup-simulation{flex:1;min-height:0;height:100%;width:100%}

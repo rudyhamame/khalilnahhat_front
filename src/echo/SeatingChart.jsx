@@ -95,7 +95,7 @@ function Blueprint({tr,ar,width,depth,zones,world={}}){
  </>;
 }
 
-export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,ar,onClose,world,canEditRoom=true}){
+export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,ar,onClose,world,canEditRoom=true,canEditDimensions=true}){
  const tr=(en,arabic)=>ar?arabic:en,tables=zones.tables,maxTables=60,[card,setCard]=useState(false),roomW=plan.room.auto?recommended.width:plan.room.width,roomD=plan.room.auto?recommended.depth:plan.room.depth;
  const [noteOn,setNoteOn]=useState(true);useEffect(()=>{const timer=setTimeout(()=>setNoteOn(false),15000);return()=>clearTimeout(timer);},[]);// the note removes itself after 15 s
  const set=patch=>setPlan(current=>({...current,...patch}));
@@ -113,12 +113,12 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
   {canEditRoom&&<section className="sc-room" aria-label={tr('Room','الغرفة')}>
    <h4>{tr('Room','الغرفة')}</h4>
    <div className="sc-grid">
-    <Number_ live label={tr('Width','العرض')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.width:plan.room.width} onCommit={width=>set({room:{auto:false,width,depth:plan.room.auto?recommended.depth:plan.room.depth}})}/>
-    <Number_ live label={tr('Depth','العمق')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.depth:plan.room.depth} onCommit={depth=>set({room:{auto:false,width:plan.room.auto?recommended.width:plan.room.width,depth}})}/>
+    {canEditDimensions&&<Number_ live label={tr('Width','العرض')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.width:plan.room.width} onCommit={width=>set({room:{auto:false,width,depth:plan.room.auto?recommended.depth:plan.room.depth}})}/>}
+    {canEditDimensions&&<Number_ live label={tr('Depth','العمق')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.depth:plan.room.depth} onCommit={depth=>set({room:{auto:false,width:plan.room.auto?recommended.width:plan.room.width,depth}})}/>}
     <Number_ label={tr('Columns','الأعمدة')} min={0} max={40} value={zones.columns.length} onCommit={columns=>set({columns})}/>
     <Number_ label={tr('Tables','الطاولات')} min={0} max={maxTables} value={tables.length} onCommit={count=>set({tables:count})}/>
    </div>
-   {(!plan.room.auto||plan.columns!==null||plan.tables!==null)&&<button type="button" className="sc-reset" onClick={()=>set({room:{...plan.room,auto:true},columns:null,tables:null})}>{tr(`Fit everything to my ${guestCount||0} guests`,`ملاءمة كل شيء لـ ${guestCount||0} ضيف`)}</button>}
+   {canEditDimensions&&(!plan.room.auto||plan.columns!==null||plan.tables!==null)&&<button type="button" className="sc-reset" onClick={()=>set({room:{...plan.room,auto:true},columns:null,tables:null})}>{tr(`Fit everything to my ${guestCount||0} guests`,`ملاءمة كل شيء لـ ${guestCount||0} ضيف`)}</button>}
   </section>
   }<section className="sc-tables" aria-label={tr('Tables','الطاولات')}>
    <h4>{tr('Tables','الطاولات')}</h4>

@@ -230,8 +230,8 @@ const carpetTexture=(rx,ry)=>makeTexture(512,(g,size)=>{const r=rand(21);g.fillS
  // Use individual mesh bounds so a truss opening remains available for a screen.
  const meshBounds=root=>{const boxes=[];root.updateWorldMatrix(true,true);root.traverse(child=>{if(!child.isMesh||(root.userData.unit?.kind==='table'&&!child.userData.collisionOnly))return;for(let node=child;node&&node!==root;node=node.parent)if(!node.visible)return;child.geometry.computeBoundingBox();const bounds=child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);if(!bounds.isEmpty())boxes.push(bounds);});return boxes;};
  // Rental markers live outside model groups, so they never change collision bounds.
- const rentalIndicators=new Map(),markerMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
- // A name label (not an arrow) floats above each piece of equipment and follows it when it is moved.
+ const rentalIndicators=new Map(),markerMotion=window.matchMedia('(prefers-reduced-motion: reduce)');let indicatedEquipment=null;
+ // Only the tapped piece shows its name; the label follows it when it is moved.
  const labels=new Map();
  const labelFor=text=>{
   const name=String(text||'').trim()||'Equipment';if(labels.has(name))return labels.get(name);
@@ -249,7 +249,7 @@ const carpetTexture=(rx,ry)=>makeTexture(512,(g,size)=>{const r=rand(21);g.fillS
   for(const group of objects){
    let marker=rentalIndicators.get(group);
    if(!marker){const unit=group.userData.unit,label=labelFor(config.ar?(unit.nameAr||unit.name):unit.name),sprite=new THREE.Sprite(label.material);sprite.name=`rental-indicator:${unit.key}`;sprite.userData.equipmentId=unit.id;sprite.center.set(.5,0);sprite.scale.set(.0125*label.aspect,.0125,1);scene.add(sprite);marker={sprite,baseY:0,phase:rentalIndicators.size*.7};rentalIndicators.set(group,marker);}
-   marker.sprite.visible=group.visible;if(!group.visible)continue;
+   marker.sprite.visible=group.visible&&group===indicatedEquipment;if(!marker.sprite.visible)continue;
    const bounds=new THREE.Box3();meshBounds(group).forEach(box=>bounds.union(box));if(bounds.isEmpty()){marker.sprite.visible=false;continue;}
    marker.baseY=bounds.max.y+.16;marker.sprite.position.set((bounds.min.x+bounds.max.x)/2,marker.baseY,(bounds.min.z+bounds.max.z)/2);
   }
@@ -456,12 +456,17 @@ const carpetTexture=(rx,ry)=>makeTexture(512,(g,size)=>{const r=rand(21);g.fillS
  const pickMeshes=[];scene.traverse(child=>{if(child.userData.pickGroups)pickMeshes.push(child);});
  const selectedBox=new THREE.BoxHelper(new THREE.Object3D(),'#e8c983');selectedBox.visible=false;own(selectedBox.geometry);own(selectedBox.material);scene.add(selectedBox);
  const select=group=>{selected=group;selectedBox.visible=!!group;if(group){selectedBox.setFromObject(group);onSelect({...group.userData.unit,x:group.position.x,z:group.position.z,rotation:group.rotation.y,scale:group.scale.x});}else onSelect(null);};
- const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3(),offset=new THREE.Vector3();let dragging=null,miss=null,snapStep=0,dragMode='select';/* dragMode: 'select' (items can be picked and moved), or 'camera' (rotate / pan only) */const snapTo=value=>snapStep?Math.round(value/snapStep)*snapStep:value;
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3(),offset=new THREE.Vector3();let dragging=null,miss=null,equipmentPress=null,snapStep=0,dragMode='select';/* dragMode: 'select' (items can be picked and moved), or 'camera' (rotate / pan only) */const snapTo=value=>snapStep?Math.round(value/snapStep)*snapStep:value;
  const point=event=>{const r=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);};
- const down=event=>{if(roomResizePreview?.isResizing||dragMode!=='select'||tour)return;if(!(config.movable||config.movableId)||event.button!==0)return;point(event);const intersection=ray.intersectObjects([...objects,...furniture,...pickMeshes],true).find(hit=>!hit.object.userData.collisionOnly);let group=intersection?.object.userData.pickGroups?.[intersection.instanceId]||intersection?.object;while(group&&!group.userData.unit)group=group.parent;if(group&&canMoveRoomItem(config,group.userData.unit)){event.stopImmediatePropagation();select(group);plane.constant=-group.position.y;ray.ray.intersectPlane(plane,hit);offset.copy(group.position).sub(hit);dragging=group;controls.enabled=false;renderer.domElement.setPointerCapture(event.pointerId);renderer.domElement.style.cursor='grabbing';}else miss={x:event.clientX,y:event.clientY};};
+ const down=event=>{equipmentPress=event.button===0?{x:event.clientX,y:event.clientY}:null;if(roomResizePreview?.isResizing||dragMode!=='select'||tour)return;if(!(config.movable||config.movableId)||event.button!==0)return;point(event);const intersection=ray.intersectObjects([...objects,...furniture,...pickMeshes],true).find(hit=>!hit.object.userData.collisionOnly);let group=intersection?.object.userData.pickGroups?.[intersection.instanceId]||intersection?.object;while(group&&!group.userData.unit)group=group.parent;if(group&&canMoveRoomItem(config,group.userData.unit)){event.stopImmediatePropagation();select(group);plane.constant=-group.position.y;ray.ray.intersectPlane(plane,hit);offset.copy(group.position).sub(hit);dragging=group;controls.enabled=false;renderer.domElement.setPointerCapture(event.pointerId);renderer.domElement.style.cursor='grabbing';}else miss={x:event.clientX,y:event.clientY};};
  const move=event=>{if(!dragging)return;point(event);if(!ray.ray.intersectPlane(plane,hit))return;changePose(dragging,()=>{dragging.position.x=snapTo(hit.x+offset.x);dragging.position.z=snapTo(hit.z+offset.z);});selectedBox.setFromObject(dragging);};
  // A click on empty space (not the end of an orbit/pan drag) deselects the selected item.
- const up=event=>{if(miss&&event?.type==='pointerup'&&selected&&Math.hypot(event.clientX-miss.x,event.clientY-miss.y)<5)select(null);miss=null;if(dragging){select(dragging);config.onPositionsChange?.(positions);}dragging=null;controls.enabled=true;renderer.domElement.style.cursor='grab';};
+ const up=event=>{
+  // Viewing a name is available to clients too; it never enables equipment movement.
+  if(config.equipmentIndicators&&equipmentPress&&event?.type==='pointerup'&&Math.hypot(event.clientX-equipmentPress.x,event.clientY-equipmentPress.y)<5){
+   point(event);const intersection=ray.intersectObjects([...objects,...furniture,...pickMeshes],true).find(hit=>!hit.object.userData.collisionOnly);let group=intersection?.object.userData.pickGroups?.[intersection.instanceId]||intersection?.object;while(group&&!group.userData.unit)group=group.parent;indicatedEquipment=objects.includes(group)?group:null;refreshRentalIndicators();
+  }
+  equipmentPress=null;if(miss&&event?.type==='pointerup'&&selected&&Math.hypot(event.clientX-miss.x,event.clientY-miss.y)<5)select(null);miss=null;if(dragging){select(dragging);config.onPositionsChange?.(positions);}dragging=null;controls.enabled=true;renderer.domElement.style.cursor='grab';};
  renderer.domElement.style.touchAction='none';renderer.domElement.style.cursor='grab';renderer.domElement.addEventListener('pointerdown',down,true);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',up);
  const resize=()=>{const w=element.clientWidth,h=Math.max(1,element.clientHeight);renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(element);resize();const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;});observer.observe(element);
  roomResizePreview=createRoomResizePreview({scene,width,depth,movable:()=>[...objects,...furniture,...(booth?[booth]:[])],reducedMotion:()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches});

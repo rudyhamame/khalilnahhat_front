@@ -52,7 +52,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
  const setPlan=update=>{if(!roomLayout){setPrivatePlan(update);return;}const next=typeof update==='function'?update(plan):update;setSharedPlan(next);setPrivatePlan(current=>({...current,guests:next.guests,counts:next.counts}));};
  const sharedSettings=JSON.stringify({plan:{room:plan.room,columns:plan.columns,tables:plan.tables},extras});
  reportLayout.current=value=>onRoomLayoutChange?.({...JSON.parse(sharedSettings),positions:structuredClone(value)});
- useEffect(()=>{if(roomLayout&&canEditEquipment)reportLayout.current?.(positions.current);},[sharedSettings,roomLayout,canEditEquipment]);
+ useEffect(()=>{if(roomLayout)reportLayout.current?.(positions.current);},[sharedSettings,roomLayout,canEditEquipment]);
  // The room fits the guest list unless the hosts typed their own size.
  useEffect(()=>{const size=plan.room.auto?recommended:plan.room;setWidth(size.width);setDepth(size.depth);},[recommended,plan.room]);
  const layoutPlan=useMemo(()=>roomLayout?{columns:plan.columns,tables:plan.tables}:layoutPlanOf(plan),[plan,roomLayout]),planSignature=JSON.stringify(layoutPlan);
@@ -146,7 +146,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
     <button type="button" aria-label={tr('Rotate right 15°','تدوير لليمين 15°')} title={tr('Rotate right 15°','تدوير لليمين 15°')} onClick={()=>turnBy(15)}><RotateCw size={18} aria-hidden="true"/></button>
     <span>{degrees}°</span>
    </div>;})()}
-  {seatingOpen&&<SeatingChart canEditRoom={!roomLayout||canEditEquipment} world={{cake:extras.cake?placeExtras(zones,width,depth).cake:null,sweetheart:extras.sweetheart?placeExtras(zones,width,depth).sweetheart:null,units:layout.units,positions:positions.current}} plan={plan} setPlan={setPlan} zones={zones} recommended={recommended} guestCount={guestCount} ar={ar} onClose={()=>setSeatingOpen(false)}/>}
+  {seatingOpen&&<SeatingChart canEditDimensions={!roomLayout||canEditEquipment} world={{cake:extras.cake?placeExtras(zones,width,depth).cake:null,sweetheart:extras.sweetheart?placeExtras(zones,width,depth).sweetheart:null,units:layout.units,positions:positions.current}} plan={plan} setPlan={setPlan} zones={zones} recommended={recommended} guestCount={guestCount} ar={ar} onClose={()=>setSeatingOpen(false)}/>}
   <div ref={canvas} tabIndex={-1} className="simulation-canvas" role="img" aria-label={canEditEquipment?tr('Interactive 3D room with movable equipment, tables and columns','غرفة ثلاثية الأبعاد بمعدات وطاولات وأعمدة قابلة للتحريك'):tr('Interactive 3D room preview','معاينة تفاعلية للغرفة ثلاثية الأبعاد')} onPointerDown={()=>{setCameraView('custom');setTouring(false);}} onWheel={()=>{setCameraView('custom');setTouring(false);}}/>
   {!sceneReady&&!error&&<p className="simulation-view-status" role="status">{tr('Loading your room…','جارٍ تحميل الغرفة…')}</p>}
   {error&&<p className="simulation-error" role="status">{error} <button type="button" className="simulation-retry" onClick={()=>setRetryRoom(value=>value+1)}>{tr('Try again','حاول مرة أخرى')}</button></p>}

@@ -49,7 +49,7 @@ export const catalogBookingGuide={
  ['DJ service and music preferences','Services — /rentals','DJ entry and music preference form; the archive remains /music'],
  ['MC hosting, individual equipment and complete sets','Services — /rentals','Rental workbench; explicit MC UI and tag consistency remain open findings'],
  ['Setup notes — event.setup.requirements','Services — /rentals#setup-notes','Setup notes input; not the simulator'],
- ['Room layout and other simulation actions','3D Room button inside each booking; /dashboard/room','Admins arrange equipment and save the layout on the selected booking. Clients view the saved arrangement; guest names remain private to their browser.'],
+ ['Room layout and other simulation actions','3D Room button inside each booking; /dashboard/room','Admins arrange equipment and save the layout on the selected booking. Clients can save table and column counts; equipment movement stays admin-only. Guest names remain private to their browser.'],
  ['Inspiration photos, photo links and event documents','Services — /rentals#references','References section'],
  ['Additional notes','Services — /rentals#additional-notes','Additional notes section'],
  ['Account contact changes','Personal info in the client dashboard','Account-owned for signed-in clients: AI and booking inputs cannot change them. Visitors without an account type them in the booking, and they become the account'],
