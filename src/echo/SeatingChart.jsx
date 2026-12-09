@@ -115,8 +115,8 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
    <div className="sc-grid">
     {canEditDimensions&&<Number_ live label={tr('Width','العرض')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.width:plan.room.width} onCommit={width=>set({room:{auto:false,width,depth:plan.room.auto?recommended.depth:plan.room.depth}})}/>}
     {canEditDimensions&&<Number_ live label={tr('Depth','العمق')} suffix="m" min={8} max={200} value={plan.room.auto?recommended.depth:plan.room.depth} onCommit={depth=>set({room:{auto:false,width:plan.room.auto?recommended.width:plan.room.width,depth}})}/>}
-    <Number_ label={tr('Columns','الأعمدة')} min={0} max={40} value={zones.columns.length} onCommit={columns=>set({columns})}/>
-    <Number_ label={tr('Tables','الطاولات')} min={0} max={maxTables} value={tables.length} onCommit={count=>set({tables:count})}/>
+    <Number_ label={tr('Columns','الأعمدة')} min={0} max={40} value={plan.columns??zones.columns.length} onCommit={columns=>set({columns})}/>
+    <Number_ label={tr('Tables','الطاولات')} min={0} max={maxTables} value={plan.tables??tables.length} onCommit={count=>set({tables:count})}/>
    </div>
    {canEditDimensions&&(!plan.room.auto||plan.columns!==null||plan.tables!==null)&&<button type="button" className="sc-reset" onClick={()=>set({room:{...plan.room,auto:true},columns:null,tables:null})}>{tr(`Fit everything to my ${guestCount||0} guests`,`ملاءمة كل شيء لـ ${guestCount||0} ضيف`)}</button>}
   </section>

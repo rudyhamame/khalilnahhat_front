@@ -11,7 +11,7 @@ import '../../src/styles/responsive.css';
 import '../../src/components/adminWorkspace.css';
 const requests=['one','two'].map((id,index)=>{
  const order=createEventOrder();Object.assign(order.customer,{firstName:'Room',lastName:id,email:`${id}@example.test`});
- Object.assign(order.event,{type:index?'birthday':'wedding',date:'2099-06-20',guestCount:20});
+ Object.assign(order.event,{type:index?'birthday':'wedding',date:'2099-06-20',guestCount:Number(new URLSearchParams(location.search).get('guests'))||20});
  order.equipment=[{id:'speaker',name:'Speaker',quantity:index?2:1}];order.services=['rental'];
  return {id:`room-${id}`,requestNumber:`ECHO-${id.toUpperCase()}`,customerName:`Room ${id}`,customerEmail:`${id}@example.test`,order,status:'pending',createdAt:'2026-12-08T12:00:00Z',items:[{serviceId:'speaker',name:'Speaker',quantity:index?2:1}],journey:{clientStatus:'pending',step:0,repriceable:false,branches:{}}};
 });

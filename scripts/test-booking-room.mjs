@@ -44,6 +44,16 @@ try{for(const width of process.env.ROOM_REAL_ONLY?[]:[1440,390]){
  const bounds=await page.locator('.simulation-canvas').boundingBox();assert.ok(bounds.width>200&&bounds.height>200,JSON.stringify(bounds));
  assert.deepEqual(errors,[]);console.log(`PASS ${width}px: admin placement persists; client saves table/column counts without changing equipment`);await page.close();
 }
+ if(!process.env.ROOM_REAL_ONLY){
+  const page=await browser.newPage({viewport:{width:1440,height:900}});await mockApi(page);await page.route('**/src/echo/setupSimulationEngine*',route=>route.fulfill({contentType:'application/javascript',body:engineStub}));
+  saved.set('room-one',{positions:{},extras:{cake:false,sweetheart:false},plan:{room:{auto:true,width:14,depth:12},columns:0,tables:null},revision:0});
+  await page.goto(`${base}/tests/booking/room.html?client&booking=room-one&guests=150`);await openRoom(page);
+  await page.getByRole('button',{name:'Room options',exact:true}).click();await page.getByRole('button',{name:'Seating chart',exact:true}).click();
+  await page.getByRole('spinbutton',{name:'Tables',exact:true}).fill('2');await page.getByRole('spinbutton',{name:'Tables',exact:true}).press('Tab');
+  await page.waitForFunction(()=>window.roomEngine?.config.plan.tables===2&&window.roomEngine.config.width>=50);
+  const sizing=await page.evaluate(async()=>{const {layoutRoomZones}=await import('/src/echo/simulationLayout.js'),config=window.roomEngine.config,zones=layoutRoomZones(config.guests,config.width,config.depth,config.plan);return {guests:zones.tables.map(table=>table.guests),chairs:zones.tables.map(table=>table.chairs.length),omitted:zones.omitted,size:zones.tables[0].size};});
+  assert.deepEqual(sizing.guests,[75,75]);assert.deepEqual(sizing.chairs,[75,75]);assert.equal(sizing.omitted,0);assert.ok(sizing.size>8);console.log('PASS: client table-count control grows two tables to seat all 150 guests');await page.close();
+ }
  const realLayout=saved.get('room-one')||{positions:{},extras:{cake:false,sweetheart:false},revision:0};realLayout.plan={room:{auto:false,width:20,depth:16},columns:1,tables:1};realLayout.positions={...realLayout.positions,'speaker:0':{x:-6,z:-4,rotation:0}};saved.set('room-one',realLayout);
  const page=await browser.newPage({viewport:{width:960,height:720}});await mockApi(page);page.on('pageerror',error=>console.error('Room error:',error.message));
  await page.route('**/src/echo/setupSimulationEngine*',async route=>{const response=await route.fetch();let body=await response.text();body=body.replace(/(const scene\s*=\s*new THREE.Scene\(\);?)/,'$1;window.roomTestScene=scene;window.roomTestThree=THREE;').replace(/(const camera\s*=\s*new THREE.PerspectiveCamera\([^;]+;)/,'$1;window.roomTestCamera=camera;');body=body.replace(/(const renderer\s*=\s*new THREE.WebGLRenderer\([^;]+;)/,'$1;window.roomTestRenderer=renderer;').replace(/renderer\.setPixelRatio\([^;]+;/,'renderer.setPixelRatio(.5);');body=body.replace(/return \{\s*resizeRoom:/,'return window.roomTestEngine={resizeRoom:');await route.fulfill({response,body});});

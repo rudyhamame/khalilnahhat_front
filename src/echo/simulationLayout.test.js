@@ -73,3 +73,23 @@ test('a manually constrained room bounds the carpet instead of spilling outside 
  assert.ok(floor.capacity<500);assert.ok(zones.omitted>0);
  assert.ok(zones.dance.z+zones.dance.d/2<4);
 });
+
+
+test('two requested tables grow to seat all 150 guests with room for every chair',()=>{
+ const plan={tables:2,columns:4},room=recommendedRoomSize(150,plan),zones=layoutRoomZones(150,room.width,room.depth,plan);
+ assert.equal(zones.tables.length,2);assert.deepEqual(zones.tables.map(table=>table.guests),[75,75]);
+ assert.equal(zones.shown,150);assert.equal(zones.omitted,0);assert.equal(zones.seatsAvailable,150);assert.equal(zones.columns.length,4);
+ const manyPlan={tables:15,columns:0},manyRoom=recommendedRoomSize(150,manyPlan),many=layoutRoomZones(150,manyRoom.width,manyRoom.depth,manyPlan);
+ assert.ok(zones.tables[0].size>many.tables[0].size*5,'fewer tables grow instead of retaining an ordinary table size');
+ for(const table of zones.tables){
+  assert.equal(table.chairs.length,75);
+  for(let i=0;i<table.chairs.length;i++){
+   const chair=table.chairs[i],next=table.chairs[(i+1)%table.chairs.length];
+   assert.ok(Math.hypot(chair.x-next.x,chair.z-next.z)>=.65,'chairs retain usable spacing');
+   assert.ok(Math.abs(chair.x)+.4<room.width/2);assert.ok(chair.z+.4<room.depth/2);
+   assert.ok(chair.z-.4>zones.dance.z+zones.dance.d/2,'chairs stay clear of the dance floor');
+  }
+  for(const column of zones.columns)assert.ok(Math.abs(column.x-table.x)>1.35*table.size+.9||Math.abs(column.z-table.z)>.98*table.size+.9);
+ }
+ assert.deepEqual(layoutRoomZones(151,...Object.values(recommendedRoomSize(151,{tables:2,columns:0})),{tables:2,columns:0}).tables.map(table=>table.guests),[76,75]);
+});
