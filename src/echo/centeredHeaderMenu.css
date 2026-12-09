@@ -21,7 +21,9 @@ html body .echo[data-theme]>.echo-header .echo-header-actions .echo-account-drop
  inset-inline:auto;left:50%;transform:translateX(-50%);width:min(240px,calc(100vw - 32px));min-width:0;box-sizing:border-box;
  max-height:calc(100dvh - 112px);overscroll-behavior:contain;
 }
-/* The mini record shares the logo row's vertical spacing and sits beside
+/* Use transform alone for mini-player positioning: mixing translate and transform
+   lets CSS build optimization retain a second, inherited offset.
+   The mini record shares the logo row's vertical spacing and sits beside
    the centered menu. Keep its rim, hover scale, shadow and dropdown unclipped. */
 html body .echo[data-theme]>.echo-header>.header-mini-player:not(#_):not(#_){
  --hmp-size:clamp(40px,4.4vw,56px);--hmp-menu-size:clamp(44px,4.4vw,56px);
@@ -29,7 +31,7 @@ html body .echo[data-theme]>.echo-header>.header-mini-player:not(#_):not(#_){
  position:absolute!important;inset-inline:auto!important;
  inset:calc(12px + var(--hdr-echo-h,68px) / 2) auto auto calc(50% + var(--hmp-side) * ((var(--hmp-menu-size) + var(--hmp-box)) / 2 + var(--hmp-gap)))!important;
  grid-column:auto!important;grid-row:auto!important;justify-self:auto!important;
- transform:translate(-50%,-50%)!important;translate:none!important;margin:0!important;
+ transform:translate(-50%,-50%)!important;margin:0!important;
  width:var(--hmp-box)!important;height:var(--hmp-box)!important;
  padding:calc((var(--hmp-box) - var(--hmp-size)) / 2)!important;overflow:visible!important;z-index:19;
 }

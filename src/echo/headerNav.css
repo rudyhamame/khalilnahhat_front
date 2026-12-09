@@ -30,7 +30,7 @@ html body .echo .echo-header .echo-header-nav-button[aria-current=location]>svg{
 html body .echo .echo-header .echo-header-nav-button:focus-visible{outline:2px solid #a6e3ce;outline-offset:-2px}
 
 /* An active player gets its own row, so it never overlaps navigation. */
-html body .echo.echo-public-page .echo-header>.header-mini-player{position:relative;inset:auto;translate:none;grid-column:2;grid-row:2;justify-self:center;width:min(100%,360px);height:52px;margin:0}
+html body .echo.echo-public-page .echo-header>.header-mini-player{position:relative;inset:auto;transform:none;grid-column:2;grid-row:2;justify-self:center;width:min(100%,360px);height:52px;margin:0}
 html body .echo.echo-public-page .header-mini-player .hmp-text{display:grid}
 html body .echo.echo-public-page .header-mini-player .hmp-open{flex:1}
 html body .echo.echo-public-page .header-mini-player .hmp-play{display:grid}
