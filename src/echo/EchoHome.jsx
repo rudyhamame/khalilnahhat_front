@@ -173,7 +173,9 @@ function EchoHomeContent({ lang, user }) {
     {!heroPictureReady&&<HeroLoader label={tr('Loading','جارٍ التحميل')}/>}
     <HeroRecordVideo playing={Boolean(introTransport?.playing)} language={introTransport?.language} onReady={ready=>{if(ready)setVideoReady(true);}}/>
     {(headphone.ready||headphone.failed)&&<div className="hero-character-frames">
+    <div className="hero-character-mirror" data-mirrored={ar?'true':'false'}>
     {headphone.frames.map((src,index)=><img key={src} className="echo-continuous-artist" src={src} data-headphone-frame={index} aria-hidden={index!==headphone.frame} alt={index===headphone.frame?tr('Illustrative portrait of DJ Khalil','صورة فنية لدي جي خليل'):''} width="1024" height="1536" fetchPriority="high" loading="eager" decoding="async" style={{opacity:index===headphone.frame?1:0}}/>)}
+    </div>
     </div>}
     </div>
 
