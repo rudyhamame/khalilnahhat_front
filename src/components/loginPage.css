@@ -624,3 +624,6 @@ html body .echo-access.access-booking:not(.echo-order-access) .access-content{mi
 /* Booking signup: exactly the visible screen below the site header, beating the generic #echo-main>section height rule. */
 html body .echo.echo-public-page[data-page] #echo-main>section.echo-access.access-booking{box-sizing:border-box!important;height:calc(var(--echo-visible-viewport-height,100svh) - var(--echo-header-height,0px))!important;min-height:0!important;max-height:calc(var(--echo-visible-viewport-height,100svh) - var(--echo-header-height,0px))!important;overflow:hidden!important;display:grid!important;place-items:center!important;padding-block:12px!important}
 html body .echo.echo-public-page[data-page] #echo-main>section.echo-access.access-booking>.access-content{grid-column:1;width:100%;max-height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-self:center}
+
+/* Password feedback appears only after an invalid entry, without a counter. */
+html body .echo-access .access-password-error{margin:6px 0 12px;color:#f9b4b4;font:500 12px/1.4 'Noto Sans','Noto Sans Arabic',sans-serif;white-space:nowrap}
