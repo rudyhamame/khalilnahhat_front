@@ -627,3 +627,5 @@ html body .echo.echo-public-page[data-page] #echo-main>section.echo-access.acces
 
 /* Password feedback appears only after an invalid entry, without a counter. */
 html body .echo-access .access-password-error{margin:6px 0 12px;color:#f9b4b4;font:500 12px/1.4 'Noto Sans','Noto Sans Arabic',sans-serif;white-space:nowrap}
+
+html body .echo-access .access-form:has(>.access-fields--signup)>.access-submit{margin-block-start:20px}

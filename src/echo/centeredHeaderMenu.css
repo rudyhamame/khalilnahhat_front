@@ -1,6 +1,6 @@
 /* Keep the navigation centered in the logo row, even while music is playing. */
 html body .echo[data-theme]>.echo-header>.echo-header-actions:not(#_):not(#_){
- inset-inline:auto!important;inset:46px auto auto 50%!important;
+ inset-inline:auto!important;inset:calc(12px + var(--hdr-echo-h,68px) / 2) auto auto 50%!important;
  transform:translate(-50%,-50%);margin:0!important;z-index:20;
 }
 html body .echo[data-theme]>.echo-header .echo-header-actions .echo-account-menu>.echo-icon-button:not(#_):not(#_){
@@ -21,14 +21,21 @@ html body .echo[data-theme]>.echo-header .echo-header-actions .echo-account-drop
  inset-inline:auto;left:50%;transform:translateX(-50%);width:min(240px,calc(100vw - 32px));min-width:0;box-sizing:border-box;
  max-height:calc(100dvh - 112px);overscroll-behavior:contain;
 }
-/* The record takes the menu's former position, just inside the Echo logo. */
+/* The mini record shares the logo row's vertical spacing and sits beside
+   the centered menu. Keep its rim, hover scale, shadow and dropdown unclipped. */
 html body .echo[data-theme]>.echo-header>.header-mini-player:not(#_):not(#_){
- position:absolute!important;inset:46px auto auto auto!important;
- inset-inline-end:calc(var(--hdr-pad) + var(--hdr-echo-w) + 12px)!important;
+ --hmp-size:clamp(40px,4.4vw,56px);--hmp-menu-size:clamp(44px,4.4vw,56px);
+ --hmp-box:max(var(--hdr-echo-h,68px),calc(var(--hmp-size) + 12px));--hmp-side:1;--hmp-gap:10px;
+ position:absolute!important;inset-inline:auto!important;
+ inset:calc(12px + var(--hdr-echo-h,68px) / 2) auto auto calc(50% + var(--hmp-side) * ((var(--hmp-menu-size) + var(--hmp-box)) / 2 + var(--hmp-gap)))!important;
  grid-column:auto!important;grid-row:auto!important;justify-self:auto!important;
- transform:translateY(-50%)!important;translate:none!important;margin:0!important;
- width:clamp(40px,4.4vw,56px)!important;height:clamp(40px,4.4vw,56px)!important;z-index:19;
+ transform:translate(-50%,-50%)!important;translate:none!important;margin:0!important;
+ width:var(--hmp-box)!important;height:var(--hmp-box)!important;
+ padding:calc((var(--hmp-box) - var(--hmp-size)) / 2)!important;overflow:visible!important;z-index:19;
 }
+html[dir=rtl] body .echo[data-theme]>.echo-header>.header-mini-player:not(#_):not(#_){--hmp-side:-1}
+@media(max-width:420px){html body .echo[data-theme]>.echo-header>.header-mini-player:not(#_):not(#_){--hmp-gap:6px}}
+html body .echo[data-theme] .header-mini-player .hmp-open:not(#_){overflow:visible}
 /* On narrow headers the language control uses the free space beside the Echo logo. */
 @media(max-width:600px){
  html body .echo[data-theme]>.echo-header>.echo-lang-start:not(#_):not(#_){
