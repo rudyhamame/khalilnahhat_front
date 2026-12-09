@@ -87,7 +87,9 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
     const release=()=>{if(ownedEngines.current.delete(release)){value.dispose();host.remove();}};
     ownedEngines.current.add(release);value.release=release;
     if(disposed){release();return;}
-    const previous=engine.current;value.restoreCamera(previous?.cameraPose());value.pan(panRef.current);value.tour(touringRef.current);engine.current=value;
+    const previous=engine.current,autoResized=plan.room.auto&&previous?.roomSize&&(previous.roomSize.width!==width||previous.roomSize.depth!==depth);
+    if(autoResized)setCameraView('iso');else value.restoreCamera(previous?.cameraPose());
+    value.roomSize={width,depth};value.pan(panRef.current);value.tour(touringRef.current);engine.current=value;
     value.mode(modeRef.current);value.djService(djServiceRef.current);value.dressCode(dressCodeRef.current);setSceneReady(true);
     host.style.opacity='1';
     if(previous&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&host.animate){
