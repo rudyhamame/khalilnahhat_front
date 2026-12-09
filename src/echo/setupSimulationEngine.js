@@ -513,6 +513,12 @@ const carpetTexture=(rx,ry)=>makeTexture(512,(g,size)=>{const r=rand(21);g.fillS
  renderer.setAnimationLoop(()=>{if(!visible||disposed||!config.active.current)return;roomResizePreview.tick();tourTick(Math.min(.1,clock.getDelta()));{const limitX=width/2+4,limitZ=depth/2+4;controls.target.x=Math.max(-limitX,Math.min(limitX,controls.target.x));controls.target.z=Math.max(-limitZ,Math.min(limitZ,controls.target.z));}controls.update();const elapsed=performance.now()/1000;animateParty(elapsed);guestSim?.tick(elapsed);animateEquipmentIndicators(elapsed);if(selected)selectedBox.setFromObject(selected);renderer.render(scene,camera);});
  setMode(config.mode?.current||'day');
  return {resizeRoom:(nextWidth,nextDepth)=>roomResizePreview.to({width:nextWidth,depth:nextDepth}),
+  // Export the rendered units, including each part of multi-piece systems and
+  // collision-adjusted locations, instead of the initial placement suggestions.
+  blueprint:()=>{
+   const footprint=group=>{group.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());return {x:center.x,z:center.z,width:size.x,depth:size.z,actual:true,rotation:0};};
+   return {units:objects.filter(group=>group.visible).map(group=>({...group.userData.unit,...footprint(group)})),positions:Object.fromEntries([...objects,...furniture].map(group=>[group.userData.unit.key,{x:group.position.x,z:group.position.z,rotation:group.rotation.y}])),booth:booth?footprint(booth):null,djRequested:djServiceEnabled};
+  },
   cameraPose:()=>({position:camera.position.toArray(),target:controls.target.toArray()}),
   restoreCamera:pose=>{if(pose){camera.position.fromArray(pose.position);controls.target.fromArray(pose.target);controls.update();}},
   tour:setTour,dressCode:value=>guestSim?.dressCode(value),names:map=>guestSim?.setNames(map),djService:on=>{djServiceEnabled=Boolean(on);boothSetup?.setDjAdded(on);khalilPerformer?.setDjAdded(on);arrangeEquipment();},mode:setMode,select:key=>select(models.get(key)),move:(axis,value)=>{if(!selected||!canMoveRoomItem(config,selected.userData.unit))return;if(!['x','y','z'].includes(axis)||!Number.isFinite(value))return;changePose(selected,()=>{selected.position[axis]=value;});select(selected);},snap:step=>{snapStep=step>0?step:0;},

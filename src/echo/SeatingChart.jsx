@@ -2,17 +2,18 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Armchair,FileDown,Plus,Trash2,X} from 'lucide-react';
 import {MODEL_SIZES} from './simulationLayout';
+import {printSeatingCard} from './seatingChartPrint';
 import './seatingChart.css';
 
 // The hosts' plan for the 3D Room: room size, number of columns and tables, and who sits at which numbered table.
-// For now it is kept in this browser (per draft); saving it to the booking is the next step.
+// Unsubmitted previews stay in this browser. Booking charts are owner-only server data.
 const EMPTY={room:{auto:true,width:14,depth:12},columns:null,tables:null,guests:{}};
-export function useSeatingPlan(draftId){
+export function useSeatingPlan(draftId,{persist=true}={}){
  const key=`echo-seating-plan:${draftId||'local'}`;
- const read=()=>{try{return {...EMPTY,...JSON.parse(localStorage.getItem(key)||'{}')};}catch{return EMPTY;}};
+ const read=()=>{if(!persist)return EMPTY;try{return {...EMPTY,...JSON.parse(localStorage.getItem(key)||'{}')};}catch{return EMPTY;}};
  const [plan,setPlan]=useState(read);
- useEffect(()=>{setPlan(read());},[key]);// eslint-disable-line react-hooks/exhaustive-deps
- useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(plan));}catch{/* Optional: the plan then lasts for this visit only. */}},[key,plan]);
+ useEffect(()=>{setPlan(read());},[key,persist]);// eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{if(!persist)return;try{localStorage.setItem(key,JSON.stringify(plan));}catch{/* Optional: the plan then lasts for this visit only. */}},[key,plan,persist]);
  return [plan,setPlan];
 }
 // What the layout needs from the plan: counts only, so typing a name never rebuilds the 3D room.
@@ -43,22 +44,23 @@ function downloadWord({title,sub,boxes,ar}){
 // Top-down plan in metres (x right, z towards the door wall). Every object of the 3D room is drawn: room, DJ booth, dance floor, tables with chairs, cake table, sweetheart table, columns,
 // every piece of rented equipment, plants, windows, paintings and the door. Items the visitor moved in the 3D room are drawn where they now stand.
 function Blueprint({tr,ar,width,depth,zones,world={}}){
- const {dance,tables,columns,stageEnd}=zones,stageW=Math.min(10,width*.6),doorZ=depth/2-1.6,pad=1.2;
+ const {dance,tables,columns}=zones,stageW=Math.min(6.1,width-1.2),doorZ=depth/2-1.6,pad=1.2;
  const label=(x,z,text,size=.45,anchor='middle',fill='#17262c')=><text x={x} y={z} fontSize={size} textAnchor={anchor} fill={fill} fontFamily="Arial,sans-serif">{text}</text>;
  const where=(key,x,z,rotation=0)=>{const saved=world.positions?.[key];return saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.z)?{x:saved.x,z:saved.z,rotation:Number.isFinite(saved.rotation)?saved.rotation:rotation}:{x,z,rotation};};
  const turn=(item)=>`rotate(${-item.rotation*180/Math.PI} ${item.x} ${item.z})`;
  // Equipment: every unit is a numbered marker; the legend names each kind of item and how many there are.
- const units=(world.units||[]).map(unit=>({...unit,...where(unit.key,unit.x,unit.z,unit.rot||0)})),names=[...new Set(units.map(unit=>(ar&&unit.nameAr)||unit.name||unit.id))];
- const sizeOf=unit=>{const [w,,d]=MODEL_SIZES[unit.kind]||[.5,.5,.5];return [Math.min(3.2,Math.max(.3,w)),Math.min(2,Math.max(.3,d))];};
+ const units=(world.units||[]).map(unit=>(unit.actual?unit:{...unit,...where(unit.key,unit.x,unit.z,unit.rot||0)})),names=[...new Set(units.map(unit=>(ar&&unit.nameAr)||unit.name||unit.id))];
+ const sizeOf=unit=>{if(unit.actual)return [Math.max(.12,unit.width),Math.max(.12,unit.depth)];const [w,,d]=MODEL_SIZES[unit.kind]||[.5,.5,.5];return [Math.min(3.2,Math.max(.3,w)),Math.min(2,Math.max(.3,d))];};
  // Wall features use the same formulas as the 3D room.
  const z0=-depth/2+1.6,z1=depth/2-(depth>=6?2.4:1),span=z1-z0,windowCount=span>1.6?Math.max(1,Math.min(6,Math.floor(span/2.4))):0;
  const windows=Array.from({length:windowCount},(_,i)=>z0+span/windowCount*(i+.5)),paintings=Array.from({length:Math.max(0,windowCount-1)},(_,i)=>z0+span/windowCount*(i+1));
  const plants=[-1,1].map(sign=>({x:sign*(width/2-.55),z:-depth/2+.6}));
  const cake=world.cake?where('room:cake:1',world.cake.x,world.cake.z):null,sweet=world.sweetheart?where('room:sweetheart:1',world.sweetheart.x,world.sweetheart.z):null;
- const placedTables=tables.map(table=>({...table,...where(`room:table:${table.number}`,table.x,table.z,table.rotation)})),placedChairs=table=>{const base=tables.find(t=>t.number===table.number),dx=table.x-base.x,dz=table.z-base.z,turned=table.rotation-base.rotation,cos=Math.cos(turned),sin=Math.sin(turned);return base.chairs.map(chair=>{const rx=chair.x-base.x,rz=chair.z-base.z;return {x:table.x+rx*cos+rz*sin,z:table.z-rx*sin+rz*cos};});};
+ const placedTables=tables.map(table=>({...table,...where(`room:table:${table.number}`,table.x,table.z,table.rotation)})),placedChairs=table=>{const base=tables.find(t=>t.number===table.number),turned=table.rotation-base.rotation,cos=Math.cos(turned),sin=Math.sin(turned);return base.chairs.map(chair=>{const rx=chair.x-base.x,rz=chair.z-base.z;return {x:table.x+rx*cos+rz*sin,z:table.z-rx*sin+rz*cos};});};
  const placedColumns=columns.map((column,i)=>({...column,...where(`room:column:${i+1}`,column.x,column.z)}));
  const legend=[
-  [tr('Tables with chairs','طاولات مع كراسي'),placedTables.length],[tr('Columns','أعمدة'),placedColumns.length],[tr('DJ booth','كشك DJ'),1],[tr('Dance floor','ساحة الرقص'),1],
+  [tr('Stage and backdrop','المسرح والخلفية'),1],[tr('Tables with chairs','طاولات مع كراسي'),placedTables.length],[tr('Chairs','كراسي'),placedTables.reduce((n,t)=>n+t.chairs.length,0)],[tr('Chandeliers','ثريات'),Math.min(24,tables.length)],[tr('Columns','أعمدة'),placedColumns.length],[tr('DJ booth','كشك DJ'),1],[tr('Dance floor','ساحة الرقص'),1],
+  ...(world.djRequested?[[tr('DJ controller','جهاز تحكم DJ'),1],[tr('DJ laptop','حاسوب DJ'),1]]:[]),
   ...(cake?[[tr('Cake table','طاولة الكعكة'),1]]:[]),...(sweet?[[tr('Sweetheart table','طاولة العروسين'),1]]:[]),
   [tr('Windows','نوافذ'),windows.length],[tr('Paintings','لوحات'),paintings.length],[tr('Potted plants','نباتات'),plants.length],[tr('Door','الباب'),depth>=6?1:0],
  ].filter(([,count])=>count>0);
@@ -67,8 +69,9 @@ function Blueprint({tr,ar,width,depth,zones,world={}}){
   <p>{tr(`${width} × ${depth} m · ${tables.length} tables · ${columns.length} columns · ${units.length} equipment pieces`,`${width} × ${depth} م · ${tables.length} طاولات · ${columns.length} أعمدة · ${units.length} قطعة معدات`)}</p>
   <svg viewBox={`${-width/2-pad} ${-depth/2-pad} ${width+pad*2} ${depth+pad*2+.8}`} style={{width:'100%',height:'auto',display:'block',direction:'ltr'}} role="img" aria-label={tr('Room blueprint','مخطط الغرفة')}>
    <rect x={-width/2} y={-depth/2} width={width} height={depth} fill="#fff" stroke="#17262c" strokeWidth=".14"/>
-   <rect x={-stageW/2} y={-depth/2} width={stageW} height={stageEnd+depth/2} fill="#e3d3a3" stroke="#17262c" strokeWidth=".06"/>
-   <rect x="-1.6" y={-depth/2+1.3} width="3.2" height="1" fill="#17262c" opacity=".85"/>
+   <rect x={-stageW/2} y={-depth/2} width={stageW} height={3.6} fill="#e3d3a3" stroke="#17262c" strokeWidth=".06"/>
+   <rect x={(world.booth?.x||0)-(world.booth?.width||3.2)/2} y={(world.booth?.z??(-depth/2+1.8))-(world.booth?.depth||1)/2} width={world.booth?.width||3.2} height={world.booth?.depth||1} fill="#17262c" opacity=".85"/>
+   {world.djRequested&&<g><rect x="-.65" y={-depth/2+1.55} width="1" height=".4" fill="#cfe3f5"/><rect x=".5" y={-depth/2+1.55} width=".5" height=".35" fill="#cfe3f5"/></g>}
    {label(0,-depth/2+2.75,tr('DJ BOOTH','كشك DJ'))}
    <rect x={dance.x-dance.w/2} y={dance.z-dance.d/2} width={dance.w} height={dance.d} fill="#17262c14" stroke="#17262c" strokeWidth=".06" strokeDasharray=".25 .15"/>
    {label(dance.x,dance.z+.15,tr('DANCE FLOOR','ساحة الرقص'))}
@@ -79,6 +82,7 @@ function Blueprint({tr,ar,width,depth,zones,world={}}){
     {placedChairs(table).map((chair,i)=><circle key={i} cx={chair.x} cy={chair.z} r=".22" fill="#fff" stroke="#17262c" strokeWidth=".05"/>)}
     <ellipse cx={table.x} cy={table.z} rx={1.04*table.size} ry={.68*table.size} transform={turn(table)} fill="#f4efe2" stroke="#17262c" strokeWidth=".06"/>
     {label(table.x,table.z+.16,table.number,.5)}</g>)}
+   {placedTables.slice(0,24).map(table=><circle key={`chandelier${table.number}`} cx={table.x} cy={table.z} r=".42" fill="none" stroke="#b8975a" strokeWidth=".04" strokeDasharray=".08 .05"/>)}
    {cake&&<g><circle cx={cake.x} cy={cake.z} r=".82" fill="#f7e9ee" stroke="#17262c" strokeWidth=".06"/><circle cx={cake.x} cy={cake.z} r=".3" fill="#fff" stroke="#b8975a" strokeWidth=".05"/>{label(cake.x,cake.z+1.35,tr('CAKE','الكعكة'),.36)}</g>}
    {sweet&&<g transform={turn(sweet)}><rect x={sweet.x-.9} y={sweet.z-.42} width="1.8" height=".85" fill="#f4efe2" stroke="#17262c" strokeWidth=".06"/>{[-.42,.42].map(dx=><circle key={dx} cx={sweet.x+dx} cy={sweet.z-.75} r=".22" fill="#fff" stroke="#17262c" strokeWidth=".05"/>)}{label(sweet.x,sweet.z+1.0,tr('SWEETHEART','العروسان'),.34)}</g>}
    {placedColumns.map((column,i)=><circle key={i} cx={column.x} cy={column.z} r=".3" fill="#17262c"/>)}
@@ -90,13 +94,15 @@ function Blueprint({tr,ar,width,depth,zones,world={}}){
    <text transform={`translate(${width/2+pad-.3} 0) rotate(90)`} fontSize=".45" textAnchor="middle" fill="#566" fontFamily="Arial,sans-serif">{depth} m</text>
   </svg>
   <h3>{tr('Everything in the room','كل ما في الغرفة')}</h3>
-  <ul style={{columns:2,fontSize:12,margin:'4px 0 8px',paddingInlineStart:18}}>{legend.map(([name,count])=><li key={name}>{name} × {count}</li>)}{names.map((name,i)=><li key={`e${i}`}>E{i+1} · {name} × {units.filter(unit=>((ar&&unit.nameAr)||unit.name||unit.id)===name).length}</li>)}</ul>
+  <ul className="sc-blueprint-inventory" style={{columns:2,fontSize:12,margin:'4px 0 8px',paddingInlineStart:18}}>{legend.map(([name,count])=><li key={name}>{name} × {count}</li>)}{names.map((name,i)=><li key={`e${i}`}>E{i+1} · {name} × {units.filter(unit=>((ar&&unit.nameAr)||unit.name||unit.id)===name).length}</li>)}</ul>
   <p style={{fontSize:12}}>{tr('Table numbers match the seating chart. Distances are in metres. Items you moved in the 3D room are drawn where they now stand.','أرقام الطاولات تطابق مخطط الجلوس. المسافات بالأمتار. العناصر التي حرّكتها في الغرفة ثلاثية الأبعاد تظهر في مكانها الحالي.')}</p>
  </>;
 }
 
-export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,ar,onClose,world,canEditRoom=true,canEditDimensions=true}){
- const tr=(en,arabic)=>ar?arabic:en,tables=zones.tables,maxTables=60,[card,setCard]=useState(false),roomW=plan.room.auto?recommended.width:plan.room.width,roomD=plan.room.auto?recommended.depth:plan.room.depth;
+export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,ar,onClose,world,canEditRoom=true,canEditDimensions=true,canEditGuests=true,bookingChart=false,getWorld,blueprintReady=true}){
+ const tr=(en,arabic)=>ar?arabic:en,tables=zones.tables,maxTables=60,[card,setCard]=useState(false),[exportWorld,setExportWorld]=useState(null),[printError,setPrintError]=useState(''),roomW=plan.room.auto?recommended.width:plan.room.width,roomD=plan.room.auto?recommended.depth:plan.room.depth;
+ const openCard=type=>{setExportWorld(getWorld?.()||world);setPrintError('');setCard(type);};
+ const printCard=async event=>{try{await printSeatingCard(event.currentTarget.closest('.sc-card'),card==='blueprint'?tr('Room blueprint','مخطط الغرفة'):tr('Seating chart','مخطط الجلوس'),ar);}catch{setPrintError(tr('Could not open printing. Please try again.','تعذر فتح الطباعة. يرجى المحاولة مجدداً.'));}};
  const [noteOn,setNoteOn]=useState(true);useEffect(()=>{const timer=setTimeout(()=>setNoteOn(false),15000);return()=>clearTimeout(timer);},[]);// the note removes itself after 15 s
  const set=patch=>setPlan(current=>({...current,...patch}));
  const guestsAt=number=>plan.guests[number]||[];
@@ -106,10 +112,10 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
  const named=Object.values(plan.guests).flat().filter(guest=>guest.first||guest.last).length;
  return <aside className="seating-chart" aria-label={tr('Seating chart','مخطط الجلوس')}>
   <header><span><Armchair size={18} aria-hidden="true"/>{tr('Seating chart','مخطط الجلوس')}</span><button type="button" onClick={onClose} aria-label={tr('Close seating chart','إغلاق مخطط الجلوس')}><X size={18}/></button></header>
-  {noteOn&&<p className="sc-note self-destruct-note" role="note">{tr('Guests appear as plain skinless mannequins until you add each guest’s name and gender here. This seating chart is private: it stays on your device only, and Echo does not see it.','سيظهر الضيوف كمجسّمات بلا ملامح إلى أن تضيف اسم كل ضيف وجنسه هنا. مخطط الجلوس خاص بك فقط ويبقى على جهازك، ولا تطّلع عليه Echo.')}</p>}
-  <button type="button" className="sc-add" onClick={()=>setCard('seating')}><FileDown size={14} aria-hidden="true"/>{tr('Seating chart / PDF','مخطط الجلوس / PDF')}</button>
-  <button type="button" className="sc-add" onClick={()=>setCard('blueprint')}><FileDown size={14} aria-hidden="true"/>{tr('Room blueprint / PDF','مخطط الغرفة / PDF')}</button>
-  <p className="sc-summary">{tr(`${named} of ${guestCount||0} guests placed at ${tables.length} tables`,`${named} من ${guestCount||0} ضيف موزعون على ${tables.length} طاولات`)}</p>
+  {noteOn&&canEditGuests&&<p className="sc-note self-destruct-note" role="note">{bookingChart?tr('Your seating chart is private to your account. Use Save room settings to save it to this booking. Admins cannot view guest names or seat assignments.','مخطط الجلوس خاص بحسابك. استخدم حفظ إعدادات الغرفة لحفظه ضمن هذا الحجز. لا يمكن للمشرفين رؤية أسماء الضيوف أو أماكن جلوسهم.'):tr('Guests appear as plain skinless mannequins until you add each guest’s name and gender here. This seating chart is private: it stays on your device only, and Echo does not see it.','سيظهر الضيوف كمجسّمات بلا ملامح إلى أن تضيف اسم كل ضيف وجنسه هنا. مخطط الجلوس خاص بك فقط ويبقى على جهازك، ولا تطّلع عليه Echo.')}</p>}
+  {canEditGuests&&<button type="button" className="sc-add" onClick={()=>openCard('seating')}><FileDown size={14} aria-hidden="true"/>{tr('Seating chart / PDF','مخطط الجلوس / PDF')}</button>}
+  <button type="button" className="sc-add" disabled={!blueprintReady} onClick={()=>openCard('blueprint')}><FileDown size={14} aria-hidden="true"/>{tr('Room blueprint / PDF','مخطط الغرفة / PDF')}</button>
+  {canEditGuests&&<p className="sc-summary">{tr(`${named} of ${guestCount||0} guests placed at ${tables.length} tables`,`${named} من ${guestCount||0} ضيف موزعون على ${tables.length} طاولات`)}</p>}
   {canEditRoom&&<section className="sc-room" aria-label={tr('Room','الغرفة')}>
    <h4>{tr('Room','الغرفة')}</h4>
    <div className="sc-grid">
@@ -120,7 +126,7 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
    </div>
    {canEditDimensions&&(!plan.room.auto||plan.columns!==null||plan.tables!==null)&&<button type="button" className="sc-reset" onClick={()=>set({room:{...plan.room,auto:true},columns:null,tables:null})}>{tr(`Fit everything to my ${guestCount||0} guests`,`ملاءمة كل شيء لـ ${guestCount||0} ضيف`)}</button>}
   </section>
-  }<section className="sc-tables" aria-label={tr('Tables','الطاولات')}>
+  }{canEditGuests&&<section className="sc-tables" aria-label={tr('Tables','الطاولات')}>
    <h4>{tr('Tables','الطاولات')}</h4>
    {tables.length===0&&<p className="sc-empty">{tr('No tables in this room yet. Raise the number of tables or enlarge the room.','لا توجد طاولات بعد. زد عدد الطاولات أو وسّع الغرفة.')}</p>}
    <ol>{tables.map(table=>{const list=guestsAt(table.number),seats=table.chairs.length;return <li key={table.number}><details>
@@ -133,16 +139,17 @@ export default function SeatingChart({plan,setPlan,zones,recommended,guestCount,
      <button type="button" aria-label={tr('Remove guest','إزالة الضيف')} onClick={()=>remove(table.number,guest.id)}><Trash2 size={14}/></button></li>)}</ul>
     <button type="button" className="sc-add" disabled={list.length>=seats} onClick={()=>add(table.number)}><Plus size={14} aria-hidden="true"/>{list.length>=seats?tr('Table is full','الطاولة ممتلئة'):tr('Add a guest','إضافة ضيف')}</button>
    </details></li>;})}</ol>
-  </section>
+  </section>}
  {card&&createPortal(<div className="sc-card-wrap" role="dialog" aria-modal="true" aria-label={tr('Seating chart card','بطاقة مخطط الجلوس')}>
    <div className="sc-card" dir={ar?'rtl':'ltr'}>
-    <div className="sc-no-print sc-card-bar"><button type="button" onClick={()=>setCard(false)}>{tr('Close','إغلاق')}</button><button type="button" onClick={()=>window.print()}>{tr('Download PDF','تنزيل PDF')}</button>{card==='seating'&&<button type="button" onClick={()=>downloadWord({ar,title:tr('Seating chart','مخطط الجلوس'),sub:tr(`${named} of ${guestCount||0} guests · ${tables.length} tables`,`${named} من ${guestCount||0} ضيف · ${tables.length} طاولات`),boxes:tables.map(table=>({label:`${tr('Table','طاولة')} ${table.number}`,names:guestsAt(table.number).filter(guest=>guest.first||guest.last).map(guest=>`${guest.first} ${guest.last}`.trim())}))})}>{tr('Download Word','تنزيل Word')}</button>}</div>
-    {card==='blueprint'?<Blueprint tr={tr} ar={ar} width={roomW} depth={roomD} zones={zones} world={world}/>:<>
+    <div className="sc-no-print sc-card-bar"><button type="button" onClick={()=>setCard(false)}>{tr('Close','إغلاق')}</button><button type="button" onClick={printCard}>{tr('Download PDF','تنزيل PDF')}</button>{card==='seating'&&<button type="button" onClick={()=>downloadWord({ar,title:tr('Seating chart','مخطط الجلوس'),sub:tr(`${named} of ${guestCount||0} guests · ${tables.length} tables`,`${named} من ${guestCount||0} ضيف · ${tables.length} طاولات`),boxes:tables.map(table=>({label:`${tr('Table','طاولة')} ${table.number}`,names:guestsAt(table.number).filter(guest=>guest.first||guest.last).map(guest=>`${guest.first} ${guest.last}`.trim())}))})}>{tr('Download Word','تنزيل Word')}</button>}</div>
+    {printError&&<p role="alert" className="sc-no-print">{printError}</p>}
+    {card==='blueprint'?<Blueprint tr={tr} ar={ar} width={roomW} depth={roomD} zones={zones} world={exportWorld||world}/>:<>
     <h2>{tr('Seating chart','مخطط الجلوس')}</h2>
     <p>{tr(`${named} of ${guestCount||0} guests · ${tables.length} tables`,`${named} من ${guestCount||0} ضيف · ${tables.length} طاولات`)}</p>
     <div className="sc-card-tables">{tables.map(table=>{const list=guestsAt(table.number).filter(guest=>guest.first||guest.last);return <section key={table.number}><h3>{tr('Table','طاولة')} {table.number}</h3><ul>{list.length?list.map(guest=><li key={guest.id}>{guest.first} {guest.last}</li>):<li className="sc-card-empty">—</li>}</ul></section>;})}</div>
     </>}
    </div>
-  </div>,document.body)}
+  </div>,document.querySelector('.booking-room-dialog[open]')||document.body)}
  </aside>;
 }
