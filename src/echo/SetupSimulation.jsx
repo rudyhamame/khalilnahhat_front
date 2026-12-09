@@ -6,7 +6,8 @@ import {GUEST_DRESS_CODES,normalizeGuestDressCode} from './guestWardrobe';
 import './setupSimulation.css';
 import './simulationHeader.css';
 import './simulationOptions.css';
-export default function SetupSimulation({items,cart,services=[],event,ar=false,active,draftId,canEditEquipment=false,roomLayout,onRoomLayoutChange}){
+export default function SetupSimulation({items,cart,services=[],event,ar=false,active,draftId,canEditEquipment=false,canEditFurniture=false,roomLayout,onRoomLayoutChange}){
+ const canEditItems=canEditEquipment||canEditFurniture;
  const tr=(en,arabic)=>ar?arabic:en,canvas=useRef(null),engine=useRef(null),positions=useRef({}),isActive=useRef(active);isActive.current=active;
  const ownedEngines=useRef(new Set()),headerRef=useRef(null);
  const [optionsOpen,setOptionsOpen]=useState(false),optionsId=useId(),optionsButton=useRef(null);
@@ -22,7 +23,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
  const positionKey=`echo-room-positions:${draftId||'local'}`;
  useEffect(()=>{try{const saved=roomLayout?roomLayout.positions:JSON.parse(localStorage.getItem(positionKey)||'{}');positions.current=roomLayout?structuredClone(saved||{}):canEditEquipment&&saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};}catch{positions.current={};}},[positionKey,canEditEquipment,roomLayout]);
  const reportLayout=useRef(null);
- const savePositions=value=>{if(!canEditEquipment)return;if(roomLayout){reportLayout.current?.(value);return;}try{localStorage.setItem(positionKey,JSON.stringify(value));}catch{/* Positions still last for this visit. */}};
+ const savePositions=value=>{if(!canEditItems)return;if(roomLayout){reportLayout.current?.(value);return;}try{localStorage.setItem(positionKey,JSON.stringify(value));}catch{/* Positions still last for this visit. */}};
  // The room is sized to hold the guest list (stage, dance floor and a seat for everyone) until the visitor types their own size.
  const initialSize=useMemo(()=>recommendedRoomSize(event?.guestCount||0),[]);// eslint-disable-line react-hooks/exhaustive-deps
  const [width,setWidth]=useState(initialSize.width),[depth,setDepth]=useState(initialSize.depth),[selection,setSelection]=useState(null),[error,setError]=useState(''),[status,setStatus]=useState({loading:true,failed:0});
@@ -40,7 +41,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
  useEffect(()=>{engine.current?.djService(djAdded);},[djAdded]);
  const [sceneReady,setSceneReady]=useState(false),[cameraView,setCameraView]=useState('iso');
  const [dragMode,setDragMode]=useState('pan'),panning=dragMode==='pan',panRef=useRef('pan');panRef.current=dragMode;
- useEffect(()=>{engine.current?.pan(!canEditEquipment&&dragMode==='select'?'pan':dragMode);},[dragMode,canEditEquipment]);
+ useEffect(()=>{engine.current?.pan(!canEditItems&&dragMode==='select'?'pan':dragMode);},[dragMode,canEditItems]);
  useEffect(()=>{setTouring(false);},[dragMode]);// choosing Rotate, Move or Select ends the tour
  useEffect(()=>{engine.current?.tour(touring);},[touring,sceneReady]);
  const [researchGeometry]=useState(null);
@@ -80,7 +81,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
    const host=document.createElement('div');host.className='simulation-scene-layer';host.style.opacity='0';canvas.current.append(host);
    import('./setupSimulationEngine').then(({createSetupSimulation})=>{
     if(disposed){host.remove();return;}
-    return createSetupSimulation(host,{width,depth,boundary:researchGeometry,holes:researchHoles,items:chosen,djService:djServiceRef,dressCode:dressCodeRef,names:namesRef,cake:extras.cake,sweetheart:extras.sweetheart,positions:positions.current,onPositionsChange:canEditEquipment?savePositions:undefined,movable:canEditEquipment,ar,grid:false,guests:guestCount,plan:layoutPlan,active:isActive,mode:modeRef,transparentBackground:true,equipmentIndicators:true,backgroundColor:getComputedStyle(host.closest('.echo')).backgroundColor},value=>{if(!disposed)setSelection(value);},value=>{if(!disposed)setStatus(value);});
+    return createSetupSimulation(host,{width,depth,boundary:researchGeometry,holes:researchHoles,items:chosen,djService:djServiceRef,dressCode:dressCodeRef,names:namesRef,cake:extras.cake,sweetheart:extras.sweetheart,positions:positions.current,onPositionsChange:canEditItems?savePositions:undefined,movable:canEditEquipment,movableFurniture:canEditFurniture,ar,grid:false,guests:guestCount,plan:layoutPlan,active:isActive,mode:modeRef,transparentBackground:true,equipmentIndicators:true,backgroundColor:getComputedStyle(host.closest('.echo')).backgroundColor},value=>{if(!disposed)setSelection(value);},value=>{if(!disposed)setStatus(value);});
    }).then(value=>{
     if(!value)return;
     const release=()=>{if(ownedEngines.current.delete(release)){value.dispose();host.remove();}};
@@ -101,7 +102,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
   },engine.current?160:0);
   return()=>{disposed=true;clearTimeout(timer);};
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[signature,width,depth,guestCount,planSignature,researchGeometry,researchHoles,retryRoom,positionKey,canEditEquipment,extras.cake,extras.sweetheart]);
+ },[signature,width,depth,guestCount,planSignature,researchGeometry,researchHoles,retryRoom,positionKey,canEditEquipment,canEditFurniture,extras.cake,extras.sweetheart]);
  const fitRoom=()=>{engine.current?.reset();setCameraView('iso');};
  const changeView=value=>{setCameraView(value);engine.current?.view(value);};
  const zoom=factor=>{engine.current?.zoom(factor);};
@@ -122,7 +123,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
    <div className="simulation-drag-modes" role="group" aria-label={tr('Drag behavior','طريقة السحب')}>
     <button type="button" aria-pressed={panning} aria-label={tr('Move','تحريك')} title={tr('Move','تحريك')} disabled={!sceneReady} onClick={()=>setDragMode('pan')}><Hand size={20} aria-hidden="true"/></button>
     <button type="button" aria-pressed={dragMode==='rotate'} aria-label={tr('Rotate','دوران')} title={tr('Rotate','دوران')} disabled={!sceneReady} onClick={()=>setDragMode('rotate')}><Rotate3D size={20} aria-hidden="true"/></button>
-    {canEditEquipment&&<button type="button" aria-pressed={dragMode==='select'} aria-label={tr('Select objects','تحديد العناصر')} title={tr('Select objects: the camera stays still, click an item to move or rotate it','تحديد العناصر: تبقى الكاميرا ثابتة، انقر على عنصر لتحريكه أو تدويره')} disabled={!sceneReady} onClick={()=>setDragMode('select')}><MousePointer2 size={20} aria-hidden="true"/></button>}
+    {canEditItems&&<button type="button" aria-pressed={dragMode==='select'} aria-label={tr('Select objects','تحديد العناصر')} title={tr('Select objects: the camera stays still, click an item to move or rotate it','تحديد العناصر: تبقى الكاميرا ثابتة، انقر على عنصر لتحريكه أو تدويره')} disabled={!sceneReady} onClick={()=>setDragMode('select')}><MousePointer2 size={20} aria-hidden="true"/></button>}
    </div>
    <div className="simulation-view-modes" role="group" aria-label={tr('Camera view','منظور الكاميرا')}>
     {[['iso',tr('3D overview','منظور ثلاثي الأبعاد'),Box],['top',tr('From above','من الأعلى'),LayoutGrid],['front',tr('From the front','من الأمام'),RectangleHorizontal]].map(([value,label,Icon])=><button key={value} type="button" aria-pressed={cameraView===value} aria-label={label} title={label} disabled={!sceneReady} onClick={()=>changeView(value)}><Icon size={20} aria-hidden="true"/></button>)}
@@ -136,9 +137,9 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
     <button type="button" aria-label={tr('Zoom in','تكبير')} title={tr('Zoom in','تكبير')} disabled={!sceneReady} onClick={()=>zoom(1/1.2)}><Plus size={20} aria-hidden="true"/></button>
     <button type="button" className="simulation-fit-room" aria-label={tr('Fit room','عرض الغرفة كاملة')} title={tr('Fit room','عرض الغرفة كاملة')} disabled={!sceneReady} onClick={fitRoom}><Focus size={20} aria-hidden="true"/></button>
    </div>
-   <p className="simulation-camera-hint" role="status">{touring?tr('Camera tour · click the room or the camera button to stop','جولة الكاميرا · انقر على الغرفة أو زر الكاميرا للإيقاف'):dragMode==='select'?tr('Select mode · click an item, then drag it to move or use the rotate bar · scroll to zoom','وضع التحديد · انقر على عنصر ثم اسحبه لتحريكه أو استخدم شريط التدوير · مرّر للتقريب'):panning?tr('Drag to move the view · scroll or pinch to zoom '+(canEditEquipment?' · use Select to move items':''),'اسحب للتحريك · مرّر أو اقرص للتقريب'):tr('Drag the room to rotate it · scroll or pinch to zoom '+(canEditEquipment?' · use Select to move items':''),'اسحب الغرفة لتدويرها · مرّر أو اقرص للتقريب '+(canEditEquipment?' · استخدم التحديد لتحريك العناصر':''))}</p>
+   <p className="simulation-camera-hint" role="status">{touring?tr('Camera tour · click the room or the camera button to stop','جولة الكاميرا · انقر على الغرفة أو زر الكاميرا للإيقاف'):dragMode==='select'?tr('Select mode · click an item, then drag it to move or use the rotate bar · scroll to zoom','وضع التحديد · انقر على عنصر ثم اسحبه لتحريكه أو استخدم شريط التدوير · مرّر للتقريب'):panning?tr('Drag to move the view · scroll or pinch to zoom '+(canEditItems?' · use Select to move items':''),'اسحب للتحريك · مرّر أو اقرص للتقريب'):tr('Drag the room to rotate it · scroll or pinch to zoom '+(canEditItems?' · use Select to move items':''),'اسحب الغرفة لتدويرها · مرّر أو اقرص للتقريب '+(canEditItems?' · استخدم التحديد لتحريك العناصر':''))}</p>
   </div>
-  {canEditEquipment&&selection&&sceneReady&&(()=>{const degrees=Math.round((((selection.rotation||0)*180/Math.PI)%360+360)%360),turnBy=delta=>engine.current?.rotateTo(((degrees+delta)%360)*Math.PI/180);
+  {canEditItems&&selection&&sceneReady&&(()=>{const degrees=Math.round((((selection.rotation||0)*180/Math.PI)%360+360)%360),turnBy=delta=>engine.current?.rotateTo(((degrees+delta)%360)*Math.PI/180);
    return <div className="simulation-rotate" role="group" aria-label={tr('Rotate selected item','تدوير العنصر المحدد')}>
     <b>{ar?(selection.nameAr||selection.name):selection.name}</b>
     <button type="button" aria-label={tr('Rotate left 15°','تدوير لليسار 15°')} title={tr('Rotate left 15°','تدوير لليسار 15°')} onClick={()=>turnBy(-15)}><RotateCcw size={18} aria-hidden="true"/></button>
@@ -147,7 +148,7 @@ export default function SetupSimulation({items,cart,services=[],event,ar=false,a
     <span>{degrees}°</span>
    </div>;})()}
   {seatingOpen&&<SeatingChart canEditDimensions={!roomLayout||canEditEquipment} world={{cake:extras.cake?placeExtras(zones,width,depth).cake:null,sweetheart:extras.sweetheart?placeExtras(zones,width,depth).sweetheart:null,units:layout.units,positions:positions.current}} plan={plan} setPlan={setPlan} zones={zones} recommended={recommended} guestCount={guestCount} ar={ar} onClose={()=>setSeatingOpen(false)}/>}
-  <div ref={canvas} tabIndex={-1} className="simulation-canvas" role="img" aria-label={canEditEquipment?tr('Interactive 3D room with movable equipment, tables and columns','غرفة ثلاثية الأبعاد بمعدات وطاولات وأعمدة قابلة للتحريك'):tr('Interactive 3D room preview','معاينة تفاعلية للغرفة ثلاثية الأبعاد')} onPointerDown={()=>{setCameraView('custom');setTouring(false);}} onWheel={()=>{setCameraView('custom');setTouring(false);}}/>
+  <div ref={canvas} tabIndex={-1} className="simulation-canvas" role="img" aria-label={canEditEquipment?tr('Interactive 3D room with movable equipment, tables and columns','غرفة ثلاثية الأبعاد بمعدات وطاولات وأعمدة قابلة للتحريك'):canEditFurniture?tr('Interactive 3D room with movable tables and columns','غرفة ثلاثية الأبعاد بطاولات وأعمدة قابلة للتحريك'):tr('Interactive 3D room preview','معاينة تفاعلية للغرفة ثلاثية الأبعاد')} onPointerDown={()=>{setCameraView('custom');setTouring(false);}} onWheel={()=>{setCameraView('custom');setTouring(false);}}/>
   {!sceneReady&&!error&&<p className="simulation-view-status" role="status">{tr('Loading your room…','جارٍ تحميل الغرفة…')}</p>}
   {error&&<p className="simulation-error" role="status">{error} <button type="button" className="simulation-retry" onClick={()=>setRetryRoom(value=>value+1)}>{tr('Try again','حاول مرة أخرى')}</button></p>}
   <div className="simulation-caption">{guestCount>0&&noteOn&&<span role="note" className="self-destruct-note">{tr('Guests stay as plain mannequins until each guest’s name and gender are added in the Seating chart. The chart is private to you: it stays on your device and Echo does not see it.','يبقى الضيوف كمجسّمات بلا ملامح إلى أن تضيف اسم كل ضيف وجنسه في مخطط الجلوس. المخطط خاص بك ويبقى على جهازك ولا تطّلع عليه Echo.')}</span>}{status.unplaced>0&&<span role="status">{tr(`${status.unplaced} equipment pieces need more space. Reduce quantities or the guest count.`,`${status.unplaced} قطع تحتاج إلى مساحة إضافية. قلل الكميات أو عدد الضيوف.`)}</span>}{status.failed>0&&<span>{tr('Some models use a simplified shape.','بعض المعدات معروضة بشكل مبسط.')}</span>}{guestLayout.omitted>0&&<span>{tr(`${guestLayout.shown} of ${guestLayout.total} guests shown.`, `يُعرض ${guestLayout.shown} من ${guestLayout.total} ضيفاً.`)}</span>}{layout.omitted>0&&<span>{tr(`First 60 of ${layout.total} units shown.`,`تُعرض أول 60 من ${layout.total} وحدة.`)}</span>}</div></div>
