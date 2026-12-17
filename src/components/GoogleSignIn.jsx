@@ -120,6 +120,6 @@ export default function GoogleSignIn({ar,onSignIn,disabled=false,challenge,compa
     {alternateMode&&<a className="access-text-link access-google-alternative" data-document-navigation href={'/login?mode='+alternateMode+(new URLSearchParams(window.location.search).get('bookingReturn')==='1'?'&bookingReturn=1':'')}>{alternateMode==='signup'?(ar?'إنشاء حساب جديد':'Create a new account'):(ar?'تسجيل الدخول إلى حسابك':'Sign in to your account')}</a>}
     {status==='failed'&&!alternateMode&&<button type="button" className="access-text-link" disabled={disabled} onClick={()=>bridgeRequired?setAttempt(value=>value+1):window.location.reload()}>{ar?'إعادة محاولة Google':'Retry Google sign-in'}</button>}
     </div>
-    <p className="access-google-divider">{ar?'أو تابع بالبريد الإلكتروني':'or continue with email'}</p>
+    <p className="access-google-divider">{ar?'أو بالبريد الإلكتروني':'or with email'}</p>
   </div>;
 }

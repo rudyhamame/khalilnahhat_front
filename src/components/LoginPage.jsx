@@ -144,8 +144,8 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
   </button>;
 
   const formBody = (m, withSwitch) => { const error = errorFor(m); return <>
-        <h2 className="access-action-title">{m==='signin'?tr('Sign in to your account','تسجيل الدخول إلى حسابك'):tr('Create a new account','إنشاء حساب جديد')}</h2>
-        <p className="access-action-note">{m==='signin'?tr('Already registered? Sign in below. This does not create an account.','لديك حساب بالفعل؟ سجّل الدخول أدناه. هذا الخيار لا ينشئ حساباً جديداً.'):tr('New to Echo? Start here, then complete your details before your account is created.','جديد على إيكو؟ ابدأ هنا، ثم أكمل معلوماتك قبل إنشاء حسابك.')}</p>
+        <h2 className="access-action-title">{m==='signin'?tr('Sign in','تسجيل الدخول'):tr('Create account','إنشاء حساب')}</h2>
+        {m==='signup'&&<p className="access-action-note">{tr('Complete your details in the next step before your account is created.','ستكمل بياناتك في الخطوة التالية قبل إنشاء حسابك.')}</p>}
         {withSwitch&&<div className="access-switch" role="group" aria-label={tr('Account access', 'الدخول إلى الحساب')}>
           <button type="button" disabled={busy} aria-pressed={m === 'signin'} onClick={() => changeMode('signin')}>{tr('Sign in', 'تسجيل الدخول')}</button>
           <button type="button" disabled={busy} aria-pressed={m === 'signup'} onClick={() => changeMode('signup')}>{tr('Create account', 'إنشاء حساب')}</button>
@@ -160,7 +160,7 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
             </> : <label className="access-field access-field--wide" htmlFor={'access-email-'+m}><span>{tr('Email address','البريد الإلكتروني')}</span><span className="access-input"><Mail size={18} aria-hidden="true"/><input id={'access-email-'+m} name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={signup.email} placeholder={tr('Your email address','بريدك الإلكتروني')} onChange={event=>setSignup({email:event.target.value})}/></span></label>}
           </fieldset>
           {m === 'signin' ? <div className="access-form-options"><a href="/forgot-password">{tr('Forgot password?', 'نسيت كلمة المرور؟')}</a></div> : null}
-          <button className="access-submit" disabled={busy || waitFor(m) > 0} type="submit"><span>{busy ? tr('One moment…', 'لحظة واحدة…') : waitFor(m) ? retryText(waitFor(m)) : m === 'signin' ? tr('Sign in with email','تسجيل الدخول بالبريد الإلكتروني') : tr('Continue with email', 'المتابعة بالبريد الإلكتروني')}</span>{busy ? <span className="access-loading" aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}</button>
+          <button className="access-submit" disabled={busy || waitFor(m) > 0} type="submit"><span>{busy ? tr('One moment…', 'لحظة واحدة…') : waitFor(m) ? retryText(waitFor(m)) : m === 'signin' ? tr('Sign in','تسجيل الدخول') : tr('Continue', 'متابعة')}</span>{busy ? <span className="access-loading" aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}</button>
         </form>
         <div className="access-reassurance"><LockKeyhole size={13} aria-hidden="true" /><span>{tr('Your event planning, in your own space.', 'تخطيط فعاليتك في مساحتك الخاصة.')}</span></div>
       </>; };
@@ -173,12 +173,12 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
       {!embedded && <>
       </>}
       {isAuthenticated ? <div className="access-signed-in"><span>{tr('SIGNED IN AS', 'تم تسجيل الدخول باسم')}</span><strong>{username}</strong><a className="access-submit" href="/dashboard">{lang.t.nav.dashboard}<ArrowUpRight size={18} /></a><button className="access-text-link" type="button" onClick={onLogout}>{tr('Sign out', 'تسجيل الخروج')}</button></div> : formBody(mode, true)}
-    </div></div> : <><div className="access-pair"><h2 className="access-landscape-title">{tr('Your Backstage Pass', 'تذكرتك إلى الكواليس')}</h2>
-      {['signin', 'signup'].map(m => <div className="access-content" data-mode={m} key={m}><div className="access-form-wrap" data-mode={m}>
-        <div className="access-switch access-responsive-switch" aria-label={tr('Account access', 'الدخول إلى الحساب')}>
-      {['signin','signup'].map(value=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>changeMode(value)}>{value==='signin'?tr('Sign in','تسجيل الدخول'):tr('Create account','إنشاء حساب')}</button>)}
+    </div></div> : <><div className="access-pair access-single"><h2 className="access-landscape-title">{tr('Your Backstage Pass', 'تذكرتك إلى الكواليس')}</h2>
+      {[mode].map(m => <div className="access-content" data-mode={m} key={m}><div className="access-form-wrap" data-mode={m}>
+        <div className="access-switch access-responsive-switch" role="group" aria-label={tr('Account access', 'الدخول إلى الحساب')}>
+      {['signin','signup'].map(value=><button key={value} type="button" disabled={busy} aria-pressed={mode===value} onClick={()=>changeMode(value)}>{value==='signin'?tr('Sign in','تسجيل الدخول'):tr('Create account','إنشاء حساب')}</button>)}
     </div>
-        <h1 id={m === 'signin' ? 'access-title' : undefined}>{m === 'signin' ? <>{tr('Good to', 'سعداء')} <em>{tr('see you.', 'بعودتك.')}</em></> : <>{tr('Make it', 'لنصنع')} <em>{tr('your night.', 'ليلتك.')}</em></>}</h1>
+        <h1 id="access-title">{m === 'signin' ? <>{tr('Good to', 'سعداء')} <em>{tr('see you.', 'بعودتك.')}</em></> : <>{tr('Make it', 'لنصنع')} <em>{tr('your night.', 'ليلتك.')}</em></>}</h1>
         <p className="access-intro">{m === 'signin' ? tr('Already with us? Sign in to pick up where you left off.', 'معنا من قبل؟ سجّل الدخول لتتابع من حيث توقفت.') : tr('Start with your email. Complete your details on the next page.', 'ابدأ ببريدك الإلكتروني، ثم أكمل معلوماتك في الصفحة التالية.')}</p>
         {formBody(m,false)}
       </div></div>)}
