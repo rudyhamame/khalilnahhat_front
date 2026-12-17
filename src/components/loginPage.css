@@ -637,24 +637,24 @@ html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair .ac
 
 /* One account action at a time, with the same layout on every screen. */
 html.echo-access-open body .echo-access:not(.echo-order-access) .access-single{display:flex!important;flex-direction:column;align-items:center!important;gap:0;padding-inline:12px!important}
-html.echo-access-open body .echo-access .access-single>.access-content{flex:none;width:100%!important;max-width:440px;margin:0!important;padding:0!important;justify-content:center!important}
-html.echo-access-open body .echo-access .access-single .access-form-wrap{width:100%;max-width:440px;box-sizing:border-box;padding:8px!important}
-html.echo-access-open body .echo-access .access-single .access-responsive-switch{display:flex!important;width:100%;box-sizing:border-box;transform:none;margin:0 0 24px;padding:5px;gap:5px;background:#0d091966;border:1px solid #f2ce9633}
-html.echo-access-open body .echo-access .access-single .access-responsive-switch>button{flex:1;min-height:44px;font:600 14px/1.4 'Noto Sans','Cairo',sans-serif;padding:10px 8px;letter-spacing:0}
-html.echo-access-open body .echo-access .access-single .access-responsive-switch>button[aria-pressed=true]{background:#e7d5a1;color:#201628;box-shadow:none}
-html.echo-access-open body .echo-access .access-single .access-action-title{font-size:24px;line-height:1.4;margin:0 0 18px}
-html.echo-access-open body .echo-access .access-single .access-action-note{font-size:14px;line-height:1.7;margin:-6px 0 20px}
-html.echo-access-open body .echo-access .access-single .access-google{margin:0 0 18px}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single>.access-content{flex:none;width:100%!important;max-width:440px;margin:0!important;padding:0!important;justify-content:center!important}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-form-wrap{width:100%;max-width:440px;box-sizing:border-box;padding:8px!important}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-responsive-switch{display:flex!important;width:100%;box-sizing:border-box;transform:none;margin:0 0 24px;padding:5px;gap:5px;background:#0d091966;border:1px solid #f2ce9633}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-responsive-switch>button{flex:1;min-height:44px;font:600 14px/1.4 'Noto Sans','Cairo',sans-serif;padding:10px 8px;letter-spacing:0}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-responsive-switch>button[aria-pressed=true]{background:#e7d5a1;color:#201628;box-shadow:none}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-action-title{font-size:24px;line-height:1.4;margin:0 0 18px}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-action-note{font-size:14px;line-height:1.7;margin:-6px 0 20px}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google{margin:0 0 18px}
 html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google-heading{display:none!important}
-html.echo-access-open body .echo-access .access-single .access-google-card{transform:none!important;padding:0;gap:0}
-html.echo-access-open body .echo-access .access-single .access-google-slot{min-height:44px}
-html.echo-access-open body .echo-access .access-single .access-google-divider{display:flex;align-items:center;gap:12px;margin:20px 0 0!important;font:400 13px/1.5 'Noto Sans','Cairo',sans-serif;transform:none;letter-spacing:0;text-transform:none;color:#e4d9e8}
-html.echo-access-open body .echo-access .access-single .access-google-divider::before,html.echo-access-open body .echo-access .access-single .access-google-divider::after{content:'';flex:1;height:1px;background:#f2ce9633}
-html.echo-access-open body .echo-access .access-single :is(.access-form,.access-fields){gap:14px!important}
-html.echo-access-open body .echo-access .access-single .access-input{min-height:50px!important;transform:none!important;padding-inline:14px!important}
-html.echo-access-open body .echo-access .access-single .access-input input{padding-block:12px!important;font-size:16px!important}
-html.echo-access-open body .echo-access .access-single .access-form-options{margin:0 0 4px}
-html.echo-access-open body .echo-access .access-single .access-form-options>a{font:600 14px/1.5 'Noto Sans','Cairo',sans-serif;letter-spacing:0;transform:none}
-html.echo-access-open body .echo-access .access-single .access-submit{min-height:50px!important;padding:12px 18px!important;font-size:18px;white-space:nowrap;margin-top:10px}
-@media(max-width:1000px),(orientation:portrait){html.echo-access-open body .echo-access .access-single .access-landscape-title{display:none!important}}
-@media(max-height:600px){html.echo-access-open body .echo-access .access-single .access-responsive-switch{margin-bottom:14px}html.echo-access-open body .echo-access .access-single .access-action-title{margin-bottom:12px}}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google-card{transform:none!important;padding:0;gap:0}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google-slot{min-height:44px}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google-divider{display:flex;align-items:center;gap:12px;margin:20px 0 0!important;font:400 13px/1.5 'Noto Sans','Cairo',sans-serif;transform:none;letter-spacing:0;text-transform:none;color:#e4d9e8}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google-divider::before,html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-google-divider::after{content:'';flex:1;height:1px;background:#f2ce9633}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single :is(.access-form,.access-fields){gap:14px!important}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-input{min-height:50px!important;transform:none!important;padding-inline:14px!important}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-input input{padding-block:12px!important;font-size:16px!important}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-form-options{margin:0 0 4px}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-form-options>a{font:600 14px/1.5 'Noto Sans','Cairo',sans-serif;letter-spacing:0;transform:none}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-submit{min-height:50px!important;padding:12px 18px!important;font-size:18px;white-space:nowrap;margin-top:10px}
+@media(max-width:1000px),(orientation:portrait){html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-landscape-title{display:none!important}}
+@media(max-height:600px){html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-responsive-switch{margin-bottom:14px}html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-action-title{margin-bottom:12px}}
