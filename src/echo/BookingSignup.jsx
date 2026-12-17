@@ -1,3 +1,4 @@
+import {validProfilePhone} from '../lib/profileCompletionCore.mjs';
 import {customerNameParts} from '../lib/eventOrderCore.mjs';
 import {useEffect,useState} from 'react';
 import {Eye,EyeOff,MailCheck,UserPlus} from 'lucide-react';
@@ -5,7 +6,7 @@ import {apiRequest} from '../lib/api';
 import {useEventOrder} from './eventOrderContext';
 
 // Sending a booking needs an account, and a visitor who is not signed in creates it on purpose, in three steps:
-// 1. create the account (name and email from Personal info, plus a password they choose), 2. confirm the email with a 6-digit code
+// 1. collect complete personal details and a password; 2. create the account only after a correct email code
 // (that signs them in and their draft moves into the account), 3. send the booking.
 export default function BookingSignup({ar=false,auth}){
  const ctx=useEventOrder(),tr=(en,arabic)=>ar?arabic:en;
@@ -16,15 +17,15 @@ export default function BookingSignup({ar=false,auth}){
  const onVerified=auth?.onGuestVerified||ctx?.auth?.onGuestVerified;
  const steps=[tr('Create account','إنشاء الحساب'),tr('Confirm email','تأكيد البريد'),tr('Send booking','إرسال الحجز')];
  const header=<><ol className="bs-steps" aria-label={tr('Steps to send your booking','خطوات إرسال حجزك')}>{steps.map((label,index)=><li key={label} aria-current={index===(step==='account'?0:1)?'step':undefined}><b>{index+1}</b>{label}</li>)}</ol></>;
- if(!email||!firstName||!lastName)return <div className="guest-verify" role="status"><UserPlus size={20} aria-hidden="true"/><h2>{tr('Create your account to send your booking','أنشئ حسابك لإرسال حجزك')}</h2><p>{tr('Add your first and last name and your email in Personal info on the Booking page first. Then you create your account, confirm your email with a code, and send your booking.','أضف اسمك الأول واسم العائلة وبريدك الإلكتروني في المعلومات الشخصية بصفحة الحجز أولاً. بعدها تنشئ حسابك وتؤكد بريدك برمز ثم ترسل حجزك.')}</p><a className="echo-btn" href="/booking">{tr('Go to Personal info','الانتقال إلى المعلومات الشخصية')}</a></div>;
+ if(!email||!firstName||!lastName||!validProfilePhone(customer.phone))return <div className="guest-verify" role="status"><UserPlus size={20} aria-hidden="true"/><h2>{tr('Create your account to send your booking','أنشئ حسابك لإرسال حجزك')}</h2><p>{tr('Add your first and last name, email and phone number in Personal info on the Booking page first. Then you create your account, confirm your email with a code, and send your booking.','أضف اسمك الأول واسم العائلة وبريدك الإلكتروني ورقم هاتفك في المعلومات الشخصية بصفحة الحجز أولاً. بعدها تنشئ حسابك وتؤكد بريدك برمز ثم ترسل حجزك.')}</p><a className="echo-btn" href="/booking">{tr('Go to Personal info','الانتقال إلى المعلومات الشخصية')}</a></div>;
  const fail=problem=>{if(problem.status===409||problem.payload?.code==='ACCOUNT_EXISTS')setExists(true);setError(problem.message||tr('Something went wrong. Try again.','حدث خطأ. حاول مرة أخرى.'));};
- const create=async event=>{event.preventDefault();setBusy(true);setError('');setExists(false);try{const result=await apiRequest('/booking-signup/start',{method:'POST',body:{firstName,lastName,email,password,phoneNumber:customer.phone||'',company:customer.company||'',...(customer.contactMethod?{preferredContact:customer.contactMethod}:{}),...(customer.phoneContact?{phoneContact:customer.phoneContact}:{})}});setStep('code');setWait(Math.max(30,result?.retryAfter||60));}catch(problem){fail(problem);}finally{setBusy(false);}};
+ const create=async event=>{event.preventDefault();setBusy(true);setError('');setExists(false);try{const result=await apiRequest('/booking-signup/start',{method:'POST',body:{firstName,lastName,email,password,phoneNumber:customer.phone||'',company:customer.company||''}});setStep('code');setWait(Math.max(30,result?.retryAfter||60));}catch(problem){fail(problem);}finally{setBusy(false);}};
  const resend=async()=>{setBusy(true);setError('');try{await apiRequest('/booking-signup/resend',{method:'POST',body:{email}});setWait(60);}catch(problem){fail(problem);}finally{setBusy(false);}};
  const verify=async event=>{event.preventDefault();setBusy(true);setError('');try{onVerified?.(await apiRequest('/booking-signup/verify',{method:'POST',body:{email,code:code.trim()}}));}catch(problem){fail(problem);}finally{setBusy(false);}};
  return <div className="guest-verify">{header}
   {step==='account'?<>
    <h2>{tr('Create your account to send your booking','أنشئ حسابك لإرسال حجزك')}</h2>
-   <p>{tr(`This creates your account for ${email} (${firstName} ${lastName}). Choose a password, then we email you a code to confirm your email address before your booking is sent.`,`ينشئ هذا حسابك لـ ${email} (${firstName} ${lastName}). اختر كلمة مرور، ثم نرسل لك رمزاً لتأكيد بريدك قبل إرسال حجزك.`)}</p>
+   <p>{tr(`Complete signup for ${email} (${firstName} ${lastName}). Choose a password, then we email you a code to confirm your email address before your booking is sent.`,`أكمل التسجيل لـ ${email} (${firstName} ${lastName}). اختر كلمة مرور، ثم نرسل لك رمزاً لتأكيد بريدك قبل إرسال حجزك.`)}</p>
    <form onSubmit={create}><label><span>{tr('Choose a password (8 characters or more)','اختر كلمة مرور (8 أحرف أو أكثر)')}</span><span className="guest-password"><input type={show?'text':'password'} value={password} onChange={event=>setPassword(event.target.value)} minLength={8} maxLength={128} autoComplete="new-password" required/><button type="button" aria-label={show?tr('Hide password','إخفاء كلمة المرور'):tr('Show password','إظهار كلمة المرور')} onClick={()=>setShow(value=>!value)}>{show?<EyeOff size={16}/>:<Eye size={16}/>}</button></span></label>
     <button type="submit" className="echo-btn" disabled={busy||password.length<8}>{busy?tr('Creating…','جارٍ الإنشاء…'):tr('Create my account','أنشئ حسابي')}</button></form></>
   :<>

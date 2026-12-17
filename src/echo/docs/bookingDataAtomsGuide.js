@@ -20,8 +20,8 @@ const pricedMeaning=key=>({
  'rental.requested':'Rental selection gate; not an additional charge on top of the selected services and equipment.'
 }[key]);
 const where=field=>field.key.startsWith('customer.')?'Event page → Personal info':field.key.startsWith('event.setup.')||['services','music.mcRequested','rental.requested'].includes(field.key)?'Services page → Rental services & equipment':field.key.startsWith('event.')?'Event page':field.key.startsWith('music.')?'Services page → DJ service (Music preferences)':field.key==='additional.notes'?'Services page → Additional notes section (#additional-notes)':'Services page → References section (#references)';
-const required=field=>field.key==='customer.phoneContact'?'When a phone number is entered':field.required?'Yes':'No';
-const when=field=>({'customer.phoneContact':'Only when a phone number is entered','customer.contactMethod':'Only after an email or a phone number is entered','event.title':'Required when the event type is Other: the client types their own event type. Not asked for any other type','music.genres':'After DJ Khalil service is added','music.languagePairs':'After DJ Khalil service is added','music.suggestedSongs':'After DJ Khalil service is added','music.favouriteSongs':'After DJ Khalil service is added','music.favouriteArtists':'After DJ Khalil service is added','additional.voucherCode':'When the client has a voucher (voucher ribbon)'}[field.key]||(field.locked==='account'?'From the account; the client edits it in the dashboard':'Always'));
+const required=field=>field.required?'Yes':'No';
+const when=field=>({'event.title':'Required when the event type is Other: the client types their own event type. Not asked for any other type','music.genres':'After DJ Khalil service is added','music.languagePairs':'After DJ Khalil service is added','music.suggestedSongs':'After DJ Khalil service is added','music.favouriteSongs':'After DJ Khalil service is added','music.favouriteArtists':'After DJ Khalil service is added','additional.voucherCode':'When the client has a voucher (voucher ribbon)'}[field.key]||(field.locked==='account'?'From the account; the client edits it in the dashboard':'Always'));
 const choices=field=>field.options?field.options.map(option=>optionName(field.key,option)).join(' · '):'—';
 const askedRows=stepId=>fields.filter(field=>bookingStepForField(field.key)===stepId&&!SUPPORT.has(field.key)).map(field=>[
  field.key,`${field.short} / ${field.shortAr}`,fieldQuestion(field,false),fieldQuestion(field,true),where(field),field.type||'text',required(field),when(field),choices(field)
@@ -42,7 +42,7 @@ export const bookingDataAtomsGuide={
    list([
     'To add, change or retire a data atom: change the contract first (front end and back end together), then run the tests. This page, the forms, the review and the AI follow.',
     'Consistency: the same atom has the same name, value format and owner on every screen.',
-    'No contradiction: a rule in the form (for example, which contact methods can be chosen) is the same rule the server checks and the AI follows.',
+    'No contradiction: a rule in the form (for example, which personal fields are required) is the same rule the server checks and the AI follows.',
     'No redundancy: two atoms never hold the same information. Where two fields look alike, this page says which one is the atom and why the other one is not.'
    ])
   ]},
@@ -67,7 +67,7 @@ export const bookingDataAtomsGuide={
    p('A client is asked for exactly the atoms below, in five groups, in this order. Everything else about a booking (status, prices, quote, payments, planning worksheet) is decided by the team or entered later, never in the booking form.'),
    {type:'diagram',label:'The order a client is asked in',paths:[STEPS.map(id=>stepLabel(id)[0])],caption:'The Event page collects Personal info and Event info. The Services page collects the DJ service, rental services and equipment, and the optional extras. The same order is followed by the form, the Booking review and the conversation.'},
    table(['Screen','What the client does there'],[
-    ['Event page','Personal info (name, email, phone, contact method, phone contact option, company), then the event: type, date and times, guests, venue.'],
+    ['Event page','Personal info (name, email, phone, optional company), then the event: type, date and times, guests, venue.'],
     ['Services page','Adds DJ Khalil service and its Music preferences, MC hosting, rental services and equipment, Setup notes, then the extras: inspiration photos (upload or links), event documents (upload), Additional notes, voucher.'],
     ['Echo AI conversation','Can fill in the same atoms by talking (text for everyone, voice for signed-in clients). It never adds anything that is not on this page.'],
     ['Concept map · Booking review · Booking history','Show the same atoms, section by section. Uploaded files and links are clickable.']
@@ -116,12 +116,7 @@ export const bookingDataAtomsGuide={
    {type:'diagram',label:'From the form to the history',paths:[['Event page','Services page','Echo AI conversation','Concept map','Booking review','Booking history (client workspace)']],caption:'One order object feeds every screen. The concept map, the Booking review and the Booking history render the same lines, so they cannot differ; the history shows the order exactly as it was sent.'}
   ]},
   {id:'rules',title:'Rules worth knowing',blocks:[
-   {type:'details',title:'How should we reach you? (contact method and phone contact)',blocks:[list([
-    'Nothing can be chosen until an email or a phone number is entered in Personal info.',
-    'Only an email entered: only "Email only". Only a phone entered: only "Phone only". Both entered: "Any (email or phone)", "Email only" or "Phone only".',
-    'WhatsApp is not a contact method any more. When a phone number is entered, one phone contact option is required: WhatsApp text, WhatsApp call, Text message or Phone call.',
-    'Older accounts that used WhatsApp as their contact method read as Phone only with WhatsApp text.'
-   ])]},
+   {type:'details',title:'Personal information and signup',blocks:[list(['First name, last name, email and phone number are required. Company and profile photo are optional.','Contact preferences have been removed from signup, Personal info, the booking questionnaire and the AI.','Email signup starts with an email address, then collects complete personal details and a password before sending a verification code. The account is created only after the code is verified.','Google signup uses the verified identity to prefill the completion form. A new account is created only after all required personal details are submitted.'])]},
    {type:'details',title:'Inspiration photos and event documents',blocks:[list([
     'Inspiration photos have two ways in: upload a photo (references.photos) or paste a link (references.images).',
     'Event documents have one way in: upload a file (references.files). They cannot be added as links.',
@@ -149,7 +144,7 @@ export const bookingDataAtomsGuide={
     'Service names (DJ, MC, Equipment rental) were spelled differently in five places ("DJ Khalil", "DJ services", "DJ Services", "LED wall", "LED walls"…). They now come from the contract only.',
     'Option names were duplicated in a second table inside the AI task code. That table is gone; the contract is used.',
     'Dead copies of service, music-style and contact-method names were removed from the translation file.',
-    'WhatsApp appeared as a contact method in the profile page, the form and the translation file. It is now only a phone option.',
+    'Preferred contact and phone contact fields have been removed from the profile, questionnaire, AI and shared contract.',
     'The Booking requests panel showed removed atoms and mapped "Inspiration photos" to the link list. It now shows photos, photo links and documents separately.',
     'The last review section was titled "Special requests" although that atom was retired. It is now two sections everywhere (Services page, concept map, review, history, conversation, docs): "References & voucher" (inspiration photos, photo links, event documents, voucher) and "Additional notes" (the notes only). The page link #special-requests is now #references (the old link still scrolls to References) and #additional-notes.'
    ])]},
@@ -167,7 +162,7 @@ export const bookingDataAtomsGuide={
   {id:'verification',title:'How this is verified',blocks:[
    list([
     'An automated audit test (bookingAtomsAudit.test.mjs) checks names, choices, review coverage, AI limits and retired atoms.',
-    'Back-end tests check the contract, the AI limits, the phone contact rule and the open text chat.',
+    'Back-end tests check the contract, the AI limits, the required personal information rules and the open text chat.',
     'No real quote, payment or email was sent while testing.'
    ])
   ]}

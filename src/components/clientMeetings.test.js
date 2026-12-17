@@ -48,9 +48,9 @@ test('past meetings are archived without showing a live join button',()=>{
  assert.match(html,/Past meetings/);assert.doesNotMatch(html,/>Join meeting</);
 });
 
-test('Personal info offers and retains Meet Echo as the preferred contact method',()=>{
- const html=renderToStaticMarkup(createElement(Dashboard,{user:{firstName:'Ana',lastName:'Client',email:'ana@example.test',phoneNumber:'4165550100',phoneContact:'call',preferredContact:'meet-echo'},activeView:'profile',lang:{lang:'en'}}));
- const option=html.match(/<option[^>]*value="meet-echo"[^>]*>/)?.[0];
- assert.ok(option);assert.match(option,/selected/);assert.doesNotMatch(option,/disabled/);assert.ok(html.includes('>Meet Echo</option>'));
+test('Personal info requires names and phone, keeps company optional and removes contact preference controls',()=>{
+ const html=renderToStaticMarkup(createElement(Dashboard,{user:{firstName:'Ana',lastName:'Client',email:'ana@example.test',phoneNumber:'4165550100'},activeView:'profile',lang:{lang:'en'}}));
+ assert.doesNotMatch(html,/customer\.(contactMethod|phoneContact)|name="preferredContact"|>Meet Echo<\/option>/);
+ assert.match(html,/data-booking-field="customer.phone"[^>]*required/);assert.doesNotMatch(html,/<input[^>]*name="company"[^>]*required/);
  assert.match(html,/href="\/dashboard\/bookings"/);
 });

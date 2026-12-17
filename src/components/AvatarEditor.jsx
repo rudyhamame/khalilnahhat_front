@@ -49,8 +49,9 @@ function Cropper({file, onCancel, onSave, busy}) {
   </div>;
 }
 
-export default function AvatarEditor({user, token, onChanged}) {
+export default function AvatarEditor({user, token, onChanged, onBusyChange}) {
   const [src, setSrc] = useState(''), [file, setFile] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  useEffect(()=>{onBusyChange?.(busy);},[busy,onBusyChange]);
   const version = user?.avatarVersion || 0;
   useEffect(() => { // the photo is private, so it is fetched with the session token rather than used as a plain <img> URL
     if (!version) { setSrc(''); return undefined; }

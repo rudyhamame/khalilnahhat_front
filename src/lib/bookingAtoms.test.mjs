@@ -19,7 +19,7 @@ test('numbered atoms have one contract field, one section and one stable code',(
 });
 test('page groups and displayed ranges come from the atom contract, including required country',()=>{
  assert.ok(EVENT_PAGE_STEPS.venue.includes('event.venue.country'));
- assert.equal(bookingAtomRange(EVENT_PAGE_STEPS.personal),'01.01.01–07');
+ assert.equal(bookingAtomRange(EVENT_PAGE_STEPS.personal),'01.01.01–05');
  assert.equal(bookingAtomRange(EVENT_PAGE_STEPS.venue),'02.04.01–08');
  assert.equal(bookingAtomRange(['event.startTime','event.endTime']),'02.02.02–03');
  const order=createEventOrder();order.event.venue.country='Canada';

@@ -62,7 +62,7 @@ export function cleanBookingRules(input){
 }
 export const aiFields = [...fields,...planningFields,{key:'equipment',label:'Equipment and complete sets',short:'Equipment',shortAr:'المعدات',type:'equipment'}];
 // The short name people see in summaries, reviews and task lists (the long `label` is the form prompt). One place, both languages.
-// The shown name of one option of a field (for example the "phone" contact method), from the same contract.
+// The shown name of one option of a field (for example the event type), from the same contract.
 export const optionName=(key,option,ar=false)=>{const names=aiFields.find(item=>item.key===key)?.optionNames?.[option];return names?names[ar?1:0]:String(option??'');};
 export const fieldName=(key,ar=false)=>{const field=orderField(key);return field?(ar?field.shortAr:field.short)||field.label:'';};
 // An equipment list from a model may repeat an item or give a quantity as text ("2"): merge repeats (the last wins) and read whole-number text, so one slip does not reject the whole selection.
@@ -245,10 +245,7 @@ export function accountProfile(user){
     'customer.email':user.email||null,
     'customer.phone':user.phoneNumber||user.phone||null,
     'customer.company':user.company||null,
-    // WhatsApp is no longer a contact method of its own: an older "WhatsApp only" account becomes phone + WhatsApp text.
-    'customer.contactMethod':user.preferredContact==='whatsapp'?'phone':fields.find(field=>field.key==='customer.contactMethod').options.includes(user.preferredContact)?user.preferredContact:'email',
-    // A signed-in client's Personal info is always complete: an account with a phone number but no phone contact choice yet (saved before the choice existed) reads as Phone call until they pick another in the dashboard.
-    'customer.phoneContact':['whatsapp-text','whatsapp-call','sms','call'].includes(user.phoneContact)?user.phoneContact:user.preferredContact==='whatsapp'?'whatsapp-text':(user.phoneNumber||user.phone)?'call':null,
+
   };
 }
 export function applyAccountProfile(order,user){
@@ -338,14 +335,13 @@ export function validateEventOrder(input,{submission=false,today=new Date().toLo
     errors.push(...pastEventScheduleFields(input));
     if(input?.event?.startTime&&input.event.startTime===input.event.endTime)errors.push('event.endTime');
     if(input?.customer?.phone&&input.customer.phone.trim().length<5)errors.push('customer.phone');
-    if(input?.customer?.contactMethod==='phone'&&!input?.customer?.phone?.trim())errors.push('customer.contactMethod'); // phone needs a number
     if(input?.studio?.requested&&input.studio.delivery?.requestedDate<today)errors.push('studio.delivery.requestedDate');
   }
   return [...new Set(errors)];
 }
 export function legacyToOrder(order, draft) {
   let next=order;
-  const map={eventType:'event.type',eventDate:'event.date',startTime:'event.startTime',endTime:'event.endTime',guests:'event.guestCount',venueName:'event.venue.name',venueAddress:'event.venue.address',city:'event.venue.city',postalCode:'event.venue.postalCode',notes:'additional.notes',setupRequirements:'event.setup.requirements',phone:'customer.phone',contactMethod:'customer.contactMethod',company:'customer.company',services:'services'};
+  const map={eventType:'event.type',eventDate:'event.date',startTime:'event.startTime',endTime:'event.endTime',guests:'event.guestCount',venueName:'event.venue.name',venueAddress:'event.venue.address',city:'event.venue.city',postalCode:'event.venue.postalCode',notes:'additional.notes',setupRequirements:'event.setup.requirements',phone:'customer.phone',company:'customer.company',services:'services'};
   for(const [key,path] of Object.entries(map))if(draft?.[key]!==undefined&&draft[key]!==null&&draft[key]!=='')next=updateOrderField(next,path,key==='guests'?Number(draft[key]):draft[key]);
   return next;
 }
@@ -353,7 +349,7 @@ export function legacyToOrder(order, draft) {
 function legacyMusicStyle(pairs){const names=[...new Set((pairs||[]).map(pair=>String(pair.language||'').toLowerCase()))];const arabic=names.includes('arabic'),english=names.includes('english');return arabic&&english?'mixed':arabic&&names.length===1?'arabic':english&&names.length===1?'english':'other';}
 export function orderToLegacy(order) {
   const e=order.event,m=order.music,c=order.customer;
-  const legacy={eventType:e.type||'other',eventDate:e.date||'',startTime:e.startTime||'',endTime:e.endTime||'',phone:c.phone||'',contactMethod:c.contactMethod||'email',company:c.company||'',venueName:e.venue.name||'',venueAddress:e.venue.address||'',city:e.venue.city||'',postalCode:e.venue.postalCode||'',indoor:e.venue.setting!=='outdoor',guests:e.guestCount??0,services:order.services,musicStyle:legacyMusicStyle(m.languagePairs),notes:order.additional.notes||'',setupRequirements:e.setup.requirements||'',otherMusic:'',entrance:'',customMix:'',announcements:''};// the old free-text booking fields are no longer data atoms: they stay empty
+  const legacy={eventType:e.type||'other',eventDate:e.date||'',startTime:e.startTime||'',endTime:e.endTime||'',phone:c.phone||'',company:c.company||'',venueName:e.venue.name||'',venueAddress:e.venue.address||'',city:e.venue.city||'',postalCode:e.venue.postalCode||'',indoor:e.venue.setting!=='outdoor',guests:e.guestCount??0,services:order.services,musicStyle:legacyMusicStyle(m.languagePairs),notes:order.additional.notes||'',setupRequirements:e.setup.requirements||'',otherMusic:'',entrance:'',customMix:'',announcements:''};// the old free-text booking fields are no longer data atoms: they stay empty
   for(const key of ['setupRequirements','otherMusic','entrance','customMix','announcements'])legacy[key]=legacy[key].slice(0,2000);
   return legacy;
 }

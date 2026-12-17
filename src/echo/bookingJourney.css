@@ -240,7 +240,6 @@ html body .echo[data-page=home][data-theme] :is(#availability.booking-journey,.b
 /* Personal info that comes from the account cannot be edited here: it is greyed out. */
 html body .echo[data-page=home][data-theme] :is(#availability.booking-journey,.booking-services) input[data-booking-field^="customer."][readonly]{opacity:.55;color:#aab8b0;background:#ffffff08;border-color:#ffffff14;cursor:not-allowed;-webkit-text-fill-color:#aab8b0}
 html body .echo[data-page=home][data-theme] :is(#availability.booking-journey,.booking-services) input[data-booking-field^="customer."][readonly]::placeholder{color:#8d9a93}
-html body .echo[data-page=home][data-theme] :is(#availability.booking-journey,.booking-services) select[data-booking-field="customer.contactMethod"]:disabled{opacity:.55;color:#aab8b0;background-color:#ffffff08;border-color:#ffffff14;cursor:not-allowed;-webkit-text-fill-color:#aab8b0}
 
 /* The Reset button sits in the card's top corner: keep the title clear of it. */
 html body .echo[data-page=home][data-theme] :is(#availability.booking-journey,.booking-services) .booking-step-card:has(>.booking-reset)>.booking-card-title{padding-inline-end:124px}

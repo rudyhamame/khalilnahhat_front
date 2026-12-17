@@ -1,7 +1,9 @@
 import {hasBookingSubmitIntent,clearBookingSubmitIntent} from './lib/bookingSubmitIntent.mjs';
 import { trackOnce } from './lib/analytics';
 import {startBookingRequestRefresh} from './lib/bookingRequestRefresh';
-import {signInDestination} from './lib/signInDestination.mjs';
+import {signInDestination,profileCompletionReturn} from './lib/signInDestination.mjs';
+import {readPendingGoogleSignup,savePendingGoogleSignup,clearPendingGoogleSignup,readPendingEmailSignup,savePendingEmailSignup,clearPendingEmailSignup} from './lib/pendingSignup';
+import {requiresProfileCompletion} from './lib/profileCompletionCore.mjs';
 import {administratorDataChanged} from './echo/administratorChanges';
 import { lazy, useEffect, useMemo, useState, useRef } from 'react';
 import {clientWorkspaceView} from './lib/clientWorkspaceRoutes';
@@ -27,7 +29,6 @@ import {
   reviewLiveRequest as reviewLiveRequestRequest,
   publishServiceQuote as publishServiceQuoteRequest,
   logout,
-  signup,
   updateArchiveItem as updateArchiveItemRequest,
   updateLiveStream as updateLiveStreamRequest,
   updateAdminPrice as updateAdminPriceRequest,
@@ -43,6 +44,7 @@ const loadLogin = () => import('./components/LoginPage');
 const AdminPage = lazy(loadAdmin);
 const DashboardPage = lazy(loadDashboard);
 const LoginPage = lazy(loadLogin);
+const SignupCompletionPage=lazy(()=>import('./components/SignupCompletionPage'));
 // A signed-in user's next page is one of these: fetch them in the browser's idle time so moving between pages never waits on (and blanks the screen for) a chunk download.
 const prefetchPages = () => { loadAdmin(); loadDashboard(); loadLogin(); };
 const BookingSignupPage = lazy(() => import('./components/BookingSignupPage'));
@@ -86,6 +88,8 @@ const leaveLoginScene = () => (typeof document === 'undefined' || !document.docu
   : (window.dispatchEvent(new Event('echo:login-success')), (() => { try { sessionStorage.setItem('echo-fade-in', '1'); } catch { /* private mode: the next page just appears */ } })(), new Promise(resolve => setTimeout(resolve, 1700)));
 
 function App() {
+  const [pendingGoogle,setPendingGoogle]=useState(()=>readPendingGoogleSignup());
+  const [pendingEmailSignup,setPendingEmailSignup]=useState(()=>readPendingEmailSignup());
   const [routePath, setRoutePath] = useState(() =>
     typeof window === 'undefined' ? '/' : normalizePathname(window.location.pathname),
   );
@@ -299,6 +303,12 @@ function App() {
     window.history.replaceState({}, '', '/login');
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, [isSessionReady, authUser, routePath]);
+  useEffect(()=>{
+    if(!isSessionReady||!requiresProfileCompletion(authUser)||routePath==='/complete-profile')return;
+    const next=routePath==='/login'?'/':window.location.pathname+window.location.search+window.location.hash;
+    window.history.replaceState({},'','/complete-profile?next='+encodeURIComponent(next));
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  },[authUser,isSessionReady,routePath]);
   const resolvedArchiveItems = useMemo(
     () =>
       archiveItems.map((item) => ({
@@ -365,6 +375,13 @@ function App() {
 
   const handleGoogleLogin = async payload => {
     const result = await googleLogin(payload);
+    if(result.pending){
+      const returnPath=window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+      const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.profile?.email});
+      const next=signInDestination({isAdmin:false},returnPath,{resumeBooking});
+      const pending={...result,next};savePendingGoogleSignup(pending);setPendingGoogle(pending);
+      window.history.pushState({},'','/complete-profile?next='+encodeURIComponent(next));window.dispatchEvent(new PopStateEvent('popstate'));return;
+    }
     setAuthToken(result.token);
     window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(result.token));
     setLoginError('');
@@ -378,25 +395,18 @@ function App() {
     window.location.href = signInDestination(result.user,returnPath,{resumeBooking});
   };
 
-  const handleSignup = async (payload) => {
-    try {
-      const result = await signup(payload);
-      // Manual verification: the account opens from the emailed link, so there is no session yet.
-      if (result?.pending) { setSignupError(''); setLoginError(''); return result; }
-      setAuthToken(result.token);
-      window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, JSON.stringify(result.token));
-      setAuthUser(result.user);
-      setSignupError('');
-      setLoginError('');
-      const returnPath = routePath==='/dashboard/room'?routePath:window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
-      const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email:result.user?.email});
-      if(!resumeBooking)clearBookingSubmitIntent();
-      window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
-      window.location.href = signInDestination(result.user,returnPath,{resumeBooking});
-    } catch (error) {
-      setSignupError(error.status === 429 ? '' : error.message || 'Unable to create account.');
-      throw error;
-    }
+  const handleSignup = async ({email}) => {
+    const returnPath=window.localStorage.getItem(AUTH_RETURN_STORAGE_KEY);
+    const resumeBooking=new URLSearchParams(window.location.search).get('bookingReturn')==='1'&&hasBookingSubmitIntent({email});
+    const next=signInDestination({isAdmin:false},returnPath,{resumeBooking});
+    const pending={email:email.trim().toLowerCase(),next,expiresAt:Date.now()+30*60*1000};
+    savePendingEmailSignup(pending);setPendingEmailSignup(pending);setSignupError('');
+    window.history.pushState({},'','/complete-profile?method=email&next='+encodeURIComponent(next));window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
+  const handleSignupBack=()=>{
+    clearPendingGoogleSignup();setPendingGoogle(null);clearPendingEmailSignup();setPendingEmailSignup(null);
+    window.history.replaceState({},'','/login?mode=signup'+(hasBookingSubmitIntent()?'&bookingReturn=1':''));window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   const handleLogout = async () => {
@@ -408,6 +418,7 @@ function App() {
       }
     }
 
+    clearPendingGoogleSignup();setPendingGoogle(null);clearPendingEmailSignup();setPendingEmailSignup(null);
     clearBookingSubmitIntent();window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);
     setAuthToken('');
     setAuthUser(null);
@@ -588,6 +599,19 @@ function App() {
   const keepAdminMounted = currentView === 'admin' || Boolean(authUser?.isAdmin && liveStream?.isLive);
   // Home with a saved sign-in: wait for the session answer, so Home never mounts and then gets replaced by /login (that was the header flicker).
   if (routePath === '/' && authToken && !isSessionReady) return <div style={{position:'fixed',inset:0,background:'#0D1418',pointerEvents:'none'}} aria-busy="true"/>;
+  if(routePath==='/complete-profile'&&!authUser&&(new URLSearchParams(routeSearch).get('method')==='email'?pendingEmailSignup:pendingGoogle)){
+    const native=new URLSearchParams(routeSearch).get('method')==='email';
+    const pending=native?pendingEmailSignup:pendingGoogle;
+    return <SignupCompletionPage key={native?'email':'google'} user={native?{email:pending.email,firstName:'',lastName:'',phoneNumber:'',company:'',emailVerified:false}:pending.profile} native={native} signupToken={native?undefined:pending.signupToken} lang={echoLang} onLogout={handleSignupBack} onCompleted={(next,token)=>{clearPendingGoogleSignup();setPendingGoogle(null);clearPendingEmailSignup();setPendingEmailSignup(null);setAuthToken(token);window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY,JSON.stringify(token));setAuthUser(next);window.localStorage.removeItem(AUTH_RETURN_STORAGE_KEY);window.location.replace(profileCompletionReturn(routeSearch));}}/>;
+  }
+  if(isSessionReady&&authUser&&(requiresProfileCompletion(authUser)||routePath==='/complete-profile')){
+    return <SignupCompletionPage key={authUser.id} user={authUser} token={authToken} lang={echoLang} onLogout={handleLogout} onCompleted={next=>{handleProfileSaved(next);window.location.replace(profileCompletionReturn(routeSearch));}}/>;
+  }
+  if(routePath==='/complete-profile'){
+    if(!isSessionReady&&authToken)return <p role="status">Loading your account…</p>;
+    return <LoginPage lang={echoLang} isAuthenticated={false} loginError={loginError} signupError={signupError} onLogin={handleLogin} onSignup={handleSignup}
+         onGoogleLogin={handleGoogleLogin} onLogout={handleLogout}/>;
+  }
   if (echoPage) {
     return <>
       <div>{echoPage}</div>
