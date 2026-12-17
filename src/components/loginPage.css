@@ -658,3 +658,11 @@ html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.acc
 html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-submit{min-height:50px!important;padding:12px 18px!important;font-size:18px;white-space:nowrap;margin-top:10px}
 @media(max-width:1000px),(orientation:portrait){html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-landscape-title{display:none!important}}
 @media(max-height:600px){html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-responsive-switch{margin-bottom:14px}html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single .access-action-title{margin-bottom:12px}}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single :is(.access-intro,.access-reassurance){display:none!important}
+html.echo-access-open body .echo-access .access-single h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:1000px) and (orientation:landscape){
+ html.echo-access-open body .echo-access:not(.echo-order-access):has(.access-single){overflow-y:auto!important;overflow-x:clip!important;display:block!important;padding-block:20px 32px!important}
+ html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single{height:auto!important;min-height:0;flex:none;margin:0 auto!important;width:100%;translate:none}
+ html.echo-access-open body .echo-access:has(.access-single)>.access-guest{display:none}
+ html.echo-access-open body .echo-access .access-single .access-form-wrap{background:#171022e8!important}
+}
