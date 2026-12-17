@@ -116,7 +116,6 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
     const alert = submittedForm.current?.querySelector('[role="alert"]');
     if (alert) { alert.scrollIntoView({block:'nearest'}); alert.focus({preventScroll:true}); }
   }, [submitError, loginError, signupError]);
-  const continueAsGuest = () => { try { window.sessionStorage.setItem('echo-guest','1'); } catch { /* private mode: the guest flag is skipped */ } window.location.assign('/'); };
   const changeMode = value => { setMode(value); setShowPassword(false); setSubmitError(''); };
   const submit = (m = mode) => async event => {
     event.preventDefault();
@@ -145,11 +144,13 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
   </button>;
 
   const formBody = (m, withSwitch) => { const error = errorFor(m); return <>
+        <h2 className="access-action-title">{m==='signin'?tr('Sign in to your account','تسجيل الدخول إلى حسابك'):tr('Create a new account','إنشاء حساب جديد')}</h2>
+        <p className="access-action-note">{m==='signin'?tr('Already registered? Sign in below. This does not create an account.','لديك حساب بالفعل؟ سجّل الدخول أدناه. هذا الخيار لا ينشئ حساباً جديداً.'):tr('New to Echo? Start here, then complete your details before your account is created.','جديد على إيكو؟ ابدأ هنا، ثم أكمل معلوماتك قبل إنشاء حسابك.')}</p>
         {withSwitch&&<div className="access-switch" role="group" aria-label={tr('Account access', 'الدخول إلى الحساب')}>
           <button type="button" disabled={busy} aria-pressed={m === 'signin'} onClick={() => changeMode('signin')}>{tr('Sign in', 'تسجيل الدخول')}</button>
           <button type="button" disabled={busy} aria-pressed={m === 'signup'} onClick={() => changeMode('signup')}>{tr('Create account', 'إنشاء حساب')}</button>
         </div>}
-        {onGoogleLogin&&<GoogleSignIn ar={ar} onSignIn={onGoogleLogin} disabled={busy} compact={embedded}/>}
+        {onGoogleLogin&&<GoogleSignIn ar={ar} intent={m} onSignIn={payload=>onGoogleLogin({...payload,mode:m})} disabled={busy} compact={embedded}/>}
         <form className="access-form" onSubmit={submit(m)} aria-busy={busy} aria-describedby={error ? 'access-error-' + m : undefined}>
           {error && <p className="access-error" id={'access-error-' + m} role="alert" tabIndex={-1}>{error}</p>}
           <fieldset disabled={busy} className={m === 'signup' ? 'access-fields access-fields--signup' : 'access-fields'}><legend className="access-sr-only">{m === 'signin' ? tr('Sign in details', 'بيانات تسجيل الدخول') : tr('Continue with email', 'المتابعة بالبريد الإلكتروني')}</legend>
@@ -159,7 +160,7 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
             </> : <label className="access-field access-field--wide" htmlFor={'access-email-'+m}><span>{tr('Email address','البريد الإلكتروني')}</span><span className="access-input"><Mail size={18} aria-hidden="true"/><input id={'access-email-'+m} name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={signup.email} placeholder={tr('Your email address','بريدك الإلكتروني')} onChange={event=>setSignup({email:event.target.value})}/></span></label>}
           </fieldset>
           {m === 'signin' ? <div className="access-form-options"><a href="/forgot-password">{tr('Forgot password?', 'نسيت كلمة المرور؟')}</a></div> : null}
-          <button className="access-submit" disabled={busy || waitFor(m) > 0} type={m === 'signin' && !name && !password ? 'button' : 'submit'} onClick={m === 'signin' && !name && !password ? continueAsGuest : undefined}><span>{busy ? tr('One moment…', 'لحظة واحدة…') : waitFor(m) ? retryText(waitFor(m)) : m === 'signin' ? (!name && !password ? tr('Continue as guest', 'المتابعة كضيف') : tr('Let’s get you in', 'لنبدأ معاً')) : tr('Continue with email', 'المتابعة بالبريد الإلكتروني')}</span>{busy ? <span className="access-loading" aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}</button>
+          <button className="access-submit" disabled={busy || waitFor(m) > 0} type="submit"><span>{busy ? tr('One moment…', 'لحظة واحدة…') : waitFor(m) ? retryText(waitFor(m)) : m === 'signin' ? tr('Sign in with email','تسجيل الدخول بالبريد الإلكتروني') : tr('Continue with email', 'المتابعة بالبريد الإلكتروني')}</span>{busy ? <span className="access-loading" aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}</button>
         </form>
         <div className="access-reassurance"><LockKeyhole size={13} aria-hidden="true" /><span>{tr('Your event planning, in your own space.', 'تخطيط فعاليتك في مساحتك الخاصة.')}</span></div>
       </>; };

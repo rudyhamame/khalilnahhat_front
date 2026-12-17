@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {chromium} from '@playwright/test';
+const server=await createServer({server:{host:'127.0.0.1',port:5229,hmr:false},logLevel:'error'});await server.listen();const base=`http://localhost:${server.httpServer.address().port}`;
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+try{for(const [width,ar]of [[1440,false],[390,false],[320,true]]){
+ const page=await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'}),modes=[];let nonce=0;
+ await page.addInitScript(ar=>{localStorage.setItem('echo-lang',ar?'ar':'en');let config;window.google={accounts:{id:{initialize(options){config=options;},renderButton(host,options){const button=document.createElement('button');button.type='button';button.textContent=options.text;button.onclick=()=>config.callback({state:options.state,credential:'verified'});host.replaceChildren(button);}}}};},ar);
+ await page.route('**/*',r=>['localhost','fonts.googleapis.com','fonts.gstatic.com'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
+ await page.route('**/api/**',async route=>{const path=new URL(route.request().url()).pathname;if(path.endsWith('/bootstrap'))return route.fulfill({json:{archiveItems:[],liveStream:{isLive:false}}});if(path.endsWith('/auth/google/config'))return route.fulfill({json:{configured:true,clientId:'test.apps.googleusercontent.com',nonce:`nonce-${++nonce}`}});if(path.endsWith('/auth/google')){const body=route.request().postDataJSON();modes.push(body.mode);if(body.mode==='signin')return route.fulfill({status:404,json:{code:'ACCOUNT_NOT_FOUND',message:'No Echo account exists.'}});return route.fulfill({json:{pending:true,signupToken:'a'.repeat(64),expiresAt:Date.now()+900000,profile:{firstName:'New',lastName:'Client',email:'new@gmail.com',phoneNumber:'',googleLinked:true,emailVerified:true}}});}return route.fulfill({json:{items:[],catalog:[],equipment:[],steps:{},rules:{},item:null}});});
+ await page.goto(base+'/login?mode=signin',{waitUntil:'domcontentloaded',timeout:90000});
+ const signIn=page.locator('.access-content[data-mode=signin]');await signIn.locator('.access-action-title').waitFor({state:'visible'});await signIn.locator('.access-form-wrap').screenshot({path:`/tmp/google-signin-wording-${width}-${ar?'ar':'en'}.png`});await signIn.getByRole('button',{name:'signin_with',exact:true}).click();
+ await signIn.locator('.access-google-alternative').waitFor();assert.match(page.url(),/\/login\?/);assert.equal(await page.locator('.pc-card').count(),0);assert.equal(await page.evaluate(()=>sessionStorage.getItem('echo-google-signup:v1')),null);assert.equal(await signIn.locator('.access-google-alternative').innerText(),ar?'إنشاء حساب جديد':'Create a new account');
+ // A new challenge is automatically prepared for both buttons after rejection.
+ await page.waitForFunction(()=>document.querySelector('.access-content[data-mode=signin] .access-google-button button')&&document.querySelector('.access-content[data-mode=signin] .access-google-button').getAttribute('aria-busy')==='false');assert(nonce>=2);
+ await signIn.locator('.access-google-alternative').click();await page.waitForURL('**/login?mode=signup');
+ const signup=page.locator('.access-content[data-mode=signup]');await signup.locator('.access-action-title').waitFor({state:'visible'});await signup.getByRole('button',{name:'signup_with',exact:true}).click();await page.waitForURL('**/complete-profile?**');await page.locator('.pc-card').waitFor();assert.deepEqual(modes,['signin','signup']);
+ console.log(`PASS ${width}px ${ar?'Arabic':'English'}: clear account actions, sign-in refuses registration, fresh proof and explicit signup creates only a pending form`);await page.close();
+}}finally{await browser.close();await server.close();}

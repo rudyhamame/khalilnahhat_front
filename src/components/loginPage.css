@@ -629,3 +629,8 @@ html body .echo.echo-public-page[data-page] #echo-main>section.echo-access.acces
 html body .echo-access .access-password-error{margin:6px 0 12px;color:#f9b4b4;font:500 12px/1.4 'Noto Sans','Noto Sans Arabic',sans-serif;white-space:nowrap}
 
 html body .echo-access .access-form:has(>.access-fields--signup)>.access-submit{margin-block-start:20px}
+/* Keep the two account actions explicit even when the decorative headings hide. */
+html body .echo-access .access-action-title{display:block!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;margin:0 0 8px;font:700 clamp(16px,1.3vw,22px)/1.35 'Noto Sans','Noto Sans Arabic',sans-serif;color:#f2ce96;text-align:start;letter-spacing:0}
+html body .echo-access .access-action-note{display:block!important;margin:0 0 16px;color:#e4d9e8;font:400 12px/1.6 'Noto Sans','Noto Sans Arabic',sans-serif;text-align:start;overflow-wrap:break-word}
+html body .echo-access .access-google-alternative{display:inline-flex;padding:8px 0;min-height:36px;font-weight:700;color:#f2ce96}
+html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair .access-google-heading{display:block!important;margin-bottom:8px;color:#e4d9e8;text-align:start;font:500 12px/1.5 'Noto Sans','Noto Sans Arabic',sans-serif}

@@ -37,3 +37,10 @@ test('popup bridge keeps its original nonce and refuses a conflicting challenge'
  await client.prepare({clientId:'client',nonce:'bridge-nonce'});assert.equal(options.nonce,'bridge-nonce');
  await assert.rejects(client.prepare({clientId:'client',nonce:'different-nonce'}),/reload/);
 });
+
+test('rejected account actions can restart with a fresh nonce and either account button',async()=>{
+ let configs=0,callback,nonce;const received=[];
+ const client=createGoogleButtonClient({loadConfig:async()=>({configured:true,clientId:'client',nonce:`nonce-${++configs}`}),loadGoogle:async()=>({initialize:options=>{callback=options.callback;nonce=options.nonce;}}),createState:(()=>{let n=0;return()=>String(++n);})()});
+ await client.prepare();const signIn=client.subscribe(payload=>received.push(payload));await callback({state:signIn.state,credential:'unknown-client'});assert.equal(received[0].nonce,'nonce-1');signIn.unsubscribe();
+ client.restart();await client.prepare();const signUp=client.subscribe(payload=>received.push(payload));await callback({state:signUp.state,credential:'new-client'});assert.equal(nonce,'nonce-2');assert.equal(received[1].nonce,'nonce-2');assert.equal(configs,2);
+});

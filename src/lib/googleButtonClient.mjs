@@ -27,6 +27,9 @@ export function createGoogleButtonClient({loadConfig,loadGoogle,now=Date.now,cre
    if(session&&challenge&&(challenge.nonce!==session.nonce||challenge.clientId!==session.clientId))throw restart();
    return session;
   },
+  // A rejected account action consumed its nonce. Only restart after that
+  // response, so switching from Sign in to Create account gets fresh proof.
+  restart(){preparing=null;used=false;},
   subscribe(receive,enabled=()=>true){
    const state=createState();listeners.set(state,{receive,enabled});
    return {state,unsubscribe:()=>listeners.delete(state)};
