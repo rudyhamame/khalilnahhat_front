@@ -398,7 +398,6 @@ html body .echo-access:not(.echo-order-access) .access-pair .google-bridge-butto
  html.echo-access-open body .echo-access .access-pair .access-google-card,html.echo-access-open body .echo-access .access-pair .access-google-card *{font-size:13px}
  .echo-access .access-responsive-switch>button{font-size:13px;min-height:38px}
  html.echo-access-open body .echo-access .access-pair .access-field>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
- html.echo-access-open body .echo-access .access-guest{display:none}
 }
 /* Enlarge the portrait until the character reaches the top while preserving the tear at the form edge. */
 @media(orientation:portrait){
@@ -663,6 +662,6 @@ html.echo-access-open body .echo-access .access-single h1{position:absolute;widt
 @media(max-width:1000px) and (orientation:landscape){
  html.echo-access-open body .echo-access:not(.echo-order-access):has(.access-single){overflow-y:auto!important;overflow-x:clip!important;display:block!important;padding-block:20px 32px!important}
  html.echo-access-open body .echo-access:not(.echo-order-access) .access-pair.access-single{height:auto!important;min-height:0;flex:none;margin:0 auto!important;width:100%;translate:none}
- html.echo-access-open body .echo-access:has(.access-single)>.access-guest{display:none}
  html.echo-access-open body .echo-access .access-single .access-form-wrap{background:#171022e8!important}
 }
+html.echo-access-open body .echo-access .access-single .access-guest{display:flex;width:100%;box-sizing:border-box;margin:18px 0 0!important;padding:12px 18px;min-height:48px;font-size:15px;animation:none}

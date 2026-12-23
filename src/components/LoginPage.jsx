@@ -181,8 +181,9 @@ export default function LoginPage({ lang, isAuthenticated, username, loginError,
         <h1 id="access-title">{m === 'signin' ? <>{tr('Good to', 'سعداء')} <em>{tr('see you.', 'بعودتك.')}</em></> : <>{tr('Make it', 'لنصنع')} <em>{tr('your night.', 'ليلتك.')}</em></>}</h1>
         <p className="access-intro">{m === 'signin' ? tr('Already with us? Sign in to pick up where you left off.', 'معنا من قبل؟ سجّل الدخول لتتابع من حيث توقفت.') : tr('Start with your email. Complete your details on the next page.', 'ابدأ ببريدك الإلكتروني، ثم أكمل معلوماتك في الصفحة التالية.')}</p>
         {formBody(m,false)}
+        <a className="access-guest" href="/" onClick={()=>{try{window.sessionStorage.setItem('echo-guest','1');}catch{/* private mode: the guest flag is skipped */}}}>{tr('Enter as guest','الدخول كضيف')}<ArrowUpRight size={16} aria-hidden="true" /></a>
       </div></div>)}
-    </div>{!embedded&&<a className="access-guest" href="/" onClick={()=>{try{window.sessionStorage.setItem('echo-guest','1');}catch{/* private mode: the guest flag is skipped */}}}>{tr('Continue as guest','المتابعة كضيف')}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+    </div>
     </>}
   </section>;
   return embedded ? content : <EchoShell lang={lang}>{content}</EchoShell>;
