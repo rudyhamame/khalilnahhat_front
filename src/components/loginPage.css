@@ -665,3 +665,6 @@ html.echo-access-open body .echo-access .access-single h1{position:absolute;widt
  html.echo-access-open body .echo-access .access-single .access-form-wrap{background:#171022e8!important}
 }
 html.echo-access-open body .echo-access .access-single .access-guest{display:flex;width:100%;box-sizing:border-box;margin:18px 0 0!important;padding:12px 18px;min-height:48px;font-size:15px;animation:none}
+
+/* Match the Backstage Pass lettering on the public English account controls. */
+html.echo-access-open body .echo-access[dir=ltr]:not(.echo-order-access) .access-pair.access-single :is(.access-responsive-switch>button,.access-action-title,.access-guest,.access-form-options>a){font-family:'Permanent Marker','Cairo',cursive;font-weight:400;letter-spacing:.03em}
