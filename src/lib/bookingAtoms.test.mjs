@@ -72,7 +72,7 @@ test('legacy service selections normalize into explicit atoms while saved No sta
 });
 
 test('booking country is fixed to Canada rather than free-form text',()=>{
- const field=bookingAtom('event.venue.country');assert.equal(createEventOrder().event.venue.country,null);assert.equal(validValue(field,'Canada'),true);assert.equal(validValue(field,'United States'),false);assert.equal(validValue(field,null),true);
+ const field=bookingAtom('event.venue.country');assert.equal(createEventOrder().event.venue.country,'Canada');assert.equal(validValue(field,'Canada'),true);assert.equal(validValue(field,'United States'),false);assert.equal(validValue(field,null),true);
 });
 test('Setup notes belongs to Rental equipment with a stable saved path and unique equipment badges',async()=>{
  const {withRentalAtoms}=await import('../echo/docs/bookingAtomTree.js');

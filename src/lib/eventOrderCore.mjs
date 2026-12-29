@@ -128,13 +128,12 @@ export function hasEventDraftContent(order) {
     return typeof value==='string'?value.trim().length>0:isAnswered(value)&&value!==false;
   });
 }
-// Region defaults are answers only once the client has entered a venue detail.
+// Fixed service-region atoms belong to every draft, even a newly created or cleared draft.
 function syncVenueRegions(order) {
   const venue=order.event?.venue;
   if(!venue)return order;
-  const started=['name','address','addressDetails','city','postalCode','setting'].some(key=>typeof venue[key]==='string'&&venue[key].trim().length>0);
-  venue.country=started?'Canada':null;
-  venue.province=started?'Ontario':null;
+  venue.country='Canada';
+  venue.province='Ontario';
   return order;
 }
 export const formatPostalCode=value=>typeof value==='string'?value.toUpperCase().replace(/\s/g,'').replace(/^(.{3})(.+)$/,'$1 $2'):value;
@@ -146,7 +145,7 @@ export function createEventOrder() {
   order.equipment=[];
   // This belongs to the confirmed-booking workflow, not the quote questionnaire.
   order.planning={phase:'after_confirmation',brideName:null,groomName:null,timeline:null,partyEntrances:null,entranceSongs:null,firstDance:null,parentDances:null,dinnerMusic:null,cakeCutting:null,announcements:null,mustPlay:null,doNotPlay:null,musicUploads:[],specialRequests:null};
-  return order;
+  return syncVenueRegions(order);
 }
 // The most a client may attach to one booking: 10 inspiration photos and 5 event documents.
 const ATTACHMENT_LIMITS={'references.photos':10,'references.files':5};
@@ -267,7 +266,7 @@ export function applyDraftAccountProfile(order,user){
 // only a real venue selection may write it. Account fields stay account-owned.
 export function isAiEditableField(path){
  const field=orderField(path);
- return Boolean(field&&path!=='event.venue.country'&&!field.manualOnly&&!isLockedField(path));
+ return Boolean(field&&!['event.venue.country','event.venue.province'].includes(path)&&!field.manualOnly&&!isLockedField(path));
 }
 export function updateOrderField(order,path,value,{ai=false}={}) {
   if(path==='event.venue.postalCode')value=formatPostalCode(value);
@@ -358,7 +357,7 @@ export function orderToLegacy(order) {
 export function orderFromContext(context={}){
  const order=createEventOrder();
  for(const field of aiFields){const value=decodePatchValue(field,context[field.key]);if(value!==undefined&&validValue(field,value))put(order,field.key,value);}
- return order;
+ return syncVenueRegions(order);
 }
 export function aiOrderContext(order) {
   // The conversation sees only what the Booking page holds (the Booking data atoms tree); the after-confirmation planning worksheet stays out.
